@@ -2,6 +2,10 @@
 const staffMalayalam = <String, String>{
   'Home notices': 'ഹോം അറിയിപ്പുകൾ',
   'Important visit notice': 'പ്രധാന സന്ദർശന അറിയിപ്പ്',
+  'Edit important visit notice': 'പ്രധാന സന്ദർശന അറിയിപ്പ് തിരുത്തുക',
+  'Edit notice': 'അറിയിപ്പ് തിരുത്തുക',
+  'Update notice': 'അറിയിപ്പ് പുതുക്കുക',
+  'Visitor (Self)': 'സന്ദർശകൻ (സ്വയം)',
   'Manage home notice': 'ഹോം അറിയിപ്പ് നിയന്ത്രിക്കുക',
   'Tell visitors about cancellations or changes before they travel.':
       'യാത്രയ്ക്ക് മുമ്പ് റദ്ദാക്കലുകളോ മാറ്റങ്ങളോ സന്ദർശകരെ അറിയിക്കുക.',

@@ -61,13 +61,11 @@ class PassDownload {
               'Visitor Phone Number: ${booking.visitorPhoneDisplay}',
               style: const pw.TextStyle(fontSize: 10),
             ),
-            if (booking.bookedByLabel.isNotEmpty) ...[
-              pw.SizedBox(height: 8),
-              pw.Text(
-                'Booked by: ${booking.bookedByLabel}',
-                style: const pw.TextStyle(fontSize: 10),
-              ),
-            ],
+            pw.SizedBox(height: 8),
+            pw.Text(
+              'Booked by: ${booking.bookedByDisplay}',
+              style: const pw.TextStyle(fontSize: 10),
+            ),
             pw.SizedBox(height: 10),
             pw.Center(
               child: pw.BarcodeWidget(

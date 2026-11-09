@@ -268,7 +268,8 @@ void main() {
       router.go('/');
       await tester.pumpAndSettle();
       expect(find.text(reason), findsOneWidget);
-      router.go('/admin/notices');
+      expect(find.byKey(const ValueKey('home-notice-edit-button')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('home-notice-edit-button')));
       await tester.pumpAndSettle();
       expect(
         tester

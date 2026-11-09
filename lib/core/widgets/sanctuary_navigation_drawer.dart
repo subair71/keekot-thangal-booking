@@ -29,7 +29,8 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
         uri.path == '/my-bookings' ||
             uri.path.startsWith('/booking/') ||
             uri.path.startsWith('/pass/'),
-      '/admin' => uri.path == '/admin' || uri.path.startsWith('/admin/'),
+      '/admin' => uri.path == '/admin' || (uri.path.startsWith('/admin/') && uri.path != '/admin/notices' && uri.path != '/admin/gate'),
+      '/admin/notices' => uri.path == '/admin/notices',
       '/auth' => uri.path == '/auth' || uri.path == '/login',
       _ => uri.toString() == route,
     };

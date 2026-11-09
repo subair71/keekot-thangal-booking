@@ -75,7 +75,7 @@ class BookingExport {
             '${b.visitors}',
             b.status,
             b.tokenLabel,
-            b.bookedByLabel,
+            b.bookedByDisplay,
           ],
         )
         .toList();

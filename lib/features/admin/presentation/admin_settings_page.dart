@@ -115,12 +115,26 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (ref.watch(authProvider).asData?.value?.admin == true)
-                  OutlinedButton.icon(
-                    onPressed: () => context.go('/admin/khadims'),
-                    icon: const Icon(Icons.manage_accounts),
-                    label: const AppText('Manage Khadim accounts'),
+                if (ref.watch(authProvider).asData?.value?.admin == true) ...[
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: () => context.go('/admin/khadims'),
+                        icon: const Icon(Icons.manage_accounts),
+                        label: const AppText('Manage Khadim accounts'),
+                      ),
+                      OutlinedButton.icon(
+                        key: const ValueKey('settings-edit-home-notice'),
+                        onPressed: () => context.go('/admin/notices'),
+                        icon: const Icon(Icons.campaign_outlined),
+                        label: const AppText('Edit important visit notice'),
+                      ),
+                    ],
                   ),
+                  const SizedBox(height: 16),
+                ],
                 AppText(
                   'Default booking configuration',
                   style: Theme.of(context).textTheme.headlineMedium,

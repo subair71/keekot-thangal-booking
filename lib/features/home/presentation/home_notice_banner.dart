@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
@@ -64,7 +65,7 @@ class _HomeNoticeBannerState extends ConsumerState<HomeNoticeBanner> {
   }
 }
 
-class HomeNoticeCard extends StatelessWidget {
+class HomeNoticeCard extends ConsumerWidget {
   const HomeNoticeCard({super.key, required this.notice, this.animate = true});
   final HomeNotice notice;
   final bool animate;
@@ -136,6 +137,24 @@ class HomeNoticeCard extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (ref.watch(authProvider).asData?.value?.admin == true) ...[
+                    const SizedBox(width: 8),
+                    TextButton.icon(
+                      key: const ValueKey('home-notice-edit-button'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: const Color(0xFF8C571B),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      onPressed: () => context.go('/admin/notices'),
+                      icon: const Icon(Icons.edit_outlined, size: 14),
+                      label: const AppText(
+                        'Edit notice',
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
                 ],
               ),
               const SizedBox(height: 6),

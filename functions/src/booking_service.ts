@@ -128,6 +128,7 @@ export class BookingService {
         bookingId:bookingRef.id,bookingReference,visitorName,visitorAddress:address,visitorPhone:identity.visitorPhone,
         visitDate:slot.visitDate,slotId:slot.slotId,startTime:slot.startTime,endTime:slot.endTime,startAt:slot.startAt,endAt:slot.endAt,
         timezone:c.timezone,visitorCount:hold.visitorCount,tokenStart,tokenEnd,tokenScheme,status:'confirmed',qrToken,passViewToken,
+        bookedByUid:identity.bookedByUid,bookedByRole:identity.bookedByRole,bookedByName:identity.bookedByName,bookingSource:identity.bookingSource,
         createdAt:FieldValue.serverTimestamp()
       });
       tx.create(this.db.doc(`notifications/${bookingRef.id}_confirmed`),noticeData(bookingRef.id,'confirmed',booking));

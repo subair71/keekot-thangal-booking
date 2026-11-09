@@ -27,7 +27,7 @@ class AdminPage extends ConsumerWidget {
           ('dashboard', 'Overview'),
           ('bookings', 'Bookings'),
           ('slots', 'Slots & closures'),
-          if (user?.admin == true) ('notices', 'Home notices'),
+          if (user?.admin == true) ('notices', 'Important visit notice'),
           ('settings', 'Settings'),
           ('gate', 'Scan visitor pass'),
           if (user?.admin == true) ...[
@@ -80,7 +80,7 @@ class AdminPage extends ConsumerWidget {
                   title: AppText(switch (section) {
                     'bookings' => 'Bookings',
                     'slots' => 'Slots & closures',
-                    'notices' => 'Home notices',
+                    'notices' => 'Important visit notice',
                     'settings' => 'Settings',
                     'gate' => 'Scan visitor pass',
                     _ => 'Overview',
@@ -269,12 +269,12 @@ class _AdminBookingsState extends ConsumerState<AdminBookings> {
                           'Visitor Phone Number',
                           b.visitorPhoneDisplay,
                         ),
-                        if (b.bookedByLabel.isNotEmpty) ...[
+                        if (b.bookedByDisplay.isNotEmpty) ...[
                           const SizedBox(height: 16),
                           InfoLine(
                             Icons.support_agent,
                             'Booked by',
-                            b.bookedByLabel,
+                            b.bookedByDisplay,
                           ),
                         ],
                         const SizedBox(height: 16),

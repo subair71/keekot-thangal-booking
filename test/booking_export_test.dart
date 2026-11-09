@@ -11,6 +11,8 @@ VisitBooking example(
   String ref, {
   String name = 'Test Visitor',
   String start = '07:00',
+  String bookedByRole = 'khadim',
+  String bookedByName = 'Test Khadim',
 }) => VisitBooking(
   id: ref,
   reference: ref,
@@ -18,8 +20,8 @@ VisitBooking example(
   visitorAddress: '12 Test Street, Chavakkad',
   phoneMasked: '+91 ••••• 1234',
   visitorPhone: '+919876541234',
-  bookedByRole: 'khadim',
-  bookedByName: 'Test Khadim',
+  bookedByRole: bookedByRole,
+  bookedByName: bookedByName,
   visitDate: day,
   startTime: start,
   endTime: '07:30',
@@ -35,6 +37,25 @@ VisitBooking example(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const day = '2030-01-10';
+  test('self-booked visitor rows display Visitor (Self) in Booked by column', () {
+    final selfBooking = example(
+      day,
+      'KT-SELF',
+      bookedByRole: 'visitor',
+      bookedByName: '',
+    );
+    final rows = BookingExport.rows(day, [selfBooking]);
+    expect(rows.single[9], 'Visitor (Self)');
+
+    final legacyBooking = example(
+      day,
+      'KT-LEGACY',
+      bookedByRole: '',
+      bookedByName: '',
+    );
+    final legacyRows = BookingExport.rows(day, [legacyBooking]);
+    expect(legacyRows.single[9], 'Visitor (Self)');
+  });
   test('exports only selected day and never includes QR credentials', () async {
     final bookings = [
       example(day, 'KT-001', name: '=HYPERLINK("test") & <name>'),

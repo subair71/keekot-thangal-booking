@@ -180,6 +180,7 @@ class VisitBooking {
     this.bookedByUid = '',
     this.bookedByRole = '',
     this.bookedByName = '',
+    this.bookingSource = 'self',
     this.khadimName,
     this.serviceStatus = 'unassigned',
     this.tokenStart,
@@ -206,7 +207,7 @@ class VisitBooking {
       status,
       qrToken;
   final String? khadimName, passViewToken;
-  final String visitorPhone, bookedByUid, bookedByRole, bookedByName;
+  final String visitorPhone, bookedByUid, bookedByRole, bookedByName, bookingSource;
   final bool visitorPhoneVerified;
   // Legacy account masks may belong to staff. Never present them as a visitor number.
   String get visitorPhoneDisplay =>
@@ -219,6 +220,13 @@ class VisitBooking {
     };
     if (role.isEmpty) return '';
     return bookedByName.isEmpty ? role : '$bookedByName ($role)';
+  }
+
+  /// Full display label for 'Booked by' in reports, passes, and admin overview.
+  String get bookedByDisplay {
+    if (bookedByLabel.isNotEmpty) return bookedByLabel;
+    if (bookedByName.isNotEmpty) return '$bookedByName (Visitor)';
+    return 'Visitor (Self)';
   }
 
   final String serviceStatus;
@@ -239,6 +247,7 @@ class VisitBooking {
     bookedByUid: m['bookedByUid'] as String? ?? '',
     bookedByRole: m['bookedByRole'] as String? ?? '',
     bookedByName: m['bookedByName'] as String? ?? '',
+    bookingSource: m['bookingSource'] as String? ?? (m['bookedByRole'] == 'admin' || m['bookedByRole'] == 'khadim' ? 'staff' : 'self'),
     khadimName: (m['assignment'] as Map?)?['displayName'] as String?,
     serviceStatus:
         (m['assignment'] as Map?)?['status'] as String? ?? 'unassigned',

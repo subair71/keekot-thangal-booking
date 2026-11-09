@@ -17,7 +17,7 @@ class HomeNoticeShortcut extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AppText('Home notices', style: Theme.of(context).textTheme.titleLarge),
+        AppText('Important visit notice', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
         const AppText(
           'Tell visitors about cancellations or changes before they travel.',
@@ -27,7 +27,7 @@ class HomeNoticeShortcut extends StatelessWidget {
           key: const ValueKey('home-notice-manage'),
           onPressed: () => context.go('/admin/notices'),
           icon: const Icon(Icons.campaign_outlined),
-          label: const AppText('Manage home notice'),
+          label: const AppText('Edit important visit notice'),
         ),
       ],
     ),
@@ -69,6 +69,24 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
     super.initState();
     reason = TextEditingController(text: widget.notice?.reason ?? '');
     day = widget.notice?.visitDate ?? VisitClock.today();
+  }
+
+    @override
+  void didUpdateWidget(covariant _HomeNoticeEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.notice?.identity != widget.notice?.identity) {
+      reason.text = widget.notice?.reason ?? '';
+      day = widget.notice?.visitDate ?? VisitClock.today();
+    }
+  }
+
+    @override
+  void didUpdateWidget(covariant _HomeNoticeEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.notice?.identity != widget.notice?.identity) {
+      reason.text = widget.notice?.reason ?? '';
+      day = widget.notice?.visitDate ?? VisitClock.today();
+    }
   }
 
   @override
@@ -138,7 +156,7 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             AppText(
-              'Home notices',
+              'Important visit notice',
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: 12),
@@ -219,7 +237,7 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
                   key: const ValueKey('home-notice-publish'),
                   onPressed: busy ? null : () => save(true),
                   icon: const Icon(Icons.publish_outlined),
-                  label: AppText(busy ? 'Saving…' : 'Publish notice'),
+                  label: AppText(busy ? 'Saving…' : (current?.active == true ? 'Update notice' : 'Publish notice')),
                 ),
                 OutlinedButton.icon(
                   key: const ValueKey('home-notice-hide'),

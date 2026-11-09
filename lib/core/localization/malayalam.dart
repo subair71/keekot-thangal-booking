@@ -13,6 +13,9 @@ const malayalam = <String, String>{
   'Enter a valid phone number with country code.':
       'രാജ്യകോഡ് ഉൾപ്പെടെയുള്ള സാധുവായ ഫോൺ നമ്പർ നൽകുക.',
   'Booked by': 'ബുക്ക് ചെയ്തത്',
+  'Visitor (Self)': 'സന്ദർശകൻ (സ്വയം)',
+  'Important visit notice': 'പ്രധാന സന്ദർശന അറിയിപ്പ്',
+  'Edit notice': 'അറിയിപ്പ് തിരുത്തുക',
   'Administrator': 'അഡ്മിനിസ്ട്രേറ്റർ',
   'Not recorded': 'രേഖപ്പെടുത്തിയിട്ടില്ല',
   'Check the visit time and enter the visitor’s name, phone number and address.':
