@@ -207,7 +207,11 @@ class VisitBooking {
       status,
       qrToken;
   final String? khadimName, passViewToken;
-  final String visitorPhone, bookedByUid, bookedByRole, bookedByName, bookingSource;
+  final String visitorPhone,
+      bookedByUid,
+      bookedByRole,
+      bookedByName,
+      bookingSource;
   final bool visitorPhoneVerified;
   // Legacy account masks may belong to staff. Never present them as a visitor number.
   String get visitorPhoneDisplay =>
@@ -232,11 +236,12 @@ class VisitBooking {
   final String serviceStatus;
   final int startAt, endAt, visitors;
   final int? tokenStart, tokenEnd;
-  String get tokenLabel => tokenStart == null || tokenEnd == null
-      ? 'Not assigned yet'
-      : tokenStart == tokenEnd
-      ? '$tokenStart'
-      : '$tokenStart–$tokenEnd';
+  String get tokenLabel =>
+      tokenStart == null || tokenEnd == null
+          ? 'Not assigned yet'
+          : tokenStart == tokenEnd
+          ? '$tokenStart'
+          : '$tokenStart–$tokenEnd';
   factory VisitBooking.fromMap(Map<String, dynamic> m) => VisitBooking(
     id: m['bookingId'] as String,
     reference: m['bookingReference'] as String,
@@ -247,7 +252,11 @@ class VisitBooking {
     bookedByUid: m['bookedByUid'] as String? ?? '',
     bookedByRole: m['bookedByRole'] as String? ?? '',
     bookedByName: m['bookedByName'] as String? ?? '',
-    bookingSource: m['bookingSource'] as String? ?? (m['bookedByRole'] == 'admin' || m['bookedByRole'] == 'khadim' ? 'staff' : 'self'),
+    bookingSource:
+        m['bookingSource'] as String? ??
+        (m['bookedByRole'] == 'admin' || m['bookedByRole'] == 'khadim'
+            ? 'staff'
+            : 'self'),
     khadimName: (m['assignment'] as Map?)?['displayName'] as String?,
     serviceStatus:
         (m['assignment'] as Map?)?['status'] as String? ?? 'unassigned',

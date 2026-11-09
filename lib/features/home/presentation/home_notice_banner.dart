@@ -77,17 +77,19 @@ class HomeNoticeCard extends ConsumerWidget {
         MediaQuery.accessibleNavigationOf(context);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: animate && !reduceMotion ? 0 : 1, end: 1),
-      duration: animate && !reduceMotion
-          ? const Duration(milliseconds: 380)
-          : Duration.zero,
+      duration:
+          animate && !reduceMotion
+              ? const Duration(milliseconds: 380)
+              : Duration.zero,
       curve: Curves.easeOutCubic,
-      builder: (context, value, child) => Opacity(
-        opacity: value,
-        child: Transform.translate(
-          offset: Offset(0, -12 * (1 - value)),
-          child: child,
-        ),
-      ),
+      builder:
+          (context, value, child) => Opacity(
+            opacity: value,
+            child: Transform.translate(
+              offset: Offset(0, -12 * (1 - value)),
+              child: child,
+            ),
+          ),
       child: Semantics(
         container: true,
         liveRegion: true,
@@ -143,7 +145,10 @@ class HomeNoticeCard extends ConsumerWidget {
                       key: const ValueKey('home-notice-edit-button'),
                       style: TextButton.styleFrom(
                         foregroundColor: const Color(0xFF8C571B),
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
@@ -151,7 +156,10 @@ class HomeNoticeCard extends ConsumerWidget {
                       icon: const Icon(Icons.edit_outlined, size: 14),
                       label: const AppText(
                         'Edit notice',
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],

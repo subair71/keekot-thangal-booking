@@ -127,11 +127,12 @@ Future<void> tapNoticeAction(WidgetTester tester, String key) async {
 
 void main() {
   setUpAll(() async {
-    for (final font in {
-      'Playfair Display': 'PlayfairDisplay.ttf',
-      'Plus Jakarta Sans': 'PlusJakartaSans.ttf',
-      'Noto Sans Malayalam': 'NotoSansMalayalam.ttf',
-    }.entries) {
+    for (final font
+        in {
+          'Playfair Display': 'PlayfairDisplay.ttf',
+          'Plus Jakarta Sans': 'PlusJakartaSans.ttf',
+          'Noto Sans Malayalam': 'NotoSansMalayalam.ttf',
+        }.entries) {
       final loader = FontLoader(font.key)
         ..addFont(rootBundle.load('assets/fonts/${font.value}'));
       await loader.load();
@@ -179,10 +180,11 @@ void main() {
     testWidgets('signed-out home shows live notices at ${width}px', (
       tester,
     ) async {
-      final bookings = NoticeBookings()
-        ..notice = noticeFor(
-          'DEMO · ഇന്നത്തെ സന്ദർശനം മാറ്റിവെച്ചു. Please check before travel.',
-        );
+      final bookings =
+          NoticeBookings()
+            ..notice = noticeFor(
+              'DEMO · ഇന്നത്തെ സന്ദർശനം മാറ്റിവെച്ചു. Please check before travel.',
+            );
       await noticeApp(tester, bookings, width: width);
       expect(find.byKey(const ValueKey('home-notice-banner')), findsOneWidget);
       expect(find.text(bookings.notice!.reason), findsOneWidget);
@@ -205,8 +207,8 @@ void main() {
   testWidgets('banner disappears at midnight while Home stays open', (
     tester,
   ) async {
-    final bookings = NoticeBookings()
-      ..notice = noticeFor('Maintenance', day: '2026-11-05');
+    final bookings =
+        NoticeBookings()..notice = noticeFor('Maintenance', day: '2026-11-05');
     var now = DateTime.parse('2026-11-05T18:29:59Z');
     await tester.pumpWidget(
       ProviderScope(
@@ -268,7 +270,10 @@ void main() {
       router.go('/');
       await tester.pumpAndSettle();
       expect(find.text(reason), findsOneWidget);
-      expect(find.byKey(const ValueKey('home-notice-edit-button')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('home-notice-edit-button')),
+        findsOneWidget,
+      );
       await tester.tap(find.byKey(const ValueKey('home-notice-edit-button')));
       await tester.pumpAndSettle();
       expect(

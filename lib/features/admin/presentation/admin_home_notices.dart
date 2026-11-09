@@ -17,7 +17,10 @@ class HomeNoticeShortcut extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AppText('Important visit notice', style: Theme.of(context).textTheme.titleLarge),
+        AppText(
+          'Important visit notice',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
         const SizedBox(height: 8),
         const AppText(
           'Tell visitors about cancellations or changes before they travel.',
@@ -71,7 +74,7 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
     day = widget.notice?.visitDate ?? VisitClock.today();
   }
 
-    @override
+  @override
   void didUpdateWidget(covariant _HomeNoticeEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.notice?.identity != widget.notice?.identity) {
@@ -80,7 +83,7 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
     }
   }
 
-    @override
+  @override
   void didUpdateWidget(covariant _HomeNoticeEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.notice?.identity != widget.notice?.identity) {
@@ -103,11 +106,12 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
       context: context,
       firstDate: today,
       lastDate: last,
-      initialDate: selected.isBefore(today)
-          ? today
-          : selected.isAfter(last)
-          ? last
-          : selected,
+      initialDate:
+          selected.isBefore(today)
+              ? today
+              : selected.isAfter(last)
+              ? last
+              : selected,
     );
     if (picked != null && mounted) {
       setState(() => day = VisitClock.dayKey(picked));
@@ -204,9 +208,11 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
                 label: AppText('Reason / notice for visitors'),
                 alignLabelWithHint: true,
               ),
-              validator: (value) => value == null || value.trim().isEmpty
-                  ? 'Enter the reason visitors should see.'
-                  : null,
+              validator:
+                  (value) =>
+                      value == null || value.trim().isEmpty
+                          ? 'Enter the reason visitors should see.'
+                          : null,
             ),
             const SizedBox(height: 12),
             const AppText(
@@ -237,13 +243,20 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
                   key: const ValueKey('home-notice-publish'),
                   onPressed: busy ? null : () => save(true),
                   icon: const Icon(Icons.publish_outlined),
-                  label: AppText(busy ? 'Saving…' : (current?.active == true ? 'Update notice' : 'Publish notice')),
+                  label: AppText(
+                    busy
+                        ? 'Saving…'
+                        : (current?.active == true
+                            ? 'Update notice'
+                            : 'Publish notice'),
+                  ),
                 ),
                 OutlinedButton.icon(
                   key: const ValueKey('home-notice-hide'),
-                  onPressed: busy || current?.active != true
-                      ? null
-                      : () => save(false),
+                  onPressed:
+                      busy || current?.active != true
+                          ? null
+                          : () => save(false),
                   icon: const Icon(Icons.visibility_off_outlined),
                   label: const AppText('Hide notice'),
                 ),
