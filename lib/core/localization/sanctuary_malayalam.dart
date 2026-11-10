@@ -118,9 +118,8 @@ const sanctuaryMalayalam = <String, String>{
   'Pass Ready': 'പാസ് തയ്യാറാക്കുക',
   'Keep digital QR pass accessible on your screen at the main gate.':
       'പ്രധാന ഗേറ്റിൽ കാണിക്കാൻ ഡിജിറ്റൽ ക്യുആർ പാസ് ഫോണിൽ തയ്യാറാക്കുക.',
-  'No Fees / Charges': 'ഫീസില്ല',
-  'All counsel and entry is entirely free. Please report any unauthorized soliciting.':
-      'ഉപദേശവും പ്രവേശനവും പൂർണ്ണമായും സൗജന്യമാണ്. അനധികൃത പണപ്പിരിവ് ശ്രദ്ധയിൽപ്പെട്ടാൽ അറിയിക്കുക.',
+  'Free Booking': 'സൗജന്യ ബുക്കിംഗ്',
+  'Booking is completely free.': 'ബുക്കിംഗ് പൂർണ്ണമായും സൗജന്യമാണ്.',
   'CLEAR GUIDANCE': 'വ്യക്തമായ മാർഗനിർദേശം',
   'Frequently Asked Questions': 'പതിവുചോദ്യങ്ങൾ',
   'Why are visits scheduled in time slots?':
@@ -129,8 +128,8 @@ const sanctuaryMalayalam = <String, String>{
       'ഓരോ കുടുംബത്തിനും തിരക്കില്ലാതെ ദുആയ്ക്കും ആത്മീയ ഉപദേശത്തിനും സമയം ലഭിക്കാൻ നിശ്ചിത സമയക്രമം സഹായിക്കുന്നു. എല്ലാവരുടെയും സമയവും ഭക്തിയും മാനിക്കുന്നു.',
   'Are there any fees or donations required for booking?':
       'ബുക്കിംഗിന് ഫീസോ സംഭാവനയോ ആവശ്യമുണ്ടോ?',
-  'Absolutely not. Visiting Keekkott Maqam and receiving spiritual advice is completely free. The digital pass exists solely for crowd management and orderly pilgrim reception.':
-      'ഇല്ല. മഖാം സന്ദർശനവും ആത്മീയ ഉപദേശവും പൂർണ്ണമായും സൗജന്യമാണ്. തിരക്ക് നിയന്ത്രിക്കാനും ക്രമമായ പ്രവേശനത്തിനും മാത്രമാണ് ഡിജിറ്റൽ പാസ്.',
+  'Absolutely not. Booking is completely free. The digital pass helps manage visitor numbers and arrange visits in an orderly way.':
+      'ഇല്ല. ബുക്കിംഗ് പൂർണ്ണമായും സൗജന്യമാണ്. സന്ദർശകരുടെ എണ്ണം നിയന്ത്രിക്കാനും സന്ദർശനം ക്രമമായി നടത്താനുമാണ് ഡിജിറ്റൽ പാസ്.',
   'Can I bring elderly family members or wheelchairs?':
       'പ്രായമായവരെയും വീൽചെയർ ഉപയോഗിക്കുന്നവരെയും കൊണ്ടുവരാമോ?',
   'Yes. Ground-floor access is prioritized. The Khadim volunteers are stationed at the main entrance to assist wheelchair access directly into the counseling veranda.':

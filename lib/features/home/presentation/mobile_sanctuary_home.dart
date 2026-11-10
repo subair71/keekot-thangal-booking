@@ -524,8 +524,8 @@ class _Etiquette extends StatelessWidget {
       ),
       (
         Icons.volunteer_activism_outlined,
-        'No Fees / Charges',
-        'All counsel and entry is entirely free. Please report any unauthorized soliciting.',
+        'Free Booking',
+        'Booking is completely free.',
         'പൂർണ്ണമായും സൗജന്യം',
       ),
     ];
@@ -622,7 +622,7 @@ class _QuestionsState extends ConsumerState<_Questions> {
       ),
       (
         'Are there any fees or donations required for booking?',
-        'Absolutely not. Visiting Keekkott Maqam and receiving spiritual advice is completely free. The digital pass exists solely for crowd management and orderly pilgrim reception.',
+        'Absolutely not. Booking is completely free. The digital pass helps manage visitor numbers and arrange visits in an orderly way.',
       ),
       (
         'Can I bring elderly family members or wheelchairs?',
