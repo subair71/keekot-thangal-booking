@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
-import '../../../core/widgets/components.dart';
 
 /// The existing admin destinations, collected on the existing /admin route.
 class AdminDashboardNavigation extends ConsumerWidget {
@@ -15,7 +14,7 @@ class AdminDashboardNavigation extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).asData?.value;
     // /admin is administrator-only. Keep that rule even when embedded directly.
-    if (user?.admin != true) return const SizedBox.shrink();
+    if (user == null || !user.admin) return const SizedBox.shrink();
     final items = [
       ('bookings', 'Bookings', Icons.calendar_month_outlined),
       ('slots', 'Slots & closures', Icons.event_busy_outlined),
@@ -25,7 +24,7 @@ class AdminDashboardNavigation extends ConsumerWidget {
       ('assignments', 'Khadim Assignments', Icons.assignment_ind_outlined),
       ('availability', 'Khadim availability', Icons.event_available_outlined),
       ('settings', 'Settings', Icons.settings_outlined),
-    ].where((item) => user!.can(item.$1)).toList();
+    ].where((item) => user.can(item.$1)).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
