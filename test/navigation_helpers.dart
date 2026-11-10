@@ -19,6 +19,7 @@ Future<void> selectDrawerLanguage(WidgetTester tester, String language) async {
     );
   }
   await tester.ensureVisible(choice);
+  await tester.pumpAndSettle();
   await tester.tap(choice);
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const ValueKey('close-navigation')));
