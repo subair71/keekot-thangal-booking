@@ -241,6 +241,8 @@ void main() {
     null,
     const AppUser('visitor', '+919999999999'),
     const AppUser('admin', '+919999999999', admin: true),
+    const AppUser('gate', '+919999999999', gate: true),
+    const AppUser('staff', '+919999999999', permissions: ['slots']),
     const AppUser(
       'khadim',
       '+919999999999',
@@ -256,10 +258,16 @@ void main() {
         expect(drawerText('1'), findsNothing);
         final adminLink = find.widgetWithText(
           ListTile,
-          user?.khadim == true ? 'Khadim dashboard' : 'Administration',
+          user?.admin == true
+              ? 'Dashboard'
+              : user?.khadim == true
+              ? 'Khadim dashboard'
+              : 'Administration',
         );
         if (user?.staff == true) await revealNavigation(tester, adminLink);
         expect(adminLink, user?.staff == true ? findsOneWidget : findsNothing);
+        expect(find.widgetWithText(ListTile, 'Dashboard'),
+            user?.admin == true ? findsOneWidget : findsNothing);
         expect(drawerText('Admin login'), findsNothing);
         expect(drawerText('Khadim login'), findsNothing);
         final signIn = find.widgetWithText(ListTile, 'Visitor login');
@@ -400,3 +408,4 @@ void main() {
     );
   }
 }
+

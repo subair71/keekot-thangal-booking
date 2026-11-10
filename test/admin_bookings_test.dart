@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:keekot_thangal/app/router/app_router.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:keekot_thangal/core/utils/visit_clock.dart';
 import 'package:keekot_thangal/features/admin/presentation/admin_booking_list_row.dart';
@@ -12,6 +13,7 @@ import 'package:keekot_thangal/features/booking/domain/booking_models.dart';
 
 import 'fixtures.dart';
 import 'mobile_route_audit_test.dart' show AuditAdmin, auditApp;
+import 'navigation_drawer_test.dart' show revealNavigation;
 import 'widget_test.dart' show capturePage;
 
 VisitBooking previewBooking(int index, {String status = 'confirmed'}) {
@@ -147,6 +149,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Sample Visitor A'), findsNothing);
     expect(find.byKey(const ValueKey('preview-1')), findsOneWidget);
+    // Opening and closing navigation must not reset the current search.
+    await tester.tap(find.byKey(const ValueKey('header-menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('close-navigation')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('preview-1')), findsOneWidget);
+    expect(find.text('Sample Visitor A'), findsNothing);
     final currentDay = admin.requestedDates.last;
     await tester.tap(find.byKey(const ValueKey('booking-previous-day')));
     await tester.pumpAndSettle();
@@ -168,17 +177,46 @@ void main() {
     expect(find.byKey(const ValueKey('preview-1')), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.enterText(find.byKey(const ValueKey('booking-search')), '');
-    // Also capture a normal phone viewport with the menu collapsed.
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(const PageStorageKey('booking-administration-menu')),
-        matching: find.text('Administration'),
-      ),
-    );
+    // Booking controls remain visible without the dashboard menu above them.
+    expect(find.byKey(const ValueKey('admin-dashboard-navigation')), findsNothing);
+    expect(find.byKey(const PageStorageKey('booking-administration-menu')), findsNothing);
     tester.view.physicalSize = const Size(390, 900);
     await tester.pumpAndSettle();
     await capturePage(tester, 'admin_bookings_redesign_phone');
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('dashboard links use existing routes and drawer returns to dashboard', (tester) async {
+    final container = await auditApp(tester, '/admin', width: 390);
+    tester.view.physicalSize = const Size(390, 1400);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('admin-dashboard-navigation')), findsOneWidget);
+    expect(find.text('Bookings today'), findsOneWidget);
+    expect(find.text('12'), findsOneWidget);
+    await capturePage(tester, 'admin_dashboard');
+    tester.view.physicalSize = const Size(390, 900);
+    await tester.pumpAndSettle();
+
+    for (final destination in ['bookings', 'slots', 'gate', 'notices', 'khadims', 'assignments', 'availability', 'settings']) {
+      final link = find.byKey(ValueKey('admin-destination-$destination'));
+      await tester.ensureVisible(link);
+      await tester.pumpAndSettle();
+      await tester.tap(link);
+      await tester.pumpAndSettle();
+      expect(container.read(routerProvider).routeInformationProvider.value.uri.path, '/admin/$destination');
+      expect(find.byKey(const ValueKey('admin-dashboard-navigation')), findsNothing);
+      expect(find.byKey(const PageStorageKey('booking-administration-menu')), findsNothing);
+      // Keep the actual screen controls mounted beneath the navigation page.
+      await tester.tap(find.byKey(const ValueKey('header-menu')));
+      await tester.pumpAndSettle();
+      final dashboard = find.widgetWithText(ListTile, 'Dashboard');
+      await revealNavigation(tester, dashboard);
+      await tester.tap(dashboard);
+      await tester.pumpAndSettle();
+      expect(container.read(routerProvider).routeInformationProvider.value.uri.path, '/admin');
+      expect(find.byKey(const ValueKey('admin-dashboard-navigation')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
   });
 
   testWidgets(
@@ -377,3 +415,4 @@ void main() {
     );
   }
 }
+
