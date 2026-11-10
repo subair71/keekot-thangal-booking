@@ -196,11 +196,7 @@ class AdminBookingListRow extends StatelessWidget {
 }
 
 class _BookingDetail extends StatelessWidget {
-  const _BookingDetail({
-    required this.icon,
-    required this.text,
-    this.label,
-  });
+  const _BookingDetail({required this.icon, required this.text, this.label});
 
   final IconData icon;
   final String text;
@@ -221,7 +217,7 @@ class _BookingDetail extends StatelessWidget {
           semanticsLabel: label == null
               ? null
               : '${tr(context, label!)}: $text',
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 13,
             height: 1.5,
             fontWeight: FontWeight.w400,
