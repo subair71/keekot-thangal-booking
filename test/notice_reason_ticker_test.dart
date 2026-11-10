@@ -2,11 +2,15 @@ import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keekot_thangal/app/theme/app_theme.dart';
+import 'package:keekot_thangal/app/bootstrap/providers.dart';
 import 'package:keekot_thangal/features/home/presentation/home_notice_banner.dart';
 import 'package:keekot_thangal/features/home/presentation/notice_reason_ticker.dart';
 import 'package:keekot_thangal/features/notifications/domain/home_notice.dart';
+
+import 'fixtures.dart';
 
 const reason = 'Visits postponed due to maintenance.';
 
@@ -109,11 +113,19 @@ void main() {
       active: true,
     );
     await tester.pumpWidget(
-      MaterialApp(
-        theme: buildTheme(),
-        home: Scaffold(
-          body: Center(
-            child: SizedBox(width: 343, child: HomeNoticeCard(notice: notice)),
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(FakeAuth(user: null)),
+        ],
+        child: MaterialApp(
+          theme: buildTheme(),
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 343,
+                child: HomeNoticeCard(notice: notice),
+              ),
+            ),
           ),
         ),
       ),

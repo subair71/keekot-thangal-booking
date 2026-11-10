@@ -34,13 +34,13 @@ class BookingExport {
 
   static String filePeriod(int startMinute, int endMinute) =>
       startMinute == 0 && endMinute == 1440
-          ? 'all-day'
-          : '${minuteValue(startMinute).replaceAll(':', '')}-${minuteValue(endMinute).replaceAll(':', '')}';
+      ? 'all-day'
+      : '${minuteValue(startMinute).replaceAll(':', '')}-${minuteValue(endMinute).replaceAll(':', '')}';
 
   static String periodLabel(int startMinute, int endMinute) =>
       startMinute == 0 && endMinute == 1440
-          ? 'All day'
-          : '${VisitClock.timeLabel(minuteValue(startMinute))} to ${endMinute == 1440 ? 'midnight' : VisitClock.timeLabel(minuteValue(endMinute))} (booking start time; end exclusive)';
+      ? 'All day'
+      : '${VisitClock.timeLabel(minuteValue(startMinute))} to ${endMinute == 1440 ? 'midnight' : VisitClock.timeLabel(minuteValue(endMinute))} (booking start time; end exclusive)';
 
   static List<List<String>> rows(
     String day,
@@ -51,19 +51,18 @@ class BookingExport {
     validatePeriod(startMinute, endMinute);
     final selected =
         bookings.where((b) {
-            if (b.visitDate != day) return false;
-            final parts = b.startTime.split(':');
-            final minute = int.parse(parts[0]) * 60 + int.parse(parts[1]);
-            return minute >= startMinute && minute < endMinute;
-          }).toList()
-          ..sort((a, b) {
-            final time = a.startAt.compareTo(b.startAt);
-            if (time != 0) return time;
-            final token = (a.tokenStart ?? 2147483647).compareTo(
-              b.tokenStart ?? 2147483647,
-            );
-            return token == 0 ? a.reference.compareTo(b.reference) : token;
-          });
+          if (b.visitDate != day) return false;
+          final parts = b.startTime.split(':');
+          final minute = int.parse(parts[0]) * 60 + int.parse(parts[1]);
+          return minute >= startMinute && minute < endMinute;
+        }).toList()..sort((a, b) {
+          final time = a.startAt.compareTo(b.startAt);
+          if (time != 0) return time;
+          final token = (a.tokenStart ?? 2147483647).compareTo(
+            b.tokenStart ?? 2147483647,
+          );
+          return token == 0 ? a.reference.compareTo(b.reference) : token;
+        });
     return selected
         .map(
           (b) => [
@@ -171,70 +170,67 @@ class BookingExport {
         pageFormat: PdfPageFormat.a4.landscape,
         margin: const pw.EdgeInsets.all(24),
         maxPages: 1000,
-        header:
-            (_) => pw.Padding(
-              padding: const pw.EdgeInsets.only(bottom: 12),
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  pw.Text(
-                    'Keekkott Sayyid Attakoya Thangal Maqam - Daily bookings',
-                    style: pw.TextStyle(
-                      fontSize: 18,
-                      fontWeight: pw.FontWeight.bold,
-                    ),
-                  ),
-                  pw.Text(periodLabel(startMinute, endMinute)),
-                  pw.Text(
-                    '${VisitClock.dayLabel(day)} | India Standard Time | ${data.length} bookings | All statuses',
-                  ),
-                ],
-              ),
-            ),
-        footer:
-            (c) => pw.Align(
-              alignment: pw.Alignment.centerRight,
-              child: pw.Text(
-                'Page ${c.pageNumber} of ${c.pagesCount}',
-                style: const pw.TextStyle(fontSize: 9),
-              ),
-            ),
-        build:
-            (_) => [
-              if (data.isEmpty)
-                pw.Text('No bookings for the selected date and time frame.')
-              else
-                pw.TableHelper.fromTextArray(
-                  headers: headers,
-                  data: data,
-                  headerDecoration: pw.BoxDecoration(
-                    color: PdfColor.fromHex('#123F35'),
-                  ),
-                  headerStyle: pw.TextStyle(
-                    color: PdfColors.white,
-                    fontWeight: pw.FontWeight.bold,
-                    fontSize: 8,
-                  ),
-                  cellStyle: const pw.TextStyle(fontSize: 8),
-                  cellPadding: const pw.EdgeInsets.all(5),
-                  cellAlignments: {
-                    for (var i = 0; i < headers.length; i++)
-                      i: pw.Alignment.topLeft,
-                  },
-                  columnWidths: const {
-                    0: pw.FlexColumnWidth(1),
-                    1: pw.FlexColumnWidth(1.7),
-                    2: pw.FlexColumnWidth(1.5),
-                    3: pw.FlexColumnWidth(2.3),
-                    4: pw.FlexColumnWidth(1.3),
-                    5: pw.FlexColumnWidth(1),
-                    6: pw.FlexColumnWidth(.8),
-                    7: pw.FlexColumnWidth(1),
-                    8: pw.FlexColumnWidth(.8),
-                    9: pw.FlexColumnWidth(1.3),
-                  },
+        header: (_) => pw.Padding(
+          padding: const pw.EdgeInsets.only(bottom: 12),
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Text(
+                'Keekkott Sayyid Attakoya Thangal Maqam - Daily bookings',
+                style: pw.TextStyle(
+                  fontSize: 18,
+                  fontWeight: pw.FontWeight.bold,
                 ),
+              ),
+              pw.Text(periodLabel(startMinute, endMinute)),
+              pw.Text(
+                '${VisitClock.dayLabel(day)} | India Standard Time | ${data.length} bookings | All statuses',
+              ),
             ],
+          ),
+        ),
+        footer: (c) => pw.Align(
+          alignment: pw.Alignment.centerRight,
+          child: pw.Text(
+            'Page ${c.pageNumber} of ${c.pagesCount}',
+            style: const pw.TextStyle(fontSize: 9),
+          ),
+        ),
+        build: (_) => [
+          if (data.isEmpty)
+            pw.Text('No bookings for the selected date and time frame.')
+          else
+            pw.TableHelper.fromTextArray(
+              headers: headers,
+              data: data,
+              headerDecoration: pw.BoxDecoration(
+                color: PdfColor.fromHex('#123F35'),
+              ),
+              headerStyle: pw.TextStyle(
+                color: PdfColors.white,
+                fontWeight: pw.FontWeight.bold,
+                fontSize: 8,
+              ),
+              cellStyle: const pw.TextStyle(fontSize: 8),
+              cellPadding: const pw.EdgeInsets.all(5),
+              cellAlignments: {
+                for (var i = 0; i < headers.length; i++)
+                  i: pw.Alignment.topLeft,
+              },
+              columnWidths: const {
+                0: pw.FlexColumnWidth(1),
+                1: pw.FlexColumnWidth(1.7),
+                2: pw.FlexColumnWidth(1.5),
+                3: pw.FlexColumnWidth(2.3),
+                4: pw.FlexColumnWidth(1.3),
+                5: pw.FlexColumnWidth(1),
+                6: pw.FlexColumnWidth(.8),
+                7: pw.FlexColumnWidth(1),
+                8: pw.FlexColumnWidth(.8),
+                9: pw.FlexColumnWidth(1.3),
+              },
+            ),
+        ],
       ),
     );
     return doc.save();

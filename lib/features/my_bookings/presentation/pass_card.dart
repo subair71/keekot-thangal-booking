@@ -126,10 +126,9 @@ class _PassCardState extends ConsumerState<PassCard> {
                   padding: const EdgeInsets.all(12),
                   child: QrImageView(
                     data: b.qrToken,
-                    size:
-                        (MediaQuery.sizeOf(context).width - 110)
-                            .clamp(120, 210)
-                            .toDouble(),
+                    size: (MediaQuery.sizeOf(context).width - 110)
+                        .clamp(120, 210)
+                        .toDouble(),
                     backgroundColor: AppColors.white,
                     eyeStyle: const QrEyeStyle(
                       eyeShape: QrEyeShape.square,
@@ -154,22 +153,21 @@ class _PassCardState extends ConsumerState<PassCard> {
             ),
             const SizedBox(height: 20),
             FilledButton.icon(
-              onPressed:
-                  busy
-                      ? null
-                      : () async {
-                        setState(() => busy = true);
-                        try {
-                          await pass_download.loadLibrary();
-                          await pass_download.PassDownload.download(b);
-                        } catch (e) {
-                          if (context.mounted) {
-                            showMessage(context, failureMessage(e));
-                          }
-                        } finally {
-                          if (mounted) setState(() => busy = false);
+              onPressed: busy
+                  ? null
+                  : () async {
+                      setState(() => busy = true);
+                      try {
+                        await pass_download.loadLibrary();
+                        await pass_download.PassDownload.download(b);
+                      } catch (e) {
+                        if (context.mounted) {
+                          showMessage(context, failureMessage(e));
                         }
-                      },
+                      } finally {
+                        if (mounted) setState(() => busy = false);
+                      }
+                    },
               icon: const Icon(Icons.download_outlined),
               label: const AppText('Download pass (PDF)'),
             ),
@@ -182,8 +180,8 @@ class _PassCardState extends ConsumerState<PassCard> {
                 );
                 final passToken =
                     (b.passViewToken != null && b.passViewToken!.isNotEmpty)
-                        ? b.passViewToken!
-                        : b.id;
+                    ? b.passViewToken!
+                    : b.id;
                 final passUrl =
                     'https://www.keekkottbungalow.com/#/pass/$passToken';
                 final text =
@@ -191,10 +189,9 @@ class _PassCardState extends ConsumerState<PassCard> {
                     'Visit Confirmed: ${b.visitDate} (${b.timeLabel})\n'
                     'Token: ${b.tokenLabel}\n'
                     'Download Pass: $passUrl';
-                final waUrl =
-                    cleanPhone.isNotEmpty
-                        ? 'https://wa.me/$cleanPhone?text=${Uri.encodeComponent(text)}'
-                        : 'https://wa.me/?text=${Uri.encodeComponent(text)}';
+                final waUrl = cleanPhone.isNotEmpty
+                    ? 'https://wa.me/$cleanPhone?text=${Uri.encodeComponent(text)}'
+                    : 'https://wa.me/?text=${Uri.encodeComponent(text)}';
                 launchUrl(
                   Uri.parse(waUrl),
                   mode: LaunchMode.externalApplication,

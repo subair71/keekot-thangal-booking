@@ -71,25 +71,23 @@ class HomeNoticeCard extends ConsumerWidget {
   final bool animate;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final reduceMotion =
         MediaQuery.disableAnimationsOf(context) ||
         MediaQuery.accessibleNavigationOf(context);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: animate && !reduceMotion ? 0 : 1, end: 1),
-      duration:
-          animate && !reduceMotion
-              ? const Duration(milliseconds: 380)
-              : Duration.zero,
+      duration: animate && !reduceMotion
+          ? const Duration(milliseconds: 380)
+          : Duration.zero,
       curve: Curves.easeOutCubic,
-      builder:
-          (context, value, child) => Opacity(
-            opacity: value,
-            child: Transform.translate(
-              offset: Offset(0, -12 * (1 - value)),
-              child: child,
-            ),
-          ),
+      builder: (context, value, child) => Opacity(
+        opacity: value,
+        child: Transform.translate(
+          offset: Offset(0, -12 * (1 - value)),
+          child: child,
+        ),
+      ),
       child: Semantics(
         container: true,
         liveRegion: true,

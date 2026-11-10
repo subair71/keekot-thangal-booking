@@ -236,12 +236,11 @@ class VisitBooking {
   final String serviceStatus;
   final int startAt, endAt, visitors;
   final int? tokenStart, tokenEnd;
-  String get tokenLabel =>
-      tokenStart == null || tokenEnd == null
-          ? 'Not assigned yet'
-          : tokenStart == tokenEnd
-          ? '$tokenStart'
-          : '$tokenStart–$tokenEnd';
+  String get tokenLabel => tokenStart == null || tokenEnd == null
+      ? 'Not assigned yet'
+      : tokenStart == tokenEnd
+      ? '$tokenStart'
+      : '$tokenStart–$tokenEnd';
   factory VisitBooking.fromMap(Map<String, dynamic> m) => VisitBooking(
     id: m['bookingId'] as String,
     reference: m['bookingReference'] as String,
