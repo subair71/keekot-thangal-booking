@@ -218,9 +218,10 @@ class BookingExport {
               defaultVerticalAlignment: pw.TableCellVerticalAlignment.top,
               columnWidths: const {
                 0: pw.FlexColumnWidth(4.5),
-                1: pw.FlexColumnWidth(2.2),
-                2: pw.FixedColumnWidth(49),
-                3: pw.FlexColumnWidth(1.8),
+                1: pw.FixedColumnWidth(82),
+                2: pw.FixedColumnWidth(67),
+                3: pw.FixedColumnWidth(49),
+                4: pw.FlexColumnWidth(1.8),
               },
               children: [
                 pw.TableRow(
@@ -231,7 +232,8 @@ class BookingExport {
                   children: [
                     for (final label in [
                       'Visitor / booking',
-                      'Visit (IST)',
+                      'Start (IST)',
+                      'Token',
                       'Status',
                       'Booked by',
                     ])
@@ -336,16 +338,8 @@ class BookingExport {
           if (booking.visitorAddress.isNotEmpty) text(booking.visitorAddress),
           text(booking.reference, size: 10.5),
         ]),
-        cell([
-          text(
-            '${VisitClock.timeLabel(booking.startTime)} -\n${VisitClock.timeLabel(booking.endTime)}',
-            size: 12,
-          ),
-          text(
-            '${booking.visitors} ${booking.visitors == 1 ? 'visitor' : 'visitors'}',
-          ),
-          text('Token: ${booking.tokenLabel.replaceAll('–', '-')}'),
-        ]),
+        cell([text(VisitClock.timeLabel(booking.startTime), size: 12)]),
+        cell([text(booking.tokenLabel.replaceAll('–', '-'), size: 12)]),
         cell([
           text(_pdfStatuses[booking.status]?.$1 ?? booking.status, size: 13),
         ]),
