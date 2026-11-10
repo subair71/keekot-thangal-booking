@@ -220,7 +220,7 @@ class BookingExport {
                 0: pw.FlexColumnWidth(4.5),
                 1: pw.FixedColumnWidth(82),
                 2: pw.FixedColumnWidth(67),
-                3: pw.FixedColumnWidth(49),
+                3: pw.FixedColumnWidth(86),
                 4: pw.FlexColumnWidth(1.8),
               },
               children: [
@@ -264,16 +264,16 @@ class BookingExport {
   }
 
   static const _pdfStatuses = {
-    'confirmed': ('C', 'Confirmed'),
-    'cancelled': ('X', 'Cancelled'),
-    'completed': ('A', 'Attended'),
-    'noShow': ('N', 'No-show'),
-    'expired': ('E', 'Expired'),
+    'confirmed': 'Confirmed',
+    'cancelled': 'Cancelled',
+    'completed': 'Attended',
+    'noShow': 'No-show',
+    'expired': 'Expired',
   };
   static const _pdfRoles = {
-    'admin': ('A', 'Admin'),
-    'khadim': ('K', 'Khadim'),
-    'visitor': ('V', 'Visitor'),
+    'admin': 'Admin',
+    'khadim': 'Khadim',
+    'visitor': 'Visitor',
   };
 
   static pw.Widget _pdfFooter(pw.Context context) => pw.Container(
@@ -282,28 +282,12 @@ class BookingExport {
     decoration: pw.BoxDecoration(
       border: pw.Border(top: pw.BorderSide(color: PdfColor.fromHex('#DAD8CD'))),
     ),
-    child: pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        pw.Text(
-          'Status: ${_pdfStatuses.values.map((entry) => '${entry.$1} = ${entry.$2}').join(' | ')}',
-          style: const pw.TextStyle(fontSize: 10),
-        ),
-        pw.SizedBox(height: 4),
-        pw.Row(
-          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-          children: [
-            pw.Text(
-              'Booked by: ${_pdfRoles.values.map((entry) => '${entry.$1} = ${entry.$2}').join(' | ')}',
-              style: const pw.TextStyle(fontSize: 10),
-            ),
-            pw.Text(
-              'Page ${context.pageNumber} of ${context.pagesCount}',
-              style: const pw.TextStyle(fontSize: 10),
-            ),
-          ],
-        ),
-      ],
+    child: pw.Align(
+      alignment: pw.Alignment.centerRight,
+      child: pw.Text(
+        'Page ${context.pageNumber} of ${context.pagesCount}',
+        style: const pw.TextStyle(fontSize: 10),
+      ),
     ),
   );
 
@@ -340,14 +324,12 @@ class BookingExport {
         ]),
         cell([text(VisitClock.timeLabel(booking.startTime), size: 12)]),
         cell([text(booking.tokenLabel.replaceAll('–', '-'), size: 12)]),
+        cell([text(_pdfStatuses[booking.status] ?? booking.status)]),
         cell([
-          text(_pdfStatuses[booking.status]?.$1 ?? booking.status, size: 13),
-        ]),
-        cell([
-          text(role.$1, size: 13),
+          text(role),
           if (booking.bookedByName.isNotEmpty)
             text(booking.bookedByName)
-          else if (role.$1 == 'V')
+          else if (role == 'Visitor')
             text('Self'),
         ]),
       ],
