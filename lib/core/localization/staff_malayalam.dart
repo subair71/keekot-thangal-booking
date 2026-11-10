@@ -83,6 +83,8 @@ const staffMalayalam = <String, String>{
   'Sign in with your administrator username and password.':
       'അഡ്മിനിസ്ട്രേറ്റർ ഉപയോക്തൃനാമവും പാസ്‌വേഡും നൽകി പ്രവേശിക്കുക.',
   'Overview': 'അവലോകനം',
+  'Dashboard': 'ഡാഷ്ബോർഡ്',
+  'Quick access': 'ദ്രുത പ്രവേശനം',
   'Settings': 'ക്രമീകരണങ്ങൾ',
   'Slots & closures': 'സമയങ്ങളും ഒഴിവുദിവസങ്ങളും',
   'Bookings today': 'ഇന്നത്തെ ബുക്കിംഗുകൾ',

@@ -112,8 +112,12 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
         ),
       if (user?.staff == true)
         link(
-          user!.khadim ? 'Khadim dashboard' : 'Administration',
-          Icons.verified_user_outlined,
+          user!.admin
+              ? 'Dashboard'
+              : user.khadim
+              ? 'Khadim dashboard'
+              : 'Administration',
+          user.admin ? Icons.dashboard_outlined : Icons.verified_user_outlined,
           user.staffHome,
         ),
       if (user?.gate == true && user?.admin != true)

@@ -10,6 +10,7 @@ import '../../../core/utils/visit_clock.dart';
 import '../../booking/domain/booking_models.dart';
 import 'admin_booking_list_row.dart';
 import 'admin_bookings_header.dart';
+import 'admin_dashboard_navigation.dart';
 import 'admin_settings_page.dart';
 import 'admin_home_notices.dart';
 import 'admin_slots_page.dart';
@@ -54,12 +55,16 @@ class AdminPage extends ConsumerWidget {
       ],
     );
     final header = <Widget>[
-      PageHeading(
-        section == 'gate' ? 'Visitor entry' : 'Administration',
-        eyebrow: 'Keekkott Sayyid Attakoya Thangal Maqam',
-      ),
+      PageHeading(switch (section) {
+        'dashboard' => 'Dashboard',
+        'slots' => 'Slots & closures',
+        'notices' => 'Important visit notice',
+        'settings' => 'Settings',
+        'gate' => 'Visitor entry',
+        _ => 'Administration',
+      }, eyebrow: 'Keekkott Sayyid Attakoya Thangal Maqam'),
       if (user?.staff == true) ...[
-        if (user?.can('bookings') == true)
+        if (section != 'dashboard' && user?.can('bookings') == true)
           if (SanctuaryLayout.mobile(context))
             SurfaceCard(
               padding: 0,
@@ -71,27 +76,31 @@ class AdminPage extends ConsumerWidget {
             )
           else
             const AdminExportButton(),
-        const SizedBox(height: 20),
-        if (SanctuaryLayout.mobile(context))
-          SurfaceCard(
-            padding: 0,
-            child: ExpansionTile(
-              leading: const Icon(Icons.dashboard_outlined),
-              title: AppText(switch (section) {
-                'bookings' => 'Bookings',
-                'slots' => 'Slots & closures',
-                'notices' => 'Important visit notice',
-                'settings' => 'Settings',
-                'gate' => 'Scan visitor pass',
-                _ => 'Overview',
-              }),
-              childrenPadding: const EdgeInsets.all(12),
-              children: [navigation],
-            ),
-          )
-        else
-          navigation,
-        const SizedBox(height: 28),
+        if (section != 'dashboard' && user?.can('bookings') == true)
+          const SizedBox(height: 20),
+        // Legacy staff keep their permitted shortcuts; the admin menu now lives
+        // on the dashboard, which remains administrator-only.
+        if (user?.admin != true)
+          if (SanctuaryLayout.mobile(context))
+            SurfaceCard(
+              padding: 0,
+              child: ExpansionTile(
+                leading: const Icon(Icons.dashboard_outlined),
+                title: AppText(switch (section) {
+                  'bookings' => 'Bookings',
+                  'slots' => 'Slots & closures',
+                  'notices' => 'Important visit notice',
+                  'settings' => 'Settings',
+                  'gate' => 'Scan visitor pass',
+                  _ => 'Overview',
+                }),
+                childrenPadding: const EdgeInsets.all(12),
+                children: [navigation],
+              ),
+            )
+          else
+            navigation,
+        if (section != 'dashboard') const SizedBox(height: 28),
       ],
     ];
     if (section == 'bookings') {
@@ -121,8 +130,13 @@ class AdminPage extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (user?.admin == true) ...[
-                  const HomeNoticeShortcut(),
-                  const SizedBox(height: 20),
+                  const AdminDashboardNavigation(),
+                  const SizedBox(height: 28),
+                  AppText(
+                    'Overview',
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 16),
                 ],
                 const AdminDashboard(),
               ],
