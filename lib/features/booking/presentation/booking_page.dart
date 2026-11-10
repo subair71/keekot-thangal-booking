@@ -344,19 +344,19 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                                               1.3
                                           ? 1
                                           : 2)
-                                    : ((constraints.maxWidth + 12) /
-                                              (scaledWidth + 12))
+                                    : ((constraints.maxWidth + 8) /
+                                              (scaledWidth + 8))
                                           .floor()
                                           .clamp(1, 3);
                                 return Wrap(
-                                  spacing: 12,
-                                  runSpacing: 12,
+                                  spacing: 8,
+                                  runSpacing: 8,
                                   children: [
                                     for (final slot in slots)
                                       SizedBox(
                                         width:
                                             (constraints.maxWidth -
-                                                12 * (cols - 1)) /
+                                                8 * (cols - 1)) /
                                             cols,
                                         child: SlotCard(
                                           slot: slot,
