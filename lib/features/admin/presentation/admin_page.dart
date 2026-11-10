@@ -52,51 +52,66 @@ class AdminPage extends ConsumerWidget {
             ),
       ],
     );
+    final header = <Widget>[
+      PageHeading(
+        section == 'gate' ? 'Visitor entry' : 'Administration',
+        eyebrow: 'Keekkott Sayyid Attakoya Thangal Maqam',
+      ),
+      if (user?.staff == true) ...[
+        if (user?.can('bookings') == true)
+          if (SanctuaryLayout.mobile(context))
+            SurfaceCard(
+              padding: 0,
+              child: ExpansionTile(
+                leading: const Icon(Icons.file_download_outlined),
+                title: const AppText('Download bookings'),
+                children: const [AdminExportButton()],
+              ),
+            )
+          else
+            const AdminExportButton(),
+        const SizedBox(height: 20),
+        if (SanctuaryLayout.mobile(context))
+          SurfaceCard(
+            padding: 0,
+            child: ExpansionTile(
+              leading: const Icon(Icons.dashboard_outlined),
+              title: AppText(switch (section) {
+                'bookings' => 'Bookings',
+                'slots' => 'Slots & closures',
+                'notices' => 'Important visit notice',
+                'settings' => 'Settings',
+                'gate' => 'Scan visitor pass',
+                _ => 'Overview',
+              }),
+              childrenPadding: const EdgeInsets.all(12),
+              children: [navigation],
+            ),
+          )
+        else
+          navigation,
+        const SizedBox(height: 28),
+      ],
+    ];
+    if (section == 'bookings') {
+      return SliverPageContainer(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: header,
+            ),
+          ),
+          const AdminBookings(),
+        ],
+      );
+    }
     return PageContainer(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PageHeading(
-            section == 'gate' ? 'Visitor entry' : 'Administration',
-            eyebrow: 'Keekkott Sayyid Attakoya Thangal Maqam',
-          ),
-          if (user?.staff == true) ...[
-            if (user?.can('bookings') == true)
-              if (SanctuaryLayout.mobile(context))
-                SurfaceCard(
-                  padding: 0,
-                  child: ExpansionTile(
-                    leading: const Icon(Icons.file_download_outlined),
-                    title: const AppText('Download bookings'),
-                    children: const [AdminExportButton()],
-                  ),
-                )
-              else
-                const AdminExportButton(),
-            const SizedBox(height: 20),
-            if (SanctuaryLayout.mobile(context))
-              SurfaceCard(
-                padding: 0,
-                child: ExpansionTile(
-                  leading: const Icon(Icons.dashboard_outlined),
-                  title: AppText(switch (section) {
-                    'bookings' => 'Bookings',
-                    'slots' => 'Slots & closures',
-                    'notices' => 'Important visit notice',
-                    'settings' => 'Settings',
-                    'gate' => 'Scan visitor pass',
-                    _ => 'Overview',
-                  }),
-                  childrenPadding: const EdgeInsets.all(12),
-                  children: [navigation],
-                ),
-              )
-            else
-              navigation,
-            const SizedBox(height: 28),
-          ],
+          ...header,
           switch (section) {
-            'bookings' => const AdminBookings(),
             'slots' => const AdminSlots(),
             'notices' => const AdminHomeNotices(),
             'settings' => const AdminSettings(),
@@ -212,7 +227,9 @@ class _AdminBookingsState extends ConsumerState<AdminBookings> {
             .read(adminRepositoryProvider)
             .setBookingStatus(booking.id, action);
       }
+      if (!mounted) return;
       ref.invalidate(adminDashboardProvider);
+      ref.invalidate(availabilityProvider(booking.visitDate));
     } catch (e) {
       if (mounted) showMessage(context, failureMessage(e));
     } finally {
@@ -221,77 +238,119 @@ class _AdminBookingsState extends ConsumerState<AdminBookings> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Wrap(
-        spacing: 16,
-        runSpacing: 16,
-        children: [
-          OutlinedButton.icon(
-            onPressed: () async {
-              final picked = await showDatePicker(
-                context: context,
-                initialDate: DateTime.parse(day),
-                firstDate: DateTime(2020),
-                lastDate: DateTime(2100),
-              );
-              if (picked != null) {
-                setState(() => day = VisitClock.dayKey(picked));
-              }
-            },
-            icon: const Icon(Icons.calendar_month),
-            label: AppText(VisitClock.dayLabel(day)),
-          ),
-          SizedBox(
-            width: SanctuaryLayout.mobile(context)
-                ? MediaQuery.sizeOf(context).width - 40
-                : 340,
-            child: TextField(
-              onChanged: (v) => setState(() => search = v.toLowerCase().trim()),
-              decoration: InputDecoration(
-                label: AppText('Reference, visitor or phone on selected date'),
-                prefixIcon: Icon(Icons.search),
-              ),
-            ),
-          ),
-        ],
-      ),
-      const SizedBox(height: 24),
-      AsyncPanel(
-        value: ref.watch(adminBookingsProvider(day)),
+  Widget build(BuildContext context) {
+    final value = ref.watch(adminBookingsProvider(day));
+    Widget status() => SliverToBoxAdapter(
+      child: AsyncPanel<List<VisitBooking>>(
+        value: value,
         onRetry: () => ref.invalidate(adminBookingsProvider(day)),
-        builder: (all) {
-          final bookings = all
-              .where(
-                (b) => '${b.reference} ${b.visitorName} ${b.visitorPhone}'
-                    .toLowerCase()
-                    .contains(search),
-              )
-              .toList();
-          if (bookings.isEmpty) {
-            return const EmptyState(title: 'No matching bookings');
-          }
-          return SurfaceCard(
-            padding: 0,
-            child: Column(
-              children: [
-                for (var i = 0; i < bookings.length; i++) ...[
-                  if (i > 0) const Divider(height: 1),
-                  AdminBookingListRow(
-                    key: ValueKey(bookings[i].id),
-                    booking: bookings[i],
-                    busy: busy,
-                    onAction: (action) => updateBooking(bookings[i], action),
+        builder: (_) => const SizedBox.shrink(),
+      ),
+    );
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                spacing: 16,
+                runSpacing: 16,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: DateTime.parse(day),
+                        firstDate: DateTime(2020),
+                        lastDate: DateTime(2100),
+                      );
+                      if (picked != null) {
+                        setState(() => day = VisitClock.dayKey(picked));
+                      }
+                    },
+                    icon: const Icon(Icons.calendar_month),
+                    label: AppText(VisitClock.dayLabel(day)),
+                  ),
+                  SizedBox(
+                    width: SanctuaryLayout.mobile(context)
+                        ? MediaQuery.sizeOf(context).width - 40
+                        : 340,
+                    child: TextField(
+                      onChanged: (v) =>
+                          setState(() => search = v.toLowerCase().trim()),
+                      decoration: InputDecoration(
+                        label: AppText(
+                          'Reference, visitor or phone on selected date',
+                        ),
+                        prefixIcon: Icon(Icons.search),
+                      ),
+                    ),
                   ),
                 ],
-              ],
-            ),
-          );
-        },
-      ),
-    ],
-  );
+              ),
+              const SizedBox(height: 24),
+            ],
+          ),
+        ),
+        value.when(
+          loading: status,
+          error: (_, _) => status(),
+          data: (all) {
+            final bookings = all
+                .where(
+                  (b) => '${b.reference} ${b.visitorName} ${b.visitorPhone}'
+                      .toLowerCase()
+                      .contains(search),
+                )
+                .toList();
+            if (bookings.isEmpty) {
+              return const SliverToBoxAdapter(
+                child: EmptyState(title: 'No matching bookings'),
+              );
+            }
+            final indexes = {
+              for (var i = 0; i < bookings.length; i++) bookings[i].id: i,
+            };
+            return DecoratedSliver(
+              decoration: BoxDecoration(
+                color: SanctuaryLayout.mobile(context)
+                    ? AppColors.cream
+                    : AppColors.white,
+                border: Border.all(color: AppColors.outline),
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.emerald.withValues(alpha: .045),
+                    blurRadius: 28,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              sliver: SliverList.separated(
+                itemCount: bookings.length,
+                findItemIndexCallback: (key) =>
+                    key is ValueKey<String> ? indexes[key.value] : null,
+                separatorBuilder: (_, _) => const Divider(height: 1),
+                itemBuilder: (context, index) {
+                  final booking = bookings[index];
+                  return Material(
+                    key: ValueKey(booking.id),
+                    type: MaterialType.transparency,
+                    child: AdminBookingListRow(
+                      booking: booking,
+                      busy: busy,
+                      onAction: (action) => updateBooking(booking, action),
+                    ),
+                  );
+                },
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
 }
 
 class GateValidation extends ConsumerStatefulWidget {

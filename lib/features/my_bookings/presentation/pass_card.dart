@@ -34,7 +34,10 @@ class _PassCardState extends ConsumerState<PassCard> {
       await ref
           .read(bookingRepositoryProvider)
           .cancel(widget.booking.id, 'Cancelled by visitor');
-      if (mounted) showMessage(context, 'Your booking has been cancelled.');
+      if (mounted) {
+        ref.invalidate(availabilityProvider(widget.booking.visitDate));
+        showMessage(context, 'Your booking has been cancelled.');
+      }
     } catch (e) {
       if (mounted) showMessage(context, failureMessage(e));
     } finally {

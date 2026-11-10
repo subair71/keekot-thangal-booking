@@ -69,6 +69,8 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
           (current.slotId != draft.slot!.id ||
               current.visitors != draft.visitors)) {
         await repo.releaseHold(current.id);
+        if (!mounted) return;
+        ref.invalidate(availabilityProvider(current.visitDate));
         current = null;
       }
       if (current == null && draft.slot != null) {
@@ -77,6 +79,8 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
           draft.visitors,
           draft.requestId,
         );
+        if (!mounted) return;
+        ref.invalidate(availabilityProvider(current.visitDate));
       }
       if (!mounted) return;
       hold = current;
@@ -116,6 +120,8 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                 ? normalizeVisitorPhone(phone.text)
                 : null,
           );
+      if (!mounted) return;
+      ref.invalidate(availabilityProvider(hold!.visitDate));
       ref.read(draftProvider.notifier).clear();
       ref.read(visitorFormProvider.notifier).clear();
       ref.read(visitSelectionProvider.notifier).clear();
@@ -132,6 +138,8 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
     try {
       if (hold != null) {
         await ref.read(bookingRepositoryProvider).releaseHold(hold!.id);
+        if (!mounted) return;
+        ref.invalidate(availabilityProvider(hold!.visitDate));
       }
       ref.read(draftProvider.notifier).clear();
       if (mounted) context.go('/book');

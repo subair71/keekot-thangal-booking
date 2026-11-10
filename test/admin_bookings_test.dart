@@ -39,16 +39,20 @@ VisitBooking previewBooking(int index, {String status = 'confirmed'}) {
 }
 
 class RecordingAdmin extends AuditAdmin {
-  RecordingAdmin({this.completedLast = false});
+  RecordingAdmin({this.completedLast = false, this.items});
+  final List<VisitBooking>? items;
   final bool completedLast;
   final calls = <(String, String)>[];
   Completer<void>? pending;
   @override
-  Stream<List<VisitBooking>> bookingsForDate(String date) => Stream.value([
-    previewBooking(0),
-    previewBooking(1),
-    previewBooking(2, status: completedLast ? 'completed' : 'confirmed'),
-  ]);
+  Stream<List<VisitBooking>> bookingsForDate(String date) => Stream.value(
+    items ??
+        [
+          previewBooking(0),
+          previewBooking(1),
+          previewBooking(2, status: completedLast ? 'completed' : 'confirmed'),
+        ],
+  );
   @override
   Future<void> setBookingStatus(String id, String status) async {
     calls.add((id, status));
@@ -69,15 +73,24 @@ Future<void> openActions(
   int index, {
   String language = 'en',
 }) async {
-  final menu = find
-      .byTooltip(
-        language == 'ml'
-            ? translateMalayalam('Booking actions')
-            : 'Booking actions',
-      )
-      .at(index);
+  final row = find.byKey(ValueKey('preview-$index'));
+  if (row.evaluate().isEmpty) {
+    final scrollable = find.byType(Scrollable).first;
+    tester.state<ScrollableState>(scrollable).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(row, 250, scrollable: scrollable);
+  }
+  final menu = find.descendant(
+    of: row,
+    matching: find.byTooltip(
+      language == 'ml'
+          ? translateMalayalam('Booking actions')
+          : 'Booking actions',
+    ),
+  );
   if (menu.hitTestable().evaluate().isEmpty) {
     await tester.ensureVisible(menu);
+    await tester.pumpAndSettle();
   }
   await tester.tap(menu);
   await tester.pumpAndSettle();
@@ -105,8 +118,6 @@ void main() {
     (tester) async {
       final admin = RecordingAdmin(completedLast: true);
       await auditApp(tester, '/admin/bookings', admin: admin);
-      expect(find.byType(AdminBookingListRow), findsNWidgets(3));
-      expect(find.byTooltip('Booking actions'), findsNWidgets(2));
       expect(find.text('Mark attended'), findsNothing);
 
       admin.pending = Completer<void>();
@@ -131,6 +142,19 @@ void main() {
       await tester.tap(find.text('Mark no-show'));
       await tester.pumpAndSettle();
       expect(admin.calls.last, ('preview-0', 'noShow'));
+      final completed = find.byKey(const ValueKey('preview-2'));
+      await tester.scrollUntilVisible(
+        completed,
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(
+        find.descendant(
+          of: completed,
+          matching: find.byTooltip('Booking actions'),
+        ),
+        findsNothing,
+      );
       expect(tester.takeException(), isNull);
     },
   );
@@ -165,6 +189,68 @@ void main() {
     },
   );
 
+  testWidgets(
+    '1000 bookings build only viewport rows and search every record',
+    (tester) async {
+      final sample = previewBooking(0);
+      final items = List.generate(
+        1000,
+        (index) => VisitBooking(
+          id: 'bulk-$index',
+          reference: 'REF-$index',
+          visitorName: 'Visitor $index',
+          phoneMasked: '',
+          visitorPhone: '+91 00000 ${index.toString().padLeft(5, '0')}',
+          visitDate: sample.visitDate,
+          startTime: sample.startTime,
+          endTime: sample.endTime,
+          startAt: sample.startAt,
+          endAt: sample.endAt,
+          visitors: 1,
+          status: 'confirmed',
+          qrToken: '',
+        ),
+      );
+      final admin = RecordingAdmin(items: items);
+      await auditApp(tester, '/admin/bookings', admin: admin);
+      final count = find.byType(AdminBookingListRow).evaluate().length;
+      expect(count, greaterThan(0));
+      expect(count, lessThan(12));
+      debugPrint('Booking viewport: $count rows built out of 1000 records.');
+      expect(find.text('Visitor 999'), findsNothing);
+      final search = find.byType(TextField).first;
+      await tester.ensureVisible(search);
+      await tester.enterText(search, 'Visitor 999');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('bulk-999')), findsOneWidget);
+      expect(find.byType(AdminBookingListRow), findsOneWidget);
+      await tester.tap(find.byTooltip('Booking actions'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mark attended'));
+      await tester.pumpAndSettle();
+      expect(admin.calls, [('bulk-999', 'completed')]);
+      await tester.enterText(search, '00000 00500');
+      await tester.pumpAndSettle();
+      expect(find.text('Visitor 500'), findsOneWidget);
+      await tester.enterText(search, 'REF-250');
+      await tester.pumpAndSettle();
+      expect(find.text('Visitor 250'), findsOneWidget);
+      await tester.enterText(search, 'no match');
+      await tester.pumpAndSettle();
+      expect(find.text('No matching bookings'), findsOneWidget);
+      await tester.enterText(search, '');
+      await tester.pumpAndSettle();
+      final scrollable = tester.state<ScrollableState>(
+        find.byType(Scrollable).first,
+      );
+      scrollable.position.jumpTo(10000);
+      await tester.pumpAndSettle();
+      expect(find.byType(AdminBookingListRow).evaluate().length, lessThan(12));
+      expect(find.text('Visitor 0'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   for (final spec in [
     (390.0, 'en', 1.0),
     (320.0, 'ml', 2.0),
@@ -183,6 +269,13 @@ void main() {
             scale: spec.$3,
             admin: RecordingAdmin(),
           );
+          if (find.byType(AdminBookings).evaluate().isEmpty) {
+            await tester.scrollUntilVisible(
+              find.byType(AdminBookings),
+              300,
+              scrollable: find.byType(Scrollable).first,
+            );
+          }
           await Scrollable.ensureVisible(
             tester.element(find.byType(AdminBookings)),
             alignment: 0,
