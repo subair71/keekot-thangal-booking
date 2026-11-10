@@ -47,7 +47,7 @@ class _NoticeReasonTickerState extends State<NoticeReasonTicker>
       motion.value = 0;
       if (enabled) {
         // Constant speed keeps long Malayalam and English notices readable.
-        motion.duration = Duration(milliseconds: (distance / 36 * 1000).ceil());
+        motion.duration = Duration(milliseconds: (distance / 45 * 1000).ceil());
         if (!hovered) motion.repeat();
       }
     });
