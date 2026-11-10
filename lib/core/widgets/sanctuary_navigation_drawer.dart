@@ -531,11 +531,11 @@ class _NavigationCard extends StatelessWidget {
       children: [
         for (var i = 0; i < children.length; i++) ...[
           if (i > 0 && children[i] is! SizedBox && children[i - 1] is! SizedBox)
-            const Padding(
-              padding: EdgeInsets.only(left: 52),
+            Padding(
+              padding: const EdgeInsets.only(left: 52),
               child: Divider(
                 height: 1,
-                color: SanctuaryNavigationColors.border,
+                color: SanctuaryNavigationColors.border.withValues(alpha: .4),
               ),
             ),
           children[i],
