@@ -1,0 +1,27 @@
+name: Capture navigation screenshot
+on:
+  push:
+    branches: [qa/fullscreen-navigation-capture]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.4'
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: dart run build_runner build
+      - run: flutter test test/navigation_drawer_test.dart --plain-name "navigation sheet 375.0 en scale 1.0" --dart-define=CAPTURE_QA=true
+      - name: Return requested screenshot
+        run: |
+          python3 - <<'PY'
+          import base64, pathlib
+          data = base64.b64encode(pathlib.Path('build/qa/navigation_375_en.png').read_bytes()).decode()
+          for i in range(0, len(data), 2000):
+              print('NAV_PNG:' + data[i:i+2000])
+          PY
