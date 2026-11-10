@@ -1,5 +1,10 @@
 /// Staff controls use the same language selection as the visitor journey.
 const staffMalayalam = <String, String>{
+  'Visitor bookings': 'സന്ദർശക ബുക്കിംഗുകൾ',
+  'Search name, phone or reference': 'പേര്, ഫോൺ അല്ലെങ്കിൽ റഫറൻസ് തിരയുക',
+  'Next day': 'അടുത്ത ദിവസം',
+  'Previous day': 'മുൻ ദിവസം',
+  'Export': 'കയറ്റുമതി',
   'Home notices': 'ഹോം അറിയിപ്പുകൾ',
   'Important visit notice': 'പ്രധാന സന്ദർശന അറിയിപ്പ്',
   'Edit important visit notice': 'പ്രധാന സന്ദർശന അറിയിപ്പ് തിരുത്തുക',
@@ -257,3 +262,4 @@ const staffMalayalam = <String, String>{
       'ഖാദിം അക്കൗണ്ടുകൾ ലഭിച്ചില്ല. വീണ്ടും ശ്രമിക്കുക.',
   'No Khadim accounts yet.': 'ഖാദിം അക്കൗണ്ടുകളില്ല.',
 };
+

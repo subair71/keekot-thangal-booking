@@ -9,6 +9,7 @@ import '../../../core/widgets/components.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../../booking/domain/booking_models.dart';
 import 'admin_booking_list_row.dart';
+import 'admin_bookings_header.dart';
 import 'admin_settings_page.dart';
 import 'admin_home_notices.dart';
 import 'admin_slots_page.dart';
@@ -99,7 +100,10 @@ class AdminPage extends ConsumerWidget {
           SliverToBoxAdapter(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: header,
+              children: const [
+                AdminBookingsHeader(),
+                SizedBox(height: 16),
+              ],
             ),
           ),
           const AdminBookings(),
@@ -201,8 +205,13 @@ class AdminBookings extends ConsumerStatefulWidget {
 }
 
 class _AdminBookingsState extends ConsumerState<AdminBookings> {
-  String day = VisitClock.today(), search = '';
+  String day = VisitClock.today(), search = '', statusFilter = 'all';
   bool busy = false;
+
+  void changeDay(int offset) {
+    final date = DateTime.parse(day).add(Duration(days: offset));
+    setState(() => day = VisitClock.dayKey(date));
+  }
 
   Future<void> updateBooking(VisitBooking booking, String action) async {
     if (busy) return;
@@ -253,43 +262,86 @@ class _AdminBookingsState extends ConsumerState<AdminBookings> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Wrap(
-                spacing: 16,
-                runSpacing: 16,
+              Row(
                 children: [
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      final picked = await showDatePicker(
-                        context: context,
-                        initialDate: DateTime.parse(day),
-                        firstDate: DateTime(2020),
-                        lastDate: DateTime(2100),
-                      );
-                      if (picked != null) {
-                        setState(() => day = VisitClock.dayKey(picked));
-                      }
-                    },
-                    icon: const Icon(Icons.calendar_month),
-                    label: AppText(VisitClock.dayLabel(day)),
+                  IconButton.outlined(
+                    key: const ValueKey('booking-previous-day'),
+                    tooltip: tr(context, 'Previous day'),
+                    onPressed: day.compareTo('2020-01-01') <= 0 ? null : () => changeDay(-1),
+                    icon: const Icon(Icons.chevron_left),
                   ),
-                  SizedBox(
-                    width: SanctuaryLayout.mobile(context)
-                        ? MediaQuery.sizeOf(context).width - 40
-                        : 340,
-                    child: TextField(
-                      onChanged: (v) =>
-                          setState(() => search = v.toLowerCase().trim()),
-                      decoration: InputDecoration(
-                        label: AppText(
-                          'Reference, visitor or phone on selected date',
-                        ),
-                        prefixIcon: Icon(Icons.search),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: AppColors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                       ),
+                      onPressed: () async {
+                        final picked = await showDatePicker(
+                          context: context,
+                          initialDate: DateTime.parse(day),
+                          firstDate: DateTime(2020),
+                          lastDate: DateTime(2100),
+                        );
+                        if (picked != null && mounted) {
+                          setState(() => day = VisitClock.dayKey(picked));
+                        }
+                      },
+                      icon: const Icon(Icons.calendar_month_outlined, size: 18),
+                      label: AppText(VisitClock.dayLabel(day), textAlign: TextAlign.center),
                     ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.outlined(
+                    key: const ValueKey('booking-next-day'),
+                    tooltip: tr(context, 'Next day'),
+                    onPressed: day.compareTo('2100-01-01') >= 0 ? null : () => changeDay(1),
+                    icon: const Icon(Icons.chevron_right),
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 12),
+              TextField(
+                key: const ValueKey('booking-search'),
+                onChanged: (v) => setState(() => search = v.toLowerCase().trim()),
+                decoration: InputDecoration(
+                  hintText: tr(context, 'Search name, phone or reference'),
+                  hintStyle: const TextStyle(fontSize: 12),
+                  fillColor: AppColors.white,
+                  prefixIcon: const Icon(Icons.search, size: 20),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  for (final item in const [
+                    ('all', 'All'),
+                    ('confirmed', 'Confirmed'),
+                    ('expired', 'Expired'),
+                    ('completed', 'Attended'),
+                    ('cancelled', 'Cancelled'),
+                    ('noShow', 'No-show'),
+                  ])
+                    ChoiceChip(
+                      key: ValueKey('booking-filter-${item.$1}'),
+                      label: AppText(item.$2),
+                      selected: statusFilter == item.$1,
+                      showCheckmark: false,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      onSelected: (_) => setState(() => statusFilter = item.$1),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              AppText(
+                'Visitor bookings',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              const SizedBox(height: 12),
             ],
           ),
         ),
@@ -299,7 +351,8 @@ class _AdminBookingsState extends ConsumerState<AdminBookings> {
           data: (all) {
             final bookings = all
                 .where(
-                  (b) => '${b.reference} ${b.visitorName} ${b.visitorPhone}'
+                  (b) => (statusFilter == 'all' || b.status == statusFilter) &&
+                      '${b.reference} ${b.visitorName} ${b.visitorPhone}'
                       .toLowerCase()
                       .contains(search),
                 )
@@ -321,9 +374,7 @@ class _AdminBookingsState extends ConsumerState<AdminBookings> {
                 final booking = bookings[index];
                 return Material(
                   key: ValueKey(booking.id),
-                  color: SanctuaryLayout.mobile(context)
-                      ? AppColors.cream
-                      : AppColors.white,
+                  color: AppColors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                     side: const BorderSide(color: AppColors.outline),
@@ -496,3 +547,4 @@ class _GateValidationState extends ConsumerState<GateValidation> {
     ),
   );
 }
+
