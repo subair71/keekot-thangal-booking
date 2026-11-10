@@ -280,10 +280,7 @@ void main() {
           find.byKey(const ValueKey('navigation-language-en')),
         );
         await tester.pumpAndSettle();
-        expect(
-          drawerText(testConfig.hoursForDate('2030-01-10')),
-          findsNothing,
-        );
+        expect(drawerText(testConfig.hoursForDate('2030-01-10')), findsNothing);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox());
       },
