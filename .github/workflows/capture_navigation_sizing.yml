@@ -16,7 +16,7 @@ jobs:
           cache: true
       - run: flutter pub get --enforce-lockfile
       - run: dart run build_runner build
-      - run: dart format lib/core/widgets/sanctuary_navigation_drawer.dart
+      - run: dart format --output=none --set-exit-if-changed lib/core/widgets/sanctuary_navigation_drawer.dart test/navigation_helpers.dart
       - name: Return formatted source
         run: |
           python3 - <<'PY'
@@ -26,7 +26,7 @@ jobs:
               print('NAV_SOURCE:' + data[i:i+2000])
           PY
       - run: flutter analyze
-      - run: flutter test test/navigation_drawer_test.dart test/admin_bookings_test.dart --dart-define=CAPTURE_QA=true
+      - run: flutter test --dart-define=CAPTURE_QA=true
       - name: Return screenshot
         if: always()
         run: |
