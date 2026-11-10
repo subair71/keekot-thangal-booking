@@ -170,7 +170,10 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('booking-search')), '');
     // Also capture a normal phone viewport with the menu collapsed.
     await tester.tap(
-      find.byKey(const PageStorageKey('booking-administration-menu')),
+      find.descendant(
+        of: find.byKey(const PageStorageKey('booking-administration-menu')),
+        matching: find.text('Administration'),
+      ),
     );
     tester.view.physicalSize = const Size(390, 900);
     await tester.pumpAndSettle();
