@@ -47,7 +47,29 @@ class BookingExport {
     List<VisitBooking> bookings, {
     int startMinute = 0,
     int endMinute = 1440,
-  }) {
+  }) => _selectedBookings(day, bookings, startMinute, endMinute)
+      .map(
+        (b) => [
+          b.visitDate,
+          b.reference,
+          b.visitorName,
+          b.visitorAddress,
+          b.visitorPhoneDisplay,
+          '${b.startTime} - ${b.endTime}',
+          '${b.visitors}',
+          b.status,
+          b.tokenLabel,
+          b.bookedByDisplay,
+        ],
+      )
+      .toList();
+
+  static List<VisitBooking> _selectedBookings(
+    String day,
+    List<VisitBooking> bookings,
+    int startMinute,
+    int endMinute,
+  ) {
     validatePeriod(startMinute, endMinute);
     final selected =
         bookings.where((b) {
@@ -63,22 +85,7 @@ class BookingExport {
           );
           return token == 0 ? a.reference.compareTo(b.reference) : token;
         });
-    return selected
-        .map(
-          (b) => [
-            b.visitDate,
-            b.reference,
-            b.visitorName,
-            b.visitorAddress,
-            b.visitorPhoneDisplay,
-            '${b.startTime} - ${b.endTime}',
-            '${b.visitors}',
-            b.status,
-            b.tokenLabel,
-            b.bookedByDisplay,
-          ],
-        )
-        .toList();
+    return selected;
   }
 
   static String xml(String value) => value
@@ -153,12 +160,7 @@ class BookingExport {
     int startMinute = 0,
     int endMinute = 1440,
   }) async {
-    final data = rows(
-      day,
-      bookings,
-      startMinute: startMinute,
-      endMinute: endMinute,
-    );
+    final selected = _selectedBookings(day, bookings, startMinute, endMinute);
     final font = pw.Font.ttf(
       await rootBundle.load('assets/fonts/PlusJakartaSans.ttf'),
     );
@@ -167,72 +169,194 @@ class BookingExport {
     );
     doc.addPage(
       pw.MultiPage(
-        pageFormat: PdfPageFormat.a4.landscape,
-        margin: const pw.EdgeInsets.all(24),
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(28),
         maxPages: 1000,
         header: (_) => pw.Padding(
-          padding: const pw.EdgeInsets.only(bottom: 12),
+          padding: const pw.EdgeInsets.only(bottom: 16),
           child: pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
               pw.Text(
-                'Keekkott Sayyid Attakoya Thangal Maqam - Daily bookings',
+                'Keekkott Sayyid Attakoya Thangal Maqam',
                 style: pw.TextStyle(
-                  fontSize: 18,
+                  fontSize: 17,
                   fontWeight: pw.FontWeight.bold,
+                  color: PdfColor.fromHex('#123F35'),
                 ),
               ),
-              pw.Text(periodLabel(startMinute, endMinute)),
+              pw.SizedBox(height: 6),
               pw.Text(
-                '${VisitClock.dayLabel(day)} | India Standard Time | ${data.length} bookings | All statuses',
+                'Daily bookings | ${VisitClock.dayLabel(day)}',
+                style: const pw.TextStyle(fontSize: 14),
+              ),
+              pw.SizedBox(height: 4),
+              pw.Text(
+                '${periodLabel(startMinute, endMinute)} | India Standard Time (IST)',
+                style: const pw.TextStyle(fontSize: 11),
+              ),
+              pw.Text(
+                '${selected.length} bookings | All statuses',
+                style: const pw.TextStyle(fontSize: 11),
               ),
             ],
           ),
         ),
-        footer: (c) => pw.Align(
-          alignment: pw.Alignment.centerRight,
-          child: pw.Text(
-            'Page ${c.pageNumber} of ${c.pagesCount}',
-            style: const pw.TextStyle(fontSize: 9),
-          ),
-        ),
+        footer: _pdfFooter,
         build: (_) => [
-          if (data.isEmpty)
-            pw.Text('No bookings for the selected date and time frame.')
+          if (selected.isEmpty)
+            pw.Text(
+              'No bookings for the selected date and time frame.',
+              style: const pw.TextStyle(fontSize: 12),
+            )
           else
-            pw.TableHelper.fromTextArray(
-              headers: headers,
-              data: data,
-              headerDecoration: pw.BoxDecoration(
-                color: PdfColor.fromHex('#123F35'),
+            pw.Table(
+              border: pw.TableBorder.all(
+                color: PdfColor.fromHex('#DAD8CD'),
+                width: .5,
               ),
-              headerStyle: pw.TextStyle(
-                color: PdfColors.white,
-                fontWeight: pw.FontWeight.bold,
-                fontSize: 8,
-              ),
-              cellStyle: const pw.TextStyle(fontSize: 8),
-              cellPadding: const pw.EdgeInsets.all(5),
-              cellAlignments: {
-                for (var i = 0; i < headers.length; i++)
-                  i: pw.Alignment.topLeft,
-              },
+              defaultVerticalAlignment: pw.TableCellVerticalAlignment.top,
               columnWidths: const {
-                0: pw.FlexColumnWidth(1),
-                1: pw.FlexColumnWidth(1.7),
-                2: pw.FlexColumnWidth(1.5),
-                3: pw.FlexColumnWidth(2.3),
-                4: pw.FlexColumnWidth(1.3),
-                5: pw.FlexColumnWidth(1),
-                6: pw.FlexColumnWidth(.8),
-                7: pw.FlexColumnWidth(1),
-                8: pw.FlexColumnWidth(.8),
-                9: pw.FlexColumnWidth(1.3),
+                0: pw.FlexColumnWidth(4.5),
+                1: pw.FlexColumnWidth(2.2),
+                2: pw.FixedColumnWidth(49),
+                3: pw.FlexColumnWidth(1.8),
               },
+              children: [
+                pw.TableRow(
+                  repeat: true,
+                  decoration: pw.BoxDecoration(
+                    color: PdfColor.fromHex('#123F35'),
+                  ),
+                  children: [
+                    for (final label in [
+                      'Visitor / booking',
+                      'Visit (IST)',
+                      'Status',
+                      'Booked by',
+                    ])
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 10,
+                        ),
+                        child: pw.Text(
+                          label,
+                          style: pw.TextStyle(
+                            color: PdfColors.white,
+                            fontWeight: pw.FontWeight.bold,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                for (var i = 0; i < selected.length; i++)
+                  _pdfBookingRow(selected[i], shaded: i.isOdd),
+              ],
             ),
         ],
       ),
     );
     return doc.save();
+  }
+
+  static const _pdfStatuses = {
+    'confirmed': ('C', 'Confirmed'),
+    'cancelled': ('X', 'Cancelled'),
+    'completed': ('A', 'Attended'),
+    'noShow': ('N', 'No-show'),
+    'expired': ('E', 'Expired'),
+  };
+  static const _pdfRoles = {
+    'admin': ('A', 'Admin'),
+    'khadim': ('K', 'Khadim'),
+    'visitor': ('V', 'Visitor'),
+  };
+
+  static pw.Widget _pdfFooter(pw.Context context) => pw.Container(
+    margin: const pw.EdgeInsets.only(top: 12),
+    padding: const pw.EdgeInsets.only(top: 8),
+    decoration: pw.BoxDecoration(
+      border: pw.Border(top: pw.BorderSide(color: PdfColor.fromHex('#DAD8CD'))),
+    ),
+    child: pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Text(
+          'Status: ${_pdfStatuses.values.map((entry) => '${entry.$1} = ${entry.$2}').join(' | ')}',
+          style: const pw.TextStyle(fontSize: 10),
+        ),
+        pw.SizedBox(height: 4),
+        pw.Row(
+          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+          children: [
+            pw.Text(
+              'Booked by: ${_pdfRoles.values.map((entry) => '${entry.$1} = ${entry.$2}').join(' | ')}',
+              style: const pw.TextStyle(fontSize: 10),
+            ),
+            pw.Text(
+              'Page ${context.pageNumber} of ${context.pagesCount}',
+              style: const pw.TextStyle(fontSize: 10),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+
+  static pw.TableRow _pdfBookingRow(
+    VisitBooking booking, {
+    required bool shaded,
+  }) {
+    pw.Text text(String value, {double size = 11.5}) =>
+        pw.Text(value, style: pw.TextStyle(fontSize: size));
+    pw.Widget cell(List<pw.Widget> children) => pw.Padding(
+      padding: const pw.EdgeInsets.all(8),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) pw.SizedBox(height: 4),
+            children[i],
+          ],
+        ],
+      ),
+    );
+    // As in bookedByDisplay, older records without a staff role are self-booked.
+    final role = _pdfRoles[booking.bookedByRole] ?? _pdfRoles['visitor']!;
+    return pw.TableRow(
+      decoration: shaded
+          ? pw.BoxDecoration(color: PdfColor.fromHex('#F5F4EF'))
+          : null,
+      children: [
+        cell([
+          text(booking.visitorName, size: 13),
+          text(booking.visitorPhoneDisplay),
+          if (booking.visitorAddress.isNotEmpty) text(booking.visitorAddress),
+          text(booking.reference, size: 10.5),
+        ]),
+        cell([
+          text(
+            '${VisitClock.timeLabel(booking.startTime)} -\n${VisitClock.timeLabel(booking.endTime)}',
+            size: 12,
+          ),
+          text(
+            '${booking.visitors} ${booking.visitors == 1 ? 'visitor' : 'visitors'}',
+          ),
+          text('Token: ${booking.tokenLabel.replaceAll('–', '-')}'),
+        ]),
+        cell([
+          text(_pdfStatuses[booking.status]?.$1 ?? booking.status, size: 13),
+        ]),
+        cell([
+          text(role.$1, size: 13),
+          if (booking.bookedByName.isNotEmpty)
+            text(booking.bookedByName)
+          else if (role.$1 == 'V')
+            text('Self'),
+        ]),
+      ],
+    );
   }
 }

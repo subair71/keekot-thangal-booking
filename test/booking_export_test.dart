@@ -5,6 +5,7 @@ import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keekot_thangal/features/admin/data/booking_export.dart';
 import 'package:keekot_thangal/features/booking/domain/booking_models.dart';
+import 'package:pdf/pdf.dart';
 
 VisitBooking example(
   String day,
@@ -136,12 +137,22 @@ void main() {
     expect(BookingExport.filePeriod(420, 540), '0700-0900');
     expect(BookingExport.filePeriod(0, 1440), 'all-day');
   });
-  test('PDF supports empty day and multiple pages of bookings', () async {
+  test('PDF uses A4 portrait for empty and multi-page exports', () async {
     final empty = await BookingExport.pdf(day, []);
     expect(String.fromCharCodes(empty.take(4)), '%PDF');
     final data = List.generate(80, (i) => example(day, 'KT-$i'));
     final bytes = await BookingExport.pdf(day, data);
     expect(String.fromCharCodes(bytes.take(4)), '%PDF');
+    for (final document in [empty, bytes]) {
+      final boxes = RegExp(
+        r'/MediaBox\s*\[0\s+0\s+([\d.]+)\s+([\d.]+)\]',
+      ).allMatches(latin1.decode(document));
+      expect(boxes.length, document == empty ? 1 : greaterThan(1));
+      for (final box in boxes) {
+        expect(double.parse(box[1]!), closeTo(PdfPageFormat.a4.width, .01));
+        expect(double.parse(box[2]!), closeTo(PdfPageFormat.a4.height, .01));
+      }
+    }
     await Directory('build/export-qa').create(recursive: true);
     await File('build/export-qa/bookings.pdf').writeAsBytes(bytes);
   });
