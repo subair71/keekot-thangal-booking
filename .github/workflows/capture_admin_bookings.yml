@@ -1,0 +1,48 @@
+name: Verify admin bookings design
+on:
+  push:
+    branches: [qa/admin-bookings-capture]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.4'
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: dart run build_runner build
+      - name: Format design files
+        run: dart format lib/features/admin/presentation/admin_page.dart lib/features/admin/presentation/admin_booking_list_row.dart lib/features/admin/presentation/admin_bookings_header.dart lib/core/localization/staff_malayalam.dart test/admin_bookings_test.dart
+      - name: Return formatted source
+        run: |
+          python3 - <<'PY'
+          import pathlib, base64
+          paths = ["lib/features/admin/presentation/admin_page.dart","lib/features/admin/presentation/admin_booking_list_row.dart","lib/features/admin/presentation/admin_bookings_header.dart","lib/core/localization/staff_malayalam.dart","test/admin_bookings_test.dart"]
+          for index, name in enumerate(paths):
+              data = base64.b64encode(pathlib.Path(name).read_bytes()).decode()
+              for i in range(0, len(data), 2000):
+                  print('SOURCE_' + str(index) + ':' + data[i:i+2000])
+          PY
+      - run: flutter analyze
+      - run: flutter test test/admin_bookings_test.dart test/booking_export_test.dart test/mobile_route_audit_test.dart --dart-define=CAPTURE_QA=true
+      - name: Return screenshot
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import pathlib, base64
+          for name in ['admin_bookings_redesign_full', 'admin_bookings_redesign_phone']:
+              path = pathlib.Path('build/qa/' + name + '.png')
+              if path.exists():
+                  data = base64.b64encode(path.read_bytes()).decode()
+                  for i in range(0, len(data), 2000):
+                      print('IMAGE_' + name + ':' + data[i:i+2000])
+          PY
+      - name: Build web
+        run: |
+          python3 tool/configure_web.py config/development.json
+          flutter build web --release --dart-define-from-file=config/development.json
