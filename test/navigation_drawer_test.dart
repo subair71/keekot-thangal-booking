@@ -168,6 +168,7 @@ void main() {
       expect(tester.takeException(), isNull);
       final drawer = find.byType(Drawer);
       expect(drawer, findsOneWidget);
+      expect(tester.getSize(drawer).width, spec.$1);
       if (spec.$3 == 1 && [375, 430, 1440].contains(spec.$1)) {
         await capturePage(tester, 'navigation_${spec.$1.toInt()}_${spec.$2}');
       }
@@ -226,6 +227,7 @@ void main() {
     final uri = GoRouter.of(
       tester.element(find.byType(SanctuaryNavigationDrawer)),
     );
+    await revealNavigation(tester, find.widgetWithText(ListTile, 'My Pass'));
     await tester.tap(find.widgetWithText(ListTile, 'My Pass'));
     await tester.pumpAndSettle();
     expect(uri.routeInformationProvider.value.uri.path, '/my-bookings');
