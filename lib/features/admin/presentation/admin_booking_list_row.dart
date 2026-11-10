@@ -23,13 +23,12 @@ class AdminBookingListRow extends StatelessWidget {
     return ExpansionTile(
       // Remember expansion by booking when lazy rows are recycled or filtered.
       key: PageStorageKey('booking-details-${b.visitDate}-${b.id}'),
+      showTrailingIcon: false,
       tilePadding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
       childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
       shape: const Border(),
       collapsedShape: const Border(),
-      iconColor: AppColors.secondary,
-      collapsedIconColor: AppColors.secondary,
       textColor: AppColors.primary,
       collapsedTextColor: AppColors.primary,
       title: Row(

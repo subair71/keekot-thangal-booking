@@ -312,39 +312,30 @@ class _AdminBookingsState extends ConsumerState<AdminBookings> {
             final indexes = {
               for (var i = 0; i < bookings.length; i++) bookings[i].id: i,
             };
-            return DecoratedSliver(
-              decoration: BoxDecoration(
-                color: SanctuaryLayout.mobile(context)
-                    ? AppColors.cream
-                    : AppColors.white,
-                border: Border.all(color: AppColors.outline),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.emerald.withValues(alpha: .045),
-                    blurRadius: 28,
-                    offset: const Offset(0, 8),
+            return SliverList.separated(
+              itemCount: bookings.length,
+              findItemIndexCallback: (key) =>
+                  key is ValueKey<String> ? indexes[key.value] : null,
+              separatorBuilder: (_, _) => const SizedBox(height: 8),
+              itemBuilder: (context, index) {
+                final booking = bookings[index];
+                return Material(
+                  key: ValueKey(booking.id),
+                  color: SanctuaryLayout.mobile(context)
+                      ? AppColors.cream
+                      : AppColors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: const BorderSide(color: AppColors.outline),
                   ),
-                ],
-              ),
-              sliver: SliverList.separated(
-                itemCount: bookings.length,
-                findItemIndexCallback: (key) =>
-                    key is ValueKey<String> ? indexes[key.value] : null,
-                separatorBuilder: (_, _) => const Divider(height: 1),
-                itemBuilder: (context, index) {
-                  final booking = bookings[index];
-                  return Material(
-                    key: ValueKey(booking.id),
-                    type: MaterialType.transparency,
-                    child: AdminBookingListRow(
-                      booking: booking,
-                      busy: busy,
-                      onAction: (action) => updateBooking(booking, action),
-                    ),
-                  );
-                },
-              ),
+                  clipBehavior: Clip.antiAlias,
+                  child: AdminBookingListRow(
+                    booking: booking,
+                    busy: busy,
+                    onAction: (action) => updateBooking(booking, action),
+                  ),
+                );
+              },
             );
           },
         ),
