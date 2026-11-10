@@ -68,13 +68,13 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
         }
         settings[e.key] =
             [
-                  'openingTime',
-                  'closingTime',
-                  'locationUrl',
-                  'contactPhone',
-                ].contains(e.key)
-                ? e.value.text.trim()
-                : int.parse(e.value.text);
+              'openingTime',
+              'closingTime',
+              'locationUrl',
+              'contactPhone',
+            ].contains(e.key)
+            ? e.value.text.trim()
+            : int.parse(e.value.text);
       }
       await ref.read(adminRepositoryProvider).updateSettings(settings);
       ref.invalidate(configurationProvider);
@@ -93,10 +93,9 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
       loaded = true;
       final data = config.toMap();
       for (final e in fields.entries) {
-        e.value.text =
-            e.key == 'openingTime' || e.key == 'closingTime'
-                ? VisitClock.timeLabel('${data[e.key]}')
-                : '${data[e.key]}';
+        e.value.text = e.key == 'openingTime' || e.key == 'closingTime'
+            ? VisitClock.timeLabel('${data[e.key]}')
+            : '${data[e.key]}';
       }
       enabled = config.bookingEnabled;
       sameDay = config.allowSameDayBooking;
@@ -177,9 +176,9 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
                                   return VisitClock.timeValue(v) != null
                                       ? null
                                       : tr(
-                                        context,
-                                        'Use h:mm AM/PM, for example 7:00 PM.',
-                                      );
+                                          context,
+                                          'Use h:mm AM/PM, for example 7:00 PM.',
+                                        );
                                 }
                                 if (e.key == 'slotDurationMinutes') {
                                   final minutes = int.tryParse(v.trim());

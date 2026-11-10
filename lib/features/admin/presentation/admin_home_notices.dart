@@ -84,15 +84,6 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
   }
 
   @override
-  void didUpdateWidget(covariant _HomeNoticeEditor oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.notice?.identity != widget.notice?.identity) {
-      reason.text = widget.notice?.reason ?? '';
-      day = widget.notice?.visitDate ?? VisitClock.today();
-    }
-  }
-
-  @override
   void dispose() {
     reason.dispose();
     super.dispose();
@@ -106,12 +97,11 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
       context: context,
       firstDate: today,
       lastDate: last,
-      initialDate:
-          selected.isBefore(today)
-              ? today
-              : selected.isAfter(last)
-              ? last
-              : selected,
+      initialDate: selected.isBefore(today)
+          ? today
+          : selected.isAfter(last)
+          ? last
+          : selected,
     );
     if (picked != null && mounted) {
       setState(() => day = VisitClock.dayKey(picked));
@@ -208,11 +198,9 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
                 label: AppText('Reason / notice for visitors'),
                 alignLabelWithHint: true,
               ),
-              validator:
-                  (value) =>
-                      value == null || value.trim().isEmpty
-                          ? 'Enter the reason visitors should see.'
-                          : null,
+              validator: (value) => value == null || value.trim().isEmpty
+                  ? 'Enter the reason visitors should see.'
+                  : null,
             ),
             const SizedBox(height: 12),
             const AppText(
@@ -247,16 +235,15 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
                     busy
                         ? 'Saving…'
                         : (current?.active == true
-                            ? 'Update notice'
-                            : 'Publish notice'),
+                              ? 'Update notice'
+                              : 'Publish notice'),
                   ),
                 ),
                 OutlinedButton.icon(
                   key: const ValueKey('home-notice-hide'),
-                  onPressed:
-                      busy || current?.active != true
-                          ? null
-                          : () => save(false),
+                  onPressed: busy || current?.active != true
+                      ? null
+                      : () => save(false),
                   icon: const Icon(Icons.visibility_off_outlined),
                   label: const AppText('Hide notice'),
                 ),

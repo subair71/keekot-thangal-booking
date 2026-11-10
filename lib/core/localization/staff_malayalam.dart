@@ -90,6 +90,7 @@ const staffMalayalam = <String, String>{
   'Reference, visitor or phone on selected date':
       'തിരഞ്ഞെടുത്ത തീയതിയിലെ റഫറൻസ്, പേര്, ഫോൺ',
   'No matching bookings': 'അനുയോജ്യമായ ബുക്കിംഗുകളില്ല',
+  'Booking actions': 'ബുക്കിംഗ് നടപടികൾ',
   'Mark attended': 'സന്ദർശിച്ചതായി രേഖപ്പെടുത്തുക',
   'Mark no-show': 'എത്തിയില്ലെന്ന് രേഖപ്പെടുത്തുക',
   'Cancel this booking?': 'ഈ ബുക്കിംഗ് റദ്ദാക്കണോ?',
