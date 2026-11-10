@@ -39,6 +39,47 @@ double position(WidgetTester tester) => tester
     .getTranslation()
     .x;
 
+Widget noticeCardApp({
+  bool reduceMotion = false,
+  bool animate = true,
+  bool tickerEnabled = true,
+}) => ProviderScope(
+  overrides: [authRepositoryProvider.overrideWithValue(FakeAuth(user: null))],
+  child: MaterialApp(
+    theme: buildTheme(),
+    home: Scaffold(
+      body: MediaQuery(
+        data: MediaQueryData(disableAnimations: reduceMotion),
+        child: TickerMode(
+          enabled: tickerEnabled,
+          child: Center(
+            child: SizedBox(
+              width: 343,
+              child: HomeNoticeCard(
+                notice: const HomeNotice(
+                  visitDate: '2026-11-10',
+                  reason: reason,
+                  active: true,
+                ),
+                animate: animate,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+);
+
+Color noticeBackground(WidgetTester tester) =>
+    (tester
+                .widget<DecoratedBox>(
+                  find.byKey(const ValueKey('home-notice-highlight')),
+                )
+                .decoration
+            as BoxDecoration)
+        .color!;
+
 void main() {
   setUpAll(() async {
     for (final font in {
@@ -136,4 +177,50 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('notice background pulses while text stays opaque and bold', (
+    tester,
+  ) async {
+    await tester.pumpWidget(noticeCardApp());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1200));
+    final bright = noticeBackground(tester);
+    await tester.pump(const Duration(milliseconds: 1200));
+    expect(noticeBackground(tester), isNot(bright));
+    await tester.pump(const Duration(milliseconds: 1200));
+    expect(noticeBackground(tester), bright);
+    expect(
+      tester.widget<Text>(find.text(reason)).style!.fontWeight,
+      FontWeight.w700,
+    );
+    final entrance = find.ancestor(
+      of: find.byKey(const ValueKey('home-notice-highlight')),
+      matching: find.byType(Opacity),
+    );
+    expect(tester.widget<Opacity>(entrance.first).opacity, 1);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final mode in ['reduced motion', 'static preview', 'inactive route']) {
+    testWidgets('$mode stops the notice pulse', (tester) async {
+      await tester.pumpWidget(noticeCardApp());
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pumpWidget(
+        noticeCardApp(
+          reduceMotion: mode == 'reduced motion',
+          animate: mode != 'static preview',
+          tickerEnabled: mode != 'inactive route',
+        ),
+      );
+      await tester.pumpAndSettle();
+      final background = noticeBackground(tester);
+      await tester.pump(const Duration(seconds: 4));
+      expect(noticeBackground(tester), background);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 }

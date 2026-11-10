@@ -91,92 +91,159 @@ class HomeNoticeCard extends ConsumerWidget {
       child: Semantics(
         container: true,
         liveRegion: true,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFF4DE),
-            border: Border.all(color: const Color(0xFFE7C681)),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  const Icon(
-                    Icons.campaign_outlined,
-                    color: Color(0xFF8C571B),
-                    size: 18,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 2,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        const AppText(
-                          'Important visit notice',
-                          style: TextStyle(
-                            color: AppColors.ink,
-                            fontSize: 13,
-                            height: 1.2,
-                            fontWeight: FontWeight.w700,
+        child: _NoticeHighlight(
+          animate: animate && !reduceMotion,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.campaign_outlined,
+                      color: Color(0xFF8C571B),
+                      size: 18,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 2,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          const AppText(
+                            'Important visit notice',
+                            style: TextStyle(
+                              color: AppColors.ink,
+                              fontSize: 13,
+                              height: 1.2,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
+                          AppText(
+                            VisitClock.dayLabel(notice.visitDate),
+                            style: const TextStyle(
+                              color: Color(0xFF8C571B),
+                              fontSize: 11,
+                              height: 1.2,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (ref.watch(authProvider).asData?.value?.admin ==
+                        true) ...[
+                      const SizedBox(width: 8),
+                      TextButton.icon(
+                        key: const ValueKey('home-notice-edit-button'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: const Color(0xFF8C571B),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        AppText(
-                          VisitClock.dayLabel(notice.visitDate),
-                          style: const TextStyle(
-                            color: Color(0xFF8C571B),
+                        onPressed: () => context.go('/admin/notices'),
+                        icon: const Icon(Icons.edit_outlined, size: 14),
+                        label: const AppText(
+                          'Edit notice',
+                          style: TextStyle(
                             fontSize: 11,
-                            height: 1.2,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                  if (ref.watch(authProvider).asData?.value?.admin == true) ...[
-                    const SizedBox(width: 8),
-                    TextButton.icon(
-                      key: const ValueKey('home-notice-edit-button'),
-                      style: TextButton.styleFrom(
-                        foregroundColor: const Color(0xFF8C571B),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      onPressed: () => context.go('/admin/notices'),
-                      icon: const Icon(Icons.edit_outlined, size: 14),
-                      label: const AppText(
-                        'Edit notice',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
+                    ],
                   ],
-                ],
-              ),
-              const SizedBox(height: 6),
-              NoticeReasonTicker(
-                text: notice.reason,
-                animate: animate,
-                style: const TextStyle(
-                  color: AppColors.ink,
-                  height: 1.5,
-                  fontSize: 13,
                 ),
-              ),
-            ],
+                const SizedBox(height: 6),
+                NoticeReasonTicker(
+                  text: notice.reason,
+                  animate: animate,
+                  style: const TextStyle(
+                    color: AppColors.ink,
+                    height: 1.5,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Pulse only the yellow surface so the announcement stays readable throughout.
+class _NoticeHighlight extends StatefulWidget {
+  const _NoticeHighlight({required this.animate, required this.child});
+
+  final bool animate;
+  final Widget child;
+
+  @override
+  State<_NoticeHighlight> createState() => _NoticeHighlightState();
+}
+
+class _NoticeHighlightState extends State<_NoticeHighlight>
+    with SingleTickerProviderStateMixin {
+  late final pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  );
+
+  void syncAnimation() {
+    if (widget.animate && TickerMode.valuesOf(context).enabled) {
+      if (!pulse.isAnimating) pulse.repeat(reverse: true);
+    } else {
+      pulse.stop();
+      pulse.value = 0;
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    syncAnimation();
+  }
+
+  @override
+  void didUpdateWidget(covariant _NoticeHighlight oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.animate != widget.animate) syncAnimation();
+  }
+
+  @override
+  void dispose() {
+    pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: AnimatedBuilder(
+      animation: pulse,
+      builder: (context, child) => DecoratedBox(
+        key: const ValueKey('home-notice-highlight'),
+        decoration: BoxDecoration(
+          color: Color.lerp(
+            const Color(0xFFFFF3A3),
+            const Color(0xFFFFD84D),
+            Curves.easeInOut.transform(pulse.value),
+          ),
+          border: Border.all(color: const Color(0xFFD5A600)),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: child,
+      ),
+      child: widget.child,
+    ),
+  );
 }
