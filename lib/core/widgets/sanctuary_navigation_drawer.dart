@@ -65,7 +65,6 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
       _NavigationCard(
         children: [
           link('Book a visit', Icons.edit_calendar_outlined, '/book'),
-          const SizedBox(height: 8),
           link('Visitor guide', Icons.menu_book_outlined, '/?section=guide'),
           link('Videos', Icons.play_circle_outline, '/?section=videos'),
           link(
@@ -196,7 +195,7 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
                     Expanded(
                       child: ListView(
                         key: const ValueKey('navigation-links'),
-                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                         children: [
                           ...entries,
                           if (!pinFooter) const _NavigationFooter(),
@@ -291,7 +290,7 @@ class _NavigationHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.fromLTRB(20, 20, 12, 20),
+    padding: const EdgeInsets.fromLTRB(16, 16, 12, 16),
     decoration: const BoxDecoration(
       gradient: LinearGradient(
         begin: Alignment.topCenter,
@@ -365,7 +364,7 @@ class _NavigationItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 2),
+    padding: EdgeInsets.zero,
     child: Semantics(
       selected: selected,
       child: Container(
@@ -399,14 +398,14 @@ class _NavigationItem extends StatelessWidget {
           child: ListTile(
             contentPadding: EdgeInsets.symmetric(
               horizontal: 16,
-              vertical: primary ? 10 : 6,
+              vertical: primary ? 4 : 0,
             ),
-            minTileHeight: 52,
-            minLeadingWidth: primary ? 40 : 32,
+            minTileHeight: 44,
+            minLeadingWidth: 24,
             horizontalTitleGap: 12,
             leading: Container(
-              width: primary ? 40 : 32,
-              height: primary ? 40 : 32,
+              width: 24,
+              height: 24,
               decoration: BoxDecoration(
                 color: primary
                     ? AppColors.white.withValues(alpha: .08)
@@ -429,9 +428,9 @@ class _NavigationItem extends StatelessWidget {
                 AppText(
                   label,
                   style: TextStyle(
-                    fontSize: 14,
-                    height: 1.5,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 17,
+                    height: 1.4,
+                    fontWeight: primary ? FontWeight.w600 : FontWeight.w400,
                     color: primary ? AppColors.ivory : AppColors.primary,
                   ),
                 ),
@@ -440,8 +439,8 @@ class _NavigationItem extends StatelessWidget {
               ],
             ),
             trailing: Container(
-              width: primary ? 28 : 18,
-              height: primary ? 28 : 18,
+              width: primary ? 24 : 18,
+              height: primary ? 24 : 18,
               decoration: primary
                   ? BoxDecoration(
                       color: AppColors.white.withValues(alpha: .1),
@@ -486,7 +485,7 @@ class _NavigationBadge extends StatelessWidget {
     child: AppText(
       label,
       style: TextStyle(
-        fontSize: 10,
+        fontSize: 11,
         height: 1.4,
         fontWeight: FontWeight.w700,
         color: gold
@@ -505,11 +504,12 @@ class _NavigationSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(12, 24, 12, 10),
+    padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
     child: AppText(
       label,
       style: const TextStyle(
-        fontSize: 13,
+        fontSize: 17,
+        height: 1.3,
         fontWeight: FontWeight.w600,
         color: AppColors.muted,
       ),
@@ -524,7 +524,7 @@ class _NavigationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: AppColors.white,
-    borderRadius: BorderRadius.circular(24),
+    borderRadius: BorderRadius.circular(12),
     clipBehavior: Clip.antiAlias,
     child: Column(
       mainAxisSize: MainAxisSize.min,
@@ -532,7 +532,7 @@ class _NavigationCard extends StatelessWidget {
         for (var i = 0; i < children.length; i++) ...[
           if (i > 0 && children[i] is! SizedBox && children[i - 1] is! SizedBox)
             const Padding(
-              padding: EdgeInsets.only(left: 60, right: 16),
+              padding: EdgeInsets.only(left: 52),
               child: Divider(
                 height: 1,
                 color: SanctuaryNavigationColors.border,
@@ -610,7 +610,7 @@ class _NavigationFooter extends ConsumerWidget {
                             entry.$2,
                             style: const TextStyle(
                               fontFamily: 'Plus Jakarta Sans',
-                              fontSize: 12,
+                              fontSize: 14,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -635,7 +635,7 @@ class _NavigationFooter extends ConsumerWidget {
           const AppText(
             'Free public access',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 10, color: AppColors.muted, height: 1.5),
+            style: TextStyle(fontSize: 12, color: AppColors.muted, height: 1.5),
           ),
         ],
       ),
@@ -657,7 +657,7 @@ class _FooterDetail extends StatelessWidget {
         child: AppText(
           text,
           style: const TextStyle(
-            fontSize: 11,
+            fontSize: 12,
             height: 1.5,
             color: AppColors.secondary,
           ),
