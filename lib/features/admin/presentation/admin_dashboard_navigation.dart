@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
-import '../../../core/widgets/components.dart';
 
 /// The existing admin destinations, collected on the existing /admin route.
 class AdminDashboardNavigation extends ConsumerWidget {
@@ -15,7 +14,7 @@ class AdminDashboardNavigation extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).asData?.value;
     // /admin is administrator-only. Keep that rule even when embedded directly.
-    if (user?.admin != true) return const SizedBox.shrink();
+    if (user == null || !user.admin) return const SizedBox.shrink();
     final items = [
       ('bookings', 'Bookings', Icons.calendar_month_outlined),
       ('slots', 'Slots & closures', Icons.event_busy_outlined),
@@ -25,7 +24,7 @@ class AdminDashboardNavigation extends ConsumerWidget {
       ('assignments', 'Khadim Assignments', Icons.assignment_ind_outlined),
       ('availability', 'Khadim availability', Icons.event_available_outlined),
       ('settings', 'Settings', Icons.settings_outlined),
-    ].where((item) => user!.can(item.$1)).toList();
+    ].where((item) => user.can(item.$1)).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -38,7 +37,9 @@ class AdminDashboardNavigation extends ConsumerWidget {
         LayoutBuilder(
           builder: (context, constraints) {
             final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
-            final columns = constraints.maxWidth < 280 || largeText ||
+            final columns =
+                constraints.maxWidth < 280 ||
+                    largeText ||
                     AppLanguage.of(context) == 'ml'
                 ? 1
                 : constraints.maxWidth >= 760
@@ -51,12 +52,16 @@ class AdminDashboardNavigation extends ConsumerWidget {
               children: [
                 for (final item in items)
                   SizedBox(
-                    width: (constraints.maxWidth - 10 * (columns - 1)) / columns,
+                    width:
+                        (constraints.maxWidth - 10 * (columns - 1)) / columns,
                     child: OutlinedButton(
                       key: ValueKey('admin-destination-${item.$1}'),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(44, 88),
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 16,
+                        ),
                         backgroundColor: AppColors.white,
                         foregroundColor: AppColors.emerald,
                         shape: RoundedRectangleBorder(
@@ -71,13 +76,21 @@ class AdminDashboardNavigation extends ConsumerWidget {
                             children: [
                               Icon(item.$3, size: 24),
                               const Spacer(),
-                              const Icon(Icons.chevron_right, size: 17, color: AppColors.muted),
+                              const Icon(
+                                Icons.chevron_right,
+                                size: 17,
+                                color: AppColors.muted,
+                              ),
                             ],
                           ),
                           const SizedBox(height: 10),
                           AppText(
                             item.$2,
-                            style: const TextStyle(fontSize: 12, height: 1.5, fontWeight: FontWeight.w600),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              height: 1.5,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ],
                       ),

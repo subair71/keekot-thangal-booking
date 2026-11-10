@@ -178,46 +178,92 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.enterText(find.byKey(const ValueKey('booking-search')), '');
     // Booking controls remain visible without the dashboard menu above them.
-    expect(find.byKey(const ValueKey('admin-dashboard-navigation')), findsNothing);
-    expect(find.byKey(const PageStorageKey('booking-administration-menu')), findsNothing);
+    expect(
+      find.byKey(const ValueKey('admin-dashboard-navigation')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const PageStorageKey('booking-administration-menu')),
+      findsNothing,
+    );
     tester.view.physicalSize = const Size(390, 900);
     await tester.pumpAndSettle();
     await capturePage(tester, 'admin_bookings_redesign_phone');
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('dashboard links use existing routes and drawer returns to dashboard', (tester) async {
-    final container = await auditApp(tester, '/admin', width: 390);
-    tester.view.physicalSize = const Size(390, 1400);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('admin-dashboard-navigation')), findsOneWidget);
-    expect(find.text('Bookings today'), findsOneWidget);
-    expect(find.text('12'), findsOneWidget);
-    await capturePage(tester, 'admin_dashboard');
-    tester.view.physicalSize = const Size(390, 900);
-    await tester.pumpAndSettle();
+  testWidgets(
+    'dashboard links use existing routes and drawer returns to dashboard',
+    (tester) async {
+      final container = await auditApp(tester, '/admin', width: 390);
+      tester.view.physicalSize = const Size(390, 1400);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('admin-dashboard-navigation')),
+        findsOneWidget,
+      );
+      expect(find.text('Bookings today'), findsOneWidget);
+      expect(find.text('12'), findsOneWidget);
+      await capturePage(tester, 'admin_dashboard');
+      tester.view.physicalSize = const Size(390, 900);
+      await tester.pumpAndSettle();
 
-    for (final destination in ['bookings', 'slots', 'gate', 'notices', 'khadims', 'assignments', 'availability', 'settings']) {
-      final link = find.byKey(ValueKey('admin-destination-$destination'));
-      await tester.ensureVisible(link);
-      await tester.pumpAndSettle();
-      await tester.tap(link);
-      await tester.pumpAndSettle();
-      expect(container.read(routerProvider).routeInformationProvider.value.uri.path, '/admin/$destination');
-      expect(find.byKey(const ValueKey('admin-dashboard-navigation')), findsNothing);
-      expect(find.byKey(const PageStorageKey('booking-administration-menu')), findsNothing);
-      // Keep the actual screen controls mounted beneath the navigation page.
-      await tester.tap(find.byKey(const ValueKey('header-menu')));
-      await tester.pumpAndSettle();
-      final dashboard = find.widgetWithText(ListTile, 'Dashboard');
-      await revealNavigation(tester, dashboard);
-      await tester.tap(dashboard);
-      await tester.pumpAndSettle();
-      expect(container.read(routerProvider).routeInformationProvider.value.uri.path, '/admin');
-      expect(find.byKey(const ValueKey('admin-dashboard-navigation')), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    }
-  });
+      for (final destination in [
+        'bookings',
+        'slots',
+        'gate',
+        'notices',
+        'khadims',
+        'assignments',
+        'availability',
+        'settings',
+      ]) {
+        final link = find.byKey(ValueKey('admin-destination-$destination'));
+        await tester.ensureVisible(link);
+        await tester.pumpAndSettle();
+        await tester.tap(link);
+        await tester.pumpAndSettle();
+        expect(
+          container
+              .read(routerProvider)
+              .routeInformationProvider
+              .value
+              .uri
+              .path,
+          '/admin/$destination',
+        );
+        expect(
+          find.byKey(const ValueKey('admin-dashboard-navigation')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const PageStorageKey('booking-administration-menu')),
+          findsNothing,
+        );
+        // Keep the actual screen controls mounted beneath the navigation page.
+        await tester.tap(find.byKey(const ValueKey('header-menu')));
+        await tester.pumpAndSettle();
+        final dashboard = find.widgetWithText(ListTile, 'Dashboard');
+        await revealNavigation(tester, dashboard);
+        await tester.tap(dashboard);
+        await tester.pumpAndSettle();
+        expect(
+          container
+              .read(routerProvider)
+              .routeInformationProvider
+              .value
+              .uri
+              .path,
+          '/admin',
+        );
+        expect(
+          find.byKey(const ValueKey('admin-dashboard-navigation')),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
 
   testWidgets(
     'booking menus update the selected booking and disable while saving',
@@ -415,4 +461,3 @@ void main() {
     );
   }
 }
-

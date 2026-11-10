@@ -266,8 +266,10 @@ void main() {
         );
         if (user?.staff == true) await revealNavigation(tester, adminLink);
         expect(adminLink, user?.staff == true ? findsOneWidget : findsNothing);
-        expect(find.widgetWithText(ListTile, 'Dashboard'),
-            user?.admin == true ? findsOneWidget : findsNothing);
+        expect(
+          find.widgetWithText(ListTile, 'Dashboard'),
+          user?.admin == true ? findsOneWidget : findsNothing,
+        );
         expect(drawerText('Admin login'), findsNothing);
         expect(drawerText('Khadim login'), findsNothing);
         final signIn = find.widgetWithText(ListTile, 'Visitor login');
@@ -408,4 +410,3 @@ void main() {
     );
   }
 }
-

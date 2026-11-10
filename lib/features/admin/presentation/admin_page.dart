@@ -55,17 +55,14 @@ class AdminPage extends ConsumerWidget {
       ],
     );
     final header = <Widget>[
-      PageHeading(
-        switch (section) {
-          'dashboard' => 'Dashboard',
-          'slots' => 'Slots & closures',
-          'notices' => 'Important visit notice',
-          'settings' => 'Settings',
-          'gate' => 'Visitor entry',
-          _ => 'Administration',
-        },
-        eyebrow: 'Keekkott Sayyid Attakoya Thangal Maqam',
-      ),
+      PageHeading(switch (section) {
+        'dashboard' => 'Dashboard',
+        'slots' => 'Slots & closures',
+        'notices' => 'Important visit notice',
+        'settings' => 'Settings',
+        'gate' => 'Visitor entry',
+        _ => 'Administration',
+      }, eyebrow: 'Keekkott Sayyid Attakoya Thangal Maqam'),
       if (user?.staff == true) ...[
         if (section != 'dashboard' && user?.can('bookings') == true)
           if (SanctuaryLayout.mobile(context))
@@ -84,25 +81,25 @@ class AdminPage extends ConsumerWidget {
         // Legacy staff keep their permitted shortcuts; the admin menu now lives
         // on the dashboard, which remains administrator-only.
         if (user?.admin != true)
-        if (SanctuaryLayout.mobile(context))
-          SurfaceCard(
-            padding: 0,
-            child: ExpansionTile(
-              leading: const Icon(Icons.dashboard_outlined),
-              title: AppText(switch (section) {
-                'bookings' => 'Bookings',
-                'slots' => 'Slots & closures',
-                'notices' => 'Important visit notice',
-                'settings' => 'Settings',
-                'gate' => 'Scan visitor pass',
-                _ => 'Overview',
-              }),
-              childrenPadding: const EdgeInsets.all(12),
-              children: [navigation],
-            ),
-          )
-        else
-          navigation,
+          if (SanctuaryLayout.mobile(context))
+            SurfaceCard(
+              padding: 0,
+              child: ExpansionTile(
+                leading: const Icon(Icons.dashboard_outlined),
+                title: AppText(switch (section) {
+                  'bookings' => 'Bookings',
+                  'slots' => 'Slots & closures',
+                  'notices' => 'Important visit notice',
+                  'settings' => 'Settings',
+                  'gate' => 'Scan visitor pass',
+                  _ => 'Overview',
+                }),
+                childrenPadding: const EdgeInsets.all(12),
+                children: [navigation],
+              ),
+            )
+          else
+            navigation,
         if (section != 'dashboard') const SizedBox(height: 28),
       ],
     ];
@@ -576,4 +573,3 @@ class _GateValidationState extends ConsumerState<GateValidation> {
     ),
   );
 }
-
