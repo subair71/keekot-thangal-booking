@@ -85,6 +85,8 @@ Future<ProviderContainer> auditApp(
   double width = 375,
   double scale = 1,
   ValueNotifier<String>? notifier,
+  AdminRepository? admin,
+  FakeBookings? bookings,
 }) async {
   tester.view.physicalSize = Size(width, 900);
   tester.view.devicePixelRatio = 1;
@@ -118,9 +120,12 @@ Future<ProviderContainer> auditApp(
             ),
           ),
           bookingRepositoryProvider.overrideWithValue(
-            FakeBookings(items: [sampleBooking(visitorName: 'DEMO · Ameen')]),
+            bookings ??
+                FakeBookings(
+                  items: [sampleBooking(visitorName: 'DEMO · Ameen')],
+                ),
           ),
-          adminRepositoryProvider.overrideWithValue(AuditAdmin()),
+          adminRepositoryProvider.overrideWithValue(admin ?? AuditAdmin()),
           adminSlotBlocksProvider.overrideWith(
             (ref, day) => Stream.value(<String, String>{}),
           ),
