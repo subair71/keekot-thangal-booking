@@ -55,37 +55,66 @@ final availabilityProvider = StreamProvider.autoDispose
     .family<Availability, String>((ref, day) {
       final repository = ref.watch(bookingRepositoryProvider);
       final controller = StreamController<Availability>();
-      var disposed = false, refreshing = false;
+      // Reuse a recent result across quick route/day changes without keeping
+      // Cloud Function polling alive when no screen is watching this date.
+      final cache = ref.keepAlive();
+      Timer? refreshTimer, expiryTimer;
+      var disposed = false,
+          refreshing = false,
+          observed = true,
+          recentResult = false;
       bool isActive() {
         final state = WidgetsBinding.instance.lifecycleState;
         return state == null || state == AppLifecycleState.resumed;
       }
 
       Future<void> refresh() async {
-        if (disposed || refreshing || !isActive()) return;
+        if (disposed || refreshing || !observed || !isActive()) return;
         refreshing = true;
+        refreshTimer?.cancel();
         try {
           final availability = await repository.availability(day);
-          if (!disposed) controller.add(availability);
+          if (!disposed) {
+            recentResult = true;
+            controller.add(availability);
+          }
         } catch (error, stack) {
+          // Riverpod can detach and reattach a dependency during a rebuild.
+          // Keep the retry interval after failures too, rather than retrying
+          // once per rebuild. Explicit invalidation still retries immediately.
+          recentResult = true;
           if (!disposed) controller.addError(error, stack);
         } finally {
           refreshing = false;
+          if (!disposed) {
+            refreshTimer = Timer(const Duration(seconds: 20), () {
+              recentResult = false;
+              unawaited(refresh());
+            });
+          }
         }
       }
 
-      final timer = Timer.periodic(const Duration(seconds: 20), (_) {
-        unawaited(refresh());
+      ref.onCancel(() {
+        observed = false;
+        expiryTimer?.cancel();
+        expiryTimer = Timer(const Duration(seconds: 30), cache.close);
+      });
+      ref.onResume(() {
+        observed = true;
+        expiryTimer?.cancel();
+        if (!recentResult) unawaited(refresh());
       });
       // Browser visibility changes and mobile backgrounding should not keep
-      // issuing Cloud Function requests. Refresh immediately on return.
+      // issuing requests. Refresh immediately on return if still observed.
       final lifecycle = AppLifecycleListener(
         onResume: () => unawaited(refresh()),
       );
       ref.onDispose(() {
         disposed = true;
         lifecycle.dispose();
-        timer.cancel();
+        expiryTimer?.cancel();
+        refreshTimer?.cancel();
         unawaited(controller.close());
       });
       unawaited(refresh());

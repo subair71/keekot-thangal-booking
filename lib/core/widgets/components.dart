@@ -87,6 +87,45 @@ class PageContainer extends StatelessWidget {
   );
 }
 
+/// The page margins used by [PageContainer], with a lazy sliver viewport.
+class SliverPageContainer extends StatelessWidget {
+  const SliverPageContainer({
+    super.key,
+    required this.slivers,
+    this.width = 1280,
+  });
+  final List<Widget> slivers;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => Theme(
+    data: SanctuaryLayout.mobile(context)
+        ? mobileSanctuaryTheme(Theme.of(context))
+        : Theme.of(context),
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final margin = SanctuaryLayout.mobile(context)
+            ? SanctuaryLayout.pageMargin
+            : 32.0;
+        final outer =
+            (constraints.maxWidth - width).clamp(0.0, double.infinity) / 2;
+        return CustomScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.symmetric(
+                horizontal: outer + margin,
+                vertical: MediaQuery.sizeOf(context).width < 600 ? 20 : 36,
+              ),
+              sliver: SliverMainAxisGroup(slivers: slivers),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+}
+
 class SurfaceCard extends StatelessWidget {
   const SurfaceCard({
     super.key,
