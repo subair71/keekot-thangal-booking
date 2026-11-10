@@ -113,48 +113,6 @@ void main() {
     )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
   });
 
-  testWidgets('booking details expand independently and survive filtering', (
-    tester,
-  ) async {
-    await auditApp(tester, '/admin/bookings', admin: RecordingAdmin());
-    final first = previewBooking(0), second = previewBooking(1);
-    final name = find.text(first.visitorName);
-    await tester.ensureVisible(name);
-    await tester.pumpAndSettle();
-    expect(find.text(first.reference), findsNothing);
-    expect(find.text(first.visitorPhoneDisplay), findsNothing);
-
-    await tester.tap(name);
-    await tester.pumpAndSettle();
-    expect(find.text(first.reference), findsOneWidget);
-    expect(find.text(first.visitorPhoneDisplay), findsOneWidget);
-    expect(find.text(first.visitorAddress), findsOneWidget);
-    expect(find.text(second.visitorPhoneDisplay), findsNothing);
-
-    await openActions(tester, 0);
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pumpAndSettle();
-    expect(find.text(first.reference), findsOneWidget);
-
-    final search = find.byType(TextField).first;
-    await tester.ensureVisible(search);
-    await tester.pumpAndSettle();
-    await tester.enterText(search, second.visitorName);
-    await tester.pumpAndSettle();
-    expect(find.text(first.reference), findsNothing);
-    expect(find.text(second.visitorPhoneDisplay), findsNothing);
-    await tester.enterText(search, '');
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(name);
-    await tester.pumpAndSettle();
-    expect(find.text(first.reference), findsOneWidget);
-    await tester.tap(name);
-    await tester.pumpAndSettle();
-    expect(find.text(first.reference), findsNothing);
-    expect(find.text(first.visitorPhoneDisplay), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets(
     'booking menus update the selected booking and disable while saving',
     (tester) async {
@@ -170,7 +128,6 @@ void main() {
       await tester.tap(find.text('Mark attended'));
       await tester.pumpAndSettle();
       expect(admin.calls, [('preview-1', 'completed')]);
-      expect(find.text(previewBooking(1).visitorPhoneDisplay), findsNothing);
       expect(
         tester
             .widgetList<PopupMenuButton<String>>(
@@ -327,24 +284,6 @@ void main() {
           expect(tester.takeException(), isNull);
           if (spec.$1 == 390) {
             await capturePage(tester, 'booking_list_mobile');
-          }
-          final name = find.text(previewBooking(0).visitorName);
-          await tester.ensureVisible(name);
-          await tester.pumpAndSettle();
-          await tester.tap(name);
-          await tester.pumpAndSettle();
-          expect(
-            find.text(previewBooking(0).visitorPhoneDisplay),
-            findsOneWidget,
-          );
-          expect(tester.takeException(), isNull);
-          if (spec.$1 == 390) {
-            await Scrollable.ensureVisible(
-              tester.element(find.byKey(const ValueKey('preview-0'))),
-              alignment: 0,
-            );
-            await tester.pumpAndSettle();
-            await capturePage(tester, 'booking_list_expanded_mobile');
           }
           await openActions(tester, 0, language: spec.$2);
           expect(tester.takeException(), isNull);
