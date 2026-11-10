@@ -43,16 +43,24 @@ class RecordingAdmin extends AuditAdmin {
   final List<VisitBooking>? items;
   final bool completedLast;
   final calls = <(String, String)>[];
+  final requestedDates = <String>[];
   Completer<void>? pending;
   @override
-  Stream<List<VisitBooking>> bookingsForDate(String date) => Stream.value(
-    items ??
-        [
-          previewBooking(0),
-          previewBooking(1),
-          previewBooking(2, status: completedLast ? 'completed' : 'confirmed'),
-        ],
-  );
+  Stream<List<VisitBooking>> bookingsForDate(String date) {
+    requestedDates.add(date);
+    return Stream.value(
+      items ??
+          [
+            previewBooking(0),
+            previewBooking(1),
+            previewBooking(
+              2,
+              status: completedLast ? 'completed' : 'confirmed',
+            ),
+          ],
+    );
+  }
+
   @override
   Future<void> setBookingStatus(String id, String status) async {
     calls.add((id, status));
@@ -111,6 +119,66 @@ void main() {
     await (FontLoader(
       'MaterialIcons',
     )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+  });
+
+  testWidgets('single screen booking redesign preview and filters', (
+    tester,
+  ) async {
+    final admin = RecordingAdmin(
+      items: [
+        previewBooking(0, status: 'expired'),
+        previewBooking(1),
+      ],
+    );
+    await auditApp(tester, '/admin/bookings', width: 390, admin: admin);
+    tester.view.physicalSize = const Size(390, 1340);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await capturePage(tester, 'admin_bookings_redesign_full');
+    await tester.tap(find.byKey(const ValueKey('booking-filter-expired')));
+    await tester.pumpAndSettle();
+    expect(find.text('Sample Visitor A'), findsOneWidget);
+    expect(find.text('Sample Visitor B'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('booking-filter-all')));
+    await tester.enterText(
+      find.byKey(const ValueKey('booking-search')),
+      'Sample Visitor B',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Sample Visitor A'), findsNothing);
+    expect(find.byKey(const ValueKey('preview-1')), findsOneWidget);
+    final currentDay = admin.requestedDates.last;
+    await tester.tap(find.byKey(const ValueKey('booking-previous-day')));
+    await tester.pumpAndSettle();
+    expect(
+      admin.requestedDates.last,
+      VisitClock.dayKey(
+        DateTime.parse(currentDay).subtract(const Duration(days: 1)),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('booking-next-day')));
+    await tester.pumpAndSettle();
+    expect(admin.requestedDates.last, currentDay);
+    await tester.tap(find.byKey(const ValueKey('booking-export')));
+    await tester.pumpAndSettle();
+    expect(find.text('Download PDF'), findsOneWidget);
+    expect(find.text('Download Excel'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('preview-1')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.enterText(find.byKey(const ValueKey('booking-search')), '');
+    // Also capture a normal phone viewport with the menu collapsed.
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const PageStorageKey('booking-administration-menu')),
+        matching: find.text('Administration'),
+      ),
+    );
+    tester.view.physicalSize = const Size(390, 900);
+    await tester.pumpAndSettle();
+    await capturePage(tester, 'admin_bookings_redesign_phone');
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets(
@@ -213,6 +281,10 @@ void main() {
       );
       final admin = RecordingAdmin(items: items);
       await auditApp(tester, '/admin/bookings', admin: admin);
+      await Scrollable.ensureVisible(
+        tester.element(find.byType(AdminBookings)),
+      );
+      await tester.pumpAndSettle();
       final count = find.byType(AdminBookingListRow).evaluate().length;
       expect(count, greaterThan(0));
       expect(count, lessThan(12));

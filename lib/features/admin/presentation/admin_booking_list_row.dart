@@ -20,7 +20,7 @@ class AdminBookingListRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final b = booking;
-    const detailStyle = TextStyle(fontSize: 13, height: 1.5);
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 12, 16),
       child: Column(
@@ -57,6 +57,8 @@ class AdminBookingListRow extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(width: 8),
+              _BookingStatus(b.status),
               if (b.status == 'confirmed')
                 PopupMenuButton<String>(
                   tooltip: tr(context, 'Booking actions'),
@@ -118,41 +120,49 @@ class AdminBookingListRow extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Wrap(
-            spacing: 10,
+            spacing: 16,
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: b.status == 'cancelled'
-                      ? AppColors.rose
-                      : AppColors.mint,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: AppText(
-                  b.status.toUpperCase(),
-                  style: TextStyle(
-                    fontSize: 10,
-                    height: 1.5,
-                    fontWeight: FontWeight.w700,
-                    color: b.status == 'cancelled'
-                        ? AppColors.error
-                        : AppColors.emerald,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.schedule_outlined,
+                    size: 16,
+                    color: AppColors.secondary,
                   ),
-                ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: AppText(
+                      b.timeLabel,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.emerald,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              AppText(
-                '${b.visitors} ${b.visitors == 1 ? 'visitor' : 'visitors'}',
-                style: detailStyle,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.person_outline,
+                    size: 16,
+                    color: AppColors.secondary,
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: AppText(
+                      '${b.visitors} ${b.visitors == 1 ? 'visitor' : 'visitors'}',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
+                ],
               ),
             ],
-          ),
-          const SizedBox(height: 8),
-          _BookingDetail(
-            icon: Icons.schedule_outlined,
-            text: b.timeLabel,
-            emphasize: true,
           ),
           const SizedBox(height: 5),
           _BookingDetail(
@@ -169,7 +179,10 @@ class AdminBookingListRow extends StatelessWidget {
             ),
           ],
           if (b.bookedByDisplay.isNotEmpty) ...[
-            const SizedBox(height: 5),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 8),
+              child: Divider(height: 1),
+            ),
             _BookingDetail(
               icon: Icons.support_agent,
               text:
@@ -183,17 +196,11 @@ class AdminBookingListRow extends StatelessWidget {
 }
 
 class _BookingDetail extends StatelessWidget {
-  const _BookingDetail({
-    required this.icon,
-    required this.text,
-    this.label,
-    this.emphasize = false,
-  });
+  const _BookingDetail({required this.icon, required this.text, this.label});
 
   final IconData icon;
   final String text;
   final String? label;
-  final bool emphasize;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -210,14 +217,52 @@ class _BookingDetail extends StatelessWidget {
           semanticsLabel: label == null
               ? null
               : '${tr(context, label!)}: $text',
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 13,
             height: 1.5,
-            fontWeight: emphasize ? FontWeight.w600 : FontWeight.w400,
-            color: emphasize ? AppColors.emerald : AppColors.muted,
+            fontWeight: FontWeight.w400,
+            color: AppColors.muted,
           ),
         ),
       ),
     ],
   );
+}
+
+class _BookingStatus extends StatelessWidget {
+  const _BookingStatus(this.status);
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    final warning = status == 'expired' || status == 'noShow';
+    final cancelled = status == 'cancelled';
+    return Container(
+      constraints: BoxConstraints(
+        maxWidth: MediaQuery.sizeOf(context).width * .28,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: cancelled
+            ? AppColors.rose
+            : warning
+            ? AppColors.mintStrong
+            : AppColors.mint,
+        borderRadius: BorderRadius.circular(7),
+      ),
+      child: AppText(
+        status.toUpperCase(),
+        style: TextStyle(
+          fontSize: 10,
+          height: 1.4,
+          fontWeight: FontWeight.w700,
+          color: cancelled
+              ? AppColors.error
+              : warning
+              ? AppColors.goldText
+              : AppColors.emerald,
+        ),
+      ),
+    );
+  }
 }
