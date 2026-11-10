@@ -262,4 +262,3 @@ const staffMalayalam = <String, String>{
       'ഖാദിം അക്കൗണ്ടുകൾ ലഭിച്ചില്ല. വീണ്ടും ശ്രമിക്കുക.',
   'No Khadim accounts yet.': 'ഖാദിം അക്കൗണ്ടുകളില്ല.',
 };
-
