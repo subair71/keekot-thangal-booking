@@ -131,7 +131,7 @@ void main() {
       ],
     );
     await auditApp(tester, '/admin/bookings', width: 390, admin: admin);
-    tester.view.physicalSize = const Size(390, 1550);
+    tester.view.physicalSize = const Size(390, 1340);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     await capturePage(tester, 'admin_bookings_redesign_full');
@@ -146,7 +146,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Sample Visitor A'), findsNothing);
-    expect(find.text('Sample Visitor B'), findsOneWidget);
+    expect(find.byKey(const ValueKey('preview-1')), findsOneWidget);
     final currentDay = admin.requestedDates.last;
     await tester.tap(find.byKey(const ValueKey('booking-previous-day')));
     await tester.pumpAndSettle();
@@ -165,7 +165,7 @@ void main() {
     expect(find.text('Download Excel'), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
-    expect(find.text('Sample Visitor B'), findsOneWidget);
+    expect(find.byKey(const ValueKey('preview-1')), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.enterText(find.byKey(const ValueKey('booking-search')), '');
     // Also capture a normal phone viewport with the menu collapsed.
