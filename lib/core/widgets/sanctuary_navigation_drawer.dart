@@ -9,7 +9,8 @@ import '../localization/app_language.dart';
 import '../utils/visit_clock.dart';
 import 'components.dart';
 
-/// The same navigation sheet serves mobile's left drawer and web's right drawer.
+/// Full-screen navigation, using the shell's animated drawer lifecycle.
+/// Closing removes only the menu and preserves the mounted page beneath it.
 class SanctuaryNavigationDrawer extends ConsumerWidget {
   const SanctuaryNavigationDrawer({super.key});
 
@@ -60,42 +61,55 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
         link(label, icon, uri.path == route ? uri.toString() : route);
 
     final entries = <Widget>[
-      link('Book a visit', Icons.edit_calendar_outlined, '/book'),
-      const SizedBox(height: 8),
-      link('Visitor guide', Icons.menu_book_outlined, '/?section=guide'),
-      link('Videos', Icons.play_circle_outline, '/?section=videos'),
-      link(
-        'Questions before you visit',
-        Icons.help_outline,
-        '/?section=questions',
-      ),
-      const _NavigationDivider(),
-      link(
-        'My Pass',
-        Icons.confirmation_number_outlined,
-        '/my-bookings',
-        badge: activePass ? const _NavigationBadge('Active pass') : null,
-      ),
-      link(
-        'Notifications',
-        Icons.notifications_none,
-        '/notifications',
-        badge: unread > 0 ? _NavigationBadge('$unread', dark: true) : null,
-      ),
-      link('Contact us', Icons.mail_outline, '/contact'),
-      if (user == null) ...[
-        loginLink('Visitor login', Icons.login, '/login'),
-        // Staff login links belong only to their dedicated entry pages.
-        // Public and signed-in visitor navigation never lists staff logins.
-        if (uri.path == '/admin/login')
-          loginLink(
-            'Admin login',
-            Icons.admin_panel_settings_outlined,
-            '/admin/login',
+      const _NavigationSection('Visitor Information'),
+      _NavigationCard(
+        children: [
+          link('Book a visit', Icons.edit_calendar_outlined, '/book'),
+          const SizedBox(height: 8),
+          link('Visitor guide', Icons.menu_book_outlined, '/?section=guide'),
+          link('Videos', Icons.play_circle_outline, '/?section=videos'),
+          link(
+            'Questions before you visit',
+            Icons.help_outline,
+            '/?section=questions',
           ),
-        if (uri.path == '/khadim/login')
-          loginLink('Khadim login', Icons.badge_outlined, '/khadim/login'),
-      ],
+        ],
+      ),
+      const _NavigationSection('My Bookings'),
+      _NavigationCard(
+        children: [
+          link(
+            'My Pass',
+            Icons.confirmation_number_outlined,
+            '/my-bookings',
+            badge: activePass ? const _NavigationBadge('Active pass') : null,
+          ),
+          link(
+            'Notifications',
+            Icons.notifications_none,
+            '/notifications',
+            badge: unread > 0 ? _NavigationBadge('$unread', dark: true) : null,
+          ),
+          link('Contact us', Icons.mail_outline, '/contact'),
+          if (user == null) ...[
+            loginLink('Visitor login', Icons.login, '/login'),
+            // Staff login links belong only to their dedicated entry pages.
+            // Public and signed-in visitor navigation never lists staff logins.
+            if (uri.path == '/admin/login')
+              loginLink(
+                'Admin login',
+                Icons.admin_panel_settings_outlined,
+                '/admin/login',
+              ),
+            if (uri.path == '/khadim/login')
+              loginLink('Khadim login', Icons.badge_outlined, '/khadim/login'),
+          ],
+        ],
+      ),
+      if (user?.staff == true || (user?.gate == true && user?.admin != true))
+        _NavigationSection(
+          user?.khadim == true ? 'Khadim dashboard' : 'Administration',
+        ),
       if (user?.staff == true)
         link(
           user!.khadim ? 'Khadim dashboard' : 'Administration',
@@ -105,7 +119,7 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
       if (user?.gate == true && user?.admin != true)
         link('Validate visitor pass', Icons.qr_code_scanner, '/admin/gate'),
       if (user != null) ...[
-        const _NavigationDivider(),
+        const _NavigationSection('Your account'),
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
@@ -157,42 +171,40 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
     ];
 
     return Drawer(
-      width: (MediaQuery.sizeOf(context).width * .88).clamp(0.0, 400.0),
+      width: MediaQuery.sizeOf(context).width,
       backgroundColor: AppColors.canvas,
       surfaceTintColor: Colors.transparent,
-      elevation: 18,
-      shadowColor: AppColors.forest.withValues(alpha: .3),
-      shape: RoundedRectangleBorder(
-        side: const BorderSide(color: SanctuaryNavigationColors.border),
-        borderRadius: BorderRadius.horizontal(
-          left: Radius.circular(mobile ? 0 : 20),
-          right: Radius.circular(mobile ? 20 : 0),
-        ),
-      ),
+      elevation: 0,
+      shape: const RoundedRectangleBorder(),
       child: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            // On short screens / with larger text the footer scrolls with links.
-            final pinFooter =
-                constraints.maxHeight >= 640 &&
-                MediaQuery.textScalerOf(context).scale(1) <= 1.4;
-            return Column(
-              children: [
-                const _NavigationHeader(),
-                Expanded(
-                  child: ListView(
-                    key: const ValueKey('navigation-links'),
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-                    children: [
-                      ...entries,
-                      if (!pinFooter) const _NavigationFooter(),
-                    ],
-                  ),
-                ),
-                if (pinFooter) const _NavigationFooter(),
-              ],
-            );
-          },
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                // On short screens / with larger text the footer scrolls with links.
+                final pinFooter =
+                    constraints.maxHeight >= 640 &&
+                    MediaQuery.textScalerOf(context).scale(1) <= 1.4;
+                return Column(
+                  children: [
+                    const _NavigationHeader(),
+                    Expanded(
+                      child: ListView(
+                        key: const ValueKey('navigation-links'),
+                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                        children: [
+                          ...entries,
+                          if (!pinFooter) const _NavigationFooter(),
+                        ],
+                      ),
+                    ),
+                    if (pinFooter) const _NavigationFooter(),
+                  ],
+                );
+              },
+            ),
+          ),
         ),
       ),
     );
@@ -302,10 +314,10 @@ class _NavigationHeader extends StatelessWidget {
         const SizedBox(width: 12),
         const Expanded(
           child: AppText(
-            AppBrand.name,
+            'Keekkott Thangal Booking',
             style: TextStyle(
               fontFamily: 'Playfair Display',
-              fontSize: 12,
+              fontSize: 18,
               height: 1.45,
               fontWeight: FontWeight.w700,
               color: AppColors.primary,
@@ -319,6 +331,7 @@ class _NavigationHeader extends StatelessWidget {
           tooltip: tr(context, 'Close navigation'),
           style: IconButton.styleFrom(
             minimumSize: const Size(44, 44),
+            shape: const CircleBorder(),
             backgroundColor: SanctuaryNavigationColors.container,
             foregroundColor: AppColors.emerald,
             side: const BorderSide(color: SanctuaryNavigationColors.border),
@@ -348,7 +361,7 @@ class _NavigationItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 6),
+    padding: const EdgeInsets.symmetric(vertical: 2),
     child: Semantics(
       selected: selected,
       child: Container(
@@ -369,7 +382,7 @@ class _NavigationItem extends StatelessWidget {
               ? AppColors.emerald
               : selected
               ? SanctuaryNavigationColors.container
-              : Colors.transparent,
+              : AppColors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(primary ? 16 : 12),
             side: BorderSide(
@@ -381,8 +394,8 @@ class _NavigationItem extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: ListTile(
             contentPadding: EdgeInsets.symmetric(
-              horizontal: primary ? 12 : 8,
-              vertical: primary ? 10 : 0,
+              horizontal: 16,
+              vertical: primary ? 10 : 6,
             ),
             minTileHeight: 52,
             minLeadingWidth: primary ? 40 : 32,
@@ -482,12 +495,49 @@ class _NavigationBadge extends StatelessWidget {
   );
 }
 
-class _NavigationDivider extends StatelessWidget {
-  const _NavigationDivider();
+class _NavigationSection extends StatelessWidget {
+  const _NavigationSection(this.label);
+  final String label;
+
   @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.symmetric(vertical: 10),
-    child: Divider(height: 1, color: SanctuaryNavigationColors.border),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(12, 24, 12, 10),
+    child: AppText(
+      label,
+      style: const TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: AppColors.muted,
+      ),
+    ),
+  );
+}
+
+class _NavigationCard extends StatelessWidget {
+  const _NavigationCard({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: AppColors.white,
+    borderRadius: BorderRadius.circular(24),
+    clipBehavior: Clip.antiAlias,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < children.length; i++) ...[
+          if (i > 0 && children[i] is! SizedBox && children[i - 1] is! SizedBox)
+            const Padding(
+              padding: EdgeInsets.only(left: 60, right: 16),
+              child: Divider(
+                height: 1,
+                color: SanctuaryNavigationColors.border,
+              ),
+            ),
+          children[i],
+        ],
+      ],
+    ),
   );
 }
 
