@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import '../../app/bootstrap/providers.dart';
 import '../../app/theme/app_theme.dart';
 import '../localization/app_language.dart';
-import '../utils/visit_clock.dart';
 import 'components.dart';
 
 /// Full-screen navigation, using the shell's animated drawer lifecycle.
@@ -61,7 +60,6 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
         link(label, icon, uri.path == route ? uri.toString() : route);
 
     final entries = <Widget>[
-      const _NavigationSection('Visitor Information'),
       _NavigationCard(
         children: [
           link('Book a visit', Icons.edit_calendar_outlined, '/book'),
@@ -302,6 +300,7 @@ class _NavigationHeader extends StatelessWidget {
       ),
     ),
     child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
           padding: const EdgeInsets.all(4),
@@ -317,7 +316,7 @@ class _NavigationHeader extends StatelessWidget {
         const SizedBox(width: 12),
         const Expanded(
           child: AppText(
-            'Keekkott Thangal Booking',
+            'KEEKKOTT SAYYID ATTAKKOYA THANGAL MAQAM',
             style: TextStyle(
               fontFamily: 'Playfair Display',
               fontSize: 18,
@@ -545,24 +544,12 @@ class _NavigationCard extends StatelessWidget {
   );
 }
 
-class _NavigationFooter extends ConsumerWidget {
+class _NavigationFooter extends StatelessWidget {
   const _NavigationFooter();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final language = AppLanguage.of(context);
-    final day = VisitClock.today();
-    final config = ref.watch(configurationProvider);
-    final availability = ref.watch(availabilityProvider(day));
-    final c = config.asData?.value;
-    final a = availability.asData?.value;
-    final hours = config.hasError || availability.hasError
-        ? 'Visiting hours unavailable'
-        : c == null || a == null
-        ? 'Checking visiting hours…'
-        : a.closed
-        ? 'No visits today'
-        : c.hoursForDate(day);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -572,97 +559,51 @@ class _NavigationFooter extends ConsumerWidget {
           top: BorderSide(color: SanctuaryNavigationColors.border),
         ),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Semantics(
-            label: tr(context, 'Choose language'),
-            child: Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: SanctuaryNavigationColors.border),
-              ),
-              child: Row(
-                children: [
-                  for (final entry in const [('en', 'EN'), ('ml', 'MA')])
-                    Expanded(
-                      child: Semantics(
-                        selected: language == entry.$1,
-                        child: TextButton(
-                          key: ValueKey('navigation-language-${entry.$1}'),
-                          onPressed: () =>
-                              AppLanguage.select(context, entry.$1),
-                          style: TextButton.styleFrom(
-                            minimumSize: const Size(44, 44),
-                            backgroundColor: language == entry.$1
-                                ? AppColors.emerald
-                                : Colors.transparent,
-                            foregroundColor: language == entry.$1
-                                ? AppColors.ivory
-                                : AppColors.emerald,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          child: Text(
-                            entry.$2,
-                            style: const TextStyle(
-                              fontFamily: 'Plus Jakarta Sans',
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+      child: Semantics(
+        label: tr(context, 'Choose language'),
+        child: Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: SanctuaryNavigationColors.border),
+          ),
+          child: Row(
+            children: [
+              for (final entry in const [('en', 'EN'), ('ml', 'MA')])
+                Expanded(
+                  child: Semantics(
+                    selected: language == entry.$1,
+                    child: TextButton(
+                      key: ValueKey('navigation-language-${entry.$1}'),
+                      onPressed: () => AppLanguage.select(context, entry.$1),
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(44, 44),
+                        backgroundColor: language == entry.$1
+                            ? AppColors.emerald
+                            : Colors.transparent,
+                        foregroundColor: language == entry.$1
+                            ? AppColors.ivory
+                            : AppColors.emerald,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: Text(
+                        entry.$2,
+                        style: const TextStyle(
+                          fontFamily: 'Plus Jakarta Sans',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 12,
-            runSpacing: 6,
-            children: [
-              const _FooterDetail(Icons.location_on, 'Chavakkad, Kerala'),
-              _FooterDetail(Icons.schedule, hours),
+                  ),
+                ),
             ],
-          ),
-          const SizedBox(height: 10),
-          const AppText(
-            'Free public access',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12, color: AppColors.muted, height: 1.5),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FooterDetail extends StatelessWidget {
-  const _FooterDetail(this.icon, this.text);
-  final IconData icon;
-  final String text;
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Icon(icon, size: 13, color: AppColors.emerald),
-      const SizedBox(width: 5),
-      Flexible(
-        child: AppText(
-          text,
-          style: const TextStyle(
-            fontSize: 12,
-            height: 1.5,
-            color: AppColors.secondary,
           ),
         ),
       ),
-    ],
-  );
+    );
+  }
 }

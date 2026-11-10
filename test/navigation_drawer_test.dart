@@ -282,7 +282,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(
           drawerText(testConfig.hoursForDate('2030-01-10')),
-          findsOneWidget,
+          findsNothing,
         );
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox());
