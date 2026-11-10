@@ -100,10 +100,7 @@ class AdminPage extends ConsumerWidget {
           SliverToBoxAdapter(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: const [
-                AdminBookingsHeader(),
-                SizedBox(height: 16),
-              ],
+              children: const [AdminBookingsHeader(), SizedBox(height: 16)],
             ),
           ),
           const AdminBookings(),
@@ -267,7 +264,9 @@ class _AdminBookingsState extends ConsumerState<AdminBookings> {
                   IconButton.outlined(
                     key: const ValueKey('booking-previous-day'),
                     tooltip: tr(context, 'Previous day'),
-                    onPressed: day.compareTo('2020-01-01') <= 0 ? null : () => changeDay(-1),
+                    onPressed: day.compareTo('2020-01-01') <= 0
+                        ? null
+                        : () => changeDay(-1),
                     icon: const Icon(Icons.chevron_left),
                   ),
                   const SizedBox(width: 8),
@@ -275,7 +274,10 @@ class _AdminBookingsState extends ConsumerState<AdminBookings> {
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         backgroundColor: AppColors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 12,
+                        ),
                       ),
                       onPressed: () async {
                         final picked = await showDatePicker(
@@ -289,14 +291,19 @@ class _AdminBookingsState extends ConsumerState<AdminBookings> {
                         }
                       },
                       icon: const Icon(Icons.calendar_month_outlined, size: 18),
-                      label: AppText(VisitClock.dayLabel(day), textAlign: TextAlign.center),
+                      label: AppText(
+                        VisitClock.dayLabel(day),
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   IconButton.outlined(
                     key: const ValueKey('booking-next-day'),
                     tooltip: tr(context, 'Next day'),
-                    onPressed: day.compareTo('2100-01-01') >= 0 ? null : () => changeDay(1),
+                    onPressed: day.compareTo('2100-01-01') >= 0
+                        ? null
+                        : () => changeDay(1),
                     icon: const Icon(Icons.chevron_right),
                   ),
                 ],
@@ -304,13 +311,17 @@ class _AdminBookingsState extends ConsumerState<AdminBookings> {
               const SizedBox(height: 12),
               TextField(
                 key: const ValueKey('booking-search'),
-                onChanged: (v) => setState(() => search = v.toLowerCase().trim()),
+                onChanged: (v) =>
+                    setState(() => search = v.toLowerCase().trim()),
                 decoration: InputDecoration(
                   hintText: tr(context, 'Search name, phone or reference'),
                   hintStyle: const TextStyle(fontSize: 12),
                   fillColor: AppColors.white,
                   prefixIcon: const Icon(Icons.search, size: 20),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 14,
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -351,10 +362,11 @@ class _AdminBookingsState extends ConsumerState<AdminBookings> {
           data: (all) {
             final bookings = all
                 .where(
-                  (b) => (statusFilter == 'all' || b.status == statusFilter) &&
+                  (b) =>
+                      (statusFilter == 'all' || b.status == statusFilter) &&
                       '${b.reference} ${b.visitorName} ${b.visitorPhone}'
-                      .toLowerCase()
-                      .contains(search),
+                          .toLowerCase()
+                          .contains(search),
                 )
                 .toList();
             if (bookings.isEmpty) {
@@ -547,4 +559,3 @@ class _GateValidationState extends ConsumerState<GateValidation> {
     ),
   );
 }
-

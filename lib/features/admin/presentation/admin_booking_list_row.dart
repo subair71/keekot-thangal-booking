@@ -124,21 +124,44 @@ class AdminBookingListRow extends StatelessWidget {
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.schedule_outlined, size: 16, color: AppColors.secondary),
-                const SizedBox(width: 6),
-                Flexible(child: AppText(b.timeLabel, style: const TextStyle(
-                  fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.emerald,
-                ))),
-              ]),
-              Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.person_outline, size: 16, color: AppColors.secondary),
-                const SizedBox(width: 6),
-                Flexible(child: AppText(
-                  '${b.visitors} ${b.visitors == 1 ? 'visitor' : 'visitors'}',
-                  style: const TextStyle(fontSize: 12),
-                )),
-              ]),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.schedule_outlined,
+                    size: 16,
+                    color: AppColors.secondary,
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: AppText(
+                      b.timeLabel,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.emerald,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.person_outline,
+                    size: 16,
+                    color: AppColors.secondary,
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: AppText(
+                      '${b.visitors} ${b.visitors == 1 ? 'visitor' : 'visitors'}',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
           const SizedBox(height: 5),
@@ -177,13 +200,11 @@ class _BookingDetail extends StatelessWidget {
     required this.icon,
     required this.text,
     this.label,
-    this.emphasize = false,
   });
 
   final IconData icon;
   final String text;
   final String? label;
-  final bool emphasize;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -203,15 +224,14 @@ class _BookingDetail extends StatelessWidget {
           style: TextStyle(
             fontSize: 13,
             height: 1.5,
-            fontWeight: emphasize ? FontWeight.w600 : FontWeight.w400,
-            color: emphasize ? AppColors.emerald : AppColors.muted,
+            fontWeight: FontWeight.w400,
+            color: AppColors.muted,
           ),
         ),
       ),
     ],
   );
 }
-
 
 class _BookingStatus extends StatelessWidget {
   const _BookingStatus(this.status);
@@ -222,16 +242,31 @@ class _BookingStatus extends StatelessWidget {
     final warning = status == 'expired' || status == 'noShow';
     final cancelled = status == 'cancelled';
     return Container(
-      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .28),
+      constraints: BoxConstraints(
+        maxWidth: MediaQuery.sizeOf(context).width * .28,
+      ),
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
-        color: cancelled ? AppColors.rose : warning ? AppColors.mintStrong : AppColors.mint,
+        color: cancelled
+            ? AppColors.rose
+            : warning
+            ? AppColors.mintStrong
+            : AppColors.mint,
         borderRadius: BorderRadius.circular(7),
       ),
-      child: AppText(status.toUpperCase(), style: TextStyle(
-        fontSize: 10, height: 1.4, fontWeight: FontWeight.w700,
-        color: cancelled ? AppColors.error : warning ? AppColors.goldText : AppColors.emerald,
-      )),
+      child: AppText(
+        status.toUpperCase(),
+        style: TextStyle(
+          fontSize: 10,
+          height: 1.4,
+          fontWeight: FontWeight.w700,
+          color: cancelled
+              ? AppColors.error
+              : warning
+              ? AppColors.goldText
+              : AppColors.emerald,
+        ),
+      ),
     );
   }
 }
