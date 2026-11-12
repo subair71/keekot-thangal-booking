@@ -7,6 +7,8 @@ import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/widgets/components.dart';
+import '../../../core/widgets/redesign_components.dart';
+import '../../visitor_information/presentation/information_page.dart';
 
 class ContactPage extends ConsumerStatefulWidget {
   const ContactPage({super.key});
@@ -43,18 +45,14 @@ class _ContactPageState extends ConsumerState<ContactPage> {
       error = null;
     });
     try {
-      final result = await ref
-          .read(firebaseBookingProvider)
-          .functions
-          .httpsCallable('submitContact')
-          .call<Map<String, dynamic>>({
-            'name': name.text.trim(),
-            'email': email.text.trim(),
-            'phone': phone.text.trim(),
-            'subject': subject.text.trim(),
-            'message': message.text.trim(),
-          });
-      if (result.data['sent'] != true) throw StateError('Email not accepted');
+      final accepted = await ref.read(contactSenderProvider)({
+        'name': name.text.trim(),
+        'email': email.text.trim(),
+        'phone': phone.text.trim(),
+        'subject': subject.text.trim(),
+        'message': message.text.trim(),
+      });
+      if (!accepted) throw StateError('Email not accepted');
       if (!mounted) return;
       setState(() => sent = true);
       for (final controller in [name, email, phone, subject, message]) {
@@ -114,100 +112,106 @@ class _ContactPageState extends ConsumerState<ContactPage> {
 
   @override
   Widget build(BuildContext context) => PageContainer(
-    width: 850,
+    width: 1180,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const PageHeading(
+        const PageHero(
           'Contact us',
           eyebrow: 'KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM',
           subtitle: 'Have a question about your visit? Send us a message.',
         ),
-        SurfaceCard(
-          child: sent
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Icon(
-                      Icons.mark_email_read_outlined,
-                      color: AppColors.emerald,
-                      size: 48,
-                    ),
-                    const SizedBox(height: 20),
-                    Semantics(
-                      liveRegion: true,
-                      child: const AppText(
-                        'Thank you. Your message has been sent to our team.',
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    OutlinedButton(
-                      onPressed: () => setState(() => sent = false),
-                      child: const AppText('Send another message'),
-                    ),
-                  ],
-                )
-              : LocalizedForm(
-                  formKey: formKey,
-                  child: Column(
+        TwoColumn(
+          aside: const LocationCard(),
+          main: SurfaceCard(
+            child: sent
+                ? Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      field(name, 'Your name'),
-                      field(
-                        email,
-                        'Email address',
-                        maximum: 254,
-                        keyboard: TextInputType.emailAddress,
-                      ),
-                      field(
-                        phone,
-                        'Phone number (optional)',
-                        minimum: 0,
-                        maximum: 30,
-                        keyboard: TextInputType.phone,
-                      ),
-                      field(subject, 'Subject', minimum: 3, maximum: 120),
-                      field(
-                        message,
-                        'Your message',
-                        minimum: 10,
-                        maximum: 3000,
-                        lines: 5,
-                        keyboard: TextInputType.multiline,
-                      ),
-                      const AppText(
-                        'Your contact details and message will be emailed to the Maqam team so we can respond to your enquiry.',
-                        style: TextStyle(fontSize: 13, color: AppColors.muted),
+                      const Icon(
+                        Icons.mark_email_read_outlined,
+                        color: AppColors.emerald,
+                        size: 48,
                       ),
                       const SizedBox(height: 20),
-                      if (error != null) ...[
-                        Semantics(
-                          liveRegion: true,
-                          child: AppText(
-                            error!,
-                            style: const TextStyle(color: AppColors.error),
-                          ),
+                      Semantics(
+                        liveRegion: true,
+                        child: const AppText(
+                          'Thank you. Your message has been sent to our team.',
+                          textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: 16),
-                      ],
-                      FilledButton.icon(
-                        onPressed: sending ? null : submit,
-                        icon: sending
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: AppColors.ivory,
-                                ),
-                              )
-                            : const Icon(Icons.send_outlined),
-                        label: AppText(sending ? 'Sending…' : 'Send message'),
+                      ),
+                      const SizedBox(height: 20),
+                      OutlinedButton(
+                        onPressed: () => setState(() => sent = false),
+                        child: const AppText('Send another message'),
                       ),
                     ],
+                  )
+                : LocalizedForm(
+                    formKey: formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        field(name, 'Your name'),
+                        field(
+                          email,
+                          'Email address',
+                          maximum: 254,
+                          keyboard: TextInputType.emailAddress,
+                        ),
+                        field(
+                          phone,
+                          'Phone number (optional)',
+                          minimum: 0,
+                          maximum: 30,
+                          keyboard: TextInputType.phone,
+                        ),
+                        field(subject, 'Subject', minimum: 3, maximum: 120),
+                        field(
+                          message,
+                          'Your message',
+                          minimum: 10,
+                          maximum: 3000,
+                          lines: 5,
+                          keyboard: TextInputType.multiline,
+                        ),
+                        const AppText(
+                          'Your contact details and message will be emailed to the Maqam team so we can respond to your enquiry.',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.muted,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        if (error != null) ...[
+                          Semantics(
+                            liveRegion: true,
+                            child: AppText(
+                              error!,
+                              style: const TextStyle(color: AppColors.error),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+                        FilledButton.icon(
+                          onPressed: sending ? null : submit,
+                          icon: sending
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: AppColors.ivory,
+                                  ),
+                                )
+                              : const Icon(Icons.send_outlined),
+                          label: AppText(sending ? 'Sending…' : 'Send message'),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+          ),
         ),
         const SizedBox(height: 24),
         const AppText('You can also email us directly.'),

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/bootstrap/providers.dart';
 import '../../../core/widgets/components.dart';
+import '../../../core/widgets/redesign_components.dart';
 
 class NotificationsPage extends ConsumerWidget {
   const NotificationsPage({super.key});
@@ -14,7 +15,7 @@ class NotificationsPage extends ConsumerWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const PageHeading(
+        const PageHero(
           'Notifications',
           subtitle: 'Booking confirmations, changes, and visit reminders.',
         ),

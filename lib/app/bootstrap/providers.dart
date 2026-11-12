@@ -27,6 +27,30 @@ final firebaseBookingProvider = Provider(
     FirebaseFunctions.instanceFor(region: ref.watch(appConfigProvider).region),
   ),
 );
+// Injectable boundaries keep staff authentication and contact delivery testable
+// without changing the Firebase callable or session contracts.
+final staffSignInProvider =
+    Provider<Future<void> Function(String, Map<String, dynamic>)>(
+      (ref) => (method, credentials) async {
+        final result = await ref
+            .read(firebaseBookingProvider)
+            .call(method, credentials);
+        await FirebaseAuth.instance.signInWithCustomToken(
+          result['token'] as String,
+        );
+      },
+    );
+final contactSenderProvider =
+    Provider<Future<bool> Function(Map<String, dynamic>)>(
+      (ref) => (message) async {
+        final result = await ref
+            .read(firebaseBookingProvider)
+            .functions
+            .httpsCallable('submitContact')
+            .call<Map<String, dynamic>>(message);
+        return result.data['sent'] == true;
+      },
+    );
 final bookingRepositoryProvider = Provider<BookingRepository>(
   (ref) => ref.watch(firebaseBookingProvider),
 );
@@ -96,6 +120,7 @@ final availabilityProvider = StreamProvider.autoDispose
       }
 
       ref.onCancel(() {
+        if (disposed) return;
         observed = false;
         expiryTimer?.cancel();
         expiryTimer = Timer(const Duration(seconds: 30), cache.close);

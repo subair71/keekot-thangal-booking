@@ -14,7 +14,6 @@ import 'admin_dashboard_navigation.dart';
 import 'admin_settings_page.dart';
 import 'admin_home_notices.dart';
 import 'admin_slots_page.dart';
-import 'admin_export_button.dart';
 import 'pass_scanner_dialog.dart';
 
 class AdminPage extends ConsumerWidget {
@@ -23,37 +22,6 @@ class AdminPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).asData?.value;
-    final navigation = Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final item in [
-          ('dashboard', 'Overview'),
-          ('bookings', 'Bookings'),
-          ('slots', 'Slots & closures'),
-          if (user?.admin == true) ('notices', 'Important visit notice'),
-          ('settings', 'Settings'),
-          ('gate', 'Scan visitor pass'),
-          if (user?.admin == true) ...[
-            ('khadims', 'Khadim accounts'),
-            ('assignments', 'Khadim Assignments'),
-            ('availability', 'Khadim availability'),
-          ],
-        ])
-          if (['khadims', 'assignments', 'availability'].contains(item.$1)
-              ? user?.admin == true
-              : user?.can(item.$1) == true)
-            OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                backgroundColor: item.$1 == section ? AppColors.mint : null,
-              ),
-              onPressed: () => context.go(
-                item.$1 == 'dashboard' ? '/admin' : '/admin/${item.$1}',
-              ),
-              child: AppText(item.$2),
-            ),
-      ],
-    );
     final header = <Widget>[
       PageHeading(switch (section) {
         'dashboard' => 'Dashboard',
@@ -62,46 +30,7 @@ class AdminPage extends ConsumerWidget {
         'settings' => 'Settings',
         'gate' => 'Visitor entry',
         _ => 'Administration',
-      }, eyebrow: 'Keekkott Sayyid Attakoya Thangal Maqam'),
-      if (user?.staff == true) ...[
-        if (section != 'dashboard' && user?.can('bookings') == true)
-          if (SanctuaryLayout.mobile(context))
-            SurfaceCard(
-              padding: 0,
-              child: ExpansionTile(
-                leading: const Icon(Icons.file_download_outlined),
-                title: const AppText('Download bookings'),
-                children: const [AdminExportButton()],
-              ),
-            )
-          else
-            const AdminExportButton(),
-        if (section != 'dashboard' && user?.can('bookings') == true)
-          const SizedBox(height: 20),
-        // Legacy staff keep their permitted shortcuts; the admin menu now lives
-        // on the dashboard, which remains administrator-only.
-        if (user?.admin != true)
-          if (SanctuaryLayout.mobile(context))
-            SurfaceCard(
-              padding: 0,
-              child: ExpansionTile(
-                leading: const Icon(Icons.dashboard_outlined),
-                title: AppText(switch (section) {
-                  'bookings' => 'Bookings',
-                  'slots' => 'Slots & closures',
-                  'notices' => 'Important visit notice',
-                  'settings' => 'Settings',
-                  'gate' => 'Scan visitor pass',
-                  _ => 'Overview',
-                }),
-                childrenPadding: const EdgeInsets.all(12),
-                children: [navigation],
-              ),
-            )
-          else
-            navigation,
-        if (section != 'dashboard') const SizedBox(height: 28),
-      ],
+      }, eyebrow: 'Home / Administration'),
     ];
     if (section == 'bookings') {
       return SliverPageContainer(
@@ -129,16 +58,9 @@ class AdminPage extends ConsumerWidget {
             _ => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (user?.admin == true) ...[
-                  const AdminDashboardNavigation(),
-                  const SizedBox(height: 28),
-                  AppText(
-                    'Overview',
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                  const SizedBox(height: 16),
-                ],
                 const AdminDashboard(),
+                const SizedBox(height: 28),
+                if (user?.admin == true) const AdminDashboardNavigation(),
               ],
             ),
           },
@@ -158,7 +80,9 @@ class AdminDashboard extends ConsumerWidget {
       children: [
         LayoutBuilder(
           builder: (context, c) {
-            final cols = c.maxWidth > 900
+            final cols = c.maxWidth >= 980
+                ? 6
+                : c.maxWidth >= 600
                 ? 3
                 : c.maxWidth > 550 ||
                       (SanctuaryLayout.mobile(context) &&
@@ -181,14 +105,36 @@ class AdminDashboard extends ConsumerWidget {
                   SizedBox(
                     width: (c.maxWidth - 18 * (cols - 1)) / cols,
                     child: SurfaceCard(
+                      padding: 16,
+                      color: item.key == 'fullSlots'
+                          ? AppColors.rose
+                          : item.key == 'cancelled'
+                          ? AppColors.cream
+                          : AppColors.mint,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          AppText(item.value),
+                          Icon(
+                            switch (item.key) {
+                              'bookingsToday' => Icons.calendar_today_outlined,
+                              'visitorsToday' => Icons.people_outline,
+                              'upcoming' => Icons.event_outlined,
+                              'availableSlots' => Icons.check_circle_outline,
+                              'fullSlots' => Icons.cancel_outlined,
+                              _ => Icons.block,
+                            },
+                            size: 22,
+                            color: AppColors.emerald,
+                          ),
+                          const SizedBox(height: 12),
+                          AppText(
+                            item.value,
+                            style: const TextStyle(fontSize: 12, height: 1.4),
+                          ),
                           const SizedBox(height: 12),
                           AppText(
                             '${data[item.key] ?? 0}',
-                            style: Theme.of(context).textTheme.displayLarge,
+                            style: Theme.of(context).textTheme.headlineLarge,
                           ),
                         ],
                       ),
@@ -199,10 +145,21 @@ class AdminDashboard extends ConsumerWidget {
           },
         ),
         const SizedBox(height: 20),
-        OutlinedButton.icon(
-          onPressed: () => ref.invalidate(adminDashboardProvider),
-          icon: const Icon(Icons.refresh),
-          label: const AppText('Refresh overview'),
+        Wrap(
+          spacing: 16,
+          runSpacing: 12,
+          children: [
+            FilledButton.icon(
+              onPressed: () => context.go('/book'),
+              icon: const Icon(Icons.calendar_month_outlined),
+              label: const AppText('Book for a visitor'),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => ref.invalidate(adminDashboardProvider),
+              icon: const Icon(Icons.refresh),
+              label: const AppText('Refresh overview'),
+            ),
+          ],
         ),
       ],
     ),
@@ -445,7 +402,7 @@ class _GateValidationState extends ConsumerState<GateValidation> {
     );
     if (!mounted || scanned == null) return;
     token.text = scanned;
-    await validate(true);
+    await validate(false);
   }
 
   Future<void> validate(bool checkIn) async {
@@ -495,7 +452,7 @@ class _GateValidationState extends ConsumerState<GateValidation> {
             ),
             const SizedBox(height: 16),
             const AppText(
-              'Scan the QR code on the visitor pass. A valid pass automatically confirms attendance during the allowed arrival and visit time.',
+              'Scan or paste a visitor pass to check it first. Confirm the visit only after checking the visitor details.',
             ),
             const SizedBox(height: 24),
             FilledButton.icon(
@@ -508,7 +465,7 @@ class _GateValidationState extends ConsumerState<GateValidation> {
               enabled: !busy,
               controller: token,
               onChanged: (_) => setState(() => result = null),
-              onSubmitted: (_) => busy ? null : validate(true),
+              onSubmitted: (_) => busy ? null : validate(false),
               decoration: InputDecoration(
                 label: AppText('Or paste the pass QR token'),
                 prefixIcon: Icon(Icons.qr_code_scanner),

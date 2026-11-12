@@ -29,6 +29,11 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       final router = GoRouter(
+        initialLocation: user?.staff == true
+            ? user!.khadim
+                  ? '/khadim'
+                  : '/admin'
+            : '/',
         routes: [
           ShellRoute(
             builder: (_, _, child) => Scaffold(
@@ -37,6 +42,8 @@ void main() {
             ),
             routes: [
               GoRoute(path: '/', builder: (_, _) => const SizedBox()),
+              GoRoute(path: '/admin', builder: (_, _) => const SizedBox()),
+              GoRoute(path: '/khadim', builder: (_, _) => const SizedBox()),
               GoRoute(
                 path: '/admin/gate',
                 builder: (_, _) => const Text('Scanner destination'),
@@ -61,7 +68,7 @@ void main() {
           user != null && (user.admin || (user.khadim && user.can('gate')));
       expect(scanner, allowed ? findsOneWidget : findsNothing);
       if (allowed) {
-        expect(tester.getCenter(scanner).dx, closeTo(187.5, 1));
+        expect(tester.getCenter(scanner).dx, closeTo(234.375, 1));
         await tester.tap(scanner);
         await tester.pumpAndSettle();
         expect(router.routeInformationProvider.value.uri.path, '/admin/gate');

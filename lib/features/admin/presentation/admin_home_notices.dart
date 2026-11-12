@@ -6,6 +6,7 @@ import '../../../app/bootstrap/providers.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../../../core/widgets/components.dart';
+import '../../../core/widgets/redesign_components.dart';
 import '../../home/presentation/home_notice_banner.dart';
 import '../../notifications/domain/home_notice.dart';
 
@@ -143,76 +144,17 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
     final current = widget.notice;
     final visible =
         current?.visibleAt(ref.read(homeNoticeClockProvider)()) == true;
-    return SurfaceCard(
-      child: LocalizedForm(
-        formKey: form,
+    return TwoColumn(
+      aside: SurfaceCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             AppText(
-              'Important visit notice',
+              'Banner preview',
               style: Theme.of(context).textTheme.headlineMedium,
             ),
-            const SizedBox(height: 12),
-            const AppText(
-              'Publish a date and reason in a visible banner on the visitor home screen.',
-            ),
-            const SizedBox(height: 12),
-            const AppText(
-              'Update affected bookings in Bookings and availability in Slots & closures.',
-            ),
-            const SizedBox(height: 20),
-            AppText(
-              visible
-                  ? 'Currently visible on Home'
-                  : current?.active == true
-                  ? 'Notice expired'
-                  : 'No active home notice',
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            if (visible) ...[
-              const SizedBox(height: 12),
-              HomeNoticeCard(notice: current!, animate: false),
-            ],
-            const SizedBox(height: 24),
-            const AppText('Affected visit date'),
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                key: const ValueKey('home-notice-date'),
-                onPressed: busy ? null : chooseDate,
-                icon: const Icon(Icons.calendar_today_outlined),
-                label: AppText(VisitClock.dayLabel(day)),
-              ),
-            ),
             const SizedBox(height: 16),
-            TextFormField(
-              key: const ValueKey('home-notice-reason'),
-              controller: reason,
-              enabled: !busy,
-              maxLines: 4,
-              maxLength: 500,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                label: AppText('Reason / notice for visitors'),
-                alignLabelWithHint: true,
-              ),
-              validator: (value) => value == null || value.trim().isEmpty
-                  ? 'Enter the reason visitors should see.'
-                  : null,
-            ),
-            const SizedBox(height: 12),
-            const AppText(
-              'Visible immediately after publishing, until the end of the affected date in India time. You can hide it earlier.',
-            ),
-            if (reason.text.trim().isNotEmpty) ...[
-              const SizedBox(height: 24),
-              AppText(
-                'Banner preview',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 12),
+            if (reason.text.trim().isNotEmpty)
               HomeNoticeCard(
                 notice: HomeNotice(
                   visitDate: day,
@@ -220,36 +162,106 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
                   active: true,
                 ),
                 animate: false,
+              )
+            else
+              const NoticePanel(
+                child: AppText('Your notice preview will appear here.'),
+              ),
+          ],
+        ),
+      ),
+      main: SurfaceCard(
+        child: LocalizedForm(
+          formKey: form,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppText(
+                'Important visit notice',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              const SizedBox(height: 12),
+              const AppText(
+                'Publish a date and reason in a visible banner on the visitor home screen.',
+              ),
+              const SizedBox(height: 12),
+              const AppText(
+                'Update affected bookings in Bookings and availability in Slots & closures.',
+              ),
+              const SizedBox(height: 20),
+              AppText(
+                visible
+                    ? 'Currently visible on Home'
+                    : current?.active == true
+                    ? 'Notice expired'
+                    : 'No active home notice',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              if (visible) ...[
+                const SizedBox(height: 12),
+                HomeNoticeCard(notice: current!, animate: false),
+              ],
+              const SizedBox(height: 24),
+              const AppText('Affected visit date'),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  key: const ValueKey('home-notice-date'),
+                  onPressed: busy ? null : chooseDate,
+                  icon: const Icon(Icons.calendar_today_outlined),
+                  label: AppText(VisitClock.dayLabel(day)),
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                key: const ValueKey('home-notice-reason'),
+                controller: reason,
+                enabled: !busy,
+                maxLines: 4,
+                maxLength: 500,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  label: AppText('Reason / notice for visitors'),
+                  alignLabelWithHint: true,
+                ),
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Enter the reason visitors should see.'
+                    : null,
+              ),
+              const SizedBox(height: 12),
+              const AppText(
+                'Visible immediately after publishing, until the end of the affected date in India time. You can hide it earlier.',
+              ),
+              const SizedBox(height: 24),
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  FilledButton.icon(
+                    key: const ValueKey('home-notice-publish'),
+                    onPressed: busy ? null : () => save(true),
+                    icon: const Icon(Icons.publish_outlined),
+                    label: AppText(
+                      busy
+                          ? 'Saving…'
+                          : (current?.active == true
+                                ? 'Update notice'
+                                : 'Publish notice'),
+                    ),
+                  ),
+                  OutlinedButton.icon(
+                    key: const ValueKey('home-notice-hide'),
+                    onPressed: busy || current?.active != true
+                        ? null
+                        : () => save(false),
+                    icon: const Icon(Icons.visibility_off_outlined),
+                    label: const AppText('Hide notice'),
+                  ),
+                ],
               ),
             ],
-            const SizedBox(height: 24),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                FilledButton.icon(
-                  key: const ValueKey('home-notice-publish'),
-                  onPressed: busy ? null : () => save(true),
-                  icon: const Icon(Icons.publish_outlined),
-                  label: AppText(
-                    busy
-                        ? 'Saving…'
-                        : (current?.active == true
-                              ? 'Update notice'
-                              : 'Publish notice'),
-                  ),
-                ),
-                OutlinedButton.icon(
-                  key: const ValueKey('home-notice-hide'),
-                  onPressed: busy || current?.active != true
-                      ? null
-                      : () => save(false),
-                  icon: const Icon(Icons.visibility_off_outlined),
-                  label: const AppText('Hide notice'),
-                ),
-              ],
-            ),
-          ],
+          ),
         ),
       ),
     );

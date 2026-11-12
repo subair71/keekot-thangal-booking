@@ -140,68 +140,31 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.byType(width < 768 ? SanctuaryMobileNavigation : NavigationBar),
-        width <= 1200 ? findsOneWidget : findsNothing,
+        find.byType(SanctuaryMobileNavigation),
+        width < 1180 ? findsOneWidget : findsNothing,
       );
       expect(tester.takeException(), isNull);
       await capturePage(tester, 'home_$width');
-      if (width < 768) {
-        for (final section in [
-          'Sanctified Visual Archive',
-          '3 Simple Steps to Visit',
-          'Programmes & Gatherings',
-          'Visiting Etiquette',
-        ]) {
-          await tester.ensureVisible(find.text(section));
-          await tester.pumpAndSettle();
-          await capturePage(
-            tester,
-            'mobile_${width}_${section.split(' ').first}',
-          );
-          expect(tester.takeException(), isNull);
-        }
-        final faq = find.text(
-          'Are there any fees or donations required for booking?',
-        );
-        await tester.ensureVisible(faq);
-        await tester.tap(faq);
-        await tester.pumpAndSettle();
-        expect(find.textContaining('Absolutely not.'), findsOneWidget);
-        expect(tester.takeException(), isNull);
-        await capturePage(tester, 'home_details_$width');
-        await tester.ensureVisible(find.text('Open in Google Maps'));
-        await tester.pumpAndSettle();
-        await capturePage(tester, 'home_footer_$width');
-        await tester.tap(find.text('Book Slot'));
-        await tester.pumpAndSettle();
-      } else {
-        await tester.ensureVisible(find.text('Videos').first);
-        await tester.tap(find.text('Videos').first);
+      for (final section in [
+        'Arrive prepared. Be fully present.',
+        'Questions before you visit',
+        'Visiting etiquette',
+      ]) {
+        await tester.ensureVisible(find.text(section));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        await tester.ensureVisible(
-          find.text('Questions before you visit').last,
-        );
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('How do I reserve a visit?'));
-        await tester.pumpAndSettle();
-        expect(
-          find.textContaining('follow the steps to verify'),
-          findsOneWidget,
-        );
-        expect(tester.takeException(), isNull);
-        await capturePage(tester, 'home_details_$width');
-        await tester.ensureVisible(
-          find.text('All visit times are in India Standard Time.'),
-        );
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
-        await capturePage(tester, 'home_footer_$width');
-        await tester.ensureVisible(find.text('Plan my visit'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Plan my visit'));
-        await tester.pumpAndSettle();
       }
+      await tester.ensureVisible(find.text('How do I reserve a visit?'));
+      await tester.tap(find.text('How do I reserve a visit?'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('follow the steps to verify'), findsOneWidget);
+      if (width < 768) {
+        await tester.tap(find.byKey(const ValueKey('bottom-navigation-/book')));
+      } else {
+        await tester.ensureVisible(find.text('Book a Visit').first);
+        await tester.tap(find.text('Book a Visit').first);
+      }
+      await tester.pumpAndSettle();
       expect(
         find.byType(width < 768 ? HomeBookingSheet : BookingPage),
         findsOneWidget,
@@ -271,7 +234,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     await capturePage(tester, 'home_malayalam_large_text_375');
-    final book = find.text('ബുക്കിംഗ്').first;
+    final book = find.byKey(const ValueKey('bottom-navigation-/book'));
     await tester.ensureVisible(book);
     await tester.tap(book);
     await tester.pumpAndSettle();
@@ -387,10 +350,7 @@ void main() {
     expect(find.text('Download pass (PDF)'), findsOneWidget);
     expect(find.text('Token number: 1–2'), findsOneWidget);
     expect(find.text('Show this pass to entry staff'), findsOneWidget);
-    expect(
-      find.text('Booking reference: ${sampleBooking().reference}'),
-      findsOneWidget,
-    );
+    expect(find.text(sampleBooking().reference), findsOneWidget);
     expect(tester.takeException(), isNull);
     await capturePage(tester, 'pass_375');
   });

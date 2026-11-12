@@ -70,6 +70,24 @@ void main() {
     },
   );
 
+  testWidgets('checking a pass does not admit the visitor', (tester) async {
+    final repository = GateRepository()
+      ..response = {'valid': true, 'status': 'confirmed'};
+    await showGate(tester, repository);
+    await tester.enterText(find.byType(TextField), 'c' * 43);
+    await tester.tap(find.text('Check pass'));
+    await tester.pumpAndSettle();
+    expect(repository.calls, 1);
+    expect(repository.checkIn, false);
+    expect(find.text('Visit confirmed'), findsNothing);
+    repository.response = {'valid': true, 'status': 'completed'};
+    await tester.tap(find.text('Verify and confirm visit'));
+    await tester.pumpAndSettle();
+    expect(repository.calls, 2);
+    expect(repository.checkIn, true);
+    expect(find.text('Visit confirmed'), findsOneWidget);
+  });
+
   testWidgets('already used passes are never presented as successful', (
     tester,
   ) async {

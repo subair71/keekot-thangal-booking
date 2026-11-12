@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/app/router/app_router.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -168,12 +169,12 @@ void main() {
     tester,
   ) async {
     final c = await pump(tester, HomeBookings());
-    await tester.tap(find.text('Remembrance'));
+    c.read(routerProvider).go('/?section=remembrance');
     await tester.pumpAndSettle();
-    expect(find.text('Programmes & Gatherings').hitTestable(), findsOneWidget);
-    await tester.tap(find.text('Etiquette'));
+    expect(find.text('Spiritual gatherings').hitTestable(), findsOneWidget);
+    c.read(routerProvider).go('/?section=guide');
     await tester.pumpAndSettle();
-    expect(find.text('Visiting Etiquette').hitTestable(), findsOneWidget);
+    expect(find.text('Visiting etiquette').hitTestable(), findsOneWidget);
     final fees = find.text(
       'Are there any fees or donations required for booking?',
     );

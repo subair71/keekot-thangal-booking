@@ -2,8 +2,6 @@ import 'package:keekot_thangal/core/localization/app_language.dart';
 
 import 'dart:async';
 
-import 'package:firebase_auth/firebase_auth.dart';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/components.dart';
+import '../../../core/widgets/redesign_components.dart';
 
 class AuthPage extends ConsumerStatefulWidget {
   const AuthPage({super.key, this.next = '/my-bookings', this.admin = false});
@@ -51,13 +50,10 @@ class _AuthPageState extends ConsumerState<AuthPage> {
     });
     try {
       if (widget.admin) {
-        final result = await ref.read(firebaseBookingProvider).call(
-          'adminLogin',
-          {'username': username.text.trim(), 'password': password.text},
-        );
-        await FirebaseAuth.instance.signInWithCustomToken(
-          result['token'] as String,
-        );
+        await ref.read(staffSignInProvider)('adminLogin', {
+          'username': username.text.trim(),
+          'password': password.text,
+        });
         password.clear();
         return;
       }
@@ -87,34 +83,21 @@ class _AuthPageState extends ConsumerState<AuthPage> {
 
   @override
   Widget build(BuildContext context) {
-    return PageContainer(
-      width: 560,
+    return AuthLayout(
+      staff: widget.admin,
+      title: sent
+          ? 'Verify your mobile'
+          : widget.admin
+          ? 'Administrator login'
+          : 'Welcome to your visit',
+      subtitle: sent
+          ? 'Enter the 6-digit code sent to your mobile.'
+          : widget.admin
+          ? 'Sign in with your administrator username and password.'
+          : 'Sign in with your mobile number to reserve a visit and keep your pass.',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(
-            child: Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: AppColors.cream,
-                borderRadius: BorderRadius.circular(28),
-              ),
-              child: const Emblem(size: 64),
-            ),
-          ),
-          const SizedBox(height: 28),
-          PageHeading(
-            sent
-                ? 'Verify your mobile'
-                : widget.admin
-                ? 'Administrator login'
-                : 'Welcome to your visit',
-            subtitle: sent
-                ? 'Enter the 6-digit code sent to your mobile.'
-                : widget.admin
-                ? 'Sign in with your administrator username and password.'
-                : 'Sign in with your mobile number to reserve a visit and keep your pass.',
-          ),
           SurfaceCard(
             child: AutofillGroup(
               child: Column(

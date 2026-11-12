@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/bootstrap/providers.dart';
 import '../../../core/widgets/components.dart';
+import '../../../core/widgets/redesign_components.dart';
 import '../../../core/utils/visit_clock.dart';
 
 class AdminSettings extends ConsumerStatefulWidget {
@@ -102,139 +103,142 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
       reminders = config.reminderEnabled;
     }
     final user = ref.watch(authProvider).asData?.value;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (config != null && user?.can('slots') == true) ...[
-          AdminDateHours(config: config),
-          const SizedBox(height: 24),
-        ],
-        SurfaceCard(
-          child: LocalizedForm(
-            formKey: form,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (ref.watch(authProvider).asData?.value?.admin == true) ...[
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
-                    children: [
-                      OutlinedButton.icon(
-                        onPressed: () => context.go('/admin/khadims'),
-                        icon: const Icon(Icons.manage_accounts),
-                        label: const AppText('Manage Khadim accounts'),
-                      ),
-                      OutlinedButton.icon(
-                        key: const ValueKey('settings-edit-home-notice'),
-                        onPressed: () => context.go('/admin/notices'),
-                        icon: const Icon(Icons.campaign_outlined),
-                        label: const AppText('Edit important visit notice'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                ],
-                AppText(
-                  'Default booking configuration',
-                  style: Theme.of(context).textTheme.headlineMedium,
+    return TwoColumn(
+      main: SurfaceCard(
+        child: LocalizedForm(
+          formKey: form,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (ref.watch(authProvider).asData?.value?.admin == true) ...[
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: () => context.go('/admin/khadims'),
+                      icon: const Icon(Icons.manage_accounts),
+                      label: const AppText('Manage Khadim accounts'),
+                    ),
+                    OutlinedButton.icon(
+                      key: const ValueKey('settings-edit-home-notice'),
+                      onPressed: () => context.go('/admin/notices'),
+                      icon: const Icon(Icons.campaign_outlined),
+                      label: const AppText('Edit important visit notice'),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 12),
-                const AppText(
-                  'These defaults apply to dates without custom hours. Use Hours for a specific date to change one day without changing these defaults. Changes that conflict with confirmed bookings or active reservations are blocked. Default capacity applies to new slots; use Slots & closures to update existing slots.',
-                ),
-                const SizedBox(height: 24),
-                LayoutBuilder(
-                  builder: (context, c) {
-                    final cols = c.maxWidth > 700 ? 2 : 1;
-                    return Wrap(
-                      spacing: 20,
-                      runSpacing: 20,
-                      children: [
-                        for (final e in definitions.entries)
-                          SizedBox(
-                            width: (c.maxWidth - 20 * (cols - 1)) / cols,
-                            child: TextFormField(
-                              controller: fields[e.key],
-                              decoration: InputDecoration(
-                                label: AppText(e.value.$1),
-                              ),
-                              validator: (v) {
-                                if ([
-                                  'locationUrl',
-                                  'contactPhone',
-                                ].contains(e.key)) {
-                                  return null;
-                                }
-                                if (v == null || v.trim().isEmpty) {
-                                  return tr(context, 'This value is required.');
-                                }
-                                if ([
-                                  'openingTime',
-                                  'closingTime',
-                                ].contains(e.key)) {
-                                  return VisitClock.timeValue(v) != null
-                                      ? null
-                                      : tr(
-                                          context,
-                                          'Use h:mm AM/PM, for example 7:00 PM.',
-                                        );
-                                }
-                                if (e.key == 'slotDurationMinutes') {
-                                  final minutes = int.tryParse(v.trim());
-                                  if (minutes == null ||
-                                      minutes < 10 ||
-                                      minutes > 120) {
-                                    return tr(
-                                      context,
-                                      'Enter 10 to 120 whole minutes.',
-                                    );
-                                  }
-                                }
-                                return int.tryParse(v) == null
-                                    ? tr(context, 'Enter a whole number.')
-                                    : null;
-                              },
-                            ),
-                          ),
-                      ],
-                    );
-                  },
-                ),
-                const SizedBox(height: 24),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const AppText('Open bookings to visitors'),
-                  value: enabled,
-                  onChanged: (v) => setState(() => enabled = v),
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const AppText('Allow same-day booking'),
-                  value: sameDay,
-                  onChanged: (v) => setState(() => sameDay = v),
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const AppText('Send visit reminders'),
-                  subtitle: const AppText(
-                    'Lead time changes apply to new bookings.',
-                  ),
-                  value: reminders,
-                  onChanged: (v) => setState(() => reminders = v),
-                ),
-                const SizedBox(height: 20),
-                FilledButton(
-                  onPressed: busy ? null : save,
-                  child: AppText(
-                    busy ? 'Saving…' : 'Save default configuration',
-                  ),
-                ),
+                const SizedBox(height: 16),
               ],
-            ),
+              AppText(
+                'Default booking configuration',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              const SizedBox(height: 12),
+              const AppText(
+                'These defaults apply to dates without custom hours. Use Hours for a specific date to change one day without changing these defaults. Changes that conflict with confirmed bookings or active reservations are blocked. Default capacity applies to new slots; use Slots & closures to update existing slots.',
+              ),
+              const SizedBox(height: 24),
+              LayoutBuilder(
+                builder: (context, c) {
+                  final cols = c.maxWidth > 700 ? 2 : 1;
+                  return Wrap(
+                    spacing: 20,
+                    runSpacing: 20,
+                    children: [
+                      for (final e in definitions.entries)
+                        SizedBox(
+                          width: (c.maxWidth - 20 * (cols - 1)) / cols,
+                          child: TextFormField(
+                            controller: fields[e.key],
+                            decoration: InputDecoration(
+                              label: AppText(e.value.$1),
+                            ),
+                            validator: (v) {
+                              if ([
+                                'locationUrl',
+                                'contactPhone',
+                              ].contains(e.key)) {
+                                return null;
+                              }
+                              if (v == null || v.trim().isEmpty) {
+                                return tr(context, 'This value is required.');
+                              }
+                              if ([
+                                'openingTime',
+                                'closingTime',
+                              ].contains(e.key)) {
+                                return VisitClock.timeValue(v) != null
+                                    ? null
+                                    : tr(
+                                        context,
+                                        'Use h:mm AM/PM, for example 7:00 PM.',
+                                      );
+                              }
+                              if (e.key == 'slotDurationMinutes') {
+                                final minutes = int.tryParse(v.trim());
+                                if (minutes == null ||
+                                    minutes < 10 ||
+                                    minutes > 120) {
+                                  return tr(
+                                    context,
+                                    'Enter 10 to 120 whole minutes.',
+                                  );
+                                }
+                              }
+                              return int.tryParse(v) == null
+                                  ? tr(context, 'Enter a whole number.')
+                                  : null;
+                            },
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: 24),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const AppText('Open bookings to visitors'),
+                value: enabled,
+                onChanged: (v) => setState(() => enabled = v),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const AppText('Allow same-day booking'),
+                value: sameDay,
+                onChanged: (v) => setState(() => sameDay = v),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const AppText('Send visit reminders'),
+                subtitle: const AppText(
+                  'Lead time changes apply to new bookings.',
+                ),
+                value: reminders,
+                onChanged: (v) => setState(() => reminders = v),
+              ),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: busy ? null : save,
+                child: AppText(busy ? 'Saving…' : 'Save default configuration'),
+              ),
+            ],
           ),
         ),
-      ],
+      ),
+      aside: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (config != null && user?.can('slots') == true) ...[
+            AdminDateHours(config: config),
+            const SizedBox(height: 20),
+          ],
+          const NoticePanel(
+            child: AppText('Scheduled in India Standard Time · Asia/Kolkata'),
+          ),
+        ],
+      ),
     );
   }
 }

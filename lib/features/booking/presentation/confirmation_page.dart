@@ -11,6 +11,7 @@ import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../../../core/widgets/components.dart';
+import '../../../core/widgets/redesign_components.dart';
 import '../domain/booking_models.dart';
 import '../domain/visitor_phone.dart';
 import '../../notifications/presentation/notifications_page.dart';
@@ -181,6 +182,8 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
             ),
           )
         : TwoColumn(
+            mainFlex: 5,
+            asideFlex: 6,
             main: SurfaceCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -202,35 +205,15 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 24),
-                  const InfoLine(
-                    Icons.location_on_outlined,
-                    'Keekkott Sayyid Attakoya Thangal Maqam',
-                    'Chavakkad, Kerala',
-                  ),
-                  const SizedBox(height: 24),
-                  InfoLine(
+                  const SizedBox(height: 16),
+                  VisitFact(
                     Icons.calendar_today_outlined,
-                    'Visit date',
                     VisitClock.dayLabel(hold!.visitDate),
                   ),
-                  const SizedBox(height: 24),
-                  InfoLine(
-                    Icons.schedule,
-                    'Your time',
-                    '${hold!.label}\nIndia Standard Time',
-                  ),
-                  const SizedBox(height: 24),
-                  InfoLine(
+                  VisitFact(Icons.schedule, '${hold!.label} · India time'),
+                  VisitFact(
                     Icons.people_outline,
-                    'Visitors',
                     '${hold!.visitors} ${hold!.visitors == 1 ? 'visitor' : 'visitors'}',
-                  ),
-                  const SizedBox(height: 24),
-                  const Divider(),
-                  const SizedBox(height: 16),
-                  const AppText(
-                    'Keep your pass ready when you arrive. Please dress respectfully and silence your phone during your visit.',
                   ),
                 ],
               ),
@@ -345,8 +328,6 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                       ),
                       const SizedBox(height: 20),
                     ],
-                    const NotificationOptIn(),
-                    const SizedBox(height: 20),
                     FilledButton.icon(
                       onPressed: busy || remaining == 0 ? null : submit,
                       icon: const Icon(Icons.lock_outline),
@@ -357,6 +338,8 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                       onPressed: busy ? null : change,
                       child: const AppText('Change date or time'),
                     ),
+                    const SizedBox(height: 18),
+                    const NotificationOptIn(),
                   ],
                 ),
               ),
@@ -366,9 +349,9 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PageHeading(
+          PageHero(
             'Confirm your visit',
-            eyebrow: 'Step 2 of 2',
+            eyebrow: 'Step 2 of 3',
             subtitle: assisted
                 ? 'Check the visit time and enter the visitor’s name, phone number and address.'
                 : 'Check your time and enter your name and address.',

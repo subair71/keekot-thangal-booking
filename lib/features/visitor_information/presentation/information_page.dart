@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/components.dart';
+import '../../../core/widgets/redesign_components.dart';
 
 class InformationPage extends StatelessWidget {
   const InformationPage({super.key});
@@ -16,7 +17,7 @@ class InformationPage extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PageHeading(
+        PageHero(
           'Your guide to Keekkott Sayyid Attakoya Thangal Maqam',
           eyebrow: 'Visitor information',
           subtitle:

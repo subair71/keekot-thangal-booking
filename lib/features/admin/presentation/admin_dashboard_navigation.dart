@@ -57,7 +57,7 @@ class AdminDashboardNavigation extends ConsumerWidget {
                     child: OutlinedButton(
                       key: ValueKey('admin-destination-${item.$1}'),
                       style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(44, 88),
+                        minimumSize: const Size(44, 72),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 16,
@@ -65,7 +65,7 @@ class AdminDashboardNavigation extends ConsumerWidget {
                         backgroundColor: AppColors.white,
                         foregroundColor: AppColors.emerald,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(10),
                         ),
                       ),
                       onPressed: () => context.go('/admin/${item.$1}'),

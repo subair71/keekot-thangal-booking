@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
@@ -21,7 +22,7 @@ class AdminBookingListRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final b = booking;
 
-    return Padding(
+    final mobileCard = Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 12, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -191,6 +192,138 @@ class AdminBookingListRow extends StatelessWidget {
           ],
         ],
       ),
+    );
+    final actions = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        OutlinedButton.icon(
+          onPressed: () => context.go('/pass/${b.id}'),
+          icon: const Icon(Icons.confirmation_number_outlined, size: 16),
+          label: const AppText('View pass'),
+        ),
+        if (b.status == 'confirmed')
+          OutlinedButton.icon(
+            onPressed: busy ? null : () => onAction('completed'),
+            icon: const Icon(Icons.check, size: 16),
+            label: const AppText('Mark attended'),
+          ),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, c) {
+        if (c.maxWidth < 900 ||
+            MediaQuery.textScalerOf(context).scale(1) > 1.2) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              mobileCard,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: actions,
+              ),
+            ],
+          );
+        }
+        return Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 54,
+                child: AppText(
+                  b.tokenLabel,
+                  style: const TextStyle(
+                    color: AppColors.goldText,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Expanded(
+                flex: 3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      b.visitorName,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    Text(
+                      b.reference,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.muted,
+                      ),
+                    ),
+                    if (b.visitorAddress.isNotEmpty)
+                      Text(
+                        b.visitorAddress,
+                        style: const TextStyle(fontSize: 11),
+                      ),
+                  ],
+                ),
+              ),
+              Expanded(
+                flex: 2,
+                child: Text(
+                  b.visitorPhoneDisplay,
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ),
+              Expanded(
+                flex: 2,
+                child: AppText(
+                  b.timeLabel,
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ),
+              Expanded(
+                flex: 2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _BookingStatus(b.status),
+                    const SizedBox(height: 6),
+                    AppText(
+                      b.bookedByDisplay,
+                      style: const TextStyle(fontSize: 11),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                width: 200,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    actions,
+                    if (b.status == 'confirmed')
+                      PopupMenuButton<String>(
+                        tooltip: tr(context, 'Booking actions'),
+                        enabled: !busy,
+                        onSelected: onAction,
+                        itemBuilder: (_) => [
+                          const PopupMenuItem(
+                            value: 'noShow',
+                            child: AppText('Mark no-show'),
+                          ),
+                          const PopupMenuItem(
+                            value: 'cancelled',
+                            child: AppText('Cancel booking'),
+                          ),
+                        ],
+                        child: const Padding(
+                          padding: EdgeInsets.all(10),
+                          child: AppText('More actions'),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

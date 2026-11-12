@@ -58,33 +58,18 @@ class SlotCard extends StatelessWidget {
             color: selected ? AppColors.brass : AppColors.outline,
           ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: AppText(
-                    VisitClock.timeLabel(slot.startTime),
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                if (selected)
-                  const Icon(
-                    Icons.check_circle,
-                    size: 16,
-                    color: AppColors.mintStrong,
-                  ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            AppText(
+        child: LayoutBuilder(
+          builder: (context, c) {
+            final time = AppText(
+              c.maxWidth > 250
+                  ? slot.label
+                  : VisitClock.timeLabel(slot.startTime),
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            );
+            final status = AppText(
               label,
               style: TextStyle(
-                fontSize: 10,
+                fontSize: 11,
                 color: selected
                     ? AppColors.mintStrong
                     : limited
@@ -93,8 +78,28 @@ class SlotCard extends StatelessWidget {
                     ? AppColors.available
                     : AppColors.muted,
               ),
-            ),
-          ],
+            );
+            if (c.maxWidth > 250) {
+              return Row(
+                children: [
+                  Icon(
+                    selected
+                        ? Icons.check_circle
+                        : Icons.radio_button_unchecked,
+                    size: 18,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(child: time),
+                  const SizedBox(width: 8),
+                  Flexible(child: status),
+                ],
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [time, const SizedBox(height: 5), status],
+            );
+          },
         ),
       ),
     );

@@ -9,7 +9,7 @@ import '../../../core/widgets/components.dart';
 import '../../../core/utils/visit_clock.dart';
 import 'quick_booking_card.dart';
 import 'home_notice_banner.dart';
-import 'mobile_sanctuary_home.dart';
+import 'home_booking_sheet.dart';
 import '../../visitor_information/presentation/information_page.dart';
 import 'media/video_gallery.dart';
 import 'home_footer.dart';
@@ -25,6 +25,7 @@ class HomePage extends ConsumerStatefulWidget {
 
 class _HomePageState extends ConsumerState<HomePage> {
   final videosKey = GlobalKey(),
+      remembranceKey = GlobalKey(),
       guideKey = GlobalKey(),
       questionsKey = GlobalKey();
 
@@ -43,8 +44,13 @@ class _HomePageState extends ConsumerState<HomePage> {
   void _revealSection() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      if (widget.section == 'book' && SanctuaryLayout.mobile(context)) {
+        showHomeBookingSheet(context);
+        return;
+      }
       final key = switch (widget.section) {
         'guide' => guideKey,
+        'remembrance' => remembranceKey,
         'videos' => videosKey,
         'questions' => questionsKey,
         _ => null,
@@ -69,93 +75,69 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.sizeOf(context).width < 768) {
-      return MobileSanctuaryHome(section: widget.section);
-    }
     final config = ref.watch(configurationProvider);
-    return PageContainer(
-      width: 1280,
+    final compact = SanctuaryLayout.mobile(context);
+    Widget section(Widget child, {double vertical = 24}) => Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1320),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 20 : 48,
+            vertical: vertical,
+          ),
+          child: child,
+        ),
+      ),
+    );
+    return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const HomeNoticeBanner(),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final availability = AsyncPanel(
+          const _MaqamHero(),
+          if (compact)
+            section(const HomeBookingLauncher())
+          else
+            section(
+              AsyncPanel(
                 value: config,
                 onRetry: () => ref.invalidate(configurationProvider),
                 builder: (c) => QuickBookingCard(config: c),
-              );
-              final summary = AsyncPanel(
-                value: config,
-                onRetry: () => ref.invalidate(configurationProvider),
-                builder: (c) => SurfaceCard(
-                  color: AppColors.cream,
-                  padding: 24,
-                  child: _FeatureGrid(
-                    children: [
-                      InfoLine(
-                        Icons.schedule_outlined,
-                        'Visiting hours',
-                        c.hoursForDate(VisitClock.today()),
-                      ),
-                      InfoLine(
-                        Icons.hourglass_bottom_outlined,
-                        'Time for your visit',
-                        '${c.slotDurationMinutes} minutes per slot',
-                      ),
-                      const InfoLine(
-                        Icons.location_on_outlined,
-                        'Find us',
-                        'Chavakkad, Kerala',
-                      ),
-                      const InfoLine(
-                        Icons.confirmation_number_outlined,
-                        'Easy entry',
-                        'Your booking. Your digital pass.',
-                      ),
-                    ],
-                  ),
-                ),
-              );
-              if (constraints.maxWidth < 1050) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+              ),
+            ),
+          section(
+            AsyncPanel(
+              value: config,
+              onRetry: () => ref.invalidate(configurationProvider),
+              builder: (c) => SurfaceCard(
+                color: AppColors.mint,
+                padding: 18,
+                child: _FeatureGrid(
                   children: [
-                    const _MaqamHero(),
-                    const SizedBox(height: 20),
-                    availability,
-                    const SizedBox(height: 20),
-                    summary,
-                  ],
-                );
-              }
-              return StickyAsideLayout(
-                main: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const _MaqamHero(),
-                    const SizedBox(height: 20),
-                    summary,
+                    InfoLine(
+                      Icons.schedule_outlined,
+                      'Visiting hours',
+                      c.hoursForDate(VisitClock.today()),
+                    ),
+                    const InfoLine(
+                      Icons.location_on_outlined,
+                      'Find us',
+                      'Chavakkad, Kerala',
+                    ),
+                    const InfoLine(
+                      Icons.confirmation_number_outlined,
+                      'Easy entry',
+                      'Your booking. Your digital pass.',
+                    ),
                   ],
                 ),
-                aside: availability,
-              );
-            },
+              ),
+            ),
+            vertical: 0,
           ),
-          const SizedBox(height: 20),
-          const SizedBox(height: 20),
-          Container(
-            padding: EdgeInsets.all(
-              MediaQuery.sizeOf(context).width < 600 ? 24 : 36,
-            ),
-            decoration: BoxDecoration(
-              color: AppColors.cream,
-              border: Border.all(color: AppColors.outline),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          section(
+            const Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _SectionTitle(
                   'YOUR VISIT, SIMPLIFIED',
@@ -167,116 +149,70 @@ class _HomePageState extends ConsumerState<HomePage> {
                     _VisitStep(
                       '01',
                       'Choose your time',
-                      'Select an available date and time that works for you. Check the latest schedule before making travel plans.',
+                      'Select an available date and time that works for you.',
                     ),
                     _VisitStep(
                       '02',
                       'Confirm your details',
-                      'Verify your mobile number and add the visitor details requested to complete your reservation.',
+                      'Verify your mobile number and add your visitor details.',
                     ),
                     _VisitStep(
                       '03',
                       'Keep your pass ready',
-                      'Open My Bookings to access your QR pass and token details. Follow the arrival time on your booking.',
+                      'Show your QR pass and token details on arrival.',
                     ),
                   ],
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 56),
-          const ProgrammeCarousel(),
-          const SizedBox(height: 32),
-          const _HomeFeaturedVideo(),
-          const SizedBox(height: 56),
-          TwoColumn(
-            main: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _SectionTitle(
-                  'WELCOME TO KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM',
-                  'A place for remembrance.\nA moment for yourself.',
-                ),
-                SizedBox(height: 20),
-                AppText(
-                  'Assalamu alaikum. Welcome to Keekkott Sayyid Attakoya Thangal Maqam in Chavakkad, Kerala. Make time for ziyarat, dua and quiet reflection, and approach your visit with a spirit of respect and consideration.',
-                  style: TextStyle(
-                    fontSize: 15,
-                    height: 1.5,
-                    color: AppColors.ink,
+          section(
+            KeyedSubtree(key: remembranceKey, child: const ProgrammeCarousel()),
+          ),
+          section(const _HomeFeaturedVideo()),
+          section(
+            TwoColumn(
+              main: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const _SectionTitle(
+                    'WELCOME TO THE MAQAM',
+                    'A place for remembrance. A moment for yourself.',
                   ),
-                ),
-                SizedBox(height: 18),
-                AppText(
-                  'This visitor service helps you plan ahead: explore available dates, reserve a suitable time and keep your entry pass close at hand. Whether you are visiting on your own or accompanying family, a little preparation helps everyone arrive with peace of mind.',
-                ),
-                SizedBox(height: 18),
-                _FeatureGrid(
-                  children: [
-                    InfoLine(
-                      Icons.auto_awesome_outlined,
-                      'Remembrance & dua',
-                      'Set aside the rush of the day for a thoughtful visit.',
-                    ),
-                    InfoLine(
-                      Icons.people_outline,
-                      'Care for one another',
-                      'Give fellow visitors the space and quiet they need.',
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            aside: const LocationCard(),
-          ),
-          const SizedBox(height: 56),
-          KeyedSubtree(key: videosKey, child: const VideoGallery()),
-          const SizedBox(height: 56),
-          const _SectionTitle(
-            'A CONSIDERATE ZIYARAT',
-            'Small gestures. A peaceful atmosphere.',
-          ),
-          const SizedBox(height: 16),
-          KeyedSubtree(
-            key: guideKey,
-            child: const TwoColumn(
-              main: GuidelinesCard(),
-              aside: LocationCard(),
+                  const SizedBox(height: 16),
+                  const AppText(
+                    'Assalamu alaikum. Welcome to Keekkott Sayyid Attakoya Thangal Maqam in Chavakkad, Kerala. Make time for ziyarat, dua and quiet reflection, and approach your visit with a spirit of respect and consideration.',
+                  ),
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: () => context.go('/contact'),
+                    icon: const Icon(Icons.chat_bubble_outline),
+                    label: const AppText('Contact us'),
+                  ),
+                ],
+              ),
+              aside: const LocationCard(),
             ),
           ),
-          const SizedBox(height: 56),
-          TwoColumn(
-            main: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _SectionTitle(
-                  'BEFORE YOU SET OUT',
-                  'Make room for a meaningful visit.',
-                ),
-                SizedBox(height: 18),
-                AppText(
-                  'Take a moment to review your reservation before travelling to Keekkott Sayyid Attakoya Thangal Maqam. Keep your booking details accessible, allow time for the journey and follow the guidance of the staff when you arrive.',
-                ),
-                SizedBox(height: 16),
-                InfoLine(
-                  Icons.family_restroom_outlined,
-                  'Visiting with family',
-                  'Check that the visitors included in your reservation are correct. Stay together and be mindful of children and older companions.',
-                ),
-                SizedBox(height: 16),
-                InfoLine(
-                  Icons.photo_camera_outlined,
-                  'Photography & privacy',
-                  'Ask staff before taking photographs. Respect other visitors and any restrictions within the Maqam.',
-                ),
-              ],
-            ),
-            aside: KeyedSubtree(
-              key: questionsKey,
-              child: const _VisitQuestions(),
+          ColoredBox(
+            color: AppColors.forest,
+            child: section(
+              KeyedSubtree(key: videosKey, child: const VideoGallery()),
             ),
           ),
-          const SizedBox(height: 64),
+          section(KeyedSubtree(key: guideKey, child: const GuidelinesCard())),
+          section(
+            TwoColumn(
+              main: const _SectionTitle(
+                'BEFORE YOU SET OUT',
+                'Questions before your visit',
+              ),
+              aside: KeyedSubtree(
+                key: questionsKey,
+                child: const _VisitQuestions(),
+              ),
+            ),
+          ),
           HomeFooter(onVideos: () => reveal(videosKey)),
         ],
       ),
@@ -287,177 +223,125 @@ class _HomePageState extends ConsumerState<HomePage> {
 class _MaqamHero extends StatelessWidget {
   const _MaqamHero();
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final compact = constraints.maxWidth < 650;
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: Image.asset(
-                'assets/brand/maqam-hero.png',
-                fit: BoxFit.cover,
-                alignment: Alignment.centerRight,
-                excludeFromSemantics: true,
+  Widget build(BuildContext context) {
+    final mobile = SanctuaryLayout.mobile(context);
+    final copy = Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: mobile ? 24 : 60,
+        vertical: mobile ? 22 : 44,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (!mobile)
+            const AppText(
+              AppBrand.name,
+              style: TextStyle(
+                color: AppColors.mintStrong,
+                fontSize: 10,
+                letterSpacing: 1,
+                fontWeight: FontWeight.w700,
               ),
             ),
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      const Color(
-                        0xFF082D25,
-                      ).withValues(alpha: compact ? .93 : .96),
-                      const Color(
-                        0xFF082D25,
-                      ).withValues(alpha: compact ? .72 : .16),
-                    ],
-                    stops: const [0, 1],
+          if (!mobile) const SizedBox(height: 16),
+          AppText(
+            'A peaceful place.\nA heartfelt visit.',
+            style: TextStyle(
+              fontFamily: 'Playfair Display',
+              fontSize: mobile ? 34 : 56,
+              height: 1.12,
+              color: AppColors.ivory,
+            ),
+          ),
+          const SizedBox(height: 16),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 540),
+            child: const AppText(
+              'Plan for a visit with Mr. Sayyid Ali Noufal Thangal Al-Aidrose Keekkott for your spiritual advice and dua.',
+              style: TextStyle(
+                fontSize: 16,
+                height: 1.6,
+                color: AppColors.ivory,
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              FilledButton.icon(
+                onPressed: () => context.go('/book'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.mintStrong,
+                  foregroundColor: AppColors.forest,
+                ),
+                icon: const Icon(Icons.calendar_month_outlined),
+                label: const AppText('Book a visit'),
+              ),
+              OutlinedButton(
+                onPressed: () => context.go('/information'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.ivory,
+                  side: const BorderSide(color: AppColors.ivory),
+                ),
+                child: const AppText('Visitor guide'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    return Container(
+      color: AppColors.forest,
+      child: mobile
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Image.asset(
+                  'assets/brand/maqam-hero.png',
+                  height: 210,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.centerRight,
+                  excludeFromSemantics: true,
+                ),
+                copy,
+              ],
+            )
+          : Stack(
+              children: [
+                Positioned.fill(
+                  child: Image.asset(
+                    'assets/brand/maqam-hero.png',
+                    fit: BoxFit.cover,
+                    alignment: Alignment.centerRight,
+                    excludeFromSemantics: true,
                   ),
                 ),
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.all(compact ? 24 : 36),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
+                Positioned.fill(
+                  child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: AppColors.emerald.withValues(alpha: .7),
-                      border: Border.all(
-                        color: AppColors.mintStrong.withValues(alpha: .3),
-                      ),
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: const AppText(
-                      'KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM',
-                      style: TextStyle(
-                        color: AppColors.mintStrong,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-                  const AppText(
-                    'Keekkott Bungalow',
-                    style: TextStyle(
-                      color: AppColors.ivory,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 650),
-                    child: AppText(
-                      'A peaceful place.\nA heartfelt visit.',
-                      style: TextStyle(
-                        fontFamily: 'Playfair Display',
-                        fontSize: compact ? 34 : 48,
-                        height: 1.22,
-                        color: AppColors.mintStrong,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 480),
-                    child: AppText.rich(
-                      const TextSpan(
-                        children: [
-                          TextSpan(text: 'Plan for a visit with '),
-                          TextSpan(
-                            text: 'Mr. Sayyid Ali Noufal Thangal Al-Aidrose',
-                            style: TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          TextSpan(
-                            text:
-                                ' Keekkott for your spiritual advice and dua.',
-                          ),
+                      gradient: LinearGradient(
+                        colors: [
+                          AppColors.forest,
+                          AppColors.forest.withValues(alpha: .82),
+                          AppColors.forest.withValues(alpha: .05),
                         ],
-                      ),
-                      style: TextStyle(
-                        color: const Color(0xFFE7EEE7),
-                        fontSize: compact ? 14 : 15,
-                        height: 1.5,
+                        stops: const [0, .36, .82],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 18),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      FilledButton.icon(
-                        onPressed: () => context.go('/book'),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.mintStrong,
-                          minimumSize: const Size(48, 48),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 10,
-                          ),
-                          textStyle: const TextStyle(
-                            fontFamily: 'Plus Jakarta Sans',
-                            fontSize: 13,
-                          ),
-                          foregroundColor: AppColors.emerald,
-                        ),
-                        icon: const Icon(Icons.calendar_month_outlined),
-                        label: const AppText('Book a visit'),
-                      ),
-                      OutlinedButton(
-                        onPressed: () => context.go('/information'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size(48, 48),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 10,
-                          ),
-                          textStyle: const TextStyle(
-                            fontFamily: 'Plus Jakarta Sans',
-                            fontSize: 13,
-                          ),
-                          side: const BorderSide(color: Color(0xFFB7C9BE)),
-                        ),
-                        child: const AppText('Visitor guide'),
-                      ),
-                    ],
+                ),
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1440),
+                    child: Align(alignment: Alignment.centerLeft, child: copy),
                   ),
-                  const SizedBox(height: 24),
-                  const Divider(color: AppColors.secondary),
-                  const SizedBox(height: 8),
-                  const AppText(
-                    'CHAVAKKAD  /  KERALA  /  INDIA',
-                    style: TextStyle(
-                      color: AppColors.mintStrong,
-                      fontSize: 11,
-                      letterSpacing: 1,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const AppText(
-                    'Oil painting inspired by the Keekkott Sayyid Attakoya Thangal Maqam photograph',
-                    style: TextStyle(color: Color(0xFFD9E6DF), fontSize: 11),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
-      );
-    },
-  );
+    );
+  }
 }
 
 class _SectionTitle extends StatelessWidget {
@@ -558,8 +442,14 @@ class _VisitStep extends StatelessWidget {
   );
 }
 
-class _VisitQuestions extends StatelessWidget {
+class _VisitQuestions extends ConsumerStatefulWidget {
   const _VisitQuestions();
+  @override
+  ConsumerState<_VisitQuestions> createState() => _VisitQuestionsState();
+}
+
+class _VisitQuestionsState extends ConsumerState<_VisitQuestions> {
+  String? openQuestion;
   @override
   Widget build(BuildContext context) => SurfaceCard(
     child: Column(
@@ -570,7 +460,25 @@ class _VisitQuestions extends StatelessWidget {
           style: Theme.of(context).textTheme.headlineMedium,
         ),
         const SizedBox(height: 16),
-        for (final item in const [
+        for (final item in [
+          (
+            ref.watch(configurationProvider).asData?.value == null
+                ? 'Why are visits scheduled in time slots?'
+                : 'Why are visits scheduled in ${ref.watch(configurationProvider).asData!.value.slotDurationMinutes}-minute slots?',
+            'The allocated window ensures each family receives unhurried, private time for personal dua and spiritual advice without overcrowded waiting halls. It honors every visitor’s time and devotion.',
+          ),
+          (
+            'Are there any fees or donations required for booking?',
+            'Absolutely not. Booking is completely free. The digital pass helps manage visitor numbers and arrange visits in an orderly way.',
+          ),
+          (
+            'Can I bring elderly family members or wheelchairs?',
+            'Yes. Ground-floor access is prioritized. The Khadim volunteers are stationed at the main entrance to assist wheelchair access directly into the counseling veranda.',
+          ),
+          (
+            'What if I need to cancel or change my reserved time?',
+            'Open your digital pass using your verified phone number. Cancel an eligible booking from My Bookings, then choose a new slot. Releasing an unwanted slot allows waiting families to visit.',
+          ),
           (
             'How do I reserve a visit?',
             'Choose Book a visit, select an available date and time, and follow the steps to verify your mobile number and confirm your visitor details.',
@@ -593,6 +501,10 @@ class _VisitQuestions extends StatelessWidget {
           ),
         ])
           ExpansionTile(
+            key: ValueKey('${item.$1}-${openQuestion == item.$1}'),
+            initiallyExpanded: openQuestion == item.$1,
+            onExpansionChanged: (value) =>
+                setState(() => openQuestion = value ? item.$1 : null),
             tilePadding: EdgeInsets.zero,
             childrenPadding: const EdgeInsets.only(bottom: 20),
             title: AppText(

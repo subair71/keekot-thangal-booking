@@ -141,22 +141,20 @@ class SurfaceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(12),
       boxShadow: [
         BoxShadow(
           color: AppColors.emerald.withValues(alpha: .045),
-          blurRadius: 28,
-          offset: const Offset(0, 8),
+          blurRadius: 16,
+          offset: const Offset(0, 4),
         ),
       ],
     ),
     child: Material(
-      color:
-          color ??
-          (SanctuaryLayout.mobile(context) ? AppColors.cream : AppColors.white),
+      color: color ?? AppColors.white,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         side: BorderSide(color: borderColor),
       ),
       clipBehavior: Clip.antiAlias,
@@ -175,19 +173,19 @@ class PageHeading extends StatelessWidget {
   final String title;
   final String? eyebrow, subtitle;
   @override
-  Widget build(BuildContext context) {
-    final mobile = SanctuaryLayout.mobile(context);
-    final heading = Column(
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 24),
+    child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (eyebrow != null) ...[
           AppText(
             eyebrow!,
-            style: TextStyle(
-              color: mobile ? AppColors.brass : AppColors.goldText,
-              fontSize: 10,
-              letterSpacing: 1.3,
-              fontWeight: FontWeight.w700,
+            style: const TextStyle(
+              color: AppColors.goldText,
+              fontSize: 11,
+              letterSpacing: .6,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 10),
@@ -197,42 +195,18 @@ class PageHeading extends StatelessWidget {
           child: AppText(
             title,
             style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-              color: mobile ? AppColors.ivory : AppColors.primary,
-              fontSize: mobile ? 27 : 32,
+              color: AppColors.emerald,
+              fontSize: SanctuaryLayout.mobile(context) ? 28 : 36,
             ),
           ),
         ),
         if (subtitle != null) ...[
-          const SizedBox(height: 10),
-          AppText(
-            subtitle!,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: mobile
-                  ? AppColors.ivory.withValues(alpha: .83)
-                  : AppColors.muted,
-            ),
-          ),
+          const SizedBox(height: 8),
+          AppText(subtitle!, style: Theme.of(context).textTheme.bodyMedium),
         ],
       ],
-    );
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
-      child: mobile
-          ? Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: AppColors.forest,
-                borderRadius: BorderRadius.circular(SanctuaryLayout.cardRadius),
-                border: Border.all(
-                  color: AppColors.brass.withValues(alpha: .35),
-                ),
-              ),
-              child: heading,
-            )
-          : heading,
-    );
-  }
+    ),
+  );
 }
 
 /// Wraps at large text sizes instead of squeezing translated segmented labels.
@@ -277,90 +251,68 @@ class SanctuaryChoices<T> extends StatelessWidget {
 class BookingProgress extends StatelessWidget {
   const BookingProgress({super.key, required this.current});
   final int current;
-
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final stacked =
-          (SanctuaryLayout.mobile(context)
-              ? (AppLanguage.of(context) == 'ml' || constraints.maxWidth < 260)
-              : constraints.maxWidth < 520) ||
-          MediaQuery.textScalerOf(context).scale(1) > 1.3;
+          constraints.maxWidth < 270 ||
+          MediaQuery.textScalerOf(context).scale(1) > 1.5;
       return Wrap(
         spacing: 12,
-        runSpacing: 10,
+        runSpacing: 12,
         children: [
           for (final (index, label) in [
-            'Choose your time',
-            'Confirm your details',
+            'Date & time',
+            'Details',
+            'Pass',
           ].indexed)
             SizedBox(
               width: stacked
                   ? constraints.maxWidth
-                  : (constraints.maxWidth - 12) / 2,
+                  : (constraints.maxWidth - 24) / 3,
               child: Semantics(
-                excludeSemantics: true,
-                label: AppLanguage.of(context) == 'ml'
-                    ? 'ഘട്ടം ${index + 1}, ആകെ 2: ${tr(context, label)}'
-                    : 'Step ${index + 1} of 2: ${tr(context, label)}',
                 selected: current == index,
-                child: Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: current == index ? AppColors.cream : AppColors.ivory,
-                    border: Border.all(
-                      color: current == index
-                          ? AppColors.secondary
-                          : AppColors.outline,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 32,
-                        height: 32,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: index <= current
-                              ? AppColors.emerald
-                              : AppColors.cream,
-                          shape: BoxShape.circle,
-                        ),
-                        child: index < current
-                            ? const Icon(
-                                Icons.check_rounded,
-                                size: 18,
-                                color: AppColors.white,
-                              )
-                            : Text(
-                                '${index + 1}',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: current == index
-                                      ? AppColors.white
-                                      : AppColors.muted,
-                                ),
+                label:
+                    '${tr(context, 'Step')} ${index + 1}: ${tr(context, label)}',
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 13,
+                      backgroundColor: index <= current
+                          ? AppColors.emerald
+                          : AppColors.disabled,
+                      child: index < current
+                          ? const Icon(
+                              Icons.check,
+                              size: 15,
+                              color: AppColors.white,
+                            )
+                          : Text(
+                              '${index + 1}',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: index <= current
+                                    ? AppColors.white
+                                    : AppColors.muted,
                               ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: AppText(
-                          label,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: current == index
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            color: current == index
-                                ? AppColors.emerald
-                                : AppColors.muted,
-                          ),
+                            ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: AppText(
+                        label,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: index == current
+                              ? FontWeight.w700
+                              : FontWeight.w400,
+                          color: index == current
+                              ? AppColors.emerald
+                              : AppColors.muted,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -447,9 +399,12 @@ class TwoColumn extends StatelessWidget {
     super.key,
     required this.main,
     required this.aside,
-    this.breakpoint = 1000,
+    this.breakpoint = 850,
     this.asideFirstOnMobile = false,
+    this.mainFlex = 7,
+    this.asideFlex = 4,
   });
+  final int mainFlex, asideFlex;
   final Widget main, aside;
   final double breakpoint;
   final bool asideFirstOnMobile;
@@ -459,9 +414,9 @@ class TwoColumn extends StatelessWidget {
         ? Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(flex: 7, child: main),
+              Expanded(flex: mainFlex, child: main),
               const SizedBox(width: 28),
-              Expanded(flex: 4, child: aside),
+              Expanded(flex: asideFlex, child: aside),
             ],
           )
         : Column(
@@ -647,4 +602,28 @@ class _StickyAsideLayoutState extends State<StickyAsideLayout> {
       },
     );
   }
+}
+
+/// Compact visit facts keep the date, guest and pass readable on phones.
+class VisitFact extends StatelessWidget {
+  const VisitFact(this.icon, this.text, {super.key});
+  final IconData icon;
+  final String text;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 5),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 18, color: AppColors.emerald),
+        const SizedBox(width: 10),
+        Expanded(
+          child: AppText(
+            text,
+            style: const TextStyle(fontSize: 13, height: 1.5),
+          ),
+        ),
+      ],
+    ),
+  );
 }
