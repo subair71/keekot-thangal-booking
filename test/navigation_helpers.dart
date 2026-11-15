@@ -25,3 +25,13 @@ Future<void> selectDrawerLanguage(WidgetTester tester, String language) async {
   await tester.tap(find.byKey(const ValueKey('close-navigation')));
   await tester.pumpAndSettle();
 }
+
+Future<void> acknowledgeVisitNotice(WidgetTester tester) async {
+  final checkbox = find.byKey(const ValueKey('visit-notice-acknowledge'));
+  expect(checkbox, findsOneWidget);
+  await tester.ensureVisible(checkbox);
+  await tester.tap(checkbox);
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const ValueKey('visit-notice-continue')));
+  await tester.pumpAndSettle();
+}

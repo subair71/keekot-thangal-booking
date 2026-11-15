@@ -1,3 +1,5 @@
+import 'navigation_helpers.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,6 +55,7 @@ void main() {
     await tester.ensureVisible(button);
     await tester.tap(button);
     await tester.pumpAndSettle();
+    await acknowledgeVisitNotice(tester);
   }
 
   Future<void> finish(WidgetTester tester, ProviderContainer container) async {
@@ -72,18 +75,20 @@ void main() {
       final container = await mount(tester, size: size);
       final router = container.read(routerProvider);
       if (size.width >= 768) {
-        expect(find.byType(QuickBookingCard), findsOneWidget);
-        expect(find.byType(HomeBookingSheet), findsNothing);
-        expect(find.text('View all availability'), findsOneWidget);
+        expect(find.byType(QuickBookingCard), findsNothing);
+        expect(find.byType(HomeBookingLauncher), findsOneWidget);
         router.go('/?section=book');
         await tester.pumpAndSettle();
-        expect(find.byType(QuickBookingCard), findsOneWidget);
-        expect(find.byType(HomeBookingSheet), findsNothing);
-        await capturePage(tester, 'home_inline_booking_${size.width.toInt()}');
+        expect(find.byType(QuickBookingCard), findsNothing);
+        await capturePage(
+          tester,
+          'home_booking_launcher_${size.width.toInt()}',
+        );
         final book = find.text('Book a visit').first;
         await tester.ensureVisible(book);
         await tester.tap(book);
         await tester.pumpAndSettle();
+        await acknowledgeVisitNotice(tester);
         expect(find.byType(BookingPage), findsOneWidget);
         expect(find.byType(HomeBookingSheet), findsNothing);
         expect(router.routeInformationProvider.value.uri.path, '/book');
@@ -115,6 +120,7 @@ void main() {
     final container = await mount(tester);
     await tester.tap(find.byKey(const ValueKey('bottom-navigation-/book')));
     await tester.pumpAndSettle();
+    await acknowledgeVisitNotice(tester);
     expect(find.byType(HomeBookingSheet), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -177,6 +183,7 @@ void main() {
     final container = await mount(tester);
     container.read(routerProvider).go('/?section=book');
     await tester.pumpAndSettle();
+    await acknowledgeVisitNotice(tester);
     expect(find.byType(HomeBookingSheet), findsOneWidget);
     expect(tester.takeException(), isNull);
     await finish(tester, container);

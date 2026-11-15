@@ -1,3 +1,5 @@
+import '../../booking/presentation/visit_notice_dialog.dart';
+
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,7 +49,7 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
                 title: past ? 'No past bookings' : 'No upcoming bookings',
                 detail: 'Your visits will appear here.',
                 action: FilledButton(
-                  onPressed: () => context.go('/book'),
+                  onPressed: () => startVisitorBooking(context),
                   child: const AppText('Book a visit'),
                 ),
               );

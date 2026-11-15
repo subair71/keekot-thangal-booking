@@ -1,3 +1,6 @@
+import 'home_booking_sheet.dart';
+import '../../booking/presentation/visit_notice_dialog.dart';
+
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,7 +10,6 @@ import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/components.dart';
 import '../../../core/utils/visit_clock.dart';
-import 'quick_booking_card.dart';
 import 'home_notice_banner.dart';
 import 'mobile_sanctuary_home.dart';
 import '../../visitor_information/presentation/information_page.dart';
@@ -81,11 +83,7 @@ class _HomePageState extends ConsumerState<HomePage> {
           const HomeNoticeBanner(),
           LayoutBuilder(
             builder: (context, constraints) {
-              final availability = AsyncPanel(
-                value: config,
-                onRetry: () => ref.invalidate(configurationProvider),
-                builder: (c) => QuickBookingCard(config: c),
-              );
+              const availability = HomeBookingLauncher();
               final summary = AsyncPanel(
                 value: config,
                 onRetry: () => ref.invalidate(configurationProvider),
@@ -307,12 +305,10 @@ class _MaqamHero extends StatelessWidget {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      const Color(
-                        0xFF082D25,
-                      ).withValues(alpha: compact ? .93 : .96),
-                      const Color(
-                        0xFF082D25,
-                      ).withValues(alpha: compact ? .72 : .16),
+                      const Color(0xFF082D25)
+                          .withValues(alpha: compact ? .93 : .96),
+                      const Color(0xFF082D25)
+                          .withValues(alpha: compact ? .72 : .16),
                     ],
                     stops: const [0, 1],
                   ),
@@ -398,7 +394,7 @@ class _MaqamHero extends StatelessWidget {
                     runSpacing: 8,
                     children: [
                       FilledButton.icon(
-                        onPressed: () => context.go('/book'),
+                        onPressed: () => startVisitorBooking(context),
                         style: FilledButton.styleFrom(
                           backgroundColor: AppColors.mintStrong,
                           minimumSize: const Size(48, 48),

@@ -74,6 +74,7 @@ void main() {
       await tester.ensureVisible(booking);
       await tester.tap(booking);
       await tester.pumpAndSettle();
+      await acknowledgeVisitNotice(tester);
       final mobile = width < 768;
       final bookingView = find.byType(mobile ? HomeBookingSheet : BookingPage);
       final bookingForm = find.byType(mobile ? QuickBookingCard : BookingPage);

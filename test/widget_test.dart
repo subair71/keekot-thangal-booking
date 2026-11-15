@@ -1,4 +1,5 @@
 import 'package:keekot_thangal/features/home/presentation/home_booking_sheet.dart';
+
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -202,6 +203,7 @@ void main() {
         await tester.tap(find.text('Plan my visit'));
         await tester.pumpAndSettle();
       }
+      await acknowledgeVisitNotice(tester);
       expect(
         find.byType(width < 768 ? HomeBookingSheet : BookingPage),
         findsOneWidget,
@@ -275,6 +277,7 @@ void main() {
     await tester.ensureVisible(book);
     await tester.tap(book);
     await tester.pumpAndSettle();
+    await acknowledgeVisitNotice(tester);
     expect(find.byType(HomeBookingSheet), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.ensureVisible(find.byKey(const ValueKey('quick-continue')));

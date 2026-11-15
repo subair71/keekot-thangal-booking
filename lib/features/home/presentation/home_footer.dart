@@ -1,3 +1,5 @@
+import '../../booking/presentation/visit_notice_dialog.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/link.dart';
@@ -48,7 +50,7 @@ class HomeFooter extends StatelessWidget {
                 runSpacing: 12,
                 children: [
                   FilledButton.icon(
-                    onPressed: () => context.go('/book'),
+                    onPressed: () => startVisitorBooking(context),
                     icon: const Icon(Icons.calendar_month_outlined),
                     label: const AppText('Plan my visit'),
                   ),
@@ -81,9 +83,8 @@ class HomeFooter extends StatelessWidget {
                 const SizedBox(height: 18),
                 AppText(
                   'KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.headlineMedium!.copyWith(color: AppColors.ivory),
+                  style: Theme.of(context).textTheme.headlineMedium!
+                      .copyWith(color: AppColors.ivory),
                 ),
                 const SizedBox(height: 8),
                 const AppText(
@@ -101,7 +102,7 @@ class HomeFooter extends StatelessWidget {
                   context,
                   'Book Visit',
                   Icons.calendar_month_outlined,
-                  () => context.go('/book'),
+                  () => startVisitorBooking(context),
                 ),
                 _link(
                   context,

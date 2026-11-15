@@ -1,3 +1,5 @@
+import 'navigation_helpers.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -76,6 +78,7 @@ void main() {
     await tester.ensureVisible(open);
     await tester.tap(open);
     await tester.pumpAndSettle();
+    await acknowledgeVisitNotice(tester);
   }
 
   Future<void> finish(WidgetTester tester, ProviderContainer c) async {
@@ -154,9 +157,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(c.read(draftProvider).slot?.startTime, '10:00');
       expect(c.read(draftProvider).visitors, 2);
-      final uri = GoRouter.of(
-        tester.element(find.byType(Scaffold).first),
-      ).routeInformationProvider.value.uri;
+      final uri = GoRouter.of(tester.element(find.byType(Scaffold).first))
+          .routeInformationProvider
+          .value
+          .uri;
       expect(uri.path, '/login');
       expect(find.byType(BottomSheet), findsNothing);
       expect(uri.queryParameters['next'], '/book/confirmation');

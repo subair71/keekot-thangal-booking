@@ -1,4 +1,6 @@
+import '../../features/booking/presentation/visit_notice_dialog.dart';
 import '../../features/home/presentation/home_booking_sheet.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -247,6 +249,8 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                             final route = destinations[i].$1;
                             if (uri.path == '/' && route == '/book') {
                               showHomeBookingSheet(context);
+                            } else if (route == '/book') {
+                              startVisitorBooking(context);
                             } else {
                               context.go(route);
                             }

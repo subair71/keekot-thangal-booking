@@ -1,5 +1,15 @@
 /// Mobile Sanctuary Heritage editorial and interaction copy.
 const sanctuaryMalayalam = <String, String>{
+  'Important Visit Notice': 'സന്ദർശകർക്കുള്ള പ്രധാന അറിയിപ്പ്',
+  'Please select the time you intend to arrive for your visit.':
+      'നിങ്ങൾ സന്ദർശനത്തിനായി എത്താൻ ഉദ്ദേശിക്കുന്ന സമയം തിരഞ്ഞെടുക്കുക.',
+  'Only visitors who have already booked by phone should obtain a visit pass.':
+      'ഫോണിലൂടെ മുൻകൂട്ടി ബുക്ക് ചെയ്തവർ മാത്രം സന്ദർശന പാസ് എടുക്കുക.',
+  'I have already booked by phone.':
+      'ഞാൻ ഫോണിലൂടെ മുൻകൂട്ടി ബുക്ക് ചെയ്തിട്ടുണ്ട്.',
+  'Select Visit Time': 'സന്ദർശന സമയം തിരഞ്ഞെടുക്കുക',
+  'Close visit notice': 'സന്ദർശന അറിയിപ്പ് അടയ്ക്കുക',
+
   'Full-length videos from Keekkott Bungalow Online':
       'കീക്കോട്ട് ബംഗ്ലാവ് ഓൺലൈനിൽ നിന്നുള്ള പൂർണ്ണ വീഡിയോകൾ',
   'Full-length recordings': 'പൂർണ്ണ വീഡിയോകൾ',
@@ -21,8 +31,7 @@ const sanctuaryMalayalam = <String, String>{
   'My Pass': 'എന്റെ പാസ്',
   'Profile': 'അക്കൗണ്ട്',
   'Historic Sanctuary · Chavakkad': 'ചരിത്രപ്രസിദ്ധമായ മഖാം · ചാവക്കാട്',
-  'Plan a reverent visit with Mr. Sayyid Ali Noufal Thangal Al-Aidrose Keekkott for spiritual counsel, guidance, and authentic dua at the sanctified family bungalow.':
-      'ആത്മീയ ഉപദേശത്തിനും മാർഗനിർദേശത്തിനും ദുആയ്ക്കുമായി സയ്യിദ് അലി നൗഫൽ തങ്ങൾ അൽ ഐദ്രൂസ് കീക്കോട്ടിനെ സന്ദർശിക്കാൻ സമയം തിരഞ്ഞെടുക്കുക.',
+  'Plan a reverent visit with Mr. Sayyid Ali Noufal Thangal Al-Aidrose Keekkott for spiritual counsel, guidance, and authentic dua at the sanctified family bungalow.': 'ആത്മീയ ഉപദേശത്തിനും മാർഗനിർദേശത്തിനും ദുആയ്ക്കുമായി സയ്യിദ് അലി നൗഫൽ തങ്ങൾ അൽ ഐദ്രൂസ് കീക്കോട്ടിനെ സന്ദർശിക്കാൻ സമയം തിരഞ്ഞെടുക്കുക.',
   'Visit Slots': 'സന്ദർശന സമയം',
   'Dedicated time': 'നിശ്ചിത സമയം',
   'Chavakkad': 'ചാവക്കാട്',
@@ -78,21 +87,17 @@ const sanctuaryMalayalam = <String, String>{
   'SEAMLESS PILGRIM PATH': 'സന്ദർശനം ലളിതമായി',
   '3 Simple Steps to Visit': 'സന്ദർശനം 3 ഘട്ടങ്ങളിൽ',
   'Select Date & Visit Slot': 'തീയതിയും സമയവും തിരഞ്ഞെടുക്കുക',
-  'Choose your preferred date and convenient time window. Each pilgrim family receives dedicated consultation without crowd pressure.':
-      'സൗകര്യപ്രദമായ തീയതിയും സമയവും തിരഞ്ഞെടുക്കുക. തിരക്കില്ലാതെ ഓരോ കുടുംബത്തിനും നിശ്ചിത സന്ദർശന സമയം ലഭിക്കും.',
+  'Choose your preferred date and convenient time window. Each pilgrim family receives dedicated consultation without crowd pressure.': 'സൗകര്യപ്രദമായ തീയതിയും സമയവും തിരഞ്ഞെടുക്കുക. തിരക്കില്ലാതെ ഓരോ കുടുംബത്തിനും നിശ്ചിത സന്ദർശന സമയം ലഭിക്കും.',
   'Quick Mobile Verification': 'മൊബൈൽ സ്ഥിരീകരണം',
-  'Enter your mobile number to receive an OTP. No personal document uploads or fee payments are ever required.':
-      'ഒടിപി ലഭിക്കാൻ മൊബൈൽ നമ്പർ നൽകുക. രേഖകൾ അപ്‌ലോഡ് ചെയ്യുകയോ ഫീസ് അടയ്ക്കുകയോ വേണ്ട.',
+  'Enter your mobile number to receive an OTP. No personal document uploads or fee payments are ever required.': 'ഒടിപി ലഭിക്കാൻ മൊബൈൽ നമ്പർ നൽകുക. രേഖകൾ അപ്‌ലോഡ് ചെയ്യുകയോ ഫീസ് അടയ്ക്കുകയോ വേണ്ട.',
   'Receive Digital Entry Pass': 'ഡിജിറ്റൽ പ്രവേശന പാസ് നേടുക',
-  'Your high-contrast QR entry pass is generated after confirmation for scanning at the Khadim desk. Save the PDF to your phone.':
-      'ബുക്കിംഗ് സ്ഥിരീകരിച്ചാൽ ഖാദിം ഡെസ്കിൽ കാണിക്കാനുള്ള ക്യുആർ പാസ് ലഭിക്കും. പിഡിഎഫ് ഫോണിൽ സൂക്ഷിക്കുക.',
+  'Your high-contrast QR entry pass is generated after confirmation for scanning at the Khadim desk. Save the PDF to your phone.': 'ബുക്കിംഗ് സ്ഥിരീകരിച്ചാൽ ഖാദിം ഡെസ്കിൽ കാണിക്കാനുള്ള ക്യുആർ പാസ് ലഭിക്കും. പിഡിഎഫ് ഫോണിൽ സൂക്ഷിക്കുക.',
   'SPIRITUAL CALENDAR': 'ആത്മീയ കലണ്ടർ',
   'Programmes & Gatherings': 'ആത്മീയ സംഗമങ്ങൾ',
   'Weekly Majlis': 'പ്രതിവാര മജ്ലിസ്',
   'Thursday': 'വ്യാഴം',
   'Special Dhikr & Khatm Gathering': 'പ്രത്യേക ദിക്ർ, ഖത്മ് സദസ്സ്',
-  'Held every Thursday immediately following Maghrib prayer at the historic prayer hall. Open to all pilgrims and families.':
-      'എല്ലാ വ്യാഴാഴ്ചയും മഗ്‌രിബ് നമസ്കാരത്തിന് ശേഷം ചരിത്രപ്രസിദ്ധമായ പ്രാർത്ഥനാ ഹാളിൽ. എല്ലാവർക്കും കുടുംബങ്ങൾക്കും പങ്കെടുക്കാം.',
+  'Held every Thursday immediately following Maghrib prayer at the historic prayer hall. Open to all pilgrims and families.': 'എല്ലാ വ്യാഴാഴ്ചയും മഗ്‌രിബ് നമസ്കാരത്തിന് ശേഷം ചരിത്രപ്രസിദ്ധമായ പ്രാർത്ഥനാ ഹാളിൽ. എല്ലാവർക്കും കുടുംബങ്ങൾക്കും പങ്കെടുക്കാം.',
   'Monthly Mawlid': 'മാസിക മൗലിദ്',
   'Hijri Dates': 'ഹിജ്റ തീയതികൾ',
   '24th of Every Hijri Month · Keekkott Attakoya Uppappa':
@@ -124,20 +129,16 @@ const sanctuaryMalayalam = <String, String>{
   'Frequently Asked Questions': 'പതിവുചോദ്യങ്ങൾ',
   'Why are visits scheduled in time slots?':
       'സന്ദർശനത്തിന് സമയം നിശ്ചയിക്കുന്നത് എന്തുകൊണ്ട്?',
-  'The allocated window ensures each family receives unhurried, private time for personal dua and spiritual advice without overcrowded waiting halls. It honors every visitor’s time and devotion.':
-      'ഓരോ കുടുംബത്തിനും തിരക്കില്ലാതെ ദുആയ്ക്കും ആത്മീയ ഉപദേശത്തിനും സമയം ലഭിക്കാൻ നിശ്ചിത സമയക്രമം സഹായിക്കുന്നു. എല്ലാവരുടെയും സമയവും ഭക്തിയും മാനിക്കുന്നു.',
+  'The allocated window ensures each family receives unhurried, private time for personal dua and spiritual advice without overcrowded waiting halls. It honors every visitor’s time and devotion.': 'ഓരോ കുടുംബത്തിനും തിരക്കില്ലാതെ ദുആയ്ക്കും ആത്മീയ ഉപദേശത്തിനും സമയം ലഭിക്കാൻ നിശ്ചിത സമയക്രമം സഹായിക്കുന്നു. എല്ലാവരുടെയും സമയവും ഭക്തിയും മാനിക്കുന്നു.',
   'Are there any fees or donations required for booking?':
       'ബുക്കിംഗിന് ഫീസോ സംഭാവനയോ ആവശ്യമുണ്ടോ?',
-  'Absolutely not. Booking is completely free. The digital pass helps manage visitor numbers and arrange visits in an orderly way.':
-      'ഇല്ല. ബുക്കിംഗ് പൂർണ്ണമായും സൗജന്യമാണ്. സന്ദർശകരുടെ എണ്ണം നിയന്ത്രിക്കാനും സന്ദർശനം ക്രമമായി നടത്താനുമാണ് ഡിജിറ്റൽ പാസ്.',
+  'Absolutely not. Booking is completely free. The digital pass helps manage visitor numbers and arrange visits in an orderly way.': 'ഇല്ല. ബുക്കിംഗ് പൂർണ്ണമായും സൗജന്യമാണ്. സന്ദർശകരുടെ എണ്ണം നിയന്ത്രിക്കാനും സന്ദർശനം ക്രമമായി നടത്താനുമാണ് ഡിജിറ്റൽ പാസ്.',
   'Can I bring elderly family members or wheelchairs?':
       'പ്രായമായവരെയും വീൽചെയർ ഉപയോഗിക്കുന്നവരെയും കൊണ്ടുവരാമോ?',
-  'Yes. Ground-floor access is prioritized. The Khadim volunteers are stationed at the main entrance to assist wheelchair access directly into the counseling veranda.':
-      'അതെ. താഴത്തെ നിലയിലൂടെയുള്ള പ്രവേശനത്തിന് മുൻഗണന നൽകുന്നു. വീൽചെയർ സഹായത്തിന് പ്രധാന പ്രവേശനകവാടത്തിൽ ഖാദിം പ്രവർത്തകരുണ്ട്.',
+  'Yes. Ground-floor access is prioritized. The Khadim volunteers are stationed at the main entrance to assist wheelchair access directly into the counseling veranda.': 'അതെ. താഴത്തെ നിലയിലൂടെയുള്ള പ്രവേശനത്തിന് മുൻഗണന നൽകുന്നു. വീൽചെയർ സഹായത്തിന് പ്രധാന പ്രവേശനകവാടത്തിൽ ഖാദിം പ്രവർത്തകരുണ്ട്.',
   'What if I need to cancel or change my reserved time?':
       'ബുക്കിംഗ് റദ്ദാക്കാനോ സമയം മാറ്റാനോ എന്ത് ചെയ്യണം?',
-  'Open your digital pass using your verified phone number. Cancel an eligible booking from My Bookings, then choose a new slot. Releasing an unwanted slot allows waiting families to visit.':
-      'സ്ഥിരീകരിച്ച മൊബൈൽ നമ്പർ ഉപയോഗിച്ച് പാസ് തുറക്കുക. എന്റെ ബുക്കിംഗുകളിൽ നിന്ന് അനുവദനീയമായ ബുക്കിംഗ് റദ്ദാക്കിയ ശേഷം പുതിയ സമയം തിരഞ്ഞെടുക്കാം. ഒഴിവാക്കുന്ന സമയം മറ്റു കുടുംബങ്ങൾക്ക് പ്രയോജനപ്പെടും.',
+  'Open your digital pass using your verified phone number. Cancel an eligible booking from My Bookings, then choose a new slot. Releasing an unwanted slot allows waiting families to visit.': 'സ്ഥിരീകരിച്ച മൊബൈൽ നമ്പർ ഉപയോഗിച്ച് പാസ് തുറക്കുക. എന്റെ ബുക്കിംഗുകളിൽ നിന്ന് അനുവദനീയമായ ബുക്കിംഗ് റദ്ദാക്കിയ ശേഷം പുതിയ സമയം തിരഞ്ഞെടുക്കാം. ഒഴിവാക്കുന്ന സമയം മറ്റു കുടുംബങ്ങൾക്ക് പ്രയോജനപ്പെടും.',
   'SANCTUARY LOCATION': 'മഖാമിന്റെ സ്ഥാനം',
   'Keekkott Bungalow': 'കീക്കോട്ട് ബംഗ്ലാവ്',
   'Chavakkad, Thrissur District, Kerala 680506, India.':
