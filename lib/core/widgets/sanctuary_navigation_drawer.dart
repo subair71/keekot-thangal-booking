@@ -1,4 +1,5 @@
 import '../../features/home/presentation/home_booking_sheet.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +8,7 @@ import '../../app/bootstrap/providers.dart';
 import '../../app/theme/app_theme.dart';
 import '../localization/app_language.dart';
 import 'components.dart';
+import 'staff_navigation.dart';
 
 /// Full-screen navigation, using the shell's animated drawer lifecycle.
 /// Closing removes only the menu and preserves the mounted page beneath it.
@@ -108,17 +110,12 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
           user?.khadim == true ? 'Khadim dashboard' : 'Administration',
         ),
       if (user?.staff == true)
-        link(
-          user!.admin
-              ? 'Dashboard'
-              : user.khadim
-              ? 'Khadim dashboard'
-              : 'Administration',
-          user.admin ? Icons.dashboard_outlined : Icons.verified_user_outlined,
-          user.staffHome,
+        _NavigationCard(
+          children: [
+            for (final item in staffDestinations(user!))
+              link(item.$2, item.$3, item.$1),
+          ],
         ),
-      if (user?.gate == true && user?.admin != true)
-        link('Validate visitor pass', Icons.qr_code_scanner, '/admin/gate'),
       if (user != null) ...[
         const _NavigationSection('Your account'),
         Container(
@@ -316,7 +313,7 @@ class _NavigationHeader extends StatelessWidget {
         const SizedBox(width: 12),
         const Expanded(
           child: AppText(
-            'KEEKKOTT SAYYID ATTAKKOYA THANGAL MAQAM',
+            'KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM',
             style: TextStyle(
               fontFamily: 'Playfair Display',
               fontSize: 18,

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// The web identity is also used by the mobile shell and application metadata.
 abstract final class AppBrand {
-  static const name = 'KEEKKOTT SAYYID ATTAKOYA THANGAL';
+  static const name = 'KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM';
   static const service = 'Online Booking';
   static const title = '$name | $service';
 }
@@ -10,7 +10,7 @@ abstract final class AppBrand {
 abstract final class SanctuaryLayout {
   static const mobileBreakpoint = 768.0;
   static const pageMargin = 20.0;
-  static const cardRadius = 16.0;
+  static const cardRadius = 12.0;
   static bool mobile(BuildContext context) =>
       MediaQuery.sizeOf(context).width < mobileBreakpoint;
 }
@@ -19,8 +19,8 @@ abstract final class SanctuaryLayout {
 abstract final class SanctuaryNavigationColors {
   static const container = Color(0xFFEEF6ED);
   static const border = Color(0xFFD5DCD4);
-  static const gold = Color(0xFFCBA135);
-  static const goldLight = Color(0xFFDFBF6B);
+  static const gold = Color(0xFFB89354);
+  static const goldLight = Color(0xFFE8D9BA);
 }
 
 /// Scoped to phones. Desktop retains the existing theme and layout.
@@ -32,8 +32,8 @@ ThemeData mobileSanctuaryTheme(ThemeData base) => base.copyWith(
       fontSize: 23,
       height: 1.35,
     ),
-    bodyLarge: base.textTheme.bodyLarge?.copyWith(fontSize: 14, height: 1.65),
-    bodyMedium: base.textTheme.bodyMedium?.copyWith(fontSize: 14, height: 1.65),
+    bodyLarge: base.textTheme.bodyLarge?.copyWith(fontSize: 16, height: 1.55),
+    bodyMedium: base.textTheme.bodyMedium?.copyWith(fontSize: 16, height: 1.55),
     titleMedium: base.textTheme.titleMedium?.copyWith(
       fontSize: 14,
       fontWeight: FontWeight.w600,
@@ -46,7 +46,7 @@ ThemeData mobileSanctuaryTheme(ThemeData base) => base.copyWith(
     helperMaxLines: 6,
     errorMaxLines: 6,
   ),
-  cardTheme: base.cardTheme.copyWith(color: AppColors.cream),
+  cardTheme: base.cardTheme.copyWith(color: AppColors.white),
   chipTheme: base.chipTheme.copyWith(
     backgroundColor: AppColors.ivory,
     selectedColor: AppColors.emerald,
@@ -85,12 +85,12 @@ ThemeData mobileSanctuaryTheme(ThemeData base) => base.copyWith(
 );
 
 abstract final class AppColors {
-  static const canvas = Color(0xFFF4FBF3), primary = Color(0xFF002219);
+  static const canvas = Color(0xFFFBF9F5), primary = Color(0xFF13382D);
   static const emerald = Color(0xFF13382D),
       secondary = Color(0xFF396754),
       ivory = Color(0xFFFBF9F5);
   static const white = Color(0xFFFFFFFF),
-      cream = Color(0xFFF3EFE6),
+      cream = Color(0xFFF8F5EE),
       outline = Color(0xFFDCD6C7);
   static const gold = Color(0xFFB89354),
       mint = Color(0xFFEDF4EF),
@@ -132,7 +132,7 @@ ThemeData buildTheme() {
     ),
   );
   const shape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.all(Radius.circular(8)),
+    borderRadius: BorderRadius.all(Radius.circular(10)),
   );
   return base.copyWith(
     textTheme: base.textTheme
@@ -224,15 +224,15 @@ ThemeData buildTheme() {
       helperMaxLines: 3,
       errorMaxLines: 3,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(10),
         borderSide: const BorderSide(color: AppColors.outline),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(10),
         borderSide: const BorderSide(color: AppColors.outline),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(10),
         borderSide: const BorderSide(color: AppColors.secondary, width: 2),
       ),
     ),
@@ -242,7 +242,7 @@ ThemeData buildTheme() {
       surfaceTintColor: Colors.transparent,
       indicatorColor: AppColors.mintStrong,
       indicatorShape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(8)),
+        borderRadius: BorderRadius.all(Radius.circular(10)),
       ),
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => TextStyle(
@@ -267,7 +267,7 @@ ThemeData buildTheme() {
       behavior: SnackBarBehavior.floating,
       backgroundColor: AppColors.emerald,
       contentTextStyle: const TextStyle(color: AppColors.white, fontSize: 14),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
       color: AppColors.emerald,
@@ -282,14 +282,14 @@ ThemeData buildTheme() {
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: AppColors.ivory,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
     cardTheme: CardThemeData(
       color: AppColors.white,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         side: const BorderSide(color: AppColors.outline),
       ),
     ),

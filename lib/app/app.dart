@@ -55,7 +55,11 @@ class KeekotApp extends ConsumerWidget {
                 MediaQuery.of(context),
                 AppLanguage.of(context),
               ),
-              child: themedContent,
+              // Logical order also remains valid while a web route is laying out.
+              child: FocusTraversalGroup(
+                policy: WidgetOrderTraversalPolicy(),
+                child: themedContent,
+              ),
             );
             if (config.environment == 'production') return content;
             return Column(

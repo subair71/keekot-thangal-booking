@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/bootstrap/providers.dart';
 import '../../../core/widgets/components.dart';
+import '../../../core/widgets/redesign_components.dart';
 
 // The query is unchanged; a provider makes loading/error/mobile states testable.
 final khadimAccountsProvider =
@@ -56,13 +56,10 @@ class _LoginState extends ConsumerState<KhadimLoginPage> {
       error = null;
     });
     try {
-      final result = await ref.read(firebaseBookingProvider).call(
-        'khadimLogin',
-        {'phone': phone.text, 'password': password.text},
-      );
-      await FirebaseAuth.instance.signInWithCustomToken(
-        result['token'] as String,
-      );
+      await ref.read(staffSignInProvider)('khadimLogin', {
+        'phone': phone.text,
+        'password': password.text,
+      });
       password.clear();
     } catch (e) {
       if (mounted) setState(() => error = failureMessage(e));
@@ -72,18 +69,14 @@ class _LoginState extends ConsumerState<KhadimLoginPage> {
   }
 
   @override
-  Widget build(BuildContext context) => PageContainer(
-    width: 560,
+  Widget build(BuildContext context) => AuthLayout(
+    staff: true,
+    title: 'Khadim login',
+    subtitle:
+        'Use the phone number and six-digit password provided by the administrator.',
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Center(child: Emblem(size: 64)),
-        const SizedBox(height: 24),
-        const PageHeading(
-          'Khadim login',
-          subtitle:
-              'Use the phone number and six-digit password provided by the administrator.',
-        ),
         SurfaceCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -148,7 +141,8 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
       password = TextEditingController();
   String? uid;
   Set<String> selected = {};
-  bool enabled = true, busy = false;
+  bool enabled = true, busy = false, editing = false;
+  final editorKey = GlobalKey();
   @override
   void dispose() {
     name.dispose();
@@ -159,6 +153,7 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
 
   void reset() => setState(() {
     uid = null;
+    editing = false;
     name.clear();
     phone.text = '+91';
     password.clear();
@@ -232,125 +227,136 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
 
   @override
   Widget build(BuildContext context) => PageContainer(
-    width: 800,
+    width: 1180,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextButton(
-          onPressed: () => context.go('/admin/settings'),
-          child: const AppText('Back to settings'),
-        ),
         const PageHeading(
           'Khadim accounts',
           subtitle:
               'Every enabled Khadim can view their own visits. Choose additional operational permissions below. Booking reports and assignments are administrator-only.',
         ),
-        SurfaceCard(
-          child: LocalizedForm(
-            formKey: form,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AppText(
-                  uid == null ? 'Create Khadim' : 'Edit Khadim',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: name,
-                  enabled: !busy,
-                  maxLength: 100,
-                  validator: (v) => v == null || v.trim().isEmpty
-                      ? tr(context, 'Enter a name')
-                      : null,
-                  decoration: InputDecoration(label: const AppText('Name')),
-                ),
-                TextFormField(
-                  controller: phone,
-                  enabled: !busy,
-                  keyboardType: TextInputType.phone,
-                  validator: (v) => v == null || v.trim().isEmpty
-                      ? tr(context, 'Enter a phone number')
-                      : null,
-                  decoration: InputDecoration(
-                    label: AppText('Phone number'),
-                    helperText: tr(
-                      context,
-                      'Include country code, for example +91',
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton.icon(
+            onPressed: busy
+                ? null
+                : () {
+                    reset();
+                    setState(() => editing = true);
+                  },
+            icon: const Icon(Icons.person_add_alt),
+            label: const AppText('Add Khadim'),
+          ),
+        ),
+        const SizedBox(height: 20),
+        if (editing)
+          SurfaceCard(
+            key: editorKey,
+            child: LocalizedForm(
+              formKey: form,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppText(
+                    uid == null ? 'Create Khadim' : 'Edit Khadim',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: name,
+                    enabled: !busy,
+                    maxLength: 100,
+                    validator: (v) => v == null || v.trim().isEmpty
+                        ? tr(context, 'Enter a name')
+                        : null,
+                    decoration: InputDecoration(label: const AppText('Name')),
+                  ),
+                  TextFormField(
+                    controller: phone,
+                    enabled: !busy,
+                    keyboardType: TextInputType.phone,
+                    validator: (v) => v == null || v.trim().isEmpty
+                        ? tr(context, 'Enter a phone number')
+                        : null,
+                    decoration: InputDecoration(
+                      label: AppText('Phone number'),
+                      helperText: tr(
+                        context,
+                        'Include country code, for example +91',
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: password,
-                  enabled: !busy,
-                  obscureText: true,
-                  maxLength: 6,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  validator: (v) => uid != null && (v ?? '').isEmpty
-                      ? null
-                      : RegExp(r'^\d{6}$').hasMatch(v ?? '')
-                      ? null
-                      : tr(context, 'Enter exactly six digits'),
-                  decoration: InputDecoration(
-                    label: AppText(
-                      uid == null
-                          ? 'Six-digit password'
-                          : 'New six-digit password',
-                    ),
-                    helperText: uid == null
-                        ? tr(context, 'Keep this password private')
-                        : tr(
-                            context,
-                            'Leave blank to keep the current password',
-                          ),
-                  ),
-                ),
-                for (final item in _permissions.entries)
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: AppText(item.value),
-                    value: selected.contains(item.key),
-                    onChanged: busy
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: password,
+                    enabled: !busy,
+                    obscureText: true,
+                    maxLength: 6,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    validator: (v) => uid != null && (v ?? '').isEmpty
                         ? null
-                        : (v) => setState(() {
-                            if (v == true) {
-                              selected.add(item.key);
-                            } else {
-                              selected.remove(item.key);
-                            }
-                          }),
+                        : RegExp(r'^\d{6}$').hasMatch(v ?? '')
+                        ? null
+                        : tr(context, 'Enter exactly six digits'),
+                    decoration: InputDecoration(
+                      label: AppText(
+                        uid == null
+                            ? 'Six-digit password'
+                            : 'New six-digit password',
+                      ),
+                      helperText: uid == null
+                          ? tr(context, 'Keep this password private')
+                          : tr(
+                              context,
+                              'Leave blank to keep the current password',
+                            ),
+                    ),
                   ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const AppText('Account enabled'),
-                  value: enabled,
-                  onChanged: busy ? null : (v) => setState(() => enabled = v),
-                ),
-                const AppText(
-                  'Changes invalidate the current staff session. The Khadim must sign in again.',
-                ),
-                const SizedBox(height: 16),
-                FilledButton(
-                  onPressed: busy ? null : save,
-                  child: AppText(
-                    busy
-                        ? 'Saving…'
-                        : uid == null
-                        ? 'Create Khadim'
-                        : 'Save changes',
+                  for (final item in _permissions.entries)
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: AppText(item.value),
+                      value: selected.contains(item.key),
+                      onChanged: busy
+                          ? null
+                          : (v) => setState(() {
+                              if (v == true) {
+                                selected.add(item.key);
+                              } else {
+                                selected.remove(item.key);
+                              }
+                            }),
+                    ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const AppText('Account enabled'),
+                    value: enabled,
+                    onChanged: busy ? null : (v) => setState(() => enabled = v),
                   ),
-                ),
-                if (uid != null)
+                  const AppText(
+                    'Changes invalidate the current staff session. The Khadim must sign in again.',
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: busy ? null : save,
+                    child: AppText(
+                      busy
+                          ? 'Saving…'
+                          : uid == null
+                          ? 'Create Khadim'
+                          : 'Save changes',
+                    ),
+                  ),
                   TextButton(
                     onPressed: busy ? null : reset,
                     child: const AppText('Cancel editing'),
                   ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
         const SizedBox(height: 24),
         AsyncPanel(
           value: ref.watch(khadimAccountsProvider),
@@ -406,6 +412,17 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
                                 onPressed: busy
                                     ? null
                                     : () => setState(() {
+                                        editing = true;
+                                        WidgetsBinding.instance
+                                            .addPostFrameCallback((_) {
+                                              if (mounted &&
+                                                  editorKey.currentContext !=
+                                                      null) {
+                                                Scrollable.ensureVisible(
+                                                  editorKey.currentContext!,
+                                                );
+                                              }
+                                            });
                                         uid = doc['uid'];
                                         name.text = doc['name'];
                                         phone.text = doc['phone'];

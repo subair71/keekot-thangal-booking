@@ -1,5 +1,32 @@
 /// Mobile Sanctuary Heritage editorial and interaction copy.
 const sanctuaryMalayalam = <String, String>{
+  'VISITOR PASS': 'സന്ദർശക പാസ്',
+  'Your notice preview will appear here.':
+      'നിങ്ങളുടെ അറിയിപ്പിന്റെ പ്രിവ്യൂ ഇവിടെ കാണിക്കും.',
+
+  'Date & time': 'തീയതിയും സമയവും',
+  'Details': 'വിവരങ്ങൾ',
+  'Pass': 'പാസ്',
+  'My visits': 'എന്റെ സന്ദർശനങ്ങൾ',
+  'My availability': 'എന്റെ ലഭ്യത',
+  'Staff navigation': 'ജീവനക്കാരുടെ മെനു',
+  'Add Khadim': 'ഖാദിമിനെ ചേർക്കുക',
+  'Home / Administration': 'ഹോം / അഡ്മിനിസ്ട്രേഷൻ',
+  'Home / Bookings': 'ഹോം / ബുക്കിംഗുകൾ',
+  'More actions': 'കൂടുതൽ പ്രവർത്തനങ്ങൾ',
+  'View available times': 'ലഭ്യമായ സമയങ്ങൾ കാണുക',
+  'Back to home': 'ഹോമിലേക്ക് മടങ്ങുക',
+  'WELCOME TO THE MAQAM': 'മഖാമിലേക്ക് സ്വാഗതം',
+  'Questions before your visit': 'സന്ദർശനത്തിനു മുമ്പുള്ള സംശയങ്ങൾ',
+  'Select an available date and time that works for you.':
+      'നിങ്ങൾക്ക് അനുയോജ്യമായ ലഭ്യമായ തീയതിയും സമയവും തിരഞ്ഞെടുക്കുക.',
+  'Verify your mobile number and add your visitor details.':
+      'മൊബൈൽ നമ്പർ പരിശോധിച്ച് സന്ദർശകന്റെ വിവരങ്ങൾ ചേർക്കുക.',
+  'Show your QR pass and token details on arrival.':
+      'എത്തുമ്പോൾ QR പാസും ടോക്കൺ വിവരങ്ങളും കാണിക്കുക.',
+  'Scan or paste a visitor pass to check it first. Confirm the visit only after checking the visitor details.':
+      'പാസ് ആദ്യം പരിശോധിക്കാൻ സ്കാൻ ചെയ്യുക അല്ലെങ്കിൽ ഒട്ടിക്കുക. സന്ദർശകന്റെ വിവരങ്ങൾ പരിശോധിച്ച ശേഷം മാത്രം പ്രവേശനം സ്ഥിരീകരിക്കുക.',
+
   'Full-length videos from Keekkott Bungalow Online':
       'കീക്കോട്ട് ബംഗ്ലാവ് ഓൺലൈനിൽ നിന്നുള്ള പൂർണ്ണ വീഡിയോകൾ',
   'Full-length recordings': 'പൂർണ്ണ വീഡിയോകൾ',

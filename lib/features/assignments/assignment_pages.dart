@@ -28,6 +28,7 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
       time = '';
   bool upcoming = false, busy = false;
   Future<void> transition(Record b, String status) async {
+    if (busy) return;
     setState(() => busy = true);
     try {
       await ref.read(assignmentsRepositoryProvider).call('khadimVisitStatus', {
@@ -41,6 +42,43 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
     }
   }
 
+  Widget visitActions(Record b) => Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    children: [
+      if (!widget.staff &&
+          (b['status'] == 'confirmed' || b['checkedInAt'] != null) &&
+          serviceLabel(b) != 'Completed')
+        OutlinedButton.icon(
+          onPressed: busy
+              ? null
+              : () => showDialog<void>(
+                  context: context,
+                  builder: (_) => AssignDialog(booking: b),
+                ),
+          icon: const Icon(Icons.person_add_alt, size: 18),
+          label: AppText(
+            (b['assignment'] as Map?)?['khadimId'] == null
+                ? 'Assign Khadim'
+                : 'Review assignment',
+          ),
+        ),
+      if (widget.staff &&
+          (b['status'] == 'confirmed' || b['checkedInAt'] != null)) ...[
+        if (serviceLabel(b) == 'Assigned')
+          FilledButton(
+            onPressed: busy ? null : () => transition(b, 'inProgress'),
+            child: const AppText('Start visit'),
+          ),
+        if (serviceLabel(b) == 'In progress')
+          FilledButton(
+            onPressed: busy ? null : () => transition(b, 'completed'),
+            child: const AppText('Complete visit'),
+          ),
+      ],
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final uid = widget.staff ? ref.watch(authProvider).asData?.value?.id : null;
@@ -53,6 +91,19 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
             eyebrow: 'VISITOR CARE',
             subtitle: 'Scheduled in India Standard Time · Asia/Kolkata',
           ),
+          if (widget.staff &&
+              ref.watch(authProvider).asData?.value?.canBookForVisitor == true)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FilledButton.icon(
+                  onPressed: () => context.go('/book'),
+                  icon: const Icon(Icons.person_add_alt),
+                  label: const AppText('Book for a visitor'),
+                ),
+              ),
+            ),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -221,6 +272,120 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                     ),
                   LayoutBuilder(
                     builder: (context, constraints) {
+                      if (constraints.maxWidth >= 920 &&
+                          MediaQuery.textScalerOf(context).scale(1) <= 1.2) {
+                        Widget cell(Widget child) => Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: child,
+                        );
+                        return SurfaceCard(
+                          padding: 0,
+                          child: Table(
+                            columnWidths: const {
+                              0: FlexColumnWidth(2),
+                              1: FlexColumnWidth(1.4),
+                              2: FlexColumnWidth(1.5),
+                              3: FlexColumnWidth(1.4),
+                              4: FlexColumnWidth(1.7),
+                            },
+                            defaultVerticalAlignment:
+                                TableCellVerticalAlignment.middle,
+                            border: const TableBorder(
+                              horizontalInside: BorderSide(
+                                color: AppColors.outline,
+                              ),
+                            ),
+                            children: [
+                              TableRow(
+                                decoration: const BoxDecoration(
+                                  color: AppColors.mint,
+                                ),
+                                children: [
+                                  for (final title in [
+                                    'Visitor',
+                                    'Time',
+                                    'Khadim',
+                                    'Status',
+                                    'Actions',
+                                  ])
+                                    cell(
+                                      AppText(
+                                        title,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              for (final b in bookings)
+                                TableRow(
+                                  children: [
+                                    cell(
+                                      Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            '${b['visitorName']}',
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                          Text(
+                                            '${b['bookingReference']} · ${tr(context, 'Token')} ${b['tokenStart'] ?? '—'}',
+                                            style: const TextStyle(
+                                              fontSize: 11,
+                                            ),
+                                          ),
+                                          Text(
+                                            '${b['visitorPhone'] ?? tr(context, 'Not recorded')}',
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    cell(
+                                      AppText(
+                                        '${VisitClock.timeLabel('${b['startTime']}')} – ${VisitClock.timeLabel('${b['endTime']}')}',
+                                        style: const TextStyle(fontSize: 12),
+                                      ),
+                                    ),
+                                    cell(
+                                      AppText(
+                                        (b['assignment']
+                                                    as Map?)?['displayName']
+                                                as String? ??
+                                            'Khadim assignment pending',
+                                        style: const TextStyle(fontSize: 12),
+                                      ),
+                                    ),
+                                    cell(
+                                      Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          StatusBadge(serviceLabel(b)),
+                                          if ((b['assignment']
+                                                  as Map?)?['conflict'] ==
+                                              true)
+                                            const StatusBadge(
+                                              'Needs review',
+                                              danger: true,
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                    cell(visitActions(b)),
+                                  ],
+                                ),
+                            ],
+                          ),
+                        );
+                      }
                       final columns = constraints.maxWidth > 1000
                           ? 3
                           : constraints.maxWidth > 680
@@ -300,60 +465,7 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                                             'Khadim assignment pending',
                                       ),
                                       const SizedBox(height: 16),
-                                      if (!widget.staff &&
-                                          (b['status'] == 'confirmed' ||
-                                              b['checkedInAt'] != null) &&
-                                          serviceLabel(b) != 'Completed')
-                                        FilledButton.icon(
-                                          onPressed: () => showDialog<void>(
-                                            context: context,
-                                            builder: (_) =>
-                                                AssignDialog(booking: b),
-                                          ),
-                                          icon: const Icon(
-                                            Icons.person_add_alt,
-                                          ),
-                                          label: AppText(
-                                            (b['assignment']
-                                                        as Map?)?['khadimId'] ==
-                                                    null
-                                                ? 'Assign Khadim'
-                                                : 'Review assignment',
-                                          ),
-                                        ),
-                                      if (widget.staff &&
-                                          (b['status'] == 'confirmed' ||
-                                              b['checkedInAt'] != null))
-                                        Wrap(
-                                          spacing: 8,
-                                          children: [
-                                            if (serviceLabel(b) == 'Assigned')
-                                              FilledButton(
-                                                onPressed: busy
-                                                    ? null
-                                                    : () => transition(
-                                                        b,
-                                                        'inProgress',
-                                                      ),
-                                                child: const AppText(
-                                                  'Start visit',
-                                                ),
-                                              ),
-                                            if (serviceLabel(b) ==
-                                                'In progress')
-                                              FilledButton(
-                                                onPressed: busy
-                                                    ? null
-                                                    : () => transition(
-                                                        b,
-                                                        'completed',
-                                                      ),
-                                                child: const AppText(
-                                                  'Complete visit',
-                                                ),
-                                              ),
-                                          ],
-                                        ),
+                                      visitActions(b),
                                     ],
                                   ),
                                 ),

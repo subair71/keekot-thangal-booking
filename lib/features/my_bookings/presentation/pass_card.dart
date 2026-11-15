@@ -49,112 +49,133 @@ class _PassCardState extends ConsumerState<PassCard> {
   Widget build(BuildContext context) {
     final b = widget.booking;
     return SurfaceCard(
-      color: AppColors.ivory,
+      color: AppColors.white,
       borderColor: AppColors.brass,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12,
-            runSpacing: 12,
+          const Row(
             children: [
-              StatusBadge(
-                b.status.toUpperCase(),
-                danger: b.status == 'cancelled',
-                neutral: b.status == 'expired',
-              ),
-              const Emblem(size: 44),
-            ],
-          ),
-          const SizedBox(height: 20),
-          AppText('Booking reference: ${b.reference}'),
-          const SizedBox(height: 16),
-          InfoLine(
-            Icons.support_agent,
-            b.khadimName ?? 'Khadim assignment pending',
-            switch (b.serviceStatus) {
-              'assigned' => 'Assigned',
-              'inProgress' => 'In progress',
-              'completed' => 'Completed',
-              'cancelled' => 'Cancelled',
-              _ => 'Unassigned',
-            },
-          ),
-          const SizedBox(height: 24),
-          const InfoLine(
-            Icons.location_on_outlined,
-            'Keekkott Sayyid Attakoya Thangal Maqam',
-            'Chavakkad, Kerala',
-          ),
-          const SizedBox(height: 22),
-          InfoLine(
-            Icons.calendar_today_outlined,
-            VisitClock.dayLabel(b.visitDate),
-            '${b.timeLabel}\nIndia Standard Time',
-          ),
-          const SizedBox(height: 22),
-          InfoLine(
-            Icons.confirmation_number_outlined,
-            'Token number: ${b.tokenLabel}',
-            'For your scheduled visit time',
-          ),
-          const SizedBox(height: 22),
-          InfoLine(
-            Icons.person_outline,
-            b.visitorName,
-            '${b.visitors} ${b.visitors == 1 ? 'visitor' : 'visitors'}',
-          ),
-          const SizedBox(height: 22),
-          InfoLine(
-            Icons.phone_outlined,
-            'Visitor Phone Number',
-            b.visitorPhoneDisplay,
-          ),
-          if (b.bookedByDisplay.isNotEmpty) ...[
-            const SizedBox(height: 22),
-            InfoLine(Icons.support_agent, 'Booked by', b.bookedByDisplay),
-          ],
-          const SizedBox(height: 28),
-          const Divider(),
-          const SizedBox(height: 24),
-          if (b.upcoming) ...[
-            Center(
-              child: Semantics(
-                label: tr(context, 'Private QR pass for entry staff'),
-                image: true,
-                child: Container(
-                  color: AppColors.white,
-                  padding: const EdgeInsets.all(12),
-                  child: QrImageView(
-                    data: b.qrToken,
-                    size: (MediaQuery.sizeOf(context).width - 110)
-                        .clamp(120, 210)
-                        .toDouble(),
-                    backgroundColor: AppColors.white,
-                    eyeStyle: const QrEyeStyle(
-                      eyeShape: QrEyeShape.square,
-                      color: Colors.black,
-                    ),
-                    dataModuleStyle: const QrDataModuleStyle(
-                      dataModuleShape: QrDataModuleShape.square,
-                      color: Colors.black,
-                    ),
+              Emblem(size: 40),
+              SizedBox(width: 12),
+              Expanded(
+                child: AppText(
+                  AppBrand.name,
+                  style: TextStyle(
+                    fontFamily: 'Playfair Display',
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                    height: 1.4,
+                    color: AppColors.emerald,
                   ),
                 ),
               ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 7),
+            decoration: BoxDecoration(
+              color: AppColors.mintStrong,
+              borderRadius: BorderRadius.circular(6),
             ),
-            const SizedBox(height: 14),
+            child: const AppText(
+              'VISITOR PASS',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 11,
+                letterSpacing: 3,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          AppText(
+            'Token number: ${b.tokenLabel}',
+            textAlign: TextAlign.center,
+            style: Theme.of(
+              context,
+            ).textTheme.headlineMedium?.copyWith(color: AppColors.gold),
+          ),
+          const SizedBox(height: 12),
+          LayoutBuilder(
+            builder: (context, size) {
+              final details = Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  VisitFact(
+                    Icons.calendar_today_outlined,
+                    VisitClock.dayLabel(b.visitDate),
+                  ),
+                  VisitFact(Icons.schedule, '${b.timeLabel} · IST'),
+                  VisitFact(
+                    Icons.person_outline,
+                    '${b.visitorName} · ${b.visitors} ${b.visitors == 1 ? 'visitor' : 'visitors'}',
+                  ),
+                  const AppText(
+                    'Visitor Phone Number',
+                    style: TextStyle(fontSize: 11),
+                  ),
+                  VisitFact(Icons.phone_outlined, b.visitorPhoneDisplay),
+                  VisitFact(Icons.confirmation_number_outlined, b.reference),
+                ],
+              );
+              final qr = b.upcoming
+                  ? Semantics(
+                      label: tr(context, 'Private QR pass for entry staff'),
+                      image: true,
+                      child: QrImageView(
+                        data: b.qrToken,
+                        size: 126,
+                        backgroundColor: AppColors.white,
+                        eyeStyle: const QrEyeStyle(
+                          eyeShape: QrEyeShape.square,
+                          color: Colors.black,
+                        ),
+                        dataModuleStyle: const QrDataModuleStyle(
+                          dataModuleShape: QrDataModuleShape.square,
+                          color: Colors.black,
+                        ),
+                      ),
+                    )
+                  : const SizedBox();
+              return size.maxWidth >= 300 &&
+                      MediaQuery.textScalerOf(context).scale(1) <= 1.3
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(child: details),
+                        const SizedBox(width: 8),
+                        qr,
+                      ],
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        details,
+                        if (b.upcoming) Center(child: qr),
+                      ],
+                    );
+            },
+          ),
+          const SizedBox(height: 12),
+          StatusBadge(
+            b.status.toUpperCase(),
+            danger: b.status == 'cancelled',
+            neutral: b.status == 'expired',
+          ),
+          const SizedBox(height: 16),
+          if (b.upcoming) ...[
             const AppText(
               'Show this pass to entry staff',
               textAlign: TextAlign.center,
               style: TextStyle(
+                fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: AppColors.emerald,
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
             FilledButton.icon(
               onPressed: busy
                   ? null
@@ -208,6 +229,28 @@ class _PassCardState extends ConsumerState<PassCard> {
               'This pass is no longer valid for entry.',
               textAlign: TextAlign.center,
             ),
+          const Divider(height: 28),
+          const SizedBox(height: 16),
+          if (b.visitorAddress.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            InfoLine(Icons.location_on_outlined, 'Address', b.visitorAddress),
+          ],
+          const SizedBox(height: 16),
+          InfoLine(
+            Icons.support_agent,
+            b.khadimName ?? 'Khadim assignment pending',
+            switch (b.serviceStatus) {
+              'assigned' => 'Assigned',
+              'inProgress' => 'In progress',
+              'completed' => 'Completed',
+              'cancelled' => 'Cancelled',
+              _ => 'Unassigned',
+            },
+          ),
+          if (b.bookedByDisplay.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            InfoLine(Icons.support_agent, 'Booked by', b.bookedByDisplay),
+          ],
           if (b.canCancel && widget.allowCancel) ...[
             const SizedBox(height: 12),
             TextButton.icon(

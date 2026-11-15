@@ -1,4 +1,4 @@
-import '../../core/localization/app_language.dart';
+import '../../core/widgets/redesign_components.dart';
 import '../../features/assignments/assignment_pages.dart';
 
 import 'package:flutter/material.dart';
@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 
 import '../bootstrap/providers.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/components.dart';
 import '../../features/home/presentation/home_page.dart';
 import '../../features/contact/presentation/contact_page.dart';
 import '../../features/authentication/presentation/auth_page.dart';
@@ -205,28 +204,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           GoRoute(
             path: '/access-denied',
-            builder: (_, _) => const PageContainer(
-              child: EmptyState(
-                title: 'Staff access is required',
-                detail: 'Use an authorized staff account to continue.',
-              ),
-            ),
+            builder: (_, _) => const AccessStatePage(),
           ),
         ],
       ),
     ],
-    errorBuilder: (context, _) => Scaffold(
-      appBar: AppBar(title: const AppText('Page not found')),
-      body: PageContainer(
-        child: EmptyState(
-          title: 'This page could not be found',
-          action: FilledButton(
-            onPressed: () => context.go('/'),
-            child: const AppText('Return home'),
-          ),
-        ),
-      ),
-    ),
+    errorBuilder: (context, _) =>
+        const Scaffold(body: AccessStatePage(missing: true)),
   );
   ref.onDispose(() {
     router.dispose();

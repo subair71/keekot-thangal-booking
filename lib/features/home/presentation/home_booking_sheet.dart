@@ -7,6 +7,8 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/widgets/components.dart';
 import 'quick_booking_card.dart';
+import '../../../core/utils/visit_clock.dart';
+import '../../booking/presentation/visit_form_state.dart';
 
 /// Keep the home route and its scroll position beneath the booking controls.
 Future<void> showHomeBookingSheet(BuildContext context) async {
@@ -86,37 +88,85 @@ class HomeBookingSheet extends ConsumerWidget {
   );
 }
 
-class HomeBookingLauncher extends StatelessWidget {
+class HomeBookingLauncher extends ConsumerWidget {
   const HomeBookingLauncher({super.key});
-
   @override
-  Widget build(BuildContext context) => SurfaceCard(
-    color: AppColors.cream,
-    padding: 20,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppText(
-          'Plan your visit',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: 12),
-        FilledButton.icon(
-          key: const ValueKey('home-booking-open'),
-          onPressed: () => showHomeBookingSheet(context),
-          icon: const Icon(Icons.calendar_month_outlined),
-          label: const AppText(
-            'Reserve a Visit Slot',
-            textAlign: TextAlign.center,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final config = ref.watch(configurationProvider).asData?.value;
+    final selection = ref.watch(visitSelectionProvider);
+    final day =
+        selection.day ?? config?.dates().firstOrNull ?? VisitClock.today();
+    Widget detail(IconData icon, String label, String value) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Icon(icon, size: 19, color: AppColors.emerald),
+          const SizedBox(width: 12),
+          Expanded(
+            child: AppText(
+              label,
+              style: const TextStyle(fontSize: 13, color: AppColors.muted),
+            ),
           ),
-        ),
-        const SizedBox(height: 8),
-        const AppText(
-          '100% Free Booking',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 12, color: AppColors.muted),
-        ),
-      ],
-    ),
-  );
+          Flexible(
+            flex: 2,
+            child: AppText(
+              value,
+              textAlign: TextAlign.right,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+    return SurfaceCard(
+      borderColor: AppColors.gold,
+      padding: 20,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.calendar_month_outlined),
+              const SizedBox(width: 12),
+              Expanded(
+                child: AppText(
+                  'Plan your visit',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+              ),
+            ],
+          ),
+          const Divider(height: 28),
+          detail(
+            Icons.calendar_today_outlined,
+            'Date',
+            VisitClock.dayLabel(day),
+          ),
+          if (config != null)
+            detail(
+              Icons.schedule_outlined,
+              'Duration',
+              '${config.slotDurationMinutes} minutes · India time',
+            ),
+          detail(Icons.people_outline, 'Visitors', '${selection.visitors}'),
+          const SizedBox(height: 20),
+          FilledButton.icon(
+            key: const ValueKey('home-booking-open'),
+            onPressed: () => showHomeBookingSheet(context),
+            icon: const Icon(Icons.arrow_forward),
+            label: const AppText('View available times'),
+          ),
+          if (config != null) ...[
+            const SizedBox(height: 16),
+            AppText(
+              '${config.hoursForDate(day)} · Chavakkad, Kerala',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 12),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }

@@ -87,6 +87,7 @@ Future<ProviderContainer> auditApp(
   ValueNotifier<String>? notifier,
   AdminRepository? admin,
   FakeBookings? bookings,
+  AppUser? userOverride,
 }) async {
   tester.view.physicalSize = Size(width, 900);
   tester.view.devicePixelRatio = 1;
@@ -105,18 +106,19 @@ Future<ProviderContainer> auditApp(
             FakeAuth(
               user: anonymous
                   ? null
-                  : AppUser(
-                      khadim ? 'demo-khadim' : 'demo-admin',
-                      '+919999999999',
-                      admin: !khadim,
-                      khadim: khadim,
-                      permissions: const [
-                        'bookings',
-                        'slots',
-                        'settings',
-                        'gate',
-                      ],
-                    ),
+                  : userOverride ??
+                        AppUser(
+                          khadim ? 'demo-khadim' : 'demo-admin',
+                          '+919999999999',
+                          admin: !khadim,
+                          khadim: khadim,
+                          permissions: const [
+                            'bookings',
+                            'slots',
+                            'settings',
+                            'gate',
+                          ],
+                        ),
             ),
           ),
           bookingRepositoryProvider.overrideWithValue(
@@ -154,21 +156,20 @@ Future<ProviderContainer> auditApp(
           child: Consumer(
             builder: (context, ref, _) {
               final ml = AppLanguage.of(context) == 'ml';
-              final theme = buildTheme();
+              final base = buildTheme();
+              final theme = width < 768 ? mobileSanctuaryTheme(base) : base;
               return MaterialApp.router(
                 debugShowCheckedModeBanner: false,
                 locale: Locale(ml ? 'ml' : 'en'),
                 supportedLocales: const [Locale('en'), Locale('ml')],
                 localizationsDelegates: GlobalMaterialLocalizations.delegates,
-                theme: mobileSanctuaryTheme(
-                  ml
-                      ? theme.copyWith(
-                          textTheme: theme.textTheme.apply(
-                            fontFamily: 'Noto Sans Malayalam',
-                          ),
-                        )
-                      : theme,
-                ),
+                theme: ml
+                    ? theme.copyWith(
+                        textTheme: theme.textTheme.apply(
+                          fontFamily: 'Noto Sans Malayalam',
+                        ),
+                      )
+                    : theme,
                 routerConfig: ref.watch(routerProvider),
                 builder: (context, child) => MediaQuery(
                   data: mobileEnglishTypography(

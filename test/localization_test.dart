@@ -68,9 +68,9 @@ void main() {
       );
       expect(Localizations.localeOf(tester.element(menu)), const Locale('ml'));
       expect(tester.takeException(), isNull);
-      final booking = find
-          .text(width < 768 ? 'ബുക്കിംഗ്' : 'സന്ദർശനം ബുക്ക് ചെയ്യുക')
-          .first;
+      final booking = width < 768
+          ? find.byKey(const ValueKey('bottom-navigation-/book'))
+          : find.text('സന്ദർശനം ബുക്ക് ചെയ്യുക').first;
       await tester.ensureVisible(booking);
       await tester.tap(booking);
       await tester.pumpAndSettle();

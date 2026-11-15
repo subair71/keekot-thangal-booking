@@ -219,7 +219,13 @@ void main() {
     final draft = container.read(draftProvider);
     await tester.tap(find.byKey(const ValueKey('navigation-language-ml')));
     await tester.pumpAndSettle();
-    expect(find.text(translateMalayalam('Book a visit')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(SanctuaryNavigationDrawer),
+        matching: find.text(translateMalayalam('Book a visit')),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Book a visit'), findsNothing);
     expect(container.read(draftProvider), same(draft));
     await tester.tap(find.byKey(const ValueKey('navigation-language-en')));
@@ -261,8 +267,10 @@ void main() {
           user?.admin == true
               ? 'Dashboard'
               : user?.khadim == true
-              ? 'Khadim dashboard'
-              : 'Administration',
+              ? 'My visits'
+              : user?.gate == true
+              ? 'Scan visitor pass'
+              : 'Slots & closures',
         );
         if (user?.staff == true) await revealNavigation(tester, adminLink);
         expect(adminLink, user?.staff == true ? findsOneWidget : findsNothing);
@@ -354,15 +362,14 @@ void main() {
         );
         router.go(location.toString());
         await tester.pumpAndSettle();
-        final login = find.byKey(const ValueKey('navigation-login'));
+        await tester.tap(find.byKey(const ValueKey('header-menu')));
+        await tester.pumpAndSettle();
+        final login = find.widgetWithText(ListTile, entry.$2);
+        await revealNavigation(tester, login);
         expect(login, findsOneWidget);
-        expect(
-          find.descendant(of: login, matching: find.text(entry.$2)),
-          findsOneWidget,
-        );
         if (publicHome) {
-          expect(find.text('Admin login'), findsNothing);
-          expect(find.text('Khadim login'), findsNothing);
+          expect(drawerText('Admin login'), findsNothing);
+          expect(drawerText('Khadim login'), findsNothing);
         }
         await tester.tap(login);
         await tester.pumpAndSettle();

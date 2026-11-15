@@ -8,6 +8,7 @@ import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../../../core/widgets/components.dart';
+import '../../../core/widgets/redesign_components.dart';
 import 'slot_card.dart';
 import 'visit_form_state.dart';
 
@@ -81,7 +82,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const PageHeading(
+        const PageHero(
           'Select your visit',
           eyebrow: 'A time for quiet reflection',
           subtitle: 'Choose a date, a time, and the number of visitors.',
@@ -156,7 +157,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                 ),
                 const SizedBox(height: 14),
                 SizedBox(
-                  height: 125 * MediaQuery.textScalerOf(context).scale(1),
+                  height: 124 * MediaQuery.textScalerOf(context).scale(1),
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: dates.length,
@@ -210,7 +211,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                                   '${dt.day}',
                                   style: const TextStyle(
                                     fontFamily: 'Playfair Display',
-                                    fontSize: 34,
+                                    fontSize: 28,
                                   ),
                                 ),
                                 AppText(
@@ -338,12 +339,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                                     210 *
                                     MediaQuery.textScalerOf(context).scale(1);
                                 final cols = SanctuaryLayout.mobile(context)
-                                    ? (MediaQuery.textScalerOf(
-                                                context,
-                                              ).scale(1) >
-                                              1.3
-                                          ? 1
-                                          : 2)
+                                    ? 1
                                     : ((constraints.maxWidth + 8) /
                                               (scaledWidth + 8))
                                           .floor()

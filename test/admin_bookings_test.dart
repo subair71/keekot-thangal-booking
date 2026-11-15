@@ -270,20 +270,31 @@ void main() {
     (tester) async {
       final admin = RecordingAdmin(completedLast: true);
       await auditApp(tester, '/admin/bookings', admin: admin);
-      expect(find.text('Mark attended'), findsNothing);
+      expect(
+        find.widgetWithText(PopupMenuItem<String>, 'Mark attended'),
+        findsNothing,
+      );
 
       admin.pending = Completer<void>();
       await openActions(tester, 1);
       for (final label in ['Mark attended', 'Mark no-show', 'Cancel booking']) {
-        expect(find.text(label), findsOneWidget);
+        expect(
+          find.widgetWithText(PopupMenuItem<String>, label),
+          findsOneWidget,
+        );
       }
-      await tester.tap(find.text('Mark attended'));
+      await tester.tap(
+        find.widgetWithText(PopupMenuItem<String>, 'Mark attended'),
+      );
       await tester.pumpAndSettle();
       expect(admin.calls, [('preview-1', 'completed')]);
       expect(
         tester
             .widgetList<PopupMenuButton<String>>(
-              find.byType(PopupMenuButton<String>),
+              find.descendant(
+                of: find.byType(AdminBookingListRow),
+                matching: find.byType(PopupMenuButton<String>),
+              ),
             )
             .every((menu) => !menu.enabled),
         isTrue,
@@ -382,7 +393,9 @@ void main() {
       expect(find.byType(AdminBookingListRow), findsOneWidget);
       await tester.tap(find.byTooltip('Booking actions'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Mark attended'));
+      await tester.tap(
+        find.widgetWithText(PopupMenuItem<String>, 'Mark attended'),
+      );
       await tester.pumpAndSettle();
       expect(admin.calls, [('bulk-999', 'completed')]);
       await tester.enterText(search, '00000 00500');
