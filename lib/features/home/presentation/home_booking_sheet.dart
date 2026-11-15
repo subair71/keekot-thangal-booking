@@ -1,3 +1,5 @@
+import '../../booking/presentation/visit_notice_dialog.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,7 +11,10 @@ import '../../../core/widgets/components.dart';
 import 'quick_booking_card.dart';
 
 /// Keep the home route and its scroll position beneath the booking controls.
-Future<void> showHomeBookingSheet(BuildContext context) async {
+Future<void> showHomeBookingSheet(BuildContext context) =>
+    runVisitorBookingEntry(context, () => _openHomeBookingSheet(context));
+
+Future<void> _openHomeBookingSheet(BuildContext context) async {
   final router = GoRouter.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
   final next = await showModalBottomSheet<String>(
@@ -103,7 +108,9 @@ class HomeBookingLauncher extends StatelessWidget {
         const SizedBox(height: 12),
         FilledButton.icon(
           key: const ValueKey('home-booking-open'),
-          onPressed: () => showHomeBookingSheet(context),
+          onPressed: () => MediaQuery.sizeOf(context).width < 768
+              ? showHomeBookingSheet(context)
+              : startVisitorBooking(context),
           icon: const Icon(Icons.calendar_month_outlined),
           label: const AppText(
             'Reserve a Visit Slot',

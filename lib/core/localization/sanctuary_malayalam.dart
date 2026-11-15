@@ -1,5 +1,15 @@
 /// Mobile Sanctuary Heritage editorial and interaction copy.
 const sanctuaryMalayalam = <String, String>{
+  'Important Visit Notice': 'സന്ദർശകർക്കുള്ള പ്രധാന അറിയിപ്പ്',
+  'Please select the time you intend to arrive for your visit.':
+      'നിങ്ങൾ സന്ദർശനത്തിനായി എത്താൻ ഉദ്ദേശിക്കുന്ന സമയം തിരഞ്ഞെടുക്കുക.',
+  'Only visitors who have already booked by phone should obtain a visit pass.':
+      'ഫോണിലൂടെ മുൻകൂട്ടി ബുക്ക് ചെയ്തവർ മാത്രം സന്ദർശന പാസ് എടുക്കുക.',
+  'I have already booked by phone.':
+      'ഞാൻ ഫോണിലൂടെ മുൻകൂട്ടി ബുക്ക് ചെയ്തിട്ടുണ്ട്.',
+  'Select Visit Time': 'സന്ദർശന സമയം തിരഞ്ഞെടുക്കുക',
+  'Close visit notice': 'സന്ദർശന അറിയിപ്പ് അടയ്ക്കുക',
+
   'Full-length videos from Keekkott Bungalow Online':
       'കീക്കോട്ട് ബംഗ്ലാവ് ഓൺലൈനിൽ നിന്നുള്ള പൂർണ്ണ വീഡിയോകൾ',
   'Full-length recordings': 'പൂർണ്ണ വീഡിയോകൾ',

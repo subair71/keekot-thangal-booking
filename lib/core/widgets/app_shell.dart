@@ -1,3 +1,5 @@
+import '../../features/booking/presentation/visit_notice_dialog.dart';
+
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -138,7 +140,9 @@ class AppShell extends ConsumerWidget {
                                   child: Semantics(
                                     selected: selected == i,
                                     child: TextButton(
-                                      onPressed: () => context.go(routes[i]),
+                                      onPressed: () => routes[i] == '/book'
+                                          ? startVisitorBooking(context)
+                                          : context.go(routes[i]),
                                       style: TextButton.styleFrom(
                                         backgroundColor: selected == i
                                             ? AppColors.emerald
@@ -222,7 +226,9 @@ class AppShell extends ConsumerWidget {
                     )
                   : null,
               selectedIndex: selected,
-              onDestinationSelected: (i) => context.go(routes[i]),
+              onDestinationSelected: (i) => routes[i] == '/book'
+                  ? startVisitorBooking(context)
+                  : context.go(routes[i]),
               destinations: [
                 for (var i = 0; i < routes.length; i++)
                   NavigationDestination(

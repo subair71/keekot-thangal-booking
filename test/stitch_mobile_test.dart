@@ -1,3 +1,5 @@
+import 'navigation_helpers.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -76,6 +78,7 @@ void main() {
     await tester.ensureVisible(open);
     await tester.tap(open);
     await tester.pumpAndSettle();
+    await acknowledgeVisitNotice(tester);
   }
 
   Future<void> finish(WidgetTester tester, ProviderContainer c) async {

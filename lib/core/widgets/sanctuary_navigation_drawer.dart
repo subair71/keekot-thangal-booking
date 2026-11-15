@@ -1,4 +1,6 @@
+import '../../features/booking/presentation/visit_notice_dialog.dart';
 import '../../features/home/presentation/home_booking_sheet.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -47,9 +49,12 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
           selected: selected(route),
           badge: badge,
           onTap: () {
+            final bookingContext = Scaffold.of(context).context;
             Navigator.of(context).pop();
             if (mobile && uri.path == '/' && route == '/book') {
-              showHomeBookingSheet(context);
+              showHomeBookingSheet(bookingContext);
+            } else if (route == '/book') {
+              startVisitorBooking(bookingContext);
             } else {
               context.go(route);
             }

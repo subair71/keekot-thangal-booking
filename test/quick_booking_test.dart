@@ -1,3 +1,7 @@
+import 'package:keekot_thangal/features/home/presentation/home_booking_sheet.dart';
+
+import 'navigation_helpers.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -61,8 +65,11 @@ void main() {
       UncontrolledProviderScope(container: container, child: const KeekotApp()),
     );
     await tester.pumpAndSettle();
+    showHomeBookingSheet(tester.element(find.byType(HomeBookingLauncher)));
+    await tester.pumpAndSettle();
+    await acknowledgeVisitNotice(tester);
     expect(find.byType(QuickBookingCard), findsOneWidget);
-    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byType(BottomSheet), findsOneWidget);
     return container;
   }
 
