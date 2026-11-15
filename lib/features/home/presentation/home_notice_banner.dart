@@ -162,14 +162,16 @@ class HomeNoticeCard extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 6),
-                NoticeReasonTicker(
-                  text: notice.reason,
-                  animate: animate,
-                  style: const TextStyle(
-                    color: AppColors.ink,
-                    height: 1.5,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                LayoutBuilder(
+                  builder: (context, constraints) => NoticeReasonTicker(
+                    text: notice.reason,
+                    animate: animate,
+                    style: TextStyle(
+                      color: AppColors.ink,
+                      height: 1.5,
+                      fontSize: constraints.maxWidth >= 600 ? 48 : 32,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
