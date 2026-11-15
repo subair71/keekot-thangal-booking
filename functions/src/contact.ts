@@ -4,6 +4,7 @@ import {defineSecret} from 'firebase-functions/params';
 import {onCall, HttpsError} from 'firebase-functions/v2/https';
 import {logger} from 'firebase-functions';
 import nodemailer from 'nodemailer';
+import {isStaging} from './environment.js';
 
 export const contactMailbox = 'keekkottbungalowonline@gmail.com';
 const gmailPassword = defineSecret('CONTACT_GMAIL_APP_PASSWORD');
@@ -39,9 +40,10 @@ export function contactMail(data: ReturnType<typeof validateContact>) {
 }
 
 export const submitContact = onCall({
-  region: 'asia-south1', secrets: [gmailPassword], maxInstances: 3, timeoutSeconds: 60,
+  region: 'asia-south1', secrets: isStaging() ? [] : [gmailPassword], maxInstances: 3, timeoutSeconds: 60,
   enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== 'true',
 }, async request => {
+  if (isStaging()) throw new HttpsError('failed-precondition', 'Email delivery is disabled in staging.');
   const data = validateContact(request.data);
   const password = gmailPassword.value();
   if (!password) throw new HttpsError('unavailable', 'Email delivery is temporarily unavailable.');
@@ -80,3 +82,4 @@ export const submitContact = onCall({
     transport.close();
   }
 });
+

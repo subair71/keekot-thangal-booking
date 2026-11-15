@@ -3,27 +3,11 @@ frontend:
   phases:
     preBuild:
       commands:
-        - git clone https://github.com/flutter/flutter.git --depth 1 --branch stable /tmp/flutter
+        - python3 tool/prepare_amplify_staging.py
+        - python3 -m unittest discover -s tool -p 'test_*.py'
+        - git clone https://github.com/flutter/flutter.git --depth 1 --branch 3.47.4 /tmp/flutter
         - export PATH="/tmp/flutter/bin:$PATH"
         - flutter --version
-        - |
-          python3 - <<'PY'
-          import json, os
-          from pathlib import Path
-          if os.environ.get("AWS_BRANCH") != "staging":
-              raise SystemExit("This build configuration is staging-only")
-          raw = os.environ.get("FIREBASE_STAGING_WEB_CONFIG")
-          if not raw:
-              raise SystemExit("Missing FIREBASE_STAGING_WEB_CONFIG in Amplify staging environment")
-          config = json.loads(raw)
-          if config.get("ENVIRONMENT") != "staging" or config.get("USE_EMULATORS") is not False:
-              raise SystemExit("Staging requires ENVIRONMENT=staging and USE_EMULATORS=false")
-          project = config.get("FIREBASE_PROJECT_ID", "")
-          if not project or project == "keekot-thangal-booking":
-              raise SystemExit("Refusing to deploy staging against production Firebase")
-          Path("config").mkdir(exist_ok=True)
-          Path("config/staging.json").write_text(json.dumps(config))
-          PY
         - python3 tool/configure_web.py config/staging.json
         - flutter pub get --enforce-lockfile
         - dart run build_runner build
@@ -35,3 +19,4 @@ frontend:
     baseDirectory: build/web
     files:
       - '**/*'
+

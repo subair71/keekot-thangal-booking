@@ -1,5 +1,6 @@
 import {Firestore} from 'firebase-admin/firestore';
 import {logger} from 'firebase-functions';
+import {applicationOrigin, isStaging} from './environment.js';
 
 export interface TwilioConfig {
   accountSid: string;
@@ -8,6 +9,8 @@ export interface TwilioConfig {
 }
 
 export async function getTwilioConfig(db: Firestore): Promise<TwilioConfig | null> {
+  // Staging never sends paid SMS or uses a copied production SMS setting.
+  if (isStaging()) return null;
   const envSid = process.env.TWILIO_ACCOUNT_SID?.trim();
   const envToken = process.env.TWILIO_AUTH_TOKEN?.trim();
   const envFrom = process.env.TWILIO_FROM_PHONE?.trim();
@@ -43,6 +46,7 @@ export async function sendTwilioSms(
   to: string,
   body: string
 ): Promise<{ success: boolean; sid?: string; error?: string }> {
+  if (isStaging()) return {success: false, error: 'SMS delivery is disabled in staging.'};
   try {
     const url = `https://api.twilio.com/2010-04-01/Accounts/${config.accountSid}/Messages.json`;
     const credentials = Buffer.from(`${config.accountSid}:${config.authToken}`).toString('base64');
@@ -86,7 +90,8 @@ export function formatBookingSmsText(b: {
   tokenStart?: number;
   tokenEnd?: number;
   passViewToken?: string;
-}, appUrl = process.env.APP_ORIGIN || 'https://www.keekkottbungalow.com/'): string {
+}, appUrl = applicationOrigin()): string {
+  appUrl = applicationOrigin(appUrl);
   const base = appUrl.endsWith('/') ? appUrl : `${appUrl}/`;
   const passUrl = b.passViewToken ? `${base}#/pass/${b.passViewToken}` : `${base}#/booking`;
 
@@ -101,3 +106,4 @@ export function formatBookingSmsText(b: {
     `Download your pass: ${passUrl}`
   ].filter(Boolean).join('\n');
 }
+

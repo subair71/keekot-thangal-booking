@@ -185,8 +185,9 @@ class _PassCardState extends ConsumerState<PassCard> {
                     (b.passViewToken != null && b.passViewToken!.isNotEmpty)
                     ? b.passViewToken!
                     : b.id;
-                final passUrl =
-                    'https://www.keekkottbungalow.com/#/pass/$passToken';
+                final passUrl = Uri.base
+                    .replace(path: '/', query: '', fragment: '/pass/$passToken')
+                    .toString();
                 final text =
                     'Keekkott Sayyid Attakoya Thangal Maqam\n'
                     'Visit Confirmed: ${b.visitDate} (${b.timeLabel})\n'

@@ -117,9 +117,7 @@ class HomeFooter extends StatelessWidget {
                 ),
                 _link(context, 'Videos', Icons.play_circle_outline, onVideos),
                 Link(
-                  uri: Uri.parse(
-                    'https://www.keekkottbungalow.com/visitor-guide.html',
-                  ),
+                  uri: Uri.base.resolve('/visitor-guide.html'),
                   builder: (context, followLink) => _link(
                     context,
                     'Public visitor guide',

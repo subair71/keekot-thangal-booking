@@ -2,6 +2,7 @@ import {Firestore, FieldValue, DocumentData} from 'firebase-admin/firestore';
 import {getMessaging} from 'firebase-admin/messaging';
 import {settingsFrom} from './domain.js';
 import {getTwilioConfig, sendTwilioSms, formatBookingSmsText} from './twilio_sms.js';
+import {applicationOrigin} from './environment.js';
 
 export function noticeData(bookingId: string, kind: string, b: DocumentData) {
   const title=kind==='confirmed'?'Booking confirmed':kind==='cancelled'?'Booking cancelled':'Visit reminder';
@@ -16,7 +17,8 @@ export function noticeData(bookingId: string, kind: string, b: DocumentData) {
   return {userId:assisted?(b.bookedByUid || b.userId):b.userId,recipientRole:assisted?'booker':'visitor',bookingId,kind,title,body,read:false,delivery:'pending',attempts:0,nextAttemptAt:Date.now(),createdAt:FieldValue.serverTimestamp()};
 }
 
-export function pushWebOptions(id: string, bookingId: string, appUrl = process.env.APP_ORIGIN || 'https://www.keekkottbungalow.com/') {
+export function pushWebOptions(id: string, bookingId: string, appUrl = applicationOrigin()) {
+  appUrl = applicationOrigin(appUrl);
   const base=new URL(appUrl.endsWith('/')?appUrl:appUrl+'/');
   const link=new URL(base);link.searchParams.set('route','booking');link.searchParams.set('bookingId',bookingId);
   return {notification:{tag:id,icon:new URL('icons/keekkott-logo-192.png',base).href},fcmOptions:{link:link.href}};
@@ -84,3 +86,4 @@ export async function reminders(db: Firestore) {
   const pending=await db.collection('notifications').where('delivery','==','pending').where('nextAttemptAt','<=',now).limit(100).get();
   await Promise.all(pending.docs.map(d=>deliverNotice(db,d.id)));
 }
+

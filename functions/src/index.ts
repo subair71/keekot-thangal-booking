@@ -1,4 +1,5 @@
 import {AssignmentService} from './assignments.js';
+import {assertBackendEnvironment} from './environment.js';
 import {enforceAppCheck, policyFor, RequestLimiter, validateRequest} from './request_security.js';
 import {getAuth} from 'firebase-admin/auth';
 import {randomBytes, scryptSync, timingSafeEqual} from 'node:crypto';
@@ -13,6 +14,7 @@ import {Actor, BookingService} from './booking_service.js';
 import {dateKey, DomainError, textValue, tokenHash, validDate} from './domain.js';
 import {deliverNotice, queueNotice, reminders} from './notifications.js';
 
+assertBackendEnvironment();
 initializeApp(); const db=getFirestore(), service=new BookingService(db);
 setGlobalOptions({region:'asia-south1',maxInstances:20,memory:'256MiB',timeoutSeconds:60});
 const requestLimiter=new RequestLimiter(db);
@@ -233,3 +235,4 @@ export const adminLogin=callable('adminLogin',async r=>{
   if(user.disabled||user.customClaims?.admin!==true)throw denied();
   return {token:await getAuth().createCustomToken(user.uid,{admin:true})};
 });
+

@@ -1,0 +1,10 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Pass PDFs are generated on the client. Client uploads are not currently
+    // required; keep staging files closed until a feature needs access.
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}
