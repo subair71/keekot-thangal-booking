@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,31 +68,26 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    final container = ProviderContainer(
-      overrides: [
-        authRepositoryProvider.overrideWithValue(FakeAuth()),
-        bookingRepositoryProvider.overrideWithValue(
-          bookings ?? TrackedBookings(),
-        ),
-      ],
-    );
     await tester.pumpWidget(
       RepaintBoundary(
         key: captureKey,
-        child: UncontrolledProviderScope(
-          container: container,
+        child: ProviderScope(
+          overrides: [
+            authRepositoryProvider.overrideWithValue(FakeAuth()),
+            bookingRepositoryProvider.overrideWithValue(
+              bookings ?? TrackedBookings(),
+            ),
+          ],
           child: const KeekotApp(),
         ),
       ),
     );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(KeekotApp)),
+    );
     await tester.pumpAndSettle();
     AppLanguage.select(tester.element(find.byType(Scaffold).first), language);
     await tester.pumpAndSettle();
-    addTearDown(() async {
-      await tester.pumpWidget(const SizedBox());
-      container.dispose();
-      await tester.pump();
-    });
     return container;
   }
 
@@ -186,7 +179,7 @@ void main() {
           case 'back':
             await tester.binding.handlePopRoute();
           case 'outside':
-            await tester.tapAt(const Offset(2, 2));
+            await tester.tapAt(const Offset(2, 400));
           default:
             await tester.tap(find.byKey(ValueKey('visit-notice-$action')));
         }
@@ -212,10 +205,28 @@ void main() {
     );
   }
 
-  for (final entry in ['header', 'hero', 'footer', 'drawer', 'tablet', 'my-bookings', 'mobile-away']) {
+  for (final entry in [
+    'header',
+    'hero',
+    'footer',
+    'drawer',
+    'tablet',
+    'my-bookings',
+    'mobile-away',
+  ]) {
     testWidgets('$entry visitor entry opens the shared notice', (tester) async {
       final mobile = ['drawer', 'mobile-away'].contains(entry);
-      final container = await mount(tester, size: Size(mobile ? 390 : entry == 'tablet' ? 900 : 1440, 1000));
+      final container = await mount(
+        tester,
+        size: Size(
+          mobile
+              ? 390
+              : entry == 'tablet'
+              ? 900
+              : 1440,
+          1000,
+        ),
+      );
       final router = container.read(routerProvider);
       Finder button;
       if (entry == 'my-bookings') {
@@ -260,7 +271,13 @@ void main() {
     await tester.pumpAndSettle();
     AppLanguage.select(tester.element(find.byType(VisitNoticeDialog)), 'ml');
     await tester.pumpAndSettle();
-    expect(find.text('സന്ദർശന സമയം തിരഞ്ഞെടുക്കുക'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(VisitNoticeDialog),
+        matching: find.text('സന്ദർശന സമയം തിരഞ്ഞെടുക്കുക'),
+      ),
+      findsOneWidget,
+    );
     expect(
       find.text('ഞാൻ ഫോണിലൂടെ മുൻകൂട്ടി ബുക്ക് ചെയ്തിട്ടുണ്ട്.'),
       findsOneWidget,

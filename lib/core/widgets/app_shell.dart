@@ -218,10 +218,11 @@ class AppShell extends ConsumerWidget {
               height: textScale > 1.3 ? 88 : 64,
               labelTextStyle: AppLanguage.of(context) == 'ml'
                   ? WidgetStateProperty.resolveWith(
-                      (states) =>
-                          Theme.of(context).navigationBarTheme.labelTextStyle!
-                              .resolve(states)
-                              ?.copyWith(fontFamily: 'Noto Sans Malayalam'),
+                      (states) => Theme.of(context)
+                          .navigationBarTheme
+                          .labelTextStyle!
+                          .resolve(states)
+                          ?.copyWith(fontFamily: 'Noto Sans Malayalam'),
                     )
                   : null,
               selectedIndex: selected,

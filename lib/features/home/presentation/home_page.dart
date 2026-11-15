@@ -305,10 +305,12 @@ class _MaqamHero extends StatelessWidget {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      const Color(0xFF082D25)
-                          .withValues(alpha: compact ? .93 : .96),
-                      const Color(0xFF082D25)
-                          .withValues(alpha: compact ? .72 : .16),
+                      const Color(
+                        0xFF082D25,
+                      ).withValues(alpha: compact ? .93 : .96),
+                      const Color(
+                        0xFF082D25,
+                      ).withValues(alpha: compact ? .72 : .16),
                     ],
                     stops: const [0, 1],
                   ),

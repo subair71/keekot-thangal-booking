@@ -32,6 +32,8 @@ Future<void> acknowledgeVisitNotice(WidgetTester tester) async {
   await tester.ensureVisible(checkbox);
   await tester.tap(checkbox);
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(const ValueKey('visit-notice-continue')));
+  final proceed = find.byKey(const ValueKey('visit-notice-continue'));
+  await tester.ensureVisible(proceed);
+  await tester.tap(proceed);
   await tester.pumpAndSettle();
 }

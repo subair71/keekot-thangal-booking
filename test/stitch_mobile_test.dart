@@ -157,10 +157,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(c.read(draftProvider).slot?.startTime, '10:00');
       expect(c.read(draftProvider).visitors, 2);
-      final uri = GoRouter.of(tester.element(find.byType(Scaffold).first))
-          .routeInformationProvider
-          .value
-          .uri;
+      final uri = GoRouter.of(
+        tester.element(find.byType(Scaffold).first),
+      ).routeInformationProvider.value.uri;
       expect(uri.path, '/login');
       expect(find.byType(BottomSheet), findsNothing);
       expect(uri.queryParameters['next'], '/book/confirmation');
