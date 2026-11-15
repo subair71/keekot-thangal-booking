@@ -57,7 +57,11 @@ Future<void> runVisitorBookingEntry(
 Future<void> startVisitorBooking(BuildContext context) async {
   final router = GoRouter.of(context);
   final path = router.routeInformationProvider.value.uri.path;
-  if (path == '/book' || path == '/book/confirmation') return;
+  if (path == '/book') return;
+  if (path == '/book/confirmation') {
+    router.go('/book');
+    return;
+  }
   await runVisitorBookingEntry(context, () => router.go('/book'));
 }
 

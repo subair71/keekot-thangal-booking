@@ -42,5 +42,16 @@ acknowledgement is not sent to Firebase and does not verify a phone reservation.
 
 ## Verification
 
-Validation in progress. Screenshots are rendered from the actual Flutter widgets
+- Flutter analysis: passed with no issues.
+- Focused dialog suite: 24 tests passed; an additional confirmation-return regression also passed, including 200% English/Malayalam text at
+  320 × 568, all visitor entry points, live language changes, rapid taps, dismissal,
+  focus restoration, admin announcements, and admin/khadim bypass.
+- Release JavaScript web build: passed. The optional WebAssembly dry-run compiler
+  exited with code 247 locally; the standard release build completed successfully.
+- Repository CI: 321 Flutter tests passed, together with code generation, formatting, and analysis.
+  Uploading the responsive preview artifact then failed because GitHub artifact
+  storage quota is exhausted. Later backend/build workflow steps were skipped.
+  The screenshots are available separately; no workflow or stored artifacts were changed.
+
+The four `visit_notice_*` screenshots are rendered from the actual Flutter widgets
 with test repositories and bundled fonts; no live bookings are created.

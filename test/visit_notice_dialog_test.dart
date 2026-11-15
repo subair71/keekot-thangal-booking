@@ -262,6 +262,23 @@ void main() {
     });
   }
 
+  testWidgets('returning from confirmation keeps the current booking attempt', (
+    tester,
+  ) async {
+    final container = await mount(tester, size: const Size(1440, 1000));
+    await open(tester);
+    await acknowledgeVisitNotice(tester);
+    final router = container.read(routerProvider);
+    router.go('/book/confirmation');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Book Visit').first);
+    await tester.pumpAndSettle();
+    expect(router.routeInformationProvider.value.uri.path, '/book');
+    expect(find.byType(VisitNoticeDialog), findsNothing);
+    expect(find.byType(BookingPage), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('language updates in place and preserves acknowledgement', (
     tester,
   ) async {
