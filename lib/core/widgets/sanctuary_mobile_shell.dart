@@ -89,8 +89,8 @@ class SanctuaryMobileHeader extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: sideInset == 12 ? 0 : 4,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
                     vertical: 4,
                   ),
                   child: Row(
@@ -269,8 +269,8 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: sideInset == 12 ? 0 : 4,
                     vertical: 4,
                   ),
                   child: Row(
