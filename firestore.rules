@@ -66,6 +66,19 @@ service cloud.firestore {
       allow create, delete: if false;
     }
     match /auditLog/{id} { allow read: if admin(); allow write: if false; }
+    // Nikah permissions, pair blocks, and consent are checked by its callable.
+    match /nikahProfiles/{id} { allow read, write: if false; }
+    match /nikahPrivate/{id} { allow read, write: if false; }
+    match /nikahDiscovery/{id} { allow read, write: if false; }
+    match /nikahPreferences/{id} { allow read, write: if false; }
+    match /nikahOwners/{id} { allow read, write: if false; }
+    match /nikahPhotos/{id} { allow read, write: if false; }
+    match /nikahRequests/{id} { allow read, write: if false; }
+    match /nikahBlocks/{id} { allow read, write: if false; }
+    match /nikahReports/{id} { allow read, write: if false; }
+    match /nikahAudit/{id} { allow read, write: if false; }
+    match /nikahUserBlocks/{uid}/profiles/{id} { allow read, write: if false; }
     match /{document=**} { allow read, write: if false; }
   }
 }
+

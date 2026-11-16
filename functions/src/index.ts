@@ -1,3 +1,4 @@
+import {NikahService} from './nikah_service.js';
 import {AssignmentService} from './assignments.js';
 import {enforceAppCheck, policyFor, RequestLimiter, validateRequest} from './request_security.js';
 import {getAuth} from 'firebase-admin/auth';
@@ -232,4 +233,35 @@ export const adminLogin=callable('adminLogin',async r=>{
   const user=await getAuth().getUser(secret.uid);
   if(user.disabled||user.customClaims?.admin!==true)throw denied();
   return {token:await getAuth().createCustomToken(user.uid,{admin:true})};
+});
+
+
+// Same authenticated project and region as booking; no cross-environment fallback.
+const nikahService = new NikahService(db, async uid => {
+  const user = await getAuth().getUser(uid);
+  if (user.disabled || !user.phoneNumber || user.customClaims?.khadimVersion !== undefined)
+    throw new HttpsError('failed-precondition', 'Link a verified visitor account.');
+});
+export const nikah = onCall({enforceAppCheck}, async r => {
+  try {
+    if (r.data?.operation === 'photoSave') {
+      // Separately bounded image transport, with independent decode pixel cap.
+      if (enforceAppCheck && !r.app) throw new HttpsError('unauthenticated', 'App verification is required.');
+      if (!r.data || typeof r.data !== 'object' || Array.isArray(r.data) || Buffer.byteLength(JSON.stringify(r.data)) > 225000)
+        throw new HttpsError('invalid-argument', 'Choose a smaller photo.');
+    } else validateRequest(r);
+    await requestLimiter.check(r, {scope: 'nikah', authenticated: true, perAccount: 90, perIp: 600, windowMs: 60000});
+    const a = await actor(r);
+    const current = await getAuth().getUser(a.uid);
+    if (current.disabled || (a.admin && current.customClaims?.admin !== true)) throw new HttpsError('permission-denied', 'Account access changed.');
+    const revokedAfter = Date.parse(current.tokensValidAfterTime ?? '') / 1000;
+    if (Number.isFinite(revokedAfter) && Number(r.auth?.token.auth_time ?? 0) < revokedAfter) throw new HttpsError('unauthenticated', 'Please sign in again.');
+    if (!a.admin && !current.phoneNumber) throw new HttpsError('failed-precondition', 'A verified visitor account is required.');
+    return await nikahService.execute(a, r.data);
+  } catch (e) {
+    if (e instanceof HttpsError) throw e;
+    if (e instanceof DomainError) throw new HttpsError(e.code, e.message, {publicMessage: e.message});
+    logger.error('Nikah operation failed', {type: e instanceof Error ? e.name : 'unknown'});
+    throw new HttpsError('internal', 'We could not complete this request. Please try again.');
+  }
 });

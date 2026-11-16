@@ -1,3 +1,5 @@
+import 'home_welcome_hero.dart';
+import '../../nikah/presentation/nikah_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -77,8 +79,8 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const HomeNoticeBanner(),
-          section('heritage', const _HeritageHero()),
-          const SizedBox(height: 16),
+          section('heritage', const HomeWelcomeHero()),
+          const NikahHomeCard(),
           const HomeBookingLauncher(),
           const SizedBox(height: 32),
           section('videos', const SanctuaryVideoArchive()),
@@ -156,168 +158,6 @@ class SanctuaryHeading extends StatelessWidget {
         ),
     ],
   );
-}
-
-class _HeritageHero extends ConsumerWidget {
-  const _HeritageHero();
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final config = ref.watch(configurationProvider).asData?.value;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/brand/maqam-hero.png',
-              fit: BoxFit.cover,
-              alignment: const Alignment(.25, 0),
-              excludeFromSemantics: true,
-            ),
-          ),
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppColors.forest.withValues(alpha: .62),
-                    AppColors.forest.withValues(alpha: .68),
-                    AppColors.forest.withValues(alpha: .92),
-                  ],
-                  stops: const [0, .55, 1],
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.ivory.withValues(alpha: .12),
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                  child: const AppText(
-                    'Historic Sanctuary · Chavakkad',
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: AppColors.ivory,
-                      letterSpacing: .7,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const AppText(
-                  'A peaceful place.\nA heartfelt visit.',
-                  style: TextStyle(
-                    fontFamily: 'Playfair Display',
-                    fontSize: 34,
-                    height: 1.15,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.ivory,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                if (AppLanguage.of(context) == 'ml')
-                  const AppText(
-                    'സമാധാനപൂർണ്ണമായ ഒരിടം. ഹൃദയസ്പർശിയായ സന്ദർശനം.',
-                    style: TextStyle(
-                      fontFamily: 'Noto Sans Malayalam',
-                      fontSize: 12,
-                      height: 1.65,
-                      color: AppColors.mintStrong,
-                    ),
-                  ),
-                const SizedBox(height: 10),
-                const AppText(
-                  'Plan a reverent visit with Mr. Sayyid Ali Noufal Thangal Al-Aidrose Keekkott for spiritual counsel, guidance, and authentic dua at the sanctified family bungalow.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    height: 1.6,
-                    color: AppColors.ivory,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                LayoutBuilder(
-                  builder: (context, c) {
-                    final scaled =
-                        MediaQuery.textScalerOf(context).scale(1) > 1.3;
-                    final tiles = [
-                      (
-                        Icons.schedule,
-                        config == null
-                            ? 'Visit Slots'
-                            : '${config.slotDurationMinutes}-Min Slots',
-                        'Dedicated time',
-                      ),
-                      (
-                        Icons.location_on_outlined,
-                        'Chavakkad',
-                        'Kerala, India',
-                      ),
-                      (Icons.qr_code_2, 'Digital Pass', 'Instant QR gate'),
-                    ];
-                    return Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        for (final t in tiles)
-                          Container(
-                            width: scaled ? c.maxWidth : (c.maxWidth - 12) / 3,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 9,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.ivory.withValues(alpha: .12),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Column(
-                              children: [
-                                Icon(
-                                  t.$1,
-                                  color: AppColors.mintStrong,
-                                  size: 18,
-                                ),
-                                AppText(
-                                  t.$2,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.ivory,
-                                  ),
-                                ),
-                                AppText(
-                                  t.$3,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    fontSize: 9,
-                                    color: AppColors.ivory,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _VisitSteps extends ConsumerWidget {

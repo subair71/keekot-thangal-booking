@@ -16,6 +16,7 @@ class AdminDashboardNavigation extends ConsumerWidget {
     // /admin is administrator-only. Keep that rule even when embedded directly.
     if (user == null || !user.admin) return const SizedBox.shrink();
     final items = [
+      ('nikah', 'Nikah management', Icons.favorite_border),
       ('bookings', 'Bookings', Icons.calendar_month_outlined),
       ('slots', 'Slots & closures', Icons.event_busy_outlined),
       ('gate', 'Scan visitor pass', Icons.qr_code_scanner),

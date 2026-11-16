@@ -1,3 +1,4 @@
+import '../../nikah/presentation/nikah_widgets.dart';
 import '../../booking/presentation/visit_notice_dialog.dart';
 
 import 'package:keekot_thangal/core/localization/app_language.dart';
@@ -31,6 +32,7 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
           eyebrow: 'Your visits',
           subtitle: 'Everything you need for your next visit.',
         ),
+        const NikahHomeCard(),
         SanctuaryChoices<bool>(
           options: const {false: 'Upcoming', true: 'Past bookings'},
           value: past,

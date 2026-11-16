@@ -1,0 +1,658 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../../../core/localization/app_language.dart';
+import '../../../core/widgets/components.dart';
+import '../application/nikah_providers.dart';
+import '../domain/nikah_models.dart';
+import '../data/photo_picker.dart';
+import 'nikah_widgets.dart';
+
+class NikahBrowsePage extends ConsumerWidget {
+  const NikahBrowsePage({super.key, this.matches = false});
+  final bool matches;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final values = ref.watch(nikahFiltersProvider),
+        filter = ref.read(nikahFiltersProvider.notifier);
+    final fields = {...values}
+      ..remove('cursor')
+      ..remove('sort');
+    return NikahFrame(
+      title: matches ? 'Matching Profiles' : 'Browse Profiles',
+      subtitle: matches
+          ? 'Introductions based on your stated preferences. Required preferences are respected in both directions.'
+          : 'Explore approved profiles. Your contact details stay private.',
+      children: [
+        if (matches)
+          NikahData(
+            query: nikahQuery('mine'),
+            builder: (data) {
+              final profile = nikahMap(data['profile']);
+              return profile.isEmpty
+                  ? FilledButton(
+                      onPressed: () => context.go('/nikah/register'),
+                      child: const AppText('Register Profile'),
+                    )
+                  : Wrap(
+                      spacing: 8,
+                      children: [
+                        AppText('Profile status'),
+                        AppText('${profile['status']}'),
+                        TextButton(
+                          onPressed: () => context.go('/nikah/register'),
+                          child: const AppText('Edit preferences'),
+                        ),
+                      ],
+                    );
+            },
+          ),
+        if (!matches)
+          ExpansionTile(
+            title: const AppText('Search & filters'),
+            initiallyExpanded: MediaQuery.sizeOf(context).width > 900,
+            children: [
+              LayoutBuilder(
+                builder: (context, c) => Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    for (final entry in {
+                      'profileId': 'Profile ID',
+                      'minAge': 'Minimum age',
+                      'maxAge': 'Maximum age',
+                      'country': 'Country',
+                      'state': 'State',
+                      'district': 'District',
+                      'gender': 'Gender',
+                      'partnerType': 'Seeking',
+                      'maritalStatus': 'Marital status',
+                      'education': 'Education',
+                      'occupation': 'Occupation',
+                    }.entries)
+                      SizedBox(
+                        width: c.maxWidth > 600
+                            ? (c.maxWidth - 24) / 3
+                            : c.maxWidth,
+                        child: TextFormField(
+                          key: ValueKey(
+                            '${entry.key}-${values['reset'] ?? ''}',
+                          ),
+                          initialValue: '${values[entry.key] ?? ''}',
+                          decoration: InputDecoration(
+                            labelText: tr(context, entry.value),
+                            helperText: tr(
+                              context,
+                              'Exact value; leave empty for any',
+                            ),
+                          ),
+                          keyboardType: entry.key.endsWith('Age')
+                              ? TextInputType.number
+                              : TextInputType.text,
+                          onFieldSubmitted: (v) => filter.set(entry.key, v),
+                          onChanged: (v) => ref
+                              .read(nikahSearchDraftProvider.notifier)
+                              .set(entry.key, v),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Wrap(
+                spacing: 12,
+                children: [
+                  FilledButton(
+                    onPressed: () {
+                      for (final e
+                          in ref.read(nikahSearchDraftProvider).entries) {
+                        filter.set(e.key, e.value);
+                      }
+                    },
+                    child: const AppText('Search'),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      filter.clear();
+                      ref.invalidate(nikahSearchDraftProvider);
+                      filter.set(
+                        'reset',
+                        DateTime.now().millisecondsSinceEpoch,
+                      );
+                    },
+                    child: const AppText('Clear filters'),
+                  ),
+                  DropdownButton<String>(
+                    value: '${values['sort'] ?? 'id'}',
+                    items: const [
+                      DropdownMenuItem(
+                        value: 'id',
+                        child: AppText('Profile ID order'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'age',
+                        child: AppText('Age within this page'),
+                      ),
+                    ],
+                    onChanged: (v) => filter.set('sort', v),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        const SizedBox(height: 16),
+        NikahData(
+          query: nikahQuery('browse', {
+            'filters': fields,
+            'matches': matches,
+            'cursor': values['cursor'],
+            'sort': values['sort'],
+          }),
+          builder: (data) {
+            final items = (data['items'] as List? ?? []).map(nikahMap).toList();
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (items.isEmpty)
+                  EmptyState(
+                    title: matches
+                        ? 'No matching profiles on this page'
+                        : 'No profiles on this page',
+                    detail:
+                        'Try the next page or adjust your preferences. Required preferences have not been relaxed.',
+                  ),
+                if (items.isNotEmpty)
+                  LayoutBuilder(
+                    builder: (context, c) {
+                      final columns = c.maxWidth >= 1000
+                          ? 3
+                          : c.maxWidth >= 640
+                          ? 2
+                          : 1;
+                      return Wrap(
+                        spacing: 16,
+                        runSpacing: 16,
+                        children: [
+                          for (final item in items)
+                            SizedBox(
+                              width:
+                                  (c.maxWidth - 16 * (columns - 1)) / columns,
+                              child: NikahProfileCard(item),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+                const SizedBox(height: 16),
+                const AppText(
+                  'Results are checked in bounded pages. Ranking and age sorting apply within the current page.',
+                ),
+                Wrap(
+                  spacing: 12,
+                  children: [
+                    if (values['cursor'] != null)
+                      TextButton(
+                        onPressed: () => filter.cursor(null),
+                        child: const AppText('First page'),
+                      ),
+                    if (data['nextCursor'] != null)
+                      FilledButton(
+                        onPressed: () =>
+                            filter.cursor(data['nextCursor'] as String),
+                        child: const AppText('Next page'),
+                      ),
+                  ],
+                ),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+final nikahSearchDraftProvider =
+    NotifierProvider.autoDispose<NikahDialogValues, NikahMap>(
+      NikahDialogValues.new,
+    );
+
+class NikahMyProfilePage extends ConsumerWidget {
+  const NikahMyProfilePage({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => NikahFrame(
+    title: 'My Profile',
+    children: [
+      const NikahActionError(),
+      NikahData(
+        query: nikahQuery('mine'),
+        builder: (data) {
+          final p = nikahMap(data['profile']);
+          if (p.isEmpty) {
+            return EmptyState(
+              title: 'Begin your introduction',
+              detail:
+                  'Create a profile, choose your preferences and submit it for admin approval.',
+              action: FilledButton(
+                onPressed: () => context.go('/nikah/register'),
+                child: const AppText('Register Profile'),
+              ),
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SurfaceCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${p['profileId']}',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    Wrap(
+                      spacing: 12,
+                      children: [
+                        const AppText('Profile status'),
+                        AppText('${p['status']}'),
+                        AppText(p['active'] == true ? 'Active' : 'Paused'),
+                      ],
+                    ),
+                    if ('${p['moderationReason'] ?? ''}'.isNotEmpty)
+                      Text('${p['moderationReason']}'),
+                    const SizedBox(height: 18),
+                    Text('${nikahMap(p['publicData'])['displayName'] ?? ''}'),
+                    if ('${p['photoId'] ?? ''}'.isNotEmpty)
+                      NikahPhoto('${p['profileId']}', size: 160),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  FilledButton(
+                    onPressed: () => context.go('/nikah/register'),
+                    child: const AppText('Edit profile or preferences'),
+                  ),
+                  OutlinedButton(
+                    onPressed: () => context.go('/nikah/matches'),
+                    child: const AppText('Matching Profiles'),
+                  ),
+                  OutlinedButton(
+                    onPressed: ref.watch(nikahActionProvider).isLoading
+                        ? null
+                        : () async {
+                            try {
+                              final bytes = await pickNikahPhoto();
+                              if (bytes == null || !context.mounted) return;
+                              await ref
+                                  .read(nikahActionProvider.notifier)
+                                  .run('photoSave', {
+                                    'profileId': p['profileId'],
+                                    'expectedRevision': p['revision'],
+                                    'base64': base64Encode(bytes),
+                                  });
+                            } catch (e) {
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: AppText('$e')),
+                                );
+                              }
+                            }
+                          },
+                    child: const AppText('Add or replace photo'),
+                  ),
+                  if ('${p['photoId'] ?? ''}'.isNotEmpty)
+                    OutlinedButton(
+                      onPressed: () => ref
+                          .read(nikahActionProvider.notifier)
+                          .run('photoSave', {
+                            'profileId': p['profileId'],
+                            'expectedRevision': p['revision'],
+                            'remove': true,
+                          }),
+                      child: const AppText('Remove photo'),
+                    ),
+                  OutlinedButton(
+                    onPressed: () =>
+                        ref.read(nikahActionProvider.notifier).run('activity', {
+                          'profileId': p['profileId'],
+                          'expectedRevision': p['revision'],
+                          'active': p['active'] != true,
+                        }),
+                    child: AppText(
+                      p['active'] == true
+                          ? 'Pause visibility'
+                          : 'Resume visibility',
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () async {
+                      final decision = await nikahDecision(
+                        context,
+                        title: 'Delete your Nikah profile?',
+                      );
+                      if (decision != null && context.mounted) {
+                        await ref
+                            .read(nikahActionProvider.notifier)
+                            .run('activity', {
+                              'profileId': p['profileId'],
+                              'expectedRevision': p['revision'],
+                              'action': 'delete',
+                              'confirm': true,
+                            });
+                      }
+                    },
+                    child: const AppText('Delete profile'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              const AppText(
+                'Changing displayed information or a photo hides the profile until it is approved again. Private preference changes do not require reapproval.',
+              ),
+              const AppText(
+                'Previously viewed or copied information cannot be recalled. Contact permissions are checked again whenever details are opened.',
+              ),
+            ],
+          );
+        },
+      ),
+    ],
+  );
+}
+
+class NikahDetailPage extends ConsumerWidget {
+  const NikahDetailPage({super.key, required this.profileId});
+  final String profileId;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => NikahFrame(
+    title: 'Profile introduction',
+    children: [
+      const NikahActionError(),
+      NikahData(
+        query: nikahQuery('detail', {'profileId': profileId}),
+        builder: (data) {
+          final p = nikahMap(data['profile']);
+          if (p.isEmpty) {
+            return const EmptyState(title: 'This profile is unavailable.');
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (p['hasPhoto'] == true) NikahPhoto(profileId, size: 220),
+              const SizedBox(height: 16),
+              Text(
+                '${p['displayName']}',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              Text('$profileId · ${p['age']}'),
+              const AppText('Admin approved'),
+              const SizedBox(height: 24),
+              for (final key in [
+                'gender',
+                'country',
+                'state',
+                'district',
+                'town',
+                'maritalStatus',
+                'education',
+                'occupation',
+                'height',
+                'introduction',
+                'familyIntroduction',
+              ])
+                if ('${p[key] ?? ''}'.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AppText(
+                          nikahFields[key]!,
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
+                        Text('${p[key]}'),
+                      ],
+                    ),
+                  ),
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  FilledButton(
+                    onPressed: ref.watch(nikahActionProvider).isLoading
+                        ? null
+                        : () async {
+                            final result = await ref
+                                .read(nikahActionProvider.notifier)
+                                .run('requestContact', {
+                                  'profileId': profileId,
+                                });
+                            if (result != null && context.mounted) {
+                              context.go('/nikah/contacts');
+                            }
+                          },
+                    child: const AppText('Request Contact'),
+                  ),
+                  OutlinedButton(
+                    onPressed: () async {
+                      final answer = await nikahDecision(
+                        context,
+                        title: 'Block this profile?',
+                      );
+                      if (answer == null || !context.mounted) return;
+                      final result = await ref
+                          .read(nikahActionProvider.notifier)
+                          .run('block', {
+                            'profileId': profileId,
+                            'blocked': true,
+                          });
+                      if (result != null && context.mounted) {
+                        context.go('/nikah');
+                      }
+                    },
+                    child: const AppText('Block profile'),
+                  ),
+                  TextButton(
+                    onPressed: () async {
+                      final answer = await nikahDecision(
+                        context,
+                        title: 'Report this profile',
+                        reason: true,
+                      );
+                      if (answer == null || !context.mounted) return;
+                      final result = await ref
+                          .read(nikahActionProvider.notifier)
+                          .run('report', {
+                            'profileId': profileId,
+                            'reason': answer['reason'],
+                          });
+                      if (result != null && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: AppText('Report sent to the admin queue.'),
+                          ),
+                        );
+                      }
+                    },
+                    child: const AppText('Report profile'),
+                  ),
+                ],
+              ),
+            ],
+          );
+        },
+      ),
+    ],
+  );
+}
+
+class NikahContactsPage extends ConsumerWidget {
+  const NikahContactsPage({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final filters = ref.watch(nikahFiltersProvider),
+        controller = ref.read(nikahFiltersProvider.notifier),
+        tab = '${filters['tab'] ?? 'incoming'}';
+    return NikahFrame(
+      title: 'Contact requests',
+      children: [
+        Wrap(
+          spacing: 12,
+          children: [
+            for (final item in [
+              ('incoming', 'Received'),
+              ('outgoing', 'Sent'),
+              ('blocked', 'Blocked profiles'),
+            ])
+              OutlinedButton(
+                onPressed: () => controller.set('tab', item.$1),
+                child: AppText(item.$2),
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        const NikahActionError(),
+        NikahData(
+          query: nikahQuery(tab == 'blocked' ? 'blocks' : 'contacts', {
+            'incoming': tab == 'incoming',
+            'cursor': filters['cursor'],
+          }),
+          builder: (data) {
+            final items = (data['items'] as List? ?? []).map(nikahMap).toList();
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (items.isEmpty)
+                  const EmptyState(title: 'Nothing to show yet'),
+                for (final p in items)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: SurfaceCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('${p['displayName'] ?? p['profileId']}'),
+                          if (tab != 'blocked') AppText('${p['status']}'),
+                          Wrap(
+                            spacing: 12,
+                            runSpacing: 12,
+                            children: [
+                              if (tab == 'blocked')
+                                OutlinedButton(
+                                  onPressed: () => ref
+                                      .read(nikahActionProvider.notifier)
+                                      .run('block', {
+                                        'profileId': p['profileId'],
+                                        'blocked': false,
+                                      }),
+                                  child: const AppText('Unblock'),
+                                ),
+                              if (tab == 'incoming' &&
+                                  p['status'] == 'pending') ...[
+                                FilledButton(
+                                  onPressed: () async {
+                                    final decision = await nikahDecision(
+                                      context,
+                                      title: 'Share selected contact details?',
+                                      share: true,
+                                    );
+                                    if (decision != null && context.mounted) {
+                                      await ref
+                                          .read(nikahActionProvider.notifier)
+                                          .run('respond', {
+                                            'requestId': p['requestId'],
+                                            'accept': true,
+                                            'fields': decision['fields'],
+                                          });
+                                    }
+                                  },
+                                  child: const AppText(
+                                    'Accept & choose details',
+                                  ),
+                                ),
+                                TextButton(
+                                  onPressed: () => ref
+                                      .read(nikahActionProvider.notifier)
+                                      .run('respond', {
+                                        'requestId': p['requestId'],
+                                        'accept': false,
+                                      }),
+                                  child: const AppText('Decline'),
+                                ),
+                              ],
+                              if (tab == 'outgoing' &&
+                                  p['status'] == 'accepted')
+                                FilledButton(
+                                  onPressed: () => showDialog<void>(
+                                    context: context,
+                                    builder: (_) => AlertDialog(
+                                      title: const AppText(
+                                        'Shared contact details',
+                                      ),
+                                      content: SizedBox(
+                                        width: 380,
+                                        child: NikahData(
+                                          query: nikahQuery('contactRead', {
+                                            'requestId': p['requestId'],
+                                          }),
+                                          builder: (result) => Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              for (final entry in nikahMap(
+                                                result['details'],
+                                              ).entries)
+                                                SelectableText(
+                                                  '${tr(context, nikahFields[entry.key] ?? entry.key)}: ${entry.value}',
+                                                ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () =>
+                                              Navigator.pop(context),
+                                          child: const AppText('Close'),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  child: const AppText('View shared contacts'),
+                                ),
+                              if (tab != 'blocked')
+                                TextButton(
+                                  onPressed: () => context.go(
+                                    '/nikah/profiles/${p['profileId']}',
+                                  ),
+                                  child: const AppText('View profile'),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                if (filters['cursor'] != null)
+                  TextButton(
+                    onPressed: () => controller.cursor(null),
+                    child: const AppText('First page'),
+                  ),
+                if (data['nextCursor'] != null)
+                  FilledButton(
+                    onPressed: () => controller.cursor('${data['nextCursor']}'),
+                    child: const AppText('Next page'),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
