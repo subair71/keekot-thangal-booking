@@ -171,7 +171,10 @@ void main() {
     tester,
   ) async {
     final c = await pump(tester, HomeBookings());
-    await tester.tap(find.text('Remembrance'));
+    // The Remembrance content and deep link remain after its tab is replaced.
+    GoRouter.of(
+      tester.element(find.byType(Scaffold).first),
+    ).go('/?section=remembrance');
     await tester.pumpAndSettle();
     expect(find.text('Programmes & Gatherings').hitTestable(), findsOneWidget);
     await tester.tap(find.text('Etiquette'));
