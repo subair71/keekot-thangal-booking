@@ -1,60 +1,12 @@
+export 'nikah_home_card.dart' show NikahHomeCard;
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../app/bootstrap/providers.dart';
-import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/widgets/components.dart';
 import '../application/nikah_providers.dart';
 import '../domain/nikah_models.dart';
-
-class NikahHomeCard extends ConsumerWidget {
-  const NikahHomeCard({super.key});
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 20),
-    child: SurfaceCard(
-      color: AppColors.cream,
-      padding: 24,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(Icons.favorite_border, color: AppColors.emerald, size: 32),
-          const SizedBox(height: 12),
-          AppText(
-            'Nikah / നിക്കാഹ്',
-            style: Theme.of(context).textTheme.headlineMedium,
-          ),
-          const SizedBox(height: 8),
-          const AppText(
-            'A thoughtful beginning. Create your profile and explore introductions with privacy and consent.',
-          ),
-          const SizedBox(height: 18),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              FilledButton(
-                onPressed: () => context.go('/nikah/register'),
-                child: const AppText('Register Profile'),
-              ),
-              OutlinedButton(
-                onPressed: () => context.go('/nikah'),
-                child: const AppText('Browse Profiles'),
-              ),
-              if (ref.watch(authProvider).asData?.value != null)
-                TextButton(
-                  onPressed: () => context.go('/nikah/my-profile'),
-                  child: const AppText('My Nikah Profile'),
-                ),
-            ],
-          ),
-        ],
-      ),
-    ),
-  );
-}
 
 class NikahFrame extends StatelessWidget {
   const NikahFrame({

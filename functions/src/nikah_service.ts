@@ -325,6 +325,10 @@ export class NikahService {
   }
   async execute(a: Actor, data: Json): Promise<any> {
     if (a.khadim && !a.admin) fail('Use a verified visitor account for Nikah.', 'permission-denied');
+    // A hidden button alone must not allow early registration through the callable.
+    if (!a.admin && (await this.db.doc('settings/nikah').get()).data()?.enabled !== true) {
+      fail('The Nikah feature is coming soon. Profile registration and browsing are not available yet.', 'failed-precondition');
+    }
     switch (data.operation) {
       case 'audit': return this.auditEvents(a, data);
       case 'mine': return this.mine(a);

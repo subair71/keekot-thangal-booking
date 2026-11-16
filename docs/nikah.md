@@ -1,5 +1,21 @@
 # Nikah module
 
+## Current public rollout: coming soon
+
+The homepage now uses the approved cream/forest-green/gold design, with the
+heritage visit hero followed by the Nikah introduction card. Register Profile
+and Browse Profiles show a localized Coming soon dialog without login, data
+collection or profile calls. All public `/nikah` routes, including old deep
+links, resolve to `/nikah/coming-soon`. Existing visit booking remains available.
+
+Public access is disabled by `nikahLaunchedProvider`. The trusted callable also
+denies visitor operations unless the operator-managed `settings/nikah.enabled`
+field is exactly boolean `true` (missing/false/string values keep it closed).
+Verified admin management remains available for internal review. A later launch
+requires a separately approved frontend change and enabling the setting on the
+correct environment after staging verification. No launch setting was written
+to any live environment. The implementation below is retained for that launch.
+
 Nikah is integrated into the existing Flutter web application. It reuses visitor
 authentication, the configured Firebase project and region, app routing, theme,
 English/Malayalam translation mechanism, and verified administrator claims.
@@ -31,6 +47,7 @@ The review branch is `feature/nikah-matrimony`, based on main commit
 
 | Route | Access |
 | --- | --- |
+| `/nikah/coming-soon` | Public prelaunch information; all public Nikah routes currently redirect here |
 | `/nikah` | Signed-in browsing |
 | `/nikah/register` | Visitor-owned editor |
 | `/nikah/my-profile` | Own status, actions and photo |

@@ -24,6 +24,21 @@ async function read(id: string) {return (await db.doc(`nikahProfiles/${id}`).get
 after(async () => {await db.terminate(); await deleteApp(app);});
 
 test('Nikah transactions, contact authorization and direct access rules', async t => {
+  await db.doc('settings/nikah').delete();
+  await t.test('coming soon blocks visitor callable operations and ignores client launch flags', async () => {
+    for (const operation of ['save', 'mine', 'browse', 'detail', 'photo', 'requestContact']) {
+      await assert.rejects(() => service.execute(actor('not-launched'), {...input(), operation, enabled: true, admin: true}), /coming soon/);
+    }
+    assert.equal((await db.doc('nikahOwners/nikah-not-launched').get()).exists, false);
+    assert.equal((await service.execute(admin, {operation: 'mine'})).profile, null);
+  });
+  await t.test('only an explicit trusted boolean launch setting opens visitor operations', async () => {
+    await db.doc('settings/nikah').set({enabled: 'true'});
+    await assert.rejects(() => service.execute(actor('not-launched'), {operation: 'mine'}), /coming soon/);
+    await db.doc('settings/nikah').set({enabled: true});
+    assert.equal((await service.execute(actor('not-launched'), {operation: 'mine'})).profile, null);
+    await db.doc('settings/nikah').delete();
+  });
   for (const name of ['nikahProfiles', 'nikahPrivate', 'nikahPreferences', 'nikahOwners', 'nikahDiscovery', 'nikahRequests', 'nikahBlocks', 'nikahAudit', 'nikahReports']) await db.recursiveDelete(db.collection(name));
   await t.test('simultaneous registration reserves exactly one owner profile', async () => {
     const results = await Promise.allSettled(Array.from({length: 8}, () => service.save(actor('duplicate'), input())));

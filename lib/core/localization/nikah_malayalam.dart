@@ -1,4 +1,19 @@
 const nikahMalayalam = <String, String>{
+  'Got it': 'ശരി',
+  'The Nikah feature is coming soon. Profile registration and browsing are not available yet.':
+      'നിക്കാഹ് ഫീച്ചർ ഉടൻ ലഭ്യമാകും. പ്രൊഫൈൽ രജിസ്ട്രേഷനും പ്രൊഫൈലുകൾ കാണാനുള്ള സൗകര്യവും ഇപ്പോൾ ലഭ്യമല്ല.',
+  'A meaningful beginning.': 'അർത്ഥവത്തായ ഒരു തുടക്കം.',
+  'A new way to explore introductions with privacy and consent.':
+      'സ്വകാര്യതയും സമ്മതവും സംരക്ഷിച്ച് പരിചയങ്ങൾ കണ്ടെത്താൻ ഒരു പുതിയ വഴി.',
+  'Registration will open soon.': 'രജിസ്ട്രേഷൻ ഉടൻ ആരംഭിക്കും.',
+  'Profiles appear after admin approval.':
+      'അഡ്മിൻ അംഗീകാരത്തിന് ശേഷം പ്രൊഫൈലുകൾ കാണാനാകും.',
+  'Admin review': 'അഡ്മിൻ അവലോകനം',
+  'Private contact details': 'സ്വകാര്യ ബന്ധപ്പെടൽ വിവരങ്ങൾ',
+  'You control sharing': 'പങ്കിടൽ നിങ്ങളുടെ നിയന്ത്രണത്തിൽ',
+  'CHAVAKKAD, KERALA': 'ചാവക്കാട്, കേരളം',
+  'Plan your visit with ease and peace of mind.':
+      'നിങ്ങളുടെ സന്ദർശനം എളുപ്പത്തിലും മനസ്സമാധാനത്തോടെയും ആസൂത്രണം ചെയ്യുക.',
   'Nikah': 'നിക്കാഹ്',
   'Audit trail': 'നടപടികളുടെ രേഖ',
   'Nikah / നിക്കാഹ്': 'നിക്കാഹ്',

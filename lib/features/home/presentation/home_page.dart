@@ -1,11 +1,10 @@
+import 'home_welcome_hero.dart';
 import '../../nikah/presentation/nikah_widgets.dart';
 import 'home_booking_sheet.dart';
-import '../../booking/presentation/visit_notice_dialog.dart';
 
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
@@ -82,69 +81,45 @@ class _HomePageState extends ConsumerState<HomePage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const HomeNoticeBanner(),
+          const HomeWelcomeHero(),
           const NikahHomeCard(),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              const availability = HomeBookingLauncher();
-              final summary = AsyncPanel(
-                value: config,
-                onRetry: () => ref.invalidate(configurationProvider),
-                builder: (c) => SurfaceCard(
-                  color: AppColors.cream,
-                  padding: 24,
-                  child: _FeatureGrid(
-                    children: [
-                      InfoLine(
-                        Icons.schedule_outlined,
-                        'Visiting hours',
-                        c.hoursForDate(VisitClock.today()),
-                      ),
-                      InfoLine(
-                        Icons.hourglass_bottom_outlined,
-                        'Time for your visit',
-                        '${c.slotDurationMinutes} minutes per slot',
-                      ),
-                      const InfoLine(
-                        Icons.location_on_outlined,
-                        'Find us',
-                        'Chavakkad, Kerala',
-                      ),
-                      const InfoLine(
-                        Icons.confirmation_number_outlined,
-                        'Easy entry',
-                        'Your booking. Your digital pass.',
-                      ),
-                    ],
-                  ),
-                ),
-              );
-              if (constraints.maxWidth < 1050) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+          const SizedBox(height: 12),
+          TwoColumn(
+            main: const HomeBookingLauncher(),
+            aside: AsyncPanel(
+              value: config,
+              onRetry: () => ref.invalidate(configurationProvider),
+              builder: (c) => SurfaceCard(
+                color: AppColors.cream,
+                padding: 24,
+                child: _FeatureGrid(
                   children: [
-                    const _MaqamHero(),
-                    const SizedBox(height: 20),
-                    availability,
-                    const SizedBox(height: 20),
-                    summary,
-                  ],
-                );
-              }
-              return StickyAsideLayout(
-                main: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const _MaqamHero(),
-                    const SizedBox(height: 20),
-                    summary,
+                    InfoLine(
+                      Icons.schedule_outlined,
+                      'Visiting hours',
+                      c.hoursForDate(VisitClock.today()),
+                    ),
+                    InfoLine(
+                      Icons.hourglass_bottom_outlined,
+                      'Time for your visit',
+                      '${c.slotDurationMinutes} minutes per slot',
+                    ),
+                    const InfoLine(
+                      Icons.location_on_outlined,
+                      'Find us',
+                      'Chavakkad, Kerala',
+                    ),
+                    const InfoLine(
+                      Icons.confirmation_number_outlined,
+                      'Easy entry',
+                      'Your booking. Your digital pass.',
+                    ),
                   ],
                 ),
-                aside: availability,
-              );
-            },
+              ),
+            ),
           ),
-          const SizedBox(height: 20),
-          const SizedBox(height: 20),
+          const SizedBox(height: 40),
           Container(
             padding: EdgeInsets.all(
               MediaQuery.sizeOf(context).width < 600 ? 24 : 36,
@@ -282,182 +257,6 @@ class _HomePageState extends ConsumerState<HomePage> {
       ),
     );
   }
-}
-
-class _MaqamHero extends StatelessWidget {
-  const _MaqamHero();
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final compact = constraints.maxWidth < 650;
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: Image.asset(
-                'assets/brand/maqam-hero.png',
-                fit: BoxFit.cover,
-                alignment: Alignment.centerRight,
-                excludeFromSemantics: true,
-              ),
-            ),
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      const Color(
-                        0xFF082D25,
-                      ).withValues(alpha: compact ? .93 : .96),
-                      const Color(
-                        0xFF082D25,
-                      ).withValues(alpha: compact ? .72 : .16),
-                    ],
-                    stops: const [0, 1],
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.all(compact ? 24 : 36),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.emerald.withValues(alpha: .7),
-                      border: Border.all(
-                        color: AppColors.mintStrong.withValues(alpha: .3),
-                      ),
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: const AppText(
-                      'KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM',
-                      style: TextStyle(
-                        color: AppColors.mintStrong,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-                  const AppText(
-                    'Keekkott Bungalow',
-                    style: TextStyle(
-                      color: AppColors.ivory,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 650),
-                    child: AppText(
-                      'A peaceful place.\nA heartfelt visit.',
-                      style: TextStyle(
-                        fontFamily: 'Playfair Display',
-                        fontSize: compact ? 34 : 48,
-                        height: 1.22,
-                        color: AppColors.mintStrong,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 480),
-                    child: AppText.rich(
-                      const TextSpan(
-                        children: [
-                          TextSpan(text: 'Plan for a visit with '),
-                          TextSpan(
-                            text: 'Mr. Sayyid Ali Noufal Thangal Al-Aidrose',
-                            style: TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          TextSpan(
-                            text:
-                                ' Keekkott for your spiritual advice and dua.',
-                          ),
-                        ],
-                      ),
-                      style: TextStyle(
-                        color: const Color(0xFFE7EEE7),
-                        fontSize: compact ? 14 : 15,
-                        height: 1.5,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      FilledButton.icon(
-                        onPressed: () => startVisitorBooking(context),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.mintStrong,
-                          minimumSize: const Size(48, 48),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 10,
-                          ),
-                          textStyle: const TextStyle(
-                            fontFamily: 'Plus Jakarta Sans',
-                            fontSize: 13,
-                          ),
-                          foregroundColor: AppColors.emerald,
-                        ),
-                        icon: const Icon(Icons.calendar_month_outlined),
-                        label: const AppText('Book a visit'),
-                      ),
-                      OutlinedButton(
-                        onPressed: () => context.go('/information'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size(48, 48),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 10,
-                          ),
-                          textStyle: const TextStyle(
-                            fontFamily: 'Plus Jakarta Sans',
-                            fontSize: 13,
-                          ),
-                          side: const BorderSide(color: Color(0xFFB7C9BE)),
-                        ),
-                        child: const AppText('Visitor guide'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  const Divider(color: AppColors.secondary),
-                  const SizedBox(height: 8),
-                  const AppText(
-                    'CHAVAKKAD  /  KERALA  /  INDIA',
-                    style: TextStyle(
-                      color: AppColors.mintStrong,
-                      fontSize: 11,
-                      letterSpacing: 1,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const AppText(
-                    'Oil painting inspired by the Keekkott Sayyid Attakoya Thangal Maqam photograph',
-                    style: TextStyle(color: Color(0xFFD9E6DF), fontSize: 11),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      );
-    },
-  );
 }
 
 class _SectionTitle extends StatelessWidget {

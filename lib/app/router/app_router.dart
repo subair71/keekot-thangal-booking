@@ -1,3 +1,5 @@
+import '../../features/nikah/application/nikah_launch.dart';
+import '../../features/nikah/presentation/nikah_coming_soon.dart';
 import '../../features/nikah/presentation/nikah_pages.dart';
 import '../../features/nikah/presentation/nikah_editor_page.dart';
 import '../../features/nikah/presentation/nikah_admin_page.dart';
@@ -42,10 +44,16 @@ String safeNext(String? next) {
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _AuthRefresh();
   ref.listen(authProvider, (_, _) => refresh.refresh());
+  ref.listen(nikahLaunchedProvider, (_, _) => refresh.refresh());
   final router = GoRouter(
     refreshListenable: refresh,
     redirect: (context, state) {
       final user = ref.read(authProvider).asData?.value, path = state.uri.path;
+      final nikahLaunched = ref.read(nikahLaunchedProvider);
+      if (path == '/nikah/coming-soon') return nikahLaunched ? '/nikah' : null;
+      if (!nikahLaunched && (path == '/nikah' || path.startsWith('/nikah/'))) {
+        return '/nikah/coming-soon';
+      }
       final login = ['/login', '/admin/login', '/khadim/login'].contains(path);
       if (path == '/auth') {
         return '/login${state.uri.hasQuery ? '?${state.uri.query}' : ''}';
@@ -198,6 +206,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/notifications',
             builder: (_, _) => const NotificationsPage(),
+          ),
+          GoRoute(
+            path: '/nikah/coming-soon',
+            builder: (_, _) => const NikahComingSoonPage(),
           ),
           GoRoute(path: '/nikah', builder: (_, _) => const NikahBrowsePage()),
           GoRoute(
