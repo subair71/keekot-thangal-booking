@@ -53,13 +53,14 @@ class FakeNikah implements NikahRepository {
   @override
   Future<NikahMap> call(String operation, [NikahMap values = const {}]) async {
     calls.add(operation);
-    if (operation == 'mine' || operation == 'review')
+    if (operation == 'mine' || operation == 'review') {
       return {'profile': profile};
+    }
     if (operation == 'save') {
       if (failSave) throw Exception('offline');
       return {'profileId': 'NK-DEMO01', 'revision': 2, 'status': 'pending'};
     }
-    if (operation == 'browse')
+    if (operation == 'browse') {
       return {
         'items': [
           for (final item in [
@@ -83,6 +84,7 @@ class FakeNikah implements NikahRepository {
         ],
         'nextCursor': null,
       };
+    }
     if (operation == 'detail') {
       if (revoked) throw Exception('Profile unavailable');
       return {
@@ -93,10 +95,11 @@ class FakeNikah implements NikahRepository {
         },
       };
     }
-    if (operation == 'contactRead')
+    if (operation == 'contactRead') {
       return {
         'details': {'phone': '+919999900001'},
       };
+    }
     return {'items': [], 'nextCursor': null};
   }
 }
