@@ -3,7 +3,8 @@ frontend:
   phases:
     preBuild:
       commands:
-        - git clone https://github.com/flutter/flutter.git --depth 1 --branch stable /tmp/flutter
+        # Keep the SDK aligned with CI and the committed pubspec.lock.
+        - git clone https://github.com/flutter/flutter.git --depth 1 --branch 3.47.4 /tmp/flutter
         - export PATH="/tmp/flutter/bin:$PATH"
         - flutter --version
         - |
