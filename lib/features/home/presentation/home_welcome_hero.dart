@@ -70,7 +70,7 @@ class HomeWelcomeHero extends StatelessWidget {
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 420),
                     child: const AppText(
-                      'Plan your visit with ease and peace of mind.',
+                      'Plan a reverent visit with Mr. Sayyid Ali Noufal Thangal Al-Aidrose Keekkott for spiritual counsel, guidance, and authentic dua at the sanctified family bungalow.',
                       style: TextStyle(
                         color: AppColors.ivory,
                         fontSize: 14,
