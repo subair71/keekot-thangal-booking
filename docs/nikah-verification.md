@@ -1,5 +1,10 @@
 # Nikah implementation verification
 
+The current public release is a **coming-soon homepage**, with registration and
+browsing closed. See [the current homepage verification](nikah-home-coming-soon.md)
+for the latest behavior, checks and screenshots. The results below document the
+earlier full-module implementation retained for a future launch.
+
 Verified on 16 November 2026 with Flutter 3.47.4 / Dart 3.13.3.
 Review: [PR #108](https://github.com/subair71/keekot-thangal-booking/pull/108).
 Implementation and deployment instructions: [nikah.md](nikah.md).
