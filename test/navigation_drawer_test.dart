@@ -219,7 +219,13 @@ void main() {
     final draft = container.read(draftProvider);
     await tester.tap(find.byKey(const ValueKey('navigation-language-ml')));
     await tester.pumpAndSettle();
-    expect(find.text(translateMalayalam('Book a visit')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(SanctuaryNavigationDrawer),
+        matching: find.text(translateMalayalam('Book a visit')),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Book a visit'), findsNothing);
     expect(container.read(draftProvider), same(draft));
     await tester.tap(find.byKey(const ValueKey('navigation-language-en')));

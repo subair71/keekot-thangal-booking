@@ -30,6 +30,7 @@ for the separate frontend/backend launch controls and environment instructions.
 | Flutter analysis | Passed, no issues |
 | Web release build | Passed with development configuration |
 | Homepage and existing booking sheet tests | 12 passed |
+| Menu notice/language regression tests | 2 passed after scoping their selectors to the menu; the homepage now also has a visit button |
 | Firestore/Auth emulator suite | 44 passed, including the two new launch-gate cases |
 | Mobile and desktop renders | Inspected at 390 and 1440 pixels |
 | Malayalam and accessibility sizing | Coming-soon dialog and narrow layout passed at 320 pixels and 2× text scale |
@@ -38,9 +39,12 @@ for the separate frontend/backend launch controls and environment instructions.
 | New state management | No new setState or StatefulBuilder calls |
 
 The [full CI run](https://github.com/subair71/keekot-thangal-booking/actions/runs/43834719419)
-is tracked separately from these completed local checks. Actions artifact uploads
-have previously been blocked by the account's storage quota. Screenshots are
-committed below, so their availability does not depend on Actions artifacts.
+passed 333 tests and found two ambiguous menu-test selectors because the homepage
+now also has a visit button. Both selectors were scoped to the menu and both
+tests passed in a targeted rerun. The complete CI rerun is tracked in the
+[PR checks](https://github.com/subair71/keekot-thangal-booking/pull/108/checks).
+Actions artifact uploads are also blocked by the account's storage quota.
+Screenshots are committed below, so they do not depend on Actions artifacts.
 
 Physical iPhone Safari and live staging journeys remain unrun. No merge or
 deployment was performed.

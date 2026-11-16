@@ -240,7 +240,7 @@ void main() {
       } else if (entry == 'drawer') {
         await tester.tap(find.byKey(const ValueKey('header-menu')));
         await tester.pumpAndSettle();
-        button = find.text('Book a visit');
+        button = find.widgetWithText(ListTile, 'Book a visit');
       } else {
         button = find.text(switch (entry) {
           'header' => 'Book Visit',
