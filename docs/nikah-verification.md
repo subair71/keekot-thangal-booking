@@ -11,6 +11,7 @@ Implementation and deployment instructions: [nikah.md](nikah.md).
 | Locked Flutter dependencies | `flutter pub get --enforce-lockfile` passed; no dependency changes |
 | Dart formatting | Passed for the new feature; CI's repository formatting check passed |
 | Flutter analysis | Passed in CI |
+| Complete Flutter suite | 330 tests passed in GitHub Actions on implementation commit `3f36962763649c34e350bd5d05b362e10c4da52b` |
 | Nikah Flutter tests | 8 tests passed, including screenshot generation |
 | Backend TypeScript build and unit tests | 45 tests passed, including the existing booking domain and Nikah validation, mutual matching and PNG sanitization |
 | Firestore/Auth emulator suite | 42 tests passed, including Nikah and existing booking/khadim transaction suites |
@@ -18,9 +19,15 @@ Implementation and deployment instructions: [nikah.md](nikah.md).
 | Riverpod constraint | No `setState` or `StatefulBuilder` calls in the new feature |
 | Responsive rendering | Actual Flutter renders at 390 and 1440 pixels; no layout exceptions in the matching views or narrow Malayalam registration |
 
-The complete repository CI workflow runs separately on the pull request. Consult
-the PR checks for its current full-suite status; the counts above describe the
-completed targeted and emulator runs, not an assumed full-suite success.
+The [implementation CI run](https://github.com/subair71/keekot-thangal-booking/actions/runs/43826493494)
+passed dependency locking, code generation, formatting, analysis and all 330
+Flutter tests. It then stopped at screenshot artifact upload because the GitHub
+account's artifact storage quota was exhausted. Its later backend/emulator/build
+steps were therefore skipped. Those checks passed locally as listed above.
+The screenshots are committed in this branch and do not depend on Actions
+artifact storage. No existing artifacts were deleted, and CI/deployment workflow
+behavior was not changed. Subsequent documentation-only commits do not alter
+the tested application code; consult PR checks for their current run status.
 
 ## Meaningful coverage
 
