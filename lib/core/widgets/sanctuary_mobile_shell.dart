@@ -236,11 +236,12 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
               : '/')
         : uri.path;
     final index = destinations.indexWhere((item) => item.$1 == selectedRoute);
+    final sideInset = MediaQuery.sizeOf(context).width < 360 ? 12.0 : 16.0;
     // The shell reserves the bar's height, keeping page content reachable.
     // Natural-height cells allow Malayalam and accessibility text to wrap.
     return SafeArea(
       top: false,
-      minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      minimum: EdgeInsets.fromLTRB(sideInset, 0, sideInset, 12),
       child: Padding(
         padding: const EdgeInsets.only(top: 10),
         child: Center(
@@ -269,7 +270,7 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                 clipBehavior: Clip.antiAlias,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
+                    horizontal: 4,
                     vertical: 4,
                   ),
                   child: Row(
@@ -302,7 +303,7 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 6,
-                                    horizontal: 2,
+                                    horizontal: 0,
                                   ),
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
@@ -338,7 +339,7 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                                         destinations[i].$2,
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
-                                          fontSize: 10,
+                                          fontSize: 9,
                                           height: 1.4,
                                           fontWeight: i == index
                                               ? FontWeight.w700
