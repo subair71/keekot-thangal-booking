@@ -204,16 +204,16 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
       ('/book', 'Book Slot', Icons.calendar_month_outlined),
       if (showScanner)
         ('/admin/gate', 'Scan visitor pass', Icons.qr_code_scanner),
-      ('/nikah', 'Nikah', Icons.favorite_border_rounded),
+      ('/?section=remembrance', 'Remembrance', Icons.auto_stories_outlined),
       ('/?section=guide', 'Etiquette', Icons.volunteer_activism_outlined),
     ];
     final uri = GoRouterState.of(context).uri;
     final selectedRoute = uri.path.startsWith('/book')
         ? '/book'
-        : uri.path == '/nikah' || uri.path.startsWith('/nikah/')
-        ? '/nikah'
         : uri.path == '/'
-        ? (uri.queryParameters['section'] == 'guide' ? '/?section=guide' : '/')
+        ? (['remembrance', 'guide'].contains(uri.queryParameters['section'])
+              ? '/?section=${uri.queryParameters['section']}'
+              : '/')
         : uri.path;
     final index = destinations.indexWhere((item) => item.$1 == selectedRoute);
     // Natural-height cells allow Malayalam and accessibility text to wrap.

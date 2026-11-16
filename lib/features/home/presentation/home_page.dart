@@ -1,5 +1,5 @@
 import 'home_welcome_hero.dart';
-import '../../nikah/presentation/nikah_home_tile.dart';
+import '../../nikah/presentation/nikah_widgets.dart';
 import 'home_booking_sheet.dart';
 
 import 'package:keekot_thangal/core/localization/app_language.dart';
@@ -82,7 +82,7 @@ class _HomePageState extends ConsumerState<HomePage> {
         children: [
           const HomeNoticeBanner(),
           const HomeWelcomeHero(),
-          const NikahHomeTile(),
+          const NikahHomeCard(),
           const SizedBox(height: 12),
           TwoColumn(
             main: const HomeBookingLauncher(),
