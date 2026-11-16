@@ -89,8 +89,8 @@ class SanctuaryMobileHeader extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: sideInset == 12 ? 0 : 4,
                     vertical: 4,
                   ),
                   child: Row(
