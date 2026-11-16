@@ -121,57 +121,63 @@ void main() {
       'Nikah tab and tile share selection and safe area on $platform',
       (tester) async {
         debugDefaultTargetPlatformOverride = platform;
-        addTearDown(() => debugDefaultTargetPlatformOverride = null);
-        final inset = platform == TargetPlatform.iOS ? 34.0 : 24.0;
-        final repo = FakeNikah();
-        final container = await mount(tester, repo, bottomInset: inset);
-        final router = container.read(routerProvider);
-        final navigation = find.byType(SanctuaryMobileNavigation);
-        expect(
-          find.descendant(of: navigation, matching: find.text('Remembrance')),
-          findsNothing,
-        );
-        expect(
-          tester
-              .widgetList<InkWell>(
-                find.descendant(of: navigation, matching: find.byType(InkWell)),
-              )
-              .map((widget) => widget.key),
-          const [
-            ValueKey('bottom-navigation-/'),
-            ValueKey('bottom-navigation-/book'),
-            ValueKey('bottom-navigation-/nikah'),
-            ValueKey('bottom-navigation-/?section=guide'),
-          ],
-        );
-        final tab = find.byKey(const ValueKey('bottom-navigation-/nikah'));
-        expect(tester.getBottomRight(tab).dy, lessThanOrEqualTo(844 - inset));
-        await tester.tap(tab);
-        await tester.pumpAndSettle();
-        expectNikahSelected(tester);
-        expect(
-          router.routeInformationProvider.value.uri.path,
-          '/nikah/coming-soon',
-        );
-        await capturePage(tester, 'nikah_tab_${platform.name}');
+        try {
+          final inset = platform == TargetPlatform.iOS ? 34.0 : 24.0;
+          final repo = FakeNikah();
+          final container = await mount(tester, repo, bottomInset: inset);
+          final router = container.read(routerProvider);
+          final navigation = find.byType(SanctuaryMobileNavigation);
+          expect(
+            find.descendant(of: navigation, matching: find.text('Remembrance')),
+            findsNothing,
+          );
+          expect(
+            tester
+                .widgetList<InkWell>(
+                  find.descendant(
+                    of: navigation,
+                    matching: find.byType(InkWell),
+                  ),
+                )
+                .map((widget) => widget.key),
+            const [
+              ValueKey('bottom-navigation-/'),
+              ValueKey('bottom-navigation-/book'),
+              ValueKey('bottom-navigation-/nikah'),
+              ValueKey('bottom-navigation-/?section=guide'),
+            ],
+          );
+          final tab = find.byKey(const ValueKey('bottom-navigation-/nikah'));
+          expect(tester.getBottomRight(tab).dy, lessThanOrEqualTo(844 - inset));
+          await tester.tap(tab);
+          await tester.pumpAndSettle();
+          expectNikahSelected(tester);
+          expect(
+            router.routeInformationProvider.value.uri.path,
+            '/nikah/coming-soon',
+          );
+          await capturePage(tester, 'nikah_tab_${platform.name}');
 
-        // Simulate the browser restoring the previous URL on back navigation.
-        await router.routeInformationProvider.didPushRouteInformation(
-          RouteInformation(uri: Uri.parse('/')),
-        );
-        await tester.pumpAndSettle();
-        expect(router.routeInformationProvider.value.uri.path, '/');
-        final tile = find.byKey(const ValueKey('nikah-home-tile'));
-        await tester.ensureVisible(tile);
-        await tester.tap(tile);
-        await tester.pumpAndSettle();
-        expectNikahSelected(tester);
-        expect(find.byType(NikahComingSoonPage), findsOneWidget);
-        expect(find.byType(Scaffold), findsOneWidget);
-        expect(repo.calls, isEmpty);
-        expect(tester.takeException(), isNull);
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pump();
+          // Simulate the browser restoring the previous URL on back navigation.
+          await router.routeInformationProvider.didPushRouteInformation(
+            RouteInformation(uri: Uri.parse('/')),
+          );
+          await tester.pumpAndSettle();
+          expect(router.routeInformationProvider.value.uri.path, '/');
+          final tile = find.byKey(const ValueKey('nikah-home-tile'));
+          await tester.ensureVisible(tile);
+          await tester.tap(tile);
+          await tester.pumpAndSettle();
+          expectNikahSelected(tester);
+          expect(find.byType(NikahComingSoonPage), findsOneWidget);
+          expect(find.byType(Scaffold), findsOneWidget);
+          expect(repo.calls, isEmpty);
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump();
+        } finally {
+          debugDefaultTargetPlatformOverride = null;
+        }
       },
     );
   }
