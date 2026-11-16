@@ -1,0 +1,71 @@
+# Nikah implementation verification
+
+Verified on 16 November 2026 with Flutter 3.47.4 / Dart 3.13.3.
+Review: [PR #108](https://github.com/subair71/keekot-thangal-booking/pull/108).
+Implementation and deployment instructions: [nikah.md](nikah.md).
+
+## Completed checks
+
+| Check | Result |
+| --- | --- |
+| Locked Flutter dependencies | `flutter pub get --enforce-lockfile` passed; no dependency changes |
+| Dart formatting | Passed for the new feature; CI's repository formatting check passed |
+| Flutter analysis | Passed in CI |
+| Nikah Flutter tests | 8 tests passed, including screenshot generation |
+| Backend TypeScript build and unit tests | 45 tests passed, including the existing booking domain and Nikah validation, mutual matching and PNG sanitization |
+| Firestore/Auth emulator suite | 42 tests passed, including Nikah and existing booking/khadim transaction suites |
+| Web release | `flutter build web --no-pub --release --no-wasm-dry-run --dart-define-from-file=config/development.json` passed |
+| Riverpod constraint | No `setState` or `StatefulBuilder` calls in the new feature |
+| Responsive rendering | Actual Flutter renders at 390 and 1440 pixels; no layout exceptions in the matching views or narrow Malayalam registration |
+
+The complete repository CI workflow runs separately on the pull request. Consult
+the PR checks for its current full-suite status; the counts above describe the
+completed targeted and emulator runs, not an assumed full-suite success.
+
+## Meaningful coverage
+
+The Nikah tests exercise adult/date/contact validation, draft preservation on
+save failure, consent before submission, unchecked contact-sharing consent,
+revocation replacing visible data, login redirects and rejection of visitor
+access to admin routes.
+
+The Firestore emulator tests cover simultaneous registration, duplicate contact
+requests, ownership spoofing, self-approval and client-role impersonation,
+pending/direct-link/photo visibility, exact-revision approval, public edits
+returning to moderation, private preference edits, mutual mandatory matching,
+self-exclusion, selected contact disclosure, block/unblock grant revocation,
+pause, suspension, deletion, verified-owner admin creation, report/audit access,
+photo metadata removal and reapproval, and direct rule denial for anonymous,
+visitor and admin tokens. The same run includes the existing booking capacity,
+cancellation, secure-pass and khadim-assignment transaction suites.
+
+## Screenshots
+
+These screenshots render the integrated Flutter widgets with fictional test
+profiles through a test repository. They are not live production captures.
+
+| Screen | Screenshot |
+| --- | --- |
+| Mobile matching, 390 px | [Open](nikah/nikah_matches_390.png) |
+| Desktop matching, 1440 px | [Open](nikah/nikah_matches_1440.png) |
+| Malayalam registration, 390 px | [Open](nikah/nikah_registration_ml_390.png) |
+
+## Limits and checks still requiring a deployed environment
+
+- No production or staging deployment was performed. Real App Check, OTP,
+  current-account claim refresh, and hosted frontend-to-callable journeys must
+  be exercised against the separately configured staging project before release.
+- Router deep links are covered by widget tests. HTTP refresh/rewrite behavior,
+  physical iPhone Safari image picking and manual keyboard/screen-reader
+  navigation have not been tested against a hosted build.
+- The repository currently supports Flutter web. Native Android/iOS targets
+  were not added or built; the non-web photo picker explicitly reports unsupported.
+- Search and ranking are bounded and page-local, as described in the implementation
+  guide and UI. No global count or global compatibility ranking is claimed.
+- Existing displayed data can persist until the next bounded refresh. Information
+  someone already viewed or copied cannot be recalled.
+
+Local resource limits interrupted some combined Flutter runs. A standalone web
+release build succeeded after fixing a JavaScript interop callback. The initial
+CI run found three test lint issues, which were fixed on the feature branch.
+Only completed successful runs are counted in the result table.
