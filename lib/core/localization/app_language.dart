@@ -1,3 +1,4 @@
+import 'nikah_malayalam.dart';
 import 'package:flutter/material.dart';
 
 import 'malayalam.dart';
@@ -47,7 +48,10 @@ String tr(BuildContext context, String text) =>
 
 String translateMalayalam(String text) {
   final direct =
-      staffMalayalam[text] ?? sanctuaryMalayalam[text] ?? malayalam[text];
+      nikahMalayalam[text] ??
+      staffMalayalam[text] ??
+      sanctuaryMalayalam[text] ??
+      malayalam[text];
   if (direct != null) return direct;
   final patterns = <(RegExp, String Function(RegExpMatch))>[
     (

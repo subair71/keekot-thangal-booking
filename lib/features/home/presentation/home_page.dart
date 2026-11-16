@@ -1,3 +1,4 @@
+import '../../nikah/presentation/nikah_widgets.dart';
 import 'home_booking_sheet.dart';
 import '../../booking/presentation/visit_notice_dialog.dart';
 
@@ -81,6 +82,7 @@ class _HomePageState extends ConsumerState<HomePage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const HomeNoticeBanner(),
+          const NikahHomeCard(),
           LayoutBuilder(
             builder: (context, constraints) {
               const availability = HomeBookingLauncher();

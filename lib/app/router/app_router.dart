@@ -1,3 +1,6 @@
+import '../../features/nikah/presentation/nikah_pages.dart';
+import '../../features/nikah/presentation/nikah_editor_page.dart';
+import '../../features/nikah/presentation/nikah_admin_page.dart';
 import '../../core/localization/app_language.dart';
 import '../../features/assignments/assignment_pages.dart';
 
@@ -70,7 +73,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           path.startsWith('/book/success/') ||
           path == '/my-bookings' ||
           path.startsWith('/booking/') ||
-          path == '/notifications';
+          path == '/notifications' ||
+          path == '/nikah' ||
+          path.startsWith('/nikah/');
       if (protected && user == null) {
         final entry = path.startsWith('/admin')
             ? '/admin/login'
@@ -87,6 +92,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           user.khadim &&
           !user.canBookForVisitor) {
         return '/access-denied';
+      }
+      if (path.startsWith('/admin/nikah')) {
+        return user?.admin == true ? null : '/access-denied';
       }
       if (path.startsWith('/admin') && user != null) {
         final section = path == '/admin' ? 'dashboard' : path.split('/').last;
@@ -190,6 +198,46 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/notifications',
             builder: (_, _) => const NotificationsPage(),
+          ),
+          GoRoute(path: '/nikah', builder: (_, _) => const NikahBrowsePage()),
+          GoRoute(
+            path: '/nikah/register',
+            builder: (_, _) => const NikahEditorPage(),
+          ),
+          GoRoute(
+            path: '/nikah/my-profile',
+            builder: (_, _) => const NikahMyProfilePage(),
+          ),
+          GoRoute(
+            path: '/nikah/matches',
+            builder: (_, _) => const NikahBrowsePage(matches: true),
+          ),
+          GoRoute(
+            path: '/nikah/contacts',
+            builder: (_, _) => const NikahContactsPage(),
+          ),
+          GoRoute(
+            path: '/nikah/profiles/:profileId',
+            builder: (_, s) =>
+                NikahDetailPage(profileId: s.pathParameters['profileId']!),
+          ),
+          GoRoute(
+            path: '/admin/nikah',
+            builder: (_, _) => const NikahAdminPage(),
+          ),
+          GoRoute(
+            path: '/admin/nikah/new',
+            builder: (_, _) => const NikahEditorPage(adminCreate: true),
+          ),
+          GoRoute(
+            path: '/admin/nikah/review/:profileId',
+            builder: (_, s) =>
+                NikahReviewPage(profileId: s.pathParameters['profileId']!),
+          ),
+          GoRoute(
+            path: '/admin/nikah/edit/:profileId',
+            builder: (_, s) =>
+                NikahEditorPage(profileId: s.pathParameters['profileId']!),
           ),
           GoRoute(path: '/admin', builder: (_, _) => const AdminPage()),
           for (final section in [

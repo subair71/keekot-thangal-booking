@@ -147,6 +147,31 @@
       "fieldPath": "purgeAt",
       "ttl": true,
       "indexes": []
+    },
+    {
+      "collectionGroup": "nikahPrivate",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "nikahPreferences",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "nikahPhotos",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "nikahDiscovery",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "nikahOwners",
+      "fieldPath": "*",
+      "indexes": []
     }
   ]
 }

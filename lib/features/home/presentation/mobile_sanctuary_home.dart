@@ -1,3 +1,4 @@
+import '../../nikah/presentation/nikah_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -80,6 +81,7 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
           section('heritage', const _HeritageHero()),
           const SizedBox(height: 16),
           const HomeBookingLauncher(),
+          const NikahHomeCard(),
           const SizedBox(height: 32),
           section('videos', const SanctuaryVideoArchive()),
           const SizedBox(height: 32),

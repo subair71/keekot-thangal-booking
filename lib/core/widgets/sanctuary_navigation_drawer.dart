@@ -68,6 +68,7 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
       _NavigationCard(
         children: [
           link('Book a visit', Icons.edit_calendar_outlined, '/book'),
+          link('Nikah', Icons.favorite_border, '/nikah'),
           link('Visitor guide', Icons.menu_book_outlined, '/?section=guide'),
           link('Videos', Icons.play_circle_outline, '/?section=videos'),
           link(
