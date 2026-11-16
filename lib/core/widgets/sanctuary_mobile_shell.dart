@@ -200,12 +200,32 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
     final showScanner =
         user != null && (user.admin || (user.khadim && user.can('gate')));
     final destinations = [
-      ('/', 'Home', Icons.temple_buddhist_outlined),
-      ('/book', 'Book Slot', Icons.calendar_month_outlined),
+      ('/', 'Home', Icons.home_outlined, Icons.home_rounded),
+      (
+        '/book',
+        'Book Slot',
+        Icons.calendar_month_outlined,
+        Icons.calendar_month_rounded,
+      ),
       if (showScanner)
-        ('/admin/gate', 'Scan visitor pass', Icons.qr_code_scanner),
-      ('/?section=remembrance', 'Remembrance', Icons.auto_stories_outlined),
-      ('/?section=guide', 'Etiquette', Icons.volunteer_activism_outlined),
+        (
+          '/admin/gate',
+          'Scan visitor pass',
+          Icons.qr_code_scanner,
+          Icons.qr_code_scanner,
+        ),
+      (
+        '/?section=remembrance',
+        'Remembrance',
+        Icons.auto_stories_outlined,
+        Icons.auto_stories_rounded,
+      ),
+      (
+        '/?section=guide',
+        'Etiquette',
+        Icons.volunteer_activism_outlined,
+        Icons.volunteer_activism_rounded,
+      ),
     ];
     final uri = GoRouterState.of(context).uri;
     final selectedRoute = uri.path.startsWith('/book')
@@ -216,88 +236,129 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
               : '/')
         : uri.path;
     final index = destinations.indexWhere((item) => item.$1 == selectedRoute);
+    final sideInset = MediaQuery.sizeOf(context).width < 360 ? 12.0 : 16.0;
+    // The shell reserves the bar's height, keeping page content reachable.
     // Natural-height cells allow Malayalam and accessibility text to wrap.
-    return ClipRect(
-      child: RepaintBoundary(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppColors.canvas,
-            border: const Border(top: BorderSide(color: AppColors.outline)),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.forest.withValues(alpha: .05),
-                blurRadius: 12,
+    return SafeArea(
+      top: false,
+      minimum: EdgeInsets.fromLTRB(sideInset, 0, sideInset, 12),
+      child: Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(36),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.forest.withValues(alpha: .09),
+                    blurRadius: 24,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
               ),
-            ],
-          ),
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (var i = 0; i < destinations.length; i++)
-                    Expanded(
-                      child: Semantics(
-                        selected: i == index,
-                        child: InkWell(
-                          key: ValueKey(
-                            'bottom-navigation-${destinations[i].$1}',
-                          ),
-                          onTap: () {
-                            final route = destinations[i].$1;
-                            if (uri.path == '/' && route == '/book') {
-                              showHomeBookingSheet(context);
-                            } else if (route == '/book') {
-                              startVisitorBooking(context);
-                            } else {
-                              context.go(route);
-                            }
-                          },
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              minHeight: 52,
-                              minWidth: 44,
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 4,
-                                horizontal: 1,
+              child: Material(
+                color: AppColors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(36),
+                  side: BorderSide(
+                    color: AppColors.forest.withValues(alpha: .06),
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: sideInset == 12 ? 0 : 4,
+                    vertical: 4,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (var i = 0; i < destinations.length; i++)
+                        Expanded(
+                          child: Semantics(
+                            selected: i == index,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(28),
+                              key: ValueKey(
+                                'bottom-navigation-${destinations[i].$1}',
                               ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    destinations[i].$3,
-                                    size: 22,
-                                    color: i == index
-                                        ? AppColors.primary
-                                        : AppColors.muted,
+                              onTap: () {
+                                final route = destinations[i].$1;
+                                if (uri.path == '/' && route == '/book') {
+                                  showHomeBookingSheet(context);
+                                } else if (route == '/book') {
+                                  startVisitorBooking(context);
+                                } else {
+                                  context.go(route);
+                                }
+                              },
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  minHeight: 52,
+                                  minWidth: 44,
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 6,
+                                    horizontal: 0,
                                   ),
-                                  const SizedBox(height: 4),
-                                  AppText(
-                                    destinations[i].$2,
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 9,
-                                      height: 1.4,
-                                      fontWeight: i == index
-                                          ? FontWeight.w700
-                                          : FontWeight.w400,
-                                      color: i == index
-                                          ? AppColors.primary
-                                          : AppColors.muted,
-                                    ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      AnimatedContainer(
+                                        duration:
+                                            MediaQuery.disableAnimationsOf(
+                                              context,
+                                            )
+                                            ? Duration.zero
+                                            : const Duration(milliseconds: 180),
+                                        width: 4,
+                                        height: 4,
+                                        decoration: BoxDecoration(
+                                          color: i == index
+                                              ? AppColors.brass
+                                              : Colors.transparent,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 5),
+                                      Icon(
+                                        i == index
+                                            ? destinations[i].$4
+                                            : destinations[i].$3,
+                                        size: 22,
+                                        color: i == index
+                                            ? AppColors.goldText
+                                            : AppColors.muted,
+                                      ),
+                                      const SizedBox(height: 4),
+                                      AppText(
+                                        destinations[i].$2,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 9,
+                                          height: 1.4,
+                                          fontWeight: i == index
+                                              ? FontWeight.w700
+                                              : FontWeight.w500,
+                                          color: i == index
+                                              ? AppColors.goldText
+                                              : AppColors.muted,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ],
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                ],
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
