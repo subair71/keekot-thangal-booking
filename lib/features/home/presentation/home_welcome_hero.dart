@@ -89,7 +89,7 @@ class HomeWelcomeHero extends StatelessWidget {
                       foregroundColor: AppColors.emerald,
                       minimumSize: const Size(160, 50),
                     ),
-                    child: const AppText('Book Visit'),
+                    child: const AppText('Book a visit'),
                   ),
                 ],
               ),
