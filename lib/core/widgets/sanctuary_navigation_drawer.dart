@@ -3,6 +3,7 @@ import '../../features/home/presentation/home_booking_sheet.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/bootstrap/providers.dart';
@@ -41,7 +42,7 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
       _ => uri.toString() == route,
     };
 
-    Widget link(String label, IconData icon, String route, {Widget? badge}) =>
+    Widget link(String label, Widget icon, String route, {Widget? badge}) =>
         _NavigationItem(
           label: label,
           icon: icon,
@@ -62,18 +63,30 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
         );
 
     Widget loginLink(String label, IconData icon, String route) =>
-        link(label, icon, uri.path == route ? uri.toString() : route);
+        link(label, Icon(icon), uri.path == route ? uri.toString() : route);
 
     final entries = <Widget>[
       _NavigationCard(
         children: [
-          link('Book a visit', Icons.edit_calendar_outlined, '/book'),
-          link('Nikah', Icons.favorite_border, '/nikah'),
-          link('Visitor guide', Icons.menu_book_outlined, '/?section=guide'),
-          link('Videos', Icons.play_circle_outline, '/?section=videos'),
+          link(
+            'Book a visit',
+            const Icon(Icons.edit_calendar_outlined),
+            '/book',
+          ),
+          link('Nikah', const _WeddingRingIcon(), '/nikah'),
+          link(
+            'Visitor guide',
+            const Icon(Icons.menu_book_outlined),
+            '/?section=guide',
+          ),
+          link(
+            'Videos',
+            const Icon(Icons.play_circle_outline),
+            '/?section=videos',
+          ),
           link(
             'Questions before you visit',
-            Icons.help_outline,
+            const Icon(Icons.help_outline),
             '/?section=questions',
           ),
         ],
@@ -83,17 +96,17 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
         children: [
           link(
             'My Pass',
-            Icons.confirmation_number_outlined,
+            const Icon(Icons.confirmation_number_outlined),
             '/my-bookings',
             badge: activePass ? const _NavigationBadge('Active pass') : null,
           ),
           link(
             'Notifications',
-            Icons.notifications_none,
+            const Icon(Icons.notifications_none),
             '/notifications',
             badge: unread > 0 ? _NavigationBadge('$unread', dark: true) : null,
           ),
-          link('Contact us', Icons.mail_outline, '/contact'),
+          link('Contact us', const Icon(Icons.mail_outline), '/contact'),
           if (user == null) ...[
             loginLink('Visitor login', Icons.login, '/login'),
             // Staff login links belong only to their dedicated entry pages.
@@ -120,11 +133,17 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
               : user.khadim
               ? 'Khadim dashboard'
               : 'Administration',
-          user.admin ? Icons.dashboard_outlined : Icons.verified_user_outlined,
+          Icon(
+            user.admin ? Icons.dashboard_outlined : Icons.verified_user_outlined,
+          ),
           user.staffHome,
         ),
       if (user?.gate == true && user?.admin != true)
-        link('Validate visitor pass', Icons.qr_code_scanner, '/admin/gate'),
+        link(
+          'Validate visitor pass',
+          const Icon(Icons.qr_code_scanner),
+          '/admin/gate',
+        ),
       if (user != null) ...[
         const _NavigationSection('Your account'),
         Container(
@@ -147,7 +166,7 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
         const SizedBox(height: 6),
         _NavigationItem(
           label: 'Sign out',
-          icon: Icons.logout,
+          icon: const Icon(Icons.logout),
           onTap: () async {
             // Capture dependencies before closing the sheet disposes its ref.
             final auth = ref.read(authRepositoryProvider);
@@ -352,6 +371,30 @@ class _NavigationHeader extends StatelessWidget {
   );
 }
 
+class _WeddingRingIcon extends StatelessWidget {
+  const _WeddingRingIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = IconTheme.of(context);
+    return Center(
+      child: SvgPicture.string(
+        '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linejoin="round">
+          <circle cx="12" cy="15" r="7.5"/>
+          <path d="M12 7.5 8.5 3.8 10 1.8h4l1.5 2z"/>
+          <path d="M8.5 3.8h7" stroke-width="1"/>
+        </svg>''',
+        width: theme.size,
+        height: theme.size,
+        theme: SvgTheme(currentColor: theme.color ?? AppColors.emerald),
+        excludeFromSemantics: true,
+      ),
+    );
+  }
+}
+
 class _NavigationItem extends StatelessWidget {
   const _NavigationItem({
     required this.label,
@@ -362,7 +405,7 @@ class _NavigationItem extends StatelessWidget {
     this.badge,
   });
   final String label;
-  final IconData icon;
+  final Widget icon;
   final VoidCallback onTap;
   final bool primary, selected;
   final Widget? badge;
@@ -417,12 +460,14 @@ class _NavigationItem extends StatelessWidget {
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(
-                icon,
-                size: 22,
-                color: primary
-                    ? SanctuaryNavigationColors.goldLight
-                    : AppColors.emerald,
+              child: IconTheme.merge(
+                data: IconThemeData(
+                  size: 22,
+                  color: primary
+                      ? SanctuaryNavigationColors.goldLight
+                      : AppColors.emerald,
+                ),
+                child: icon,
               ),
             ),
             title: Wrap(
