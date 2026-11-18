@@ -134,7 +134,9 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
               ? 'Khadim dashboard'
               : 'Administration',
           Icon(
-            user.admin ? Icons.dashboard_outlined : Icons.verified_user_outlined,
+            user.admin
+                ? Icons.dashboard_outlined
+                : Icons.verified_user_outlined,
           ),
           user.staffHome,
         ),
