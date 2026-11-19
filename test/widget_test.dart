@@ -145,13 +145,21 @@ void main() {
         width <= 1200 ? findsOneWidget : findsNothing,
       );
       expect(tester.takeException(), isNull);
+      expect(
+        find.text(
+          width < 768 ? 'Programmes & Gatherings' : 'Spiritual gatherings',
+        ),
+        findsNothing,
+      );
+      expect(
+        find.text(width < 768 ? 'Visiting Etiquette' : 'Visiting etiquette'),
+        findsNothing,
+      );
       await capturePage(tester, 'home_$width');
       if (width < 768) {
         for (final section in [
           'Sanctified Visual Archive',
           '3 Simple Steps to Visit',
-          'Programmes & Gatherings',
-          'Visiting Etiquette',
         ]) {
           await tester.ensureVisible(find.text(section));
           await tester.pumpAndSettle();

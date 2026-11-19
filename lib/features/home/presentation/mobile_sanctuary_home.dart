@@ -29,15 +29,9 @@ class MobileSanctuaryHome extends ConsumerStatefulWidget {
 
 class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
   final anchors = {
-    for (final name in [
-      'heritage',
-      'book',
-      'videos',
-      'guide',
-      'questions',
-      'remembrance',
-    ])
-      name: GlobalKey(),
+    'heritage': GlobalKey(),
+    'videos': GlobalKey(),
+    'questions': GlobalKey(),
   };
   @override
   void initState() {
@@ -86,10 +80,6 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
           section('videos', const SanctuaryVideoArchive()),
           const SizedBox(height: 32),
           const _VisitSteps(),
-          const SizedBox(height: 32),
-          section('remembrance', const _Programmes()),
-          const SizedBox(height: 32),
-          section('guide', const _Etiquette()),
           const SizedBox(height: 32),
           section('questions', const _Questions()),
           const SizedBox(height: 32),
@@ -254,8 +244,8 @@ class _VisitSteps extends ConsumerWidget {
   }
 }
 
-class _Programmes extends ConsumerWidget {
-  const _Programmes();
+class RemembranceProgrammes extends ConsumerWidget {
+  const RemembranceProgrammes({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) => SurfaceCard(
     color: AppColors.forest,
@@ -339,8 +329,8 @@ class _Programmes extends ConsumerWidget {
   );
 }
 
-class _Etiquette extends StatelessWidget {
-  const _Etiquette();
+class VisitingEtiquetteGrid extends StatelessWidget {
+  const VisitingEtiquetteGrid({super.key});
   @override
   Widget build(BuildContext context) {
     const rules = [
