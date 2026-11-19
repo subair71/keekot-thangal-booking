@@ -65,6 +65,17 @@ void main() {
         final container = await mount(tester, repo, width: width);
         expect(tester.takeException(), isNull);
         await capturePage(tester, 'nikah_home_${width.toInt()}');
+        if (width < 768) {
+          await tester.tap(find.byKey(const ValueKey('home-nikah')));
+          await tester.pumpAndSettle();
+          expect(find.byType(NikahComingSoonPage), findsOneWidget);
+          expect(container.read(routerProvider).routeInformationProvider.value.uri.path, '/nikah/coming-soon');
+          final tab = find.byKey(const ValueKey('bottom-navigation-/nikah'));
+          expect(tester.widget<Semantics>(find.ancestor(of: tab, matching: find.byType(Semantics)).first).properties.selected, isTrue);
+          expect(repo.calls, isEmpty);
+          await tester.pumpWidget(const SizedBox.shrink());
+          return;
+        }
         for (final action in ['nikah-register', 'nikah-browse']) {
           final button = find.byKey(ValueKey(action));
           await tester.ensureVisible(button);
@@ -142,7 +153,7 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await tester.pumpAndSettle();
-      final button = find.byKey(const ValueKey('nikah-register'));
+      final button = find.byKey(const ValueKey('home-nikah'));
       await tester.ensureVisible(button);
       await tester.tap(button);
       await tester.pumpAndSettle();
@@ -152,7 +163,7 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       expect(repo.calls, isEmpty);
-      await tester.tap(find.text('ശരി'));
+      await tester.tap(find.byKey(const ValueKey('bottom-navigation-/')));
       await tester.pumpAndSettle();
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();

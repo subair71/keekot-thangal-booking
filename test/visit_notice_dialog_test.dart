@@ -120,7 +120,7 @@ void main() {
           final text = language == 'ml'
               ? translateMalayalam('Important Visit Notice')
               : 'Important Visit Notice';
-          expect(find.text(text), findsOneWidget);
+          expect(find.descendant(of: find.byType(VisitNoticeDialog), matching: find.text(text)), findsOneWidget);
           expect(find.byType(HomeBookingSheet), findsNothing);
           expect(find.byType(BookingPage), findsNothing);
           expect(bookings.holds, 0);
@@ -133,7 +133,7 @@ void main() {
           await acknowledgeVisitNotice(tester);
           expect(find.byType(VisitNoticeDialog), findsNothing);
           expect(
-            find.byType(desktop ? BookingPage : HomeBookingSheet),
+            find.byType(BookingPage),
             findsOneWidget,
           );
           // Acknowledgement itself never books or reserves a slot.
@@ -155,7 +155,7 @@ void main() {
         await open(tester);
         expect(tester.takeException(), isNull);
         await acknowledgeVisitNotice(tester);
-        expect(find.byType(HomeBookingSheet), findsOneWidget);
+        expect(find.byType(BookingPage), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
@@ -291,7 +291,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(VisitNoticeDialog),
-        matching: find.text('സന്ദർശന സമയം തിരഞ്ഞെടുക്കുക'),
+        matching: find.text(translateMalayalam('Continue')),
       ),
       findsOneWidget,
     );
@@ -310,12 +310,12 @@ void main() {
     );
     AppLanguage.select(tester.element(find.byType(VisitNoticeDialog)), 'en');
     await tester.pumpAndSettle();
-    expect(find.text('Select Visit Time'), findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget);
     expect(continueButton(tester).onPressed, isNotNull);
   });
 
   testWidgets(
-    'rapid launcher and continue presses open only one booking sheet',
+    'rapid launcher and continue presses open only one booking page',
     (tester) async {
       await mount(tester);
       final button = find.byKey(const ValueKey('home-booking-open'));
@@ -330,7 +330,7 @@ void main() {
       proceed();
       proceed();
       await tester.pumpAndSettle();
-      expect(find.byType(HomeBookingSheet), findsOneWidget);
+      expect(find.byType(BookingPage), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.byType(HomeBookingSheet), findsNothing);

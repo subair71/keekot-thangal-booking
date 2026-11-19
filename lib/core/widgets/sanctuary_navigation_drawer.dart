@@ -1,5 +1,4 @@
 import '../../features/booking/presentation/visit_notice_dialog.dart';
-import '../../features/home/presentation/home_booking_sheet.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,9 +51,7 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
           onTap: () {
             final bookingContext = Scaffold.of(context).context;
             Navigator.of(context).pop();
-            if (mobile && uri.path == '/' && route == '/book') {
-              showHomeBookingSheet(bookingContext);
-            } else if (route == '/book') {
+            if (route == '/book') {
               startVisitorBooking(bookingContext);
             } else {
               context.go(route);
@@ -73,7 +70,13 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
             const Icon(Icons.edit_calendar_outlined),
             '/book',
           ),
-          link('Nikah', const _WeddingRingIcon(), '/nikah'),
+          link('Nikah', const WeddingRingIcon(), '/nikah'),
+          if (mobile)
+            link(
+              'Remembrance',
+              const Icon(Icons.auto_stories_outlined),
+              '/?section=remembrance',
+            ),
           link(
             'Visitor guide',
             const Icon(Icons.menu_book_outlined),
@@ -373,8 +376,8 @@ class _NavigationHeader extends StatelessWidget {
   );
 }
 
-class _WeddingRingIcon extends StatelessWidget {
-  const _WeddingRingIcon();
+class WeddingRingIcon extends StatelessWidget {
+  const WeddingRingIcon();
 
   @override
   Widget build(BuildContext context) {

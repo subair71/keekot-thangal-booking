@@ -108,9 +108,7 @@ class HomeBookingLauncher extends StatelessWidget {
         const SizedBox(height: 12),
         FilledButton.icon(
           key: const ValueKey('home-booking-open'),
-          onPressed: () => MediaQuery.sizeOf(context).width < 768
-              ? showHomeBookingSheet(context)
-              : startVisitorBooking(context),
+          onPressed: () => startVisitorBooking(context),
           icon: const Icon(Icons.calendar_month_outlined),
           label: const AppText(
             'Reserve a Visit Slot',

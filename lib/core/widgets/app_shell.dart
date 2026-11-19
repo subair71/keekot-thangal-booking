@@ -42,7 +42,11 @@ class AppShell extends ConsumerWidget {
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     const drawer = SanctuaryNavigationDrawer();
     return Scaffold(
-      backgroundColor: mobile ? AppColors.canvas : null,
+      backgroundColor: mobile && (path == '/' || path == '/book')
+          ? VisitColors.canvas
+          : mobile
+          ? AppColors.canvas
+          : null,
       drawerScrimColor: AppColors.forest.withValues(alpha: .46),
       drawer: mobile ? drawer : null,
       endDrawer: mobile ? null : drawer,
@@ -203,7 +207,10 @@ class AppShell extends ConsumerWidget {
       body: mobile
           ? Column(
               children: [
-                SanctuaryMobileHeader(keyboardOpen: keyboardOpen),
+                if (path == '/')
+                  const VisitHomeHeader()
+                else if (path != '/book')
+                  SanctuaryMobileHeader(keyboardOpen: keyboardOpen),
                 Expanded(child: RepaintBoundary(child: child)),
               ],
             )

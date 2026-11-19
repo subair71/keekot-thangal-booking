@@ -1,5 +1,6 @@
 import 'home_welcome_hero.dart';
-import '../../nikah/presentation/nikah_widgets.dart';
+import '../../../core/widgets/sanctuary_navigation_drawer.dart';
+import '../../booking/presentation/visit_notice_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,91 +11,221 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/widgets/components.dart';
 import '../data/sanctuary_content.dart';
-import 'home_booking_sheet.dart';
 import 'home_notice_banner.dart';
 import 'media/sanctuary_video_archive.dart';
 
 const _small = TextStyle(fontSize: 12, height: 1.55);
 const _body = TextStyle(fontSize: 14, height: 1.6);
 
-/// Mobile composition follows the supplied Stitch screenshot. The existing
-/// desktop home and all authentication/booking routes remain independently intact.
-class MobileSanctuaryHome extends ConsumerStatefulWidget {
+class MobileSanctuaryHome extends StatefulWidget {
   const MobileSanctuaryHome({super.key, this.section});
   final String? section;
+
   @override
-  ConsumerState<MobileSanctuaryHome> createState() =>
-      _MobileSanctuaryHomeState();
+  State<MobileSanctuaryHome> createState() => _MobileSanctuaryHomeState();
 }
 
-class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
-  final anchors = {
-    for (final name in [
-      'heritage',
-      'book',
-      'videos',
-      'guide',
-      'questions',
-      'remembrance',
-    ])
-      name: GlobalKey(),
-  };
+class _MobileSanctuaryHomeState extends State<MobileSanctuaryHome> {
   @override
   void initState() {
     super.initState();
-    reveal();
+    handleBookingLink();
   }
 
   @override
   void didUpdateWidget(covariant MobileSanctuaryHome oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.section != oldWidget.section) reveal();
+    if (widget.section != oldWidget.section) handleBookingLink();
   }
 
-  void reveal() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (!mounted) return;
-    if (widget.section == 'book') {
-      showHomeBookingSheet(context);
-      return;
-    }
-    final target = anchors[widget.section]?.currentContext;
-    if (target != null) {
-      Scrollable.ensureVisible(
-        target,
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 300),
-        alignment: .02,
-      );
-    }
-  });
-  Widget section(String name, Widget child) =>
-      KeyedSubtree(key: anchors[name], child: child);
+  void handleBookingLink() {
+    if (widget.section != 'book') return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.section == 'book') startVisitorBooking(context);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final details = switch (widget.section) {
+      'guide' => const [_Etiquette(), _VisitSteps(), _Location()],
+      'heritage' => const [HomeWelcomeHero()],
+      'videos' => const [SanctuaryVideoArchive()],
+      'remembrance' => const [_Programmes()],
+      'questions' => const [_Questions()],
+      _ => null,
+    };
     return SingleChildScrollView(
-      key: const PageStorageKey('sanctuary-mobile-scroll'),
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+      key: PageStorageKey('mobile-home-${widget.section ?? 'home'}'),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const HomeNoticeBanner(),
-          section('heritage', const HomeWelcomeHero()),
-          const NikahHomeCard(),
-          const HomeBookingLauncher(),
-          const SizedBox(height: 32),
-          section('videos', const SanctuaryVideoArchive()),
-          const SizedBox(height: 32),
-          const _VisitSteps(),
-          const SizedBox(height: 32),
-          section('remembrance', const _Programmes()),
-          const SizedBox(height: 32),
-          section('guide', const _Etiquette()),
-          const SizedBox(height: 32),
-          section('questions', const _Questions()),
-          const SizedBox(height: 32),
-          const _Location(),
+          if (details != null)
+            for (final detail in details)
+              Padding(padding: const EdgeInsets.only(bottom: 16), child: detail)
+          else ...[
+            Semantics(
+              header: true,
+              child: AppText('Assalamu Alaikum', style: VisitColors.heading.copyWith(fontSize: 28)),
+            ),
+            const SizedBox(height: 16),
+            const _PlanVisitCard(),
+            const SizedBox(height: 12),
+            _VisitLink(
+              title: 'Important Visit Notice',
+              subtitle: 'Already booked by phone? Choose your arrival time to get your visit pass.',
+              icon: const Icon(Icons.warning_amber_rounded, color: Color(0xFF984418), size: 28),
+              color: VisitColors.notice,
+              onTap: () => startVisitorBooking(context),
+            ),
+            const SizedBox(height: 12),
+            const HomeNoticeBanner(),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: _VisitLink(
+                  title: 'My Bookings', icon: const Icon(Icons.calendar_month_outlined),
+                  onTap: () => context.go('/my-bookings'),
+                )),
+                const SizedBox(width: 10),
+                Expanded(child: _VisitLink(
+                  title: 'Visitor Guide', icon: const Icon(Icons.volunteer_activism_outlined),
+                  onTap: () => context.go('/?section=guide'),
+                )),
+              ],
+            ),
+            const SizedBox(height: 10),
+            _VisitLink(
+              key: const ValueKey('home-nikah'),
+              title: 'Nikah', subtitle: 'Marriage registration',
+              icon: const CircleAvatar(
+                backgroundColor: Color(0xFFE4F4E5),
+                foregroundColor: Color(0xFF256C41),
+                child: WeddingRingIcon(),
+              ),
+              onTap: () => context.go('/nikah'),
+            ),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+class _PlanVisitCard extends StatelessWidget {
+  const _PlanVisitCard();
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(colors: [VisitColors.primary, Color(0xFF44267D)]),
+      borderRadius: BorderRadius.circular(22),
+    ),
+    child: Stack(
+      children: [
+        const Positioned.fill(
+          child: Align(
+            alignment: Alignment.bottomRight,
+            child: FractionallySizedBox(
+              widthFactor: .28,
+              heightFactor: .9,
+              child: CustomPaint(painter: _ArchPattern(), child: SizedBox.expand()),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(20),
+          child: FractionallySizedBox(
+            widthFactor: .78,
+            alignment: Alignment.centerLeft,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const AppText('Plan Visit', style: TextStyle(color: Color(0xFFE0D3F7))),
+                const SizedBox(height: 4),
+                const AppText('Sayyid Ali Noufal Thangal', style: TextStyle(
+                  color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800, height: 1.15,
+                )),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  key: const ValueKey('home-booking-open'),
+                  onPressed: () => startVisitorBooking(context),
+                  style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: VisitColors.primary),
+                  iconAlignment: IconAlignment.end,
+                  icon: const Icon(Icons.arrow_forward),
+                  label: const AppText('Book Visit'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Nested pointed arches echo the architectural detail on the visit card.
+class _ArchPattern extends CustomPainter {
+  const _ArchPattern();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..color = const Color(0xFFB29BCF)
+      ..strokeWidth = 1.3;
+    for (final scale in [1.0, .76, .52, .3]) {
+      final w = size.width * scale;
+      final h = size.height * scale;
+      final x = size.width * .5;
+      final y = size.height;
+      canvas.drawPath(Path()
+        ..moveTo(x - w / 2, y)
+        ..lineTo(x - w / 2, y - .5 * h)
+        ..cubicTo(x - w / 2, y - .78 * h, x - .1 * w, y - .86 * h, x, y - h)
+        ..cubicTo(x + .1 * w, y - .86 * h, x + w / 2, y - .78 * h, x + w / 2, y - .5 * h)
+        ..lineTo(x + w / 2, y), paint);
+    }
+  }
+  @override
+  bool shouldRepaint(_ArchPattern oldDelegate) => false;
+}
+
+class _VisitLink extends StatelessWidget {
+  const _VisitLink({super.key, required this.title, required this.icon, required this.onTap,
+    this.subtitle, this.color = Colors.white});
+  final String title;
+  final String? subtitle;
+  final Widget icon;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = AppText(title, textAlign: subtitle == null ? TextAlign.center : null,
+      style: const TextStyle(color: VisitColors.ink, fontSize: 15, fontWeight: FontWeight.w700));
+    return Material(
+      color: color,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15),
+        side: BorderSide(color: color == VisitColors.notice ? const Color(0xFFF3D9A6) : VisitColors.border)),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+          child: IconTheme(data: const IconThemeData(color: VisitColors.primary, size: 26),
+            child: subtitle == null
+                ? Column(children: [icon, const SizedBox(height: 6), label])
+                : Row(children: [
+                    icon, const SizedBox(width: 12),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      label, const SizedBox(height: 2),
+                      AppText(subtitle!, style: const TextStyle(color: VisitColors.ink, fontSize: 13, height: 1.45)),
+                    ])),
+                    const Icon(Icons.chevron_right, size: 20),
+                  ]),
+          ),
+        ),
       ),
     );
   }

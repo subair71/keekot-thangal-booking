@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
 import '../../booking/presentation/visit_notice_dialog.dart';
-import 'home_booking_sheet.dart';
 
 class HomeWelcomeHero extends StatelessWidget {
   const HomeWelcomeHero({super.key});
@@ -81,9 +80,7 @@ class HomeWelcomeHero extends StatelessWidget {
                   const SizedBox(height: 24),
                   FilledButton(
                     key: const ValueKey('home-hero-booking'),
-                    onPressed: () => MediaQuery.sizeOf(context).width < 768
-                        ? showHomeBookingSheet(context)
-                        : startVisitorBooking(context),
+                    onPressed: () => startVisitorBooking(context),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.mintStrong,
                       foregroundColor: AppColors.emerald,
