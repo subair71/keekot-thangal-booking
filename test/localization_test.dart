@@ -57,7 +57,13 @@ void main() {
       );
       await tester.pumpAndSettle();
       final menu = find.byKey(const ValueKey('header-menu'));
-      await selectDrawerLanguage(tester, 'ml');
+      if (width < 768) {
+        await tester.tap(find.byTooltip('Language'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('മലയാളം').last);
+      } else {
+        await selectDrawerLanguage(tester, 'ml');
+      }
       await tester.pumpAndSettle();
       expect(
         find.text(

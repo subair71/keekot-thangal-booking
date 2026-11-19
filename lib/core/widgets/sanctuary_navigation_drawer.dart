@@ -282,7 +282,8 @@ class SanctuaryLoginButton extends ConsumerWidget {
 }
 
 class SanctuaryMenuButton extends StatelessWidget {
-  const SanctuaryMenuButton({super.key});
+  const SanctuaryMenuButton({super.key, this.plain = false});
+  final bool plain;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -294,9 +295,13 @@ class SanctuaryMenuButton extends StatelessWidget {
         minimumSize: const Size(44, 44),
         padding: EdgeInsets.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        backgroundColor: SanctuaryNavigationColors.container,
-        foregroundColor: AppColors.emerald,
-        side: const BorderSide(color: SanctuaryNavigationColors.border),
+        backgroundColor: plain
+            ? Colors.transparent
+            : SanctuaryNavigationColors.container,
+        foregroundColor: plain ? VisitColors.ink : AppColors.emerald,
+        side: plain
+            ? BorderSide.none
+            : const BorderSide(color: SanctuaryNavigationColors.border),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       onPressed: () {
@@ -377,7 +382,7 @@ class _NavigationHeader extends StatelessWidget {
 }
 
 class WeddingRingIcon extends StatelessWidget {
-  const WeddingRingIcon();
+  const WeddingRingIcon({super.key});
 
   @override
   Widget build(BuildContext context) {

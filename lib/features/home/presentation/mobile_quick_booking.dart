@@ -33,10 +33,11 @@ class MobileQuickBooking extends ConsumerWidget {
       onRetry: () => ref.invalidate(closedDaysProvider),
       builder: (closed) {
         final open = dates.where((day) => !closed.contains(day));
-        if (open.isEmpty)
+        if (open.isEmpty) {
           return const EmptyState(
             title: 'No available dates in this booking window.',
           );
+        }
         final day = open.contains(selection.day) ? selection.day! : open.first;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -118,11 +119,12 @@ class MobileQuickBooking extends ConsumerWidget {
               value: ref.watch(availabilityProvider(day)),
               onRetry: () => ref.invalidate(availabilityProvider(day)),
               builder: (availability) {
-                if (availability.closed)
+                if (availability.closed) {
                   return EmptyState(
                     title: 'No visits on this date',
                     detail: availability.reason,
                   );
+                }
                 final slots = availability.slots
                     .where((s) => s.status != SlotStatus.past)
                     .toList();

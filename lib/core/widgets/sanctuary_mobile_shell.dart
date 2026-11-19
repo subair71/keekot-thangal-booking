@@ -23,7 +23,7 @@ class VisitHomeHeader extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(6, 8, 12, 8),
         child: Row(
           children: [
-            const SanctuaryMenuButton(),
+            const SanctuaryMenuButton(plain: true),
             const SizedBox(width: 6),
             const Expanded(
               child: Row(
