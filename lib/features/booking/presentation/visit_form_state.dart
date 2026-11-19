@@ -14,12 +14,24 @@ class VisitSelectionController extends Notifier<VisitSelection> {
   @override
   VisitSelection build() =>
       (day: null, slotId: null, visitors: 1, period: 'All times');
-  void selectDay(String day) =>
-      save((day: day, slotId: null, visitors: state.visitors, period: state.period));
-  void selectTime(String day, String id) =>
-      save((day: day, slotId: id, visitors: state.visitors, period: state.period));
-  void setVisitors(int count) =>
-      save((day: state.day, slotId: state.slotId, visitors: count, period: state.period));
+  void selectDay(String day) => save((
+    day: day,
+    slotId: null,
+    visitors: state.visitors,
+    period: state.period,
+  ));
+  void selectTime(String day, String id) => save((
+    day: day,
+    slotId: id,
+    visitors: state.visitors,
+    period: state.period,
+  ));
+  void setVisitors(int count) => save((
+    day: state.day,
+    slotId: state.slotId,
+    visitors: count,
+    period: state.period,
+  ));
   void save(VisitSelection value) => state = value;
   void clear() => state = build();
 }

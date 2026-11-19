@@ -120,7 +120,13 @@ void main() {
           final text = language == 'ml'
               ? translateMalayalam('Important Visit Notice')
               : 'Important Visit Notice';
-          expect(find.descendant(of: find.byType(VisitNoticeDialog), matching: find.text(text)), findsOneWidget);
+          expect(
+            find.descendant(
+              of: find.byType(VisitNoticeDialog),
+              matching: find.text(text),
+            ),
+            findsOneWidget,
+          );
           expect(find.byType(HomeBookingSheet), findsNothing);
           expect(find.byType(BookingPage), findsNothing);
           expect(bookings.holds, 0);
@@ -132,10 +138,7 @@ void main() {
           );
           await acknowledgeVisitNotice(tester);
           expect(find.byType(VisitNoticeDialog), findsNothing);
-          expect(
-            find.byType(BookingPage),
-            findsOneWidget,
-          );
+          expect(find.byType(BookingPage), findsOneWidget);
           // Acknowledgement itself never books or reserves a slot.
           expect(bookings.holds, 0);
           expect(bookings.confirmations, 0);

@@ -135,7 +135,11 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.text(width < 768 ? 'Assalamu Alaikum' : 'A peaceful place.\nA heartfelt visit.'),
+        find.text(
+          width < 768
+              ? 'Assalamu Alaikum'
+              : 'A peaceful place.\nA heartfelt visit.',
+        ),
         findsOneWidget,
       );
       expect(
@@ -180,10 +184,7 @@ void main() {
         await tester.pumpAndSettle();
       }
       await acknowledgeVisitNotice(tester);
-      expect(
-        find.byType(BookingPage),
-        findsOneWidget,
-      );
+      expect(find.byType(BookingPage), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });
@@ -209,20 +210,20 @@ void main() {
         expect(tester.widget<FilledButton>(proceed).onPressed, isNotNull);
         await tester.ensureVisible(proceed);
       } else {
-      expect(find.byType(SlotCard), findsNWidgets(24));
-      await tester.ensureVisible(find.byType(SlotCard).first);
-      await tester.tap(find.byType(SlotCard).first);
-      await tester.pumpAndSettle();
-      expect(find.text('Selected'), findsOneWidget);
-      final continueButton = find.widgetWithText(FilledButton, 'Continue');
-      expect(continueButton.hitTestable(), findsOneWidget);
-      expect(
-        tester.widget<FilledButton>(continueButton).focusNode!.hasFocus,
-        isTrue,
-      );
-      expect(tester.takeException(), isNull);
-      await tester.ensureVisible(find.text('Your visit'));
-      await tester.pumpAndSettle();
+        expect(find.byType(SlotCard), findsNWidgets(24));
+        await tester.ensureVisible(find.byType(SlotCard).first);
+        await tester.tap(find.byType(SlotCard).first);
+        await tester.pumpAndSettle();
+        expect(find.text('Selected'), findsOneWidget);
+        final continueButton = find.widgetWithText(FilledButton, 'Continue');
+        expect(continueButton.hitTestable(), findsOneWidget);
+        expect(
+          tester.widget<FilledButton>(continueButton).focusNode!.hasFocus,
+          isTrue,
+        );
+        expect(tester.takeException(), isNull);
+        await tester.ensureVisible(find.text('Your visit'));
+        await tester.pumpAndSettle();
       }
       await capturePage(tester, 'slots_$width');
       await pumpPage(tester, const ConfirmationPage());
@@ -275,28 +276,25 @@ void main() {
     await capturePage(tester, 'home_booking_sheet_malayalam_large_text_375');
     await tester.pumpWidget(const SizedBox());
   });
-  testWidgets(
-    'desktop period filters retain the chosen slot',
-    (tester) async {
-      tester.view.physicalSize = const Size(1280, 1200);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      await pumpPage(tester, const BookingPage());
-      await tester.ensureVisible(find.byType(SlotCard).first);
-      await tester.tap(find.byType(SlotCard).first);
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Afternoon'));
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Afternoon'));
-      await tester.pumpAndSettle();
-      expect(find.byType(SlotCard), findsNWidgets(8));
-      await tester.tap(find.widgetWithText(ChoiceChip, 'All times'));
-      await tester.pumpAndSettle();
-      expect(find.text('Selected'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox());
-    },
-  );
+  testWidgets('desktop period filters retain the chosen slot', (tester) async {
+    tester.view.physicalSize = const Size(1280, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await pumpPage(tester, const BookingPage());
+    await tester.ensureVisible(find.byType(SlotCard).first);
+    await tester.tap(find.byType(SlotCard).first);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Afternoon'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Afternoon'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SlotCard), findsNWidgets(8));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'All times'));
+    await tester.pumpAndSettle();
+    expect(find.text('Selected'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('admin hours load saved values and default values after reset', (
     tester,

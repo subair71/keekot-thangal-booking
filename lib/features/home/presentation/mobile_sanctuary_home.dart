@@ -67,15 +67,23 @@ class _MobileSanctuaryHomeState extends State<MobileSanctuaryHome> {
           else ...[
             Semantics(
               header: true,
-              child: AppText('Assalamu Alaikum', style: VisitColors.heading.copyWith(fontSize: 28)),
+              child: AppText(
+                'Assalamu Alaikum',
+                style: VisitColors.heading.copyWith(fontSize: 28),
+              ),
             ),
             const SizedBox(height: 16),
             const _PlanVisitCard(),
             const SizedBox(height: 12),
             _VisitLink(
               title: 'Important Visit Notice',
-              subtitle: 'Already booked by phone? Choose your arrival time to get your visit pass.',
-              icon: const Icon(Icons.warning_amber_rounded, color: Color(0xFF984418), size: 28),
+              subtitle:
+                  'Already booked by phone? Choose your arrival time to get your visit pass.',
+              icon: const Icon(
+                Icons.warning_amber_rounded,
+                color: Color(0xFF984418),
+                size: 28,
+              ),
               color: VisitColors.notice,
               onTap: () => startVisitorBooking(context),
             ),
@@ -84,21 +92,28 @@ class _MobileSanctuaryHomeState extends State<MobileSanctuaryHome> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(child: _VisitLink(
-                  title: 'My Bookings', icon: const Icon(Icons.calendar_month_outlined),
-                  onTap: () => context.go('/my-bookings'),
-                )),
+                Expanded(
+                  child: _VisitLink(
+                    title: 'My Bookings',
+                    icon: const Icon(Icons.calendar_month_outlined),
+                    onTap: () => context.go('/my-bookings'),
+                  ),
+                ),
                 const SizedBox(width: 10),
-                Expanded(child: _VisitLink(
-                  title: 'Visitor Guide', icon: const Icon(Icons.volunteer_activism_outlined),
-                  onTap: () => context.go('/?section=guide'),
-                )),
+                Expanded(
+                  child: _VisitLink(
+                    title: 'Visitor Guide',
+                    icon: const Icon(Icons.volunteer_activism_outlined),
+                    onTap: () => context.go('/?section=guide'),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 10),
             _VisitLink(
               key: const ValueKey('home-nikah'),
-              title: 'Nikah', subtitle: 'Marriage registration',
+              title: 'Nikah',
+              subtitle: 'Marriage registration',
               icon: const CircleAvatar(
                 backgroundColor: Color(0xFFE4F4E5),
                 foregroundColor: Color(0xFF256C41),
@@ -119,7 +134,9 @@ class _PlanVisitCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      gradient: const LinearGradient(colors: [VisitColors.primary, Color(0xFF44267D)]),
+      gradient: const LinearGradient(
+        colors: [VisitColors.primary, Color(0xFF44267D)],
+      ),
       borderRadius: BorderRadius.circular(22),
     ),
     child: Stack(
@@ -130,7 +147,10 @@ class _PlanVisitCard extends StatelessWidget {
             child: FractionallySizedBox(
               widthFactor: .28,
               heightFactor: .9,
-              child: CustomPaint(painter: _ArchPattern(), child: SizedBox.expand()),
+              child: CustomPaint(
+                painter: _ArchPattern(),
+                child: SizedBox.expand(),
+              ),
             ),
           ),
         ),
@@ -142,16 +162,28 @@ class _PlanVisitCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const AppText('Plan Visit', style: TextStyle(color: Color(0xFFE0D3F7))),
+                const AppText(
+                  'Plan Visit',
+                  style: TextStyle(color: Color(0xFFE0D3F7)),
+                ),
                 const SizedBox(height: 4),
-                const AppText('Sayyid Ali Noufal Thangal', style: TextStyle(
-                  color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800, height: 1.15,
-                )),
+                const AppText(
+                  'Sayyid Ali Noufal Thangal',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                    height: 1.15,
+                  ),
+                ),
                 const SizedBox(height: 16),
                 FilledButton.icon(
                   key: const ValueKey('home-booking-open'),
                   onPressed: () => startVisitorBooking(context),
-                  style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: VisitColors.primary),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: VisitColors.primary,
+                  ),
                   iconAlignment: IconAlignment.end,
                   icon: const Icon(Icons.arrow_forward),
                   label: const AppText('Book Visit'),
@@ -179,21 +211,38 @@ class _ArchPattern extends CustomPainter {
       final h = size.height * scale;
       final x = size.width * .5;
       final y = size.height;
-      canvas.drawPath(Path()
-        ..moveTo(x - w / 2, y)
-        ..lineTo(x - w / 2, y - .5 * h)
-        ..cubicTo(x - w / 2, y - .78 * h, x - .1 * w, y - .86 * h, x, y - h)
-        ..cubicTo(x + .1 * w, y - .86 * h, x + w / 2, y - .78 * h, x + w / 2, y - .5 * h)
-        ..lineTo(x + w / 2, y), paint);
+      canvas.drawPath(
+        Path()
+          ..moveTo(x - w / 2, y)
+          ..lineTo(x - w / 2, y - .5 * h)
+          ..cubicTo(x - w / 2, y - .78 * h, x - .1 * w, y - .86 * h, x, y - h)
+          ..cubicTo(
+            x + .1 * w,
+            y - .86 * h,
+            x + w / 2,
+            y - .78 * h,
+            x + w / 2,
+            y - .5 * h,
+          )
+          ..lineTo(x + w / 2, y),
+        paint,
+      );
     }
   }
+
   @override
   bool shouldRepaint(_ArchPattern oldDelegate) => false;
 }
 
 class _VisitLink extends StatelessWidget {
-  const _VisitLink({super.key, required this.title, required this.icon, required this.onTap,
-    this.subtitle, this.color = Colors.white});
+  const _VisitLink({
+    super.key,
+    required this.title,
+    required this.icon,
+    required this.onTap,
+    this.subtitle,
+    this.color = Colors.white,
+  });
   final String title;
   final String? subtitle;
   final Widget icon;
@@ -202,28 +251,58 @@ class _VisitLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = AppText(title, textAlign: subtitle == null ? TextAlign.center : null,
-      style: const TextStyle(color: VisitColors.ink, fontSize: 15, fontWeight: FontWeight.w700));
+    final label = AppText(
+      title,
+      textAlign: subtitle == null ? TextAlign.center : null,
+      style: const TextStyle(
+        color: VisitColors.ink,
+        fontSize: 15,
+        fontWeight: FontWeight.w700,
+      ),
+    );
     return Material(
       color: color,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15),
-        side: BorderSide(color: color == VisitColors.notice ? const Color(0xFFF3D9A6) : VisitColors.border)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(15),
+        side: BorderSide(
+          color: color == VisitColors.notice
+              ? const Color(0xFFF3D9A6)
+              : VisitColors.border,
+        ),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-          child: IconTheme(data: const IconThemeData(color: VisitColors.primary, size: 26),
+          child: IconTheme(
+            data: const IconThemeData(color: VisitColors.primary, size: 26),
             child: subtitle == null
                 ? Column(children: [icon, const SizedBox(height: 6), label])
-                : Row(children: [
-                    icon, const SizedBox(width: 12),
-                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      label, const SizedBox(height: 2),
-                      AppText(subtitle!, style: const TextStyle(color: VisitColors.ink, fontSize: 13, height: 1.45)),
-                    ])),
-                    const Icon(Icons.chevron_right, size: 20),
-                  ]),
+                : Row(
+                    children: [
+                      icon,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            label,
+                            const SizedBox(height: 2),
+                            AppText(
+                              subtitle!,
+                              style: const TextStyle(
+                                color: VisitColors.ink,
+                                fontSize: 13,
+                                height: 1.45,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right, size: 20),
+                    ],
+                  ),
           ),
         ),
       ),

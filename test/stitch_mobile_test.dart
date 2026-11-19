@@ -190,8 +190,12 @@ void main() {
     expect(find.text('Visiting Etiquette').hitTestable(), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('header-menu')));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.widgetWithText(ListTile, 'Questions before you visit'));
-    await tester.tap(find.widgetWithText(ListTile, 'Questions before you visit'));
+    await tester.ensureVisible(
+      find.widgetWithText(ListTile, 'Questions before you visit'),
+    );
+    await tester.tap(
+      find.widgetWithText(ListTile, 'Questions before you visit'),
+    );
     await tester.pumpAndSettle();
     final fees = find.text(
       'Are there any fees or donations required for booking?',

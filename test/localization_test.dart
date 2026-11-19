@@ -60,7 +60,11 @@ void main() {
       await selectDrawerLanguage(tester, 'ml');
       await tester.pumpAndSettle();
       expect(
-        find.text(width < 768 ? 'അസ്സലാമു അലൈക്കും' : 'ശാന്തമായ ഒരിടം.\nഹൃദയപൂർവമായ സന്ദർശനം.'),
+        find.text(
+          width < 768
+              ? 'അസ്സലാമു അലൈക്കും'
+              : 'ശാന്തമായ ഒരിടം.\nഹൃദയപൂർവമായ സന്ദർശനം.',
+        ),
         findsOneWidget,
       );
       expect(Localizations.localeOf(tester.element(menu)), const Locale('ml'));

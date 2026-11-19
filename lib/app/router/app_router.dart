@@ -132,6 +132,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: '/',
             builder: (_, state) =>
                 HomePage(section: state.uri.queryParameters['section']),
+            routes: [
+              GoRoute(path: 'book', builder: (_, _) => const BookingPage()),
+            ],
           ),
           GoRoute(
             path: '/khadim/login',
@@ -176,7 +179,6 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (_, s) =>
                 AuthPage(next: safeNext(s.uri.queryParameters['next'])),
           ),
-          GoRoute(path: '/book', builder: (_, _) => const BookingPage()),
           GoRoute(path: '/book/select-slot', redirect: (_, _) => '/book'),
           GoRoute(
             path: '/book/confirmation',

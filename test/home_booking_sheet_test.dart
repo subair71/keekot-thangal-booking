@@ -116,55 +116,55 @@ void main() {
     });
   }
 
-  testWidgets('bottom booking button opens the slot page and back returns home', (
-    tester,
-  ) async {
-    final container = await mount(tester);
-    await tester.tap(find.byKey(const ValueKey('bottom-navigation-/book')));
-    await tester.pumpAndSettle();
-    await acknowledgeVisitNotice(tester);
-    expect(find.byType(BookingPage), findsOneWidget);
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    expect(find.byType(HomeBookingSheet), findsNothing);
-    expect(
-      container.read(routerProvider).routeInformationProvider.value.uri.path,
-      '/',
-    );
-    expect(tester.takeException(), isNull);
-    await finish(tester, container);
-  });
+  testWidgets(
+    'bottom booking button opens the slot page and back returns home',
+    (tester) async {
+      final container = await mount(tester);
+      await tester.tap(find.byKey(const ValueKey('bottom-navigation-/book')));
+      await tester.pumpAndSettle();
+      await acknowledgeVisitNotice(tester);
+      expect(find.byType(BookingPage), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeBookingSheet), findsNothing);
+      expect(
+        container.read(routerProvider).routeInformationProvider.value.uri.path,
+        '/',
+      );
+      expect(tester.takeException(), isNull);
+      await finish(tester, container);
+    },
+  );
 
-  testWidgets('mobile selection survives dismissing and reopening the slot page', (
-    tester,
-  ) async {
-    final container = await mount(tester);
-    await open(tester);
-    final slot = find.descendant(
-      of: find.byType(MobileQuickBooking),
-      matching: find.text('10:00 AM'),
-    );
-    await tester.ensureVisible(slot);
-    await tester.tap(slot);
-    await tester.pumpAndSettle();
-    final selected = container.read(visitSelectionProvider);
-    await tester.tap(find.byKey(const ValueKey('booking-back')));
-    await tester.pumpAndSettle();
-    await open(tester);
-    expect(container.read(visitSelectionProvider), same(selected));
-    expect(
-      tester
-          .widget<FilledButton>(find.byKey(const ValueKey('quick-continue')))
-          .onPressed,
-      isNotNull,
-    );
-    expect(tester.takeException(), isNull);
-    await finish(tester, container);
-  });
+  testWidgets(
+    'mobile selection survives dismissing and reopening the slot page',
+    (tester) async {
+      final container = await mount(tester);
+      await open(tester);
+      final slot = find.descendant(
+        of: find.byType(MobileQuickBooking),
+        matching: find.text('10:00 AM'),
+      );
+      await tester.ensureVisible(slot);
+      await tester.tap(slot);
+      await tester.pumpAndSettle();
+      final selected = container.read(visitSelectionProvider);
+      await tester.tap(find.byKey(const ValueKey('booking-back')));
+      await tester.pumpAndSettle();
+      await open(tester);
+      expect(container.read(visitSelectionProvider), same(selected));
+      expect(
+        tester
+            .widget<FilledButton>(find.byKey(const ValueKey('quick-continue')))
+            .onPressed,
+        isNotNull,
+      );
+      expect(tester.takeException(), isNull);
+      await finish(tester, container);
+    },
+  );
 
-  testWidgets('slot page scrolls with large Malayalam text', (
-    tester,
-  ) async {
+  testWidgets('slot page scrolls with large Malayalam text', (tester) async {
     final container = await mount(
       tester,
       size: const Size(375, 667),
@@ -181,25 +181,33 @@ void main() {
     await finish(tester, container);
   });
 
-  testWidgets('paging dates clears the selected time and refreshes the summary', (tester) async {
-    final container = await mount(tester, size: const Size(320, 740));
-    await open(tester);
-    final time = find.widgetWithText(OutlinedButton, '10:00 AM');
-    await tester.ensureVisible(time);
-    await tester.tap(time);
-    await tester.pumpAndSettle();
-    final day = container.read(visitSelectionProvider).day;
-    expect(find.text('Your selected visit'), findsOneWidget);
-    final next = find.byTooltip('Next dates');
-    await tester.ensureVisible(next);
-    await tester.tap(next);
-    await tester.pumpAndSettle();
-    expect(container.read(visitSelectionProvider).day, isNot(day));
-    expect(container.read(visitSelectionProvider).slotId, isNull);
-    expect(find.text('Your selected visit'), findsNothing);
-    expect(tester.widget<FilledButton>(find.byKey(const ValueKey('quick-continue'))).onPressed, isNull);
-    await finish(tester, container);
-  });
+  testWidgets(
+    'paging dates clears the selected time and refreshes the summary',
+    (tester) async {
+      final container = await mount(tester, size: const Size(320, 740));
+      await open(tester);
+      final time = find.widgetWithText(OutlinedButton, '10:00 AM');
+      await tester.ensureVisible(time);
+      await tester.tap(time);
+      await tester.pumpAndSettle();
+      final day = container.read(visitSelectionProvider).day;
+      expect(find.text('Your selected visit'), findsOneWidget);
+      final next = find.byTooltip('Next dates');
+      await tester.ensureVisible(next);
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+      expect(container.read(visitSelectionProvider).day, isNot(day));
+      expect(container.read(visitSelectionProvider).slotId, isNull);
+      expect(find.text('Your selected visit'), findsNothing);
+      expect(
+        tester
+            .widget<FilledButton>(find.byKey(const ValueKey('quick-continue')))
+            .onPressed,
+        isNull,
+      );
+      await finish(tester, container);
+    },
+  );
 
   testWidgets('home booking section link opens the slot page', (tester) async {
     final container = await mount(tester);

@@ -35,8 +35,10 @@ class VisitHomeHeader extends StatelessWidget {
                     child: AppText(
                       'KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM',
                       style: TextStyle(
-                        fontSize: 12, height: 1.25,
-                        fontWeight: FontWeight.w800, color: VisitColors.ink,
+                        fontSize: 12,
+                        height: 1.25,
+                        fontWeight: FontWeight.w800,
+                        color: VisitColors.ink,
                       ),
                     ),
                   ),
@@ -277,12 +279,7 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
           Icons.qr_code_scanner,
           Icons.qr_code_scanner,
         ),
-      (
-        '/nikah',
-        'Nikah',
-        Icons.circle_outlined,
-        Icons.circle_rounded,
-      ),
+      ('/nikah', 'Nikah', Icons.circle_outlined, Icons.circle_rounded),
       (
         '/?section=guide',
         'Etiquette',
@@ -358,10 +355,16 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                               },
                               child: Container(
                                 alignment: Alignment.center,
-                                padding: const EdgeInsets.symmetric(vertical: 6),
-                                constraints: const BoxConstraints(minHeight: 52),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 6,
+                                ),
+                                constraints: const BoxConstraints(
+                                  minHeight: 52,
+                                ),
                                 decoration: BoxDecoration(
-                                  color: i == index ? VisitColors.primary : null,
+                                  color: i == index
+                                      ? VisitColors.primary
+                                      : null,
                                   borderRadius: BorderRadius.circular(28),
                                 ),
                                 child: Column(
@@ -370,19 +373,28 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                                     IconTheme(
                                       data: IconThemeData(
                                         size: 22,
-                                        color: i == index ? Colors.white : VisitColors.ink,
+                                        color: i == index
+                                            ? Colors.white
+                                            : VisitColors.ink,
                                       ),
                                       child: destinations[i].$1 == '/nikah'
                                           ? const WeddingRingIcon()
-                                          : Icon(i == index ? destinations[i].$4 : destinations[i].$3),
+                                          : Icon(
+                                              i == index
+                                                  ? destinations[i].$4
+                                                  : destinations[i].$3,
+                                            ),
                                     ),
                                     const SizedBox(height: 2),
                                     AppText(
                                       destinations[i].$2,
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
-                                        fontSize: 10, height: 1.3,
-                                        color: i == index ? Colors.white : VisitColors.ink,
+                                        fontSize: 10,
+                                        height: 1.3,
+                                        color: i == index
+                                            ? Colors.white
+                                            : VisitColors.ink,
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),

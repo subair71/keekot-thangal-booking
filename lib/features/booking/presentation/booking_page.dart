@@ -12,16 +12,90 @@ import '../../home/presentation/mobile_quick_booking.dart';
 import 'slot_card.dart';
 import 'visit_form_state.dart';
 
-class BookingPage extends ConsumerStatefulWidget {
+class BookingPage extends ConsumerWidget {
   const BookingPage({super.key});
+
   @override
-  ConsumerState<BookingPage> createState() => _BookingPageState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (SanctuaryLayout.mobile(context)) {
+      return SafeArea(
+        bottom: false,
+        child: PageContainer(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  IconButton.filledTonal(
+                    key: const ValueKey('booking-back'),
+                    tooltip: MaterialLocalizations.of(
+                      context,
+                    ).backButtonTooltip,
+                    style: IconButton.styleFrom(
+                      backgroundColor: VisitColors.tint,
+                      foregroundColor: VisitColors.ink,
+                    ),
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () =>
+                        context.canPop() ? context.pop() : context.go('/'),
+                  ),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: AppText(
+                      'Book Your Visit',
+                      style: VisitColors.heading,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              AsyncPanel(
+                value: ref.watch(configurationProvider),
+                onRetry: () => ref.invalidate(configurationProvider),
+                builder: (config) => MobileQuickBooking(config: config),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return const _DesktopBookingPage();
+  }
 }
 
-class _BookingPageState extends ConsumerState<BookingPage> {
+class _DesktopBookingPage extends ConsumerStatefulWidget {
+  const _DesktopBookingPage();
 
+  @override
+  ConsumerState<_DesktopBookingPage> createState() => _BookingPageState();
+}
+
+class _BookingPageState extends ConsumerState<_DesktopBookingPage> {
+  String? date, selectedId;
+  int visitors = 1;
+  String periodFilter = 'All times';
   final _continueKey = GlobalKey();
   final _continueFocus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    final selection = ref.read(visitSelectionProvider);
+    date = selection.day;
+    selectedId = selection.slotId;
+    visitors = selection.visitors;
+    periodFilter = selection.period;
+  }
+
+  void updateSelection(VoidCallback change) {
+    setState(change);
+    ref.read(visitSelectionProvider.notifier).save((
+      day: date,
+      slotId: selectedId,
+      visitors: visitors,
+      period: periodFilter,
+    ));
+  }
 
   @override
   void dispose() {
@@ -29,10 +103,10 @@ class _BookingPageState extends ConsumerState<BookingPage> {
     super.dispose();
   }
 
-  void _selectSlot(String day, String id) {
-    ref.read(visitSelectionProvider.notifier).selectTime(day, id);
+  void _selectSlot(String id) {
+    updateSelection(() => selectedId = id);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || ref.read(visitSelectionProvider).slotId != id) return;
+      if (!mounted || selectedId != id) return;
       final buttonContext = _continueKey.currentContext;
       if (buttonContext == null) return;
       final button = buttonContext.widget as FilledButton;
@@ -56,34 +130,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (SanctuaryLayout.mobile(context)) {
-      return SafeArea(bottom: false, child: PageContainer(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            IconButton.filledTonal(
-              key: const ValueKey('booking-back'),
-              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              style: IconButton.styleFrom(backgroundColor: VisitColors.tint, foregroundColor: VisitColors.ink),
-              icon: const Icon(Icons.arrow_back),
-              onPressed: () => context.canPop() ? context.pop() : context.go('/'),
-            ),
-            const SizedBox(width: 12),
-            const Expanded(child: AppText('Book Your Visit', style: VisitColors.heading)),
-          ]),
-          const SizedBox(height: 14),
-          AsyncPanel(value: ref.watch(configurationProvider),
-            onRetry: () => ref.invalidate(configurationProvider),
-            builder: (config) => MobileQuickBooking(config: config)),
-        ]),
-      ));
-    }
-    final selection = ref.watch(visitSelectionProvider);
-    final controller = ref.read(visitSelectionProvider.notifier);
-    final date = selection.day;
-    final selectedId = selection.slotId;
-    final periodFilter = selection.period;
-    return PageContainer(
+  Widget build(BuildContext context) => PageContainer(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -98,7 +145,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
           value: ref.watch(configurationProvider),
           onRetry: () => ref.invalidate(configurationProvider),
           builder: (config) {
-            final visitors = selection.visitors.clamp(1, config.maxVisitorsPerBooking);
+            visitors = visitors.clamp(1, config.maxVisitorsPerBooking);
             final dates = config.dates(),
                 closed =
                     ref.watch(closedDaysProvider).asData?.value ?? <String>{};
@@ -149,7 +196,10 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                               !closed.contains(VisitClock.dayKey(d)),
                         );
                         if (picked != null && mounted) {
-                          controller.selectDay(VisitClock.dayKey(picked));
+                          updateSelection(() {
+                            date = VisitClock.dayKey(picked);
+                            selectedId = null;
+                          });
                         }
                       },
                       icon: const Icon(Icons.calendar_month_outlined),
@@ -176,7 +226,10 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                           child: OutlinedButton(
                             onPressed: closed.contains(d)
                                 ? null
-                                : () => controller.selectDay(d),
+                                : () => updateSelection(() {
+                                    date = d;
+                                    selectedId = null;
+                                  }),
                             style: OutlinedButton.styleFrom(
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               shape: RoundedRectangleBorder(
@@ -278,7 +331,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                                 label: AppText(label),
                                 selected: periodFilter == label,
                                 onSelected: (_) =>
-                                    controller.save((day: day, slotId: selectedId, visitors: visitors, period: label)),
+                                    updateSelection(() => periodFilter = label),
                               ),
                           ],
                         ),
@@ -362,7 +415,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                                           slot: slot,
                                           selected: selected?.id == slot.id,
                                           visitors: visitors,
-                                          onSelect: () => _selectSlot(day, slot.id),
+                                          onSelect: () => _selectSlot(slot.id),
                                         ),
                                       ),
                                   ],
@@ -420,7 +473,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                                   tooltip: tr(context, 'Remove one visitor'),
                                   onPressed: visitors <= 1
                                       ? null
-                                      : () => controller.setVisitors(visitors - 1),
+                                      : () => updateSelection(() => visitors--),
                                   icon: const Icon(Icons.remove),
                                 ),
                                 Expanded(
@@ -440,7 +493,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                                           (selected != null &&
                                               visitors >= selected.remaining)
                                       ? null
-                                      : () => controller.setVisitors(visitors + 1),
+                                      : () => updateSelection(() => visitors++),
                                   icon: const Icon(Icons.add),
                                 ),
                               ],
@@ -498,5 +551,4 @@ class _BookingPageState extends ConsumerState<BookingPage> {
       ],
     ),
   );
-  }
 }

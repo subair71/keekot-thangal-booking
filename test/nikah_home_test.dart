@@ -69,9 +69,27 @@ void main() {
           await tester.tap(find.byKey(const ValueKey('home-nikah')));
           await tester.pumpAndSettle();
           expect(find.byType(NikahComingSoonPage), findsOneWidget);
-          expect(container.read(routerProvider).routeInformationProvider.value.uri.path, '/nikah/coming-soon');
+          expect(
+            container
+                .read(routerProvider)
+                .routeInformationProvider
+                .value
+                .uri
+                .path,
+            '/nikah/coming-soon',
+          );
           final tab = find.byKey(const ValueKey('bottom-navigation-/nikah'));
-          expect(tester.widget<Semantics>(find.ancestor(of: tab, matching: find.byType(Semantics)).first).properties.selected, isTrue);
+          expect(
+            tester
+                .widget<Semantics>(
+                  find
+                      .ancestor(of: tab, matching: find.byType(Semantics))
+                      .first,
+                )
+                .properties
+                .selected,
+            isTrue,
+          );
           expect(repo.calls, isEmpty);
           await tester.pumpWidget(const SizedBox.shrink());
           return;

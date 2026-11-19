@@ -62,14 +62,7 @@ Future<void> startVisitorBooking(BuildContext context) async {
     router.go('/book');
     return;
   }
-  await runVisitorBookingEntry(context, () {
-    if (SanctuaryLayout.mobile(context) && router.routeInformationProvider.value.uri.queryParameters['section'] != 'book') {
-      // Keep Back on the originating page, including on the web.
-      unawaited(router.push<void>('/book'));
-    } else {
-      router.go('/book');
-    }
-  });
+  await runVisitorBookingEntry(context, () => router.go('/book'));
 }
 
 class VisitNoticeDialog extends ConsumerStatefulWidget {
@@ -137,32 +130,51 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 6),
                       child: CircleAvatar(
-                        radius: 26, backgroundColor: VisitColors.notice,
-                        child: Icon(Icons.warning_amber_rounded, size: 30, color: Color(0xFF984418)),
+                        radius: 26,
+                        backgroundColor: VisitColors.notice,
+                        child: Icon(
+                          Icons.warning_amber_rounded,
+                          size: 30,
+                          color: Color(0xFF984418),
+                        ),
                       ),
                     ),
-                    Align(alignment: Alignment.topRight, child: IconButton(
-                      key: const ValueKey('visit-notice-close'),
-                      tooltip: tr(context, 'Close visit notice'),
-                      onPressed: () => close(false), icon: const Icon(Icons.close, size: 18),
-                    )),
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: IconButton(
+                        key: const ValueKey('visit-notice-close'),
+                        tooltip: tr(context, 'Close visit notice'),
+                        onPressed: () => close(false),
+                        icon: const Icon(Icons.close, size: 18),
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 4),
                 Semantics(
-                  namesRoute: true, header: true,
-                  child: const AppText('Important Visit Notice', textAlign: TextAlign.center, style: VisitColors.heading),
+                  namesRoute: true,
+                  header: true,
+                  child: const AppText(
+                    'Important Visit Notice',
+                    textAlign: TextAlign.center,
+                    style: VisitColors.heading,
+                  ),
                 ),
                 const SizedBox(height: 20),
                 const _Instruction(
                   number: '1',
-                  child: AppText('Please select the time you intend to arrive for your visit.', style: bodyStyle),
+                  child: AppText(
+                    'Please select the time you intend to arrive for your visit.',
+                    style: bodyStyle,
+                  ),
                 ),
                 const Divider(height: 24, color: VisitColors.border),
                 _Instruction(
                   number: '2',
-                  child: AppText('Only visitors who have already booked by phone should obtain a visit pass.',
-                    style: bodyStyle.copyWith(fontWeight: FontWeight.w700)),
+                  child: AppText(
+                    'Only visitors who have already booked by phone should obtain a visit pass.',
+                    style: bodyStyle.copyWith(fontWeight: FontWeight.w700),
+                  ),
                 ),
                 if (visible) ...[
                   const SizedBox(height: 20),
@@ -191,7 +203,10 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                             setState(() => acknowledged = value ?? false),
                   controlAffinity: ListTileControlAffinity.leading,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: VisitColors.border)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: const BorderSide(color: VisitColors.border),
+                  ),
                   tileColor: VisitColors.canvas,
                   activeColor: VisitColors.primary,
                   title: const AppText(
@@ -208,14 +223,22 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                     TextButton(
                       key: const ValueKey('visit-notice-cancel'),
                       onPressed: () => close(false),
-                      child: const AppText('Cancel', style: TextStyle(color: VisitColors.primary)),
+                      child: const AppText(
+                        'Cancel',
+                        style: TextStyle(color: VisitColors.primary),
+                      ),
                     ),
                     FilledButton.icon(
                       key: const ValueKey('visit-notice-continue'),
-                      onPressed: acknowledged && !closing ? () => close(true) : null,
+                      onPressed: acknowledged && !closing
+                          ? () => close(true)
+                          : null,
                       style: FilledButton.styleFrom(
-                        minimumSize: const Size(130, 48), backgroundColor: VisitColors.primary,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        minimumSize: const Size(130, 48),
+                        backgroundColor: VisitColors.primary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                       iconAlignment: IconAlignment.end,
                       icon: const Icon(Icons.arrow_forward),
