@@ -149,6 +149,13 @@ void main() {
       expect(tester.takeException(), isNull);
       await capturePage(tester, 'home_$width');
       if (width < 768) {
+        final bar = find.byType(SanctuaryMobileNavigation);
+        final book = find.byKey(const ValueKey('home-booking-open'));
+        expect(
+          tester.getBottomLeft(book).dy,
+          lessThan(tester.getTopLeft(bar).dy),
+        );
+        expect(book.hitTestable(), findsOneWidget);
         expect(find.text('Sayyid Ali Noufal Thangal'), findsOneWidget);
         expect(find.text('My Bookings'), findsOneWidget);
         expect(find.text('Marriage registration'), findsOneWidget);

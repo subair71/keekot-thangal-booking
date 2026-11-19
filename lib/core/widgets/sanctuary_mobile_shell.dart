@@ -354,7 +354,6 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                                 }
                               },
                               child: Container(
-                                alignment: Alignment.center,
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 6,
                                 ),
