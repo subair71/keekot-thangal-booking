@@ -106,11 +106,11 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
     const bodyStyle = TextStyle(
       fontSize: 16,
       height: 1.45,
-      color: VisitColors.ink,
+      color: AppColors.ink,
     );
     return Dialog(
       key: const ValueKey('visit-notice-dialog'),
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.ivory,
       surfaceTintColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -135,7 +135,7 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                         child: Icon(
                           Icons.warning_amber_rounded,
                           size: 30,
-                          color: Color(0xFF984418),
+                          color: Color(0xFF8C571B),
                         ),
                       ),
                     ),

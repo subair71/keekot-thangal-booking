@@ -45,7 +45,7 @@ class MobileQuickBooking extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.cream,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: VisitColors.border),
               ),
@@ -369,7 +369,7 @@ class _DateStrip extends StatelessWidget {
                             ),
                             minimumSize: const Size(0, 48),
                             foregroundColor: d == day
-                                ? Colors.white
+                                ? AppColors.ivory
                                 : VisitColors.ink,
                             backgroundColor: d == day
                                 ? VisitColors.primary
@@ -444,10 +444,12 @@ class _TimeButton extends StatelessWidget {
           backgroundColor: selected
               ? VisitColors.primary
               : enabled
-              ? Colors.white
-              : VisitColors.tint,
-          foregroundColor: selected ? Colors.white : VisitColors.ink,
-          side: const BorderSide(color: VisitColors.border),
+              ? AppColors.ivory
+              : AppColors.disabled,
+          foregroundColor: selected ? AppColors.ivory : VisitColors.ink,
+          side: BorderSide(
+            color: selected ? AppColors.brass : AppColors.outline,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
           ),

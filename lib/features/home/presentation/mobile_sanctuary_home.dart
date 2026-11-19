@@ -81,7 +81,7 @@ class _MobileSanctuaryHomeState extends State<MobileSanctuaryHome> {
                   'Already booked by phone? Choose your arrival time to get your visit pass.',
               icon: const Icon(
                 Icons.warning_amber_rounded,
-                color: Color(0xFF984418),
+                color: Color(0xFF8C571B),
                 size: 28,
               ),
               color: VisitColors.notice,
@@ -115,8 +115,8 @@ class _MobileSanctuaryHomeState extends State<MobileSanctuaryHome> {
               title: 'Nikah',
               subtitle: 'Marriage registration',
               icon: const CircleAvatar(
-                backgroundColor: Color(0xFFE4F4E5),
-                foregroundColor: Color(0xFF256C41),
+                backgroundColor: AppColors.mint,
+                foregroundColor: AppColors.secondary,
                 child: WeddingRingIcon(),
               ),
               onTap: () => context.go('/nikah'),
@@ -135,7 +135,7 @@ class _PlanVisitCard extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       gradient: const LinearGradient(
-        colors: [VisitColors.primary, Color(0xFF44267D)],
+        colors: [AppColors.forest, AppColors.emerald],
       ),
       borderRadius: BorderRadius.circular(22),
     ),
@@ -164,13 +164,13 @@ class _PlanVisitCard extends StatelessWidget {
               children: [
                 const AppText(
                   'Plan Visit',
-                  style: TextStyle(color: Color(0xFFE0D3F7)),
+                  style: TextStyle(color: AppColors.mintStrong),
                 ),
                 const SizedBox(height: 4),
                 const AppText(
                   'Sayyid Ali Noufal Thangal',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.ivory,
                     fontSize: 26,
                     fontWeight: FontWeight.w800,
                     height: 1.15,
@@ -181,7 +181,7 @@ class _PlanVisitCard extends StatelessWidget {
                   key: const ValueKey('home-booking-open'),
                   onPressed: () => startVisitorBooking(context),
                   style: FilledButton.styleFrom(
-                    backgroundColor: Colors.white,
+                    backgroundColor: AppColors.mintStrong,
                     foregroundColor: VisitColors.primary,
                   ),
                   iconAlignment: IconAlignment.end,
@@ -204,7 +204,7 @@ class _ArchPattern extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..style = PaintingStyle.stroke
-      ..color = const Color(0xFFB29BCF)
+      ..color = AppColors.brass
       ..strokeWidth = 1.3;
     for (final scale in [1.0, .76, .52, .3]) {
       final w = size.width * scale;
@@ -241,7 +241,7 @@ class _VisitLink extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.subtitle,
-    this.color = Colors.white,
+    this.color = AppColors.cream,
   });
   final String title;
   final String? subtitle;
@@ -266,7 +266,7 @@ class _VisitLink extends StatelessWidget {
         borderRadius: BorderRadius.circular(15),
         side: BorderSide(
           color: color == VisitColors.notice
-              ? const Color(0xFFF3D9A6)
+              ? const Color(0xFFE3CB87)
               : VisitColors.border,
         ),
       ),

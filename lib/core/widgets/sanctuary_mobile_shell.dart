@@ -373,7 +373,7 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                                       data: IconThemeData(
                                         size: 22,
                                         color: i == index
-                                            ? Colors.white
+                                            ? AppColors.ivory
                                             : VisitColors.ink,
                                       ),
                                       child: destinations[i].$1 == '/nikah'
@@ -392,7 +392,7 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                                         fontSize: 10,
                                         height: 1.3,
                                         color: i == index
-                                            ? Colors.white
+                                            ? AppColors.ivory
                                             : VisitColors.ink,
                                         fontWeight: FontWeight.w600,
                                       ),
