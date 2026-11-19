@@ -7,9 +7,6 @@ import 'package:keekot_thangal/app/app.dart';
 import 'package:keekot_thangal/app/bootstrap/providers.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:keekot_thangal/features/booking/presentation/booking_page.dart';
-import 'package:keekot_thangal/features/home/presentation/home_booking_sheet.dart';
-import 'package:keekot_thangal/features/home/presentation/quick_booking_card.dart';
-
 import 'fixtures.dart';
 import 'navigation_helpers.dart';
 
@@ -60,10 +57,20 @@ void main() {
       );
       await tester.pumpAndSettle();
       final menu = find.byKey(const ValueKey('header-menu'));
-      await selectDrawerLanguage(tester, 'ml');
+      if (width < 768) {
+        await tester.tap(find.byTooltip('Language'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('മലയാളം').last);
+      } else {
+        await selectDrawerLanguage(tester, 'ml');
+      }
       await tester.pumpAndSettle();
       expect(
-        find.text('ശാന്തമായ ഒരിടം.\nഹൃദയപൂർവമായ സന്ദർശനം.'),
+        find.text(
+          width < 768
+              ? 'അസ്സലാമു അലൈക്കും'
+              : 'ശാന്തമായ ഒരിടം.\nഹൃദയപൂർവമായ സന്ദർശനം.',
+        ),
         findsOneWidget,
       );
       expect(Localizations.localeOf(tester.element(menu)), const Locale('ml'));
@@ -76,9 +83,9 @@ void main() {
       await tester.pumpAndSettle();
       await acknowledgeVisitNotice(tester);
       final mobile = width < 768;
-      final bookingView = find.byType(mobile ? HomeBookingSheet : BookingPage);
-      final bookingForm = find.byType(mobile ? QuickBookingCard : BookingPage);
-      final title = mobile ? 'Book a visit' : 'Select your visit';
+      final bookingView = find.byType(BookingPage);
+      final bookingForm = bookingView;
+      final title = mobile ? 'Book Your Visit' : 'Select your visit';
       expect(bookingView, findsOneWidget);
       expect(
         find.descendant(
@@ -109,7 +116,7 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       if (mobile) {
-        await tester.tap(find.byKey(const ValueKey('home-booking-close')));
+        await tester.tap(find.byKey(const ValueKey('booking-back')));
         await tester.pumpAndSettle();
       }
       GoRouter.of(tester.element(menu)).go('/information');

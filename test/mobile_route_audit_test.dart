@@ -367,16 +367,17 @@ void main() {
     final add = find.byTooltip('Add one visitor');
     await tester.ensureVisible(add);
     await tester.tap(add);
-    final afternoon = find.widgetWithText(ChoiceChip, 'Afternoon');
-    await tester.ensureVisible(afternoon);
-    await tester.tap(afternoon);
+    final day = testConfig.dates()[1];
+    final date = find.byKey(ValueKey('mobile-date-$day'));
+    await tester.ensureVisible(date);
+    await tester.tap(date);
     await tester.pumpAndSettle();
     container.read(routerProvider).go('/contact');
     await tester.pumpAndSettle();
     container.read(routerProvider).go('/book');
     await tester.pumpAndSettle();
     expect(container.read(visitSelectionProvider).visitors, 2);
-    expect(tester.widget<ChoiceChip>(afternoon).selected, true);
+    expect(container.read(visitSelectionProvider).day, day);
     expect(tester.takeException(), isNull);
   });
 
@@ -452,7 +453,7 @@ void main() {
     'capture controls, visitor details, OTP and cancellation dialog',
     (tester) async {
       final container = await auditApp(tester, '/book');
-      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Afternoon'));
+      await tester.ensureVisible(find.text('Select time'));
       await tester.pumpAndSettle();
       await capturePage(tester, 'redesign_slots_en');
       container.read(routerProvider).go('/book/confirmation');

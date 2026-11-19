@@ -8,16 +8,69 @@ import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../../../core/widgets/components.dart';
+import '../../home/presentation/mobile_quick_booking.dart';
 import 'slot_card.dart';
 import 'visit_form_state.dart';
 
-class BookingPage extends ConsumerStatefulWidget {
+class BookingPage extends ConsumerWidget {
   const BookingPage({super.key});
+
   @override
-  ConsumerState<BookingPage> createState() => _BookingPageState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (SanctuaryLayout.mobile(context)) {
+      return SafeArea(
+        bottom: false,
+        child: PageContainer(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  IconButton.filledTonal(
+                    key: const ValueKey('booking-back'),
+                    tooltip: MaterialLocalizations.of(
+                      context,
+                    ).backButtonTooltip,
+                    style: IconButton.styleFrom(
+                      backgroundColor: VisitColors.tint,
+                      foregroundColor: VisitColors.ink,
+                    ),
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () =>
+                        context.canPop() ? context.pop() : context.go('/'),
+                  ),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: AppText(
+                      'Book Your Visit',
+                      style: VisitColors.heading,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              AsyncPanel(
+                value: ref.watch(configurationProvider),
+                onRetry: () => ref.invalidate(configurationProvider),
+                builder: (config) => MobileQuickBooking(config: config),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return const _DesktopBookingPage();
+  }
 }
 
-class _BookingPageState extends ConsumerState<BookingPage> {
+class _DesktopBookingPage extends ConsumerStatefulWidget {
+  const _DesktopBookingPage();
+
+  @override
+  ConsumerState<_DesktopBookingPage> createState() => _BookingPageState();
+}
+
+class _BookingPageState extends ConsumerState<_DesktopBookingPage> {
   String? date, selectedId;
   int visitors = 1;
   String periodFilter = 'All times';

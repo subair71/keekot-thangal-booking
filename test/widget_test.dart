@@ -1,5 +1,3 @@
-import 'package:keekot_thangal/features/home/presentation/home_booking_sheet.dart';
-
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -137,7 +135,11 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.text('A peaceful place.\nA heartfelt visit.'),
+        find.text(
+          width < 768
+              ? 'Assalamu Alaikum'
+              : 'A peaceful place.\nA heartfelt visit.',
+        ),
         findsOneWidget,
       );
       expect(
@@ -147,32 +149,17 @@ void main() {
       expect(tester.takeException(), isNull);
       await capturePage(tester, 'home_$width');
       if (width < 768) {
-        for (final section in [
-          'Sanctified Visual Archive',
-          '3 Simple Steps to Visit',
-          'Programmes & Gatherings',
-          'Visiting Etiquette',
-        ]) {
-          await tester.ensureVisible(find.text(section));
-          await tester.pumpAndSettle();
-          await capturePage(
-            tester,
-            'mobile_${width}_${section.split(' ').first}',
-          );
-          expect(tester.takeException(), isNull);
-        }
-        final faq = find.text(
-          'Are there any fees or donations required for booking?',
+        final bar = find.byType(SanctuaryMobileNavigation);
+        final book = find.byKey(const ValueKey('home-booking-open'));
+        expect(
+          tester.getBottomLeft(book).dy,
+          lessThan(tester.getTopLeft(bar).dy),
         );
-        await tester.ensureVisible(faq);
-        await tester.tap(faq);
-        await tester.pumpAndSettle();
-        expect(find.textContaining('Absolutely not.'), findsOneWidget);
-        expect(tester.takeException(), isNull);
-        await capturePage(tester, 'home_details_$width');
-        await tester.ensureVisible(find.text('Open in Google Maps'));
-        await tester.pumpAndSettle();
-        await capturePage(tester, 'home_footer_$width');
+        expect(book.hitTestable(), findsOneWidget);
+        expect(find.text('Sayyid Ali Noufal Thangal'), findsOneWidget);
+        expect(find.text('My Bookings'), findsOneWidget);
+        expect(find.text('Marriage registration'), findsOneWidget);
+        expect(find.text('Sanctified Visual Archive'), findsNothing);
         await tester.tap(find.text('Book Slot'));
         await tester.pumpAndSettle();
       } else {
@@ -204,10 +191,7 @@ void main() {
         await tester.pumpAndSettle();
       }
       await acknowledgeVisitNotice(tester);
-      expect(
-        find.byType(width < 768 ? HomeBookingSheet : BookingPage),
-        findsOneWidget,
-      );
+      expect(find.byType(BookingPage), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });
@@ -219,20 +203,35 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       await pumpPage(tester, const BookingPage());
-      expect(find.byType(SlotCard), findsNWidgets(24));
-      await tester.ensureVisible(find.byType(SlotCard).first);
-      await tester.tap(find.byType(SlotCard).first);
-      await tester.pumpAndSettle();
-      expect(find.text('Selected'), findsOneWidget);
-      final continueButton = find.widgetWithText(FilledButton, 'Continue');
-      expect(continueButton.hitTestable(), findsOneWidget);
-      expect(
-        tester.widget<FilledButton>(continueButton).focusNode!.hasFocus,
-        isTrue,
-      );
-      expect(tester.takeException(), isNull);
-      await tester.ensureVisible(find.text('Your visit'));
-      await tester.pumpAndSettle();
+      if (width < 768) {
+        final day = testConfig.dates()[1];
+        final date = find.byKey(ValueKey('mobile-date-$day'));
+        await tester.tap(date);
+        await tester.pumpAndSettle();
+        final time = find.byKey(ValueKey('time-${day}_0700'));
+        await tester.ensureVisible(time);
+        await tester.tap(time);
+        await tester.pumpAndSettle();
+        expect(find.text('Your selected visit'), findsOneWidget);
+        final proceed = find.byKey(const ValueKey('quick-continue'));
+        expect(tester.widget<FilledButton>(proceed).onPressed, isNotNull);
+        await tester.ensureVisible(proceed);
+      } else {
+        expect(find.byType(SlotCard), findsNWidgets(24));
+        await tester.ensureVisible(find.byType(SlotCard).first);
+        await tester.tap(find.byType(SlotCard).first);
+        await tester.pumpAndSettle();
+        expect(find.text('Selected'), findsOneWidget);
+        final continueButton = find.widgetWithText(FilledButton, 'Continue');
+        expect(continueButton.hitTestable(), findsOneWidget);
+        expect(
+          tester.widget<FilledButton>(continueButton).focusNode!.hasFocus,
+          isTrue,
+        );
+        expect(tester.takeException(), isNull);
+        await tester.ensureVisible(find.text('Your visit'));
+        await tester.pumpAndSettle();
+      }
       await capturePage(tester, 'slots_$width');
       await pumpPage(tester, const ConfirmationPage());
       expect(find.text('Booking summary'), findsOneWidget);
@@ -278,38 +277,31 @@ void main() {
     await tester.tap(book);
     await tester.pumpAndSettle();
     await acknowledgeVisitNotice(tester);
-    expect(find.byType(HomeBookingSheet), findsOneWidget);
+    expect(find.byType(BookingPage), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.ensureVisible(find.byKey(const ValueKey('quick-continue')));
     await capturePage(tester, 'home_booking_sheet_malayalam_large_text_375');
     await tester.pumpWidget(const SizedBox());
   });
-  testWidgets(
-    'period filters retain selection and visitor controls precede mobile slots',
-    (tester) async {
-      tester.view.physicalSize = const Size(375, 1200);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      await pumpPage(tester, const BookingPage());
-      expect(
-        tester.getTopLeft(find.text('Number of visitors')).dy,
-        lessThan(tester.getTopLeft(find.byType(SlotCard).first).dy),
-      );
-      await tester.ensureVisible(find.byType(SlotCard).first);
-      await tester.tap(find.byType(SlotCard).first);
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Afternoon'));
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Afternoon'));
-      await tester.pumpAndSettle();
-      expect(find.byType(SlotCard), findsNWidgets(8));
-      await tester.tap(find.widgetWithText(ChoiceChip, 'All times'));
-      await tester.pumpAndSettle();
-      expect(find.text('Selected'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox());
-    },
-  );
+  testWidgets('desktop period filters retain the chosen slot', (tester) async {
+    tester.view.physicalSize = const Size(1280, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await pumpPage(tester, const BookingPage());
+    await tester.ensureVisible(find.byType(SlotCard).first);
+    await tester.tap(find.byType(SlotCard).first);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Afternoon'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Afternoon'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SlotCard), findsNWidgets(8));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'All times'));
+    await tester.pumpAndSettle();
+    expect(find.text('Selected'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('admin hours load saved values and default values after reset', (
     tester,

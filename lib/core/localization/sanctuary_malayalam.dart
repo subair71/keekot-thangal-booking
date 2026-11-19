@@ -1,5 +1,18 @@
 /// Mobile Sanctuary Heritage editorial and interaction copy.
 const sanctuaryMalayalam = <String, String>{
+  'Assalamu Alaikum': 'അസ്സലാമു അലൈക്കും',
+  'Plan Visit': 'സന്ദർശനം ആസൂത്രണം ചെയ്യൂ',
+  'Sayyid Ali Noufal Thangal': 'സയ്യിദ് അലി നൗഫൽ തങ്ങൾ',
+  'Already booked by phone? Choose your arrival time to get your visit pass.':
+      'ഫോണിലൂടെ ബുക്ക് ചെയ്തിട്ടുണ്ടോ? സന്ദർശന പാസ് ലഭിക്കാൻ എത്തുന്ന സമയം തിരഞ്ഞെടുക്കൂ.',
+  'Visitor Guide': 'സന്ദർശകർക്കുള്ള മാർഗനിർദേശങ്ങൾ',
+  'Marriage registration': 'വിവാഹ രജിസ്ട്രേഷൻ',
+  'Language': 'ഭാഷ',
+  'Book Your Visit': 'സന്ദർശനം ബുക്ക് ചെയ്യൂ',
+  'Select time': 'സമയം തിരഞ്ഞെടുക്കൂ',
+  'Your selected visit': 'തിരഞ്ഞെടുത്ത സന്ദർശനം',
+  'Previous dates': 'മുമ്പത്തെ തീയതികൾ',
+  'Next dates': 'അടുത്ത തീയതികൾ',
   'Important Visit Notice': 'സന്ദർശകർക്കുള്ള പ്രധാന അറിയിപ്പ്',
   'Please select the time you intend to arrive for your visit.':
       'നിങ്ങൾ സന്ദർശനത്തിനായി എത്താൻ ഉദ്ദേശിക്കുന്ന സമയം തിരഞ്ഞെടുക്കുക.',

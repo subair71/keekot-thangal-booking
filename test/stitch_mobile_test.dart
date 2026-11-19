@@ -9,6 +9,7 @@ import 'package:keekot_thangal/app/app.dart';
 import 'package:keekot_thangal/app/bootstrap/providers.dart';
 import 'package:keekot_thangal/features/home/presentation/mobile_quick_booking.dart';
 import 'package:keekot_thangal/features/booking/domain/booking_models.dart';
+import 'package:keekot_thangal/features/booking/presentation/visit_form_state.dart';
 
 import 'fixtures.dart';
 import 'quick_booking_test.dart' show HomeBookings;
@@ -93,6 +94,10 @@ void main() {
       final repo = ChangingBookings();
       final c = await pump(tester, repo);
       await openBooking(tester);
+      final add = find.byTooltip('Add one visitor');
+      await tester.ensureVisible(add);
+      await tester.tap(add);
+      await tester.pumpAndSettle();
       final slot = find.descendant(
         of: find.byType(MobileQuickBooking),
         matching: find.text('10:00 AM'),
@@ -100,7 +105,7 @@ void main() {
       await tester.ensureVisible(slot);
       await tester.tap(slot);
       await tester.pumpAndSettle();
-      final selection = c.read(mobileVisitSelectionProvider);
+      final selection = c.read(visitSelectionProvider);
       expect(selection.visitors, 2);
       expect(selection.slotId, isNotNull);
       expect(
@@ -110,7 +115,7 @@ void main() {
         isNotNull,
       );
       repo.full = true;
-      c.invalidate(availabilityProvider(selection.date!));
+      c.invalidate(availabilityProvider(selection.day!));
       await tester.pumpAndSettle();
       expect(
         tester
@@ -127,14 +132,14 @@ void main() {
       final router = GoRouter.of(
         tester.element(find.byType(MobileQuickBooking)),
       );
-      await tester.tap(find.byKey(const ValueKey('home-booking-close')));
+      await tester.tap(find.byKey(const ValueKey('booking-back')));
       await tester.pumpAndSettle();
       router.go('/book');
       await tester.pumpAndSettle();
       router.go('/');
       await tester.pumpAndSettle();
-      expect(c.read(mobileVisitSelectionProvider).slotId, selection.slotId);
-      expect(c.read(mobileVisitSelectionProvider).visitors, 2);
+      expect(c.read(visitSelectionProvider).slotId, selection.slotId);
+      expect(c.read(visitSelectionProvider).visitors, 2);
       expect(tester.takeException(), isNull);
       await finish(tester, c);
     },
@@ -144,6 +149,10 @@ void main() {
     (tester) async {
       final c = await pump(tester, HomeBookings(), signedIn: false);
       await openBooking(tester);
+      final add = find.byTooltip('Add one visitor');
+      await tester.ensureVisible(add);
+      await tester.tap(add);
+      await tester.pumpAndSettle();
       final slot = find.descendant(
         of: find.byType(MobileQuickBooking),
         matching: find.text('10:00 AM'),
@@ -171,12 +180,23 @@ void main() {
     tester,
   ) async {
     final c = await pump(tester, HomeBookings());
-    await tester.tap(find.text('Remembrance'));
+    await tester.tap(find.byKey(const ValueKey('header-menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, 'Remembrance'));
     await tester.pumpAndSettle();
     expect(find.text('Programmes & Gatherings').hitTestable(), findsOneWidget);
     await tester.tap(find.text('Etiquette'));
     await tester.pumpAndSettle();
     expect(find.text('Visiting Etiquette').hitTestable(), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('header-menu')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.widgetWithText(ListTile, 'Questions before you visit'),
+    );
+    await tester.tap(
+      find.widgetWithText(ListTile, 'Questions before you visit'),
+    );
+    await tester.pumpAndSettle();
     final fees = find.text(
       'Are there any fees or donations required for booking?',
     );

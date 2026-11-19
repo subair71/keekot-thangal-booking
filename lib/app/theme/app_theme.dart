@@ -336,3 +336,21 @@ ThemeData buildTheme() {
     dividerColor: AppColors.outline,
   );
 }
+
+/// Visitor-facing surfaces in the mobile booking flow.
+abstract final class VisitColors {
+  static const canvas = AppColors.canvas;
+  static const ink = AppColors.primary;
+  static const primary = AppColors.emerald;
+  static const tint = AppColors.mint;
+  static const border = AppColors.outline;
+  static const muted = AppColors.muted;
+  static const notice = Color(0xFFFFF4CC);
+
+  static const heading = TextStyle(
+    fontSize: 22,
+    height: 1.25,
+    fontWeight: FontWeight.w800,
+    color: ink,
+  );
+}

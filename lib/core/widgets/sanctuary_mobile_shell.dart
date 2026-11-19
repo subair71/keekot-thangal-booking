@@ -1,5 +1,5 @@
 import '../../features/booking/presentation/visit_notice_dialog.dart';
-import '../../features/home/presentation/home_booking_sheet.dart';
+import 'components.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +10,71 @@ import '../../app/theme/app_theme.dart';
 import '../localization/app_language.dart';
 import '../utils/visit_clock.dart';
 import 'sanctuary_navigation_drawer.dart';
+
+class VisitHomeHeader extends StatelessWidget {
+  const VisitHomeHeader({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final language = AppLanguage.of(context);
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(6, 8, 12, 8),
+        child: Row(
+          children: [
+            const SanctuaryMenuButton(plain: true),
+            const SizedBox(width: 6),
+            const Expanded(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Emblem(size: 40),
+                  SizedBox(width: 7),
+                  Flexible(
+                    child: AppText(
+                      'KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM',
+                      style: TextStyle(
+                        fontSize: 12,
+                        height: 1.25,
+                        fontWeight: FontWeight.w800,
+                        color: VisitColors.ink,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            PopupMenuButton<String>(
+              tooltip: tr(context, 'Language'),
+              initialValue: language,
+              onSelected: (value) => AppLanguage.select(context, value),
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'en', child: Text('English')),
+                PopupMenuItem(value: 'ml', child: Text('മലയാളം')),
+              ],
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 44),
+                margin: const EdgeInsets.only(left: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                decoration: BoxDecoration(
+                  border: Border.all(color: VisitColors.border),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    Text(language.toUpperCase()),
+                    const Icon(Icons.expand_more, size: 16),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class SanctuaryMobileHeader extends ConsumerWidget {
   const SanctuaryMobileHeader({super.key, this.keyboardOpen = false});
@@ -214,12 +279,7 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
           Icons.qr_code_scanner,
           Icons.qr_code_scanner,
         ),
-      (
-        '/?section=remembrance',
-        'Remembrance',
-        Icons.auto_stories_outlined,
-        Icons.auto_stories_rounded,
-      ),
+      ('/nikah', 'Nikah', Icons.circle_outlined, Icons.circle_rounded),
       (
         '/?section=guide',
         'Etiquette',
@@ -228,13 +288,13 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
       ),
     ];
     final uri = GoRouterState.of(context).uri;
-    final selectedRoute = uri.path.startsWith('/book')
-        ? '/book'
-        : uri.path == '/'
-        ? (['remembrance', 'guide'].contains(uri.queryParameters['section'])
-              ? '/?section=${uri.queryParameters['section']}'
-              : '/')
-        : uri.path;
+    final selectedRoute = switch (uri.path) {
+      '/book' => '/book',
+      final path when path.startsWith('/book/') => '/book',
+      final path when path.startsWith('/nikah/') => '/nikah',
+      '/' when uri.queryParameters['section'] == 'guide' => '/?section=guide',
+      _ => uri.path,
+    };
     final index = destinations.indexWhere((item) => item.$1 == selectedRoute);
     final sideInset = MediaQuery.sizeOf(context).width < 360 ? 12.0 : 16.0;
     // The shell reserves the bar's height, keeping page content reachable.
@@ -287,70 +347,57 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                               ),
                               onTap: () {
                                 final route = destinations[i].$1;
-                                if (uri.path == '/' && route == '/book') {
-                                  showHomeBookingSheet(context);
-                                } else if (route == '/book') {
+                                if (route == '/book') {
                                   startVisitorBooking(context);
                                 } else {
                                   context.go(route);
                                 }
                               },
-                              child: ConstrainedBox(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 6,
+                                ),
                                 constraints: const BoxConstraints(
                                   minHeight: 52,
-                                  minWidth: 44,
                                 ),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 6,
-                                    horizontal: 0,
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      AnimatedContainer(
-                                        duration:
-                                            MediaQuery.disableAnimationsOf(
-                                              context,
-                                            )
-                                            ? Duration.zero
-                                            : const Duration(milliseconds: 180),
-                                        width: 4,
-                                        height: 4,
-                                        decoration: BoxDecoration(
-                                          color: i == index
-                                              ? AppColors.brass
-                                              : Colors.transparent,
-                                          shape: BoxShape.circle,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 5),
-                                      Icon(
-                                        i == index
-                                            ? destinations[i].$4
-                                            : destinations[i].$3,
+                                decoration: BoxDecoration(
+                                  color: i == index
+                                      ? VisitColors.primary
+                                      : null,
+                                  borderRadius: BorderRadius.circular(28),
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    IconTheme(
+                                      data: IconThemeData(
                                         size: 22,
                                         color: i == index
-                                            ? AppColors.goldText
-                                            : AppColors.muted,
+                                            ? AppColors.ivory
+                                            : VisitColors.ink,
                                       ),
-                                      const SizedBox(height: 4),
-                                      AppText(
-                                        destinations[i].$2,
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          fontSize: 9,
-                                          height: 1.4,
-                                          fontWeight: i == index
-                                              ? FontWeight.w700
-                                              : FontWeight.w500,
-                                          color: i == index
-                                              ? AppColors.goldText
-                                              : AppColors.muted,
-                                        ),
+                                      child: destinations[i].$1 == '/nikah'
+                                          ? const WeddingRingIcon()
+                                          : Icon(
+                                              i == index
+                                                  ? destinations[i].$4
+                                                  : destinations[i].$3,
+                                            ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    AppText(
+                                      destinations[i].$2,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        height: 1.3,
+                                        color: i == index
+                                            ? AppColors.ivory
+                                            : VisitColors.ink,
+                                        fontWeight: FontWeight.w600,
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),

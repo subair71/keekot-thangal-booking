@@ -104,8 +104,8 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
       );
     }
     const bodyStyle = TextStyle(
-      fontSize: 18,
-      height: 1.6,
+      fontSize: 16,
+      height: 1.45,
       color: AppColors.ink,
     );
     return Dialog(
@@ -115,7 +115,7 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
+        constraints: const BoxConstraints(maxWidth: 440),
         child: SingleChildScrollView(
           key: const ValueKey('visit-notice-scroll'),
           child: Padding(
@@ -124,39 +124,43 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Stack(
+                  alignment: Alignment.center,
                   children: [
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: 12, bottom: 16),
-                        child: Semantics(
-                          namesRoute: true,
-                          header: true,
-                          child: const AppText(
-                            'Important Visit Notice',
-                            style: TextStyle(
-                              fontSize: 22,
-                              height: 1.4,
-                              color: AppColors.emerald,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 6),
+                      child: CircleAvatar(
+                        radius: 26,
+                        backgroundColor: VisitColors.notice,
+                        child: Icon(
+                          Icons.warning_amber_rounded,
+                          size: 30,
+                          color: Color(0xFF8C571B),
                         ),
                       ),
                     ),
-                    IconButton(
-                      key: const ValueKey('visit-notice-close'),
-                      tooltip: tr(context, 'Close visit notice'),
-                      onPressed: () => close(false),
-                      icon: const Icon(Icons.close),
-                      constraints: const BoxConstraints(
-                        minWidth: 48,
-                        minHeight: 48,
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: IconButton(
+                        key: const ValueKey('visit-notice-close'),
+                        tooltip: tr(context, 'Close visit notice'),
+                        onPressed: () => close(false),
+                        icon: const Icon(Icons.close, size: 18),
                       ),
                     ),
                   ],
                 ),
+                const SizedBox(height: 4),
+                Semantics(
+                  namesRoute: true,
+                  header: true,
+                  child: const AppText(
+                    'Important Visit Notice',
+                    textAlign: TextAlign.center,
+                    style: VisitColors.heading,
+                  ),
+                ),
+                const SizedBox(height: 20),
                 const _Instruction(
                   number: '1',
                   child: AppText(
@@ -164,20 +168,12 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                     style: bodyStyle,
                   ),
                 ),
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF4CC),
-                    border: Border.all(color: const Color(0xFFE3CB87)),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: _Instruction(
-                    number: '2',
-                    child: AppText(
-                      'Only visitors who have already booked by phone should obtain a visit pass.',
-                      style: bodyStyle.copyWith(fontWeight: FontWeight.w700),
-                    ),
+                const Divider(height: 24, color: VisitColors.border),
+                _Instruction(
+                  number: '2',
+                  child: AppText(
+                    'Only visitors who have already booked by phone should obtain a visit pass.',
+                    style: bodyStyle.copyWith(fontWeight: FontWeight.w700),
                   ),
                 ),
                 if (visible) ...[
@@ -206,42 +202,49 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                       : (value) =>
                             setState(() => acknowledged = value ?? false),
                   controlAffinity: ListTileControlAffinity.leading,
-                  contentPadding: EdgeInsets.zero,
-                  activeColor: AppColors.emerald,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: const BorderSide(color: VisitColors.border),
+                  ),
+                  tileColor: VisitColors.canvas,
+                  activeColor: VisitColors.primary,
                   title: const AppText(
                     'I have already booked by phone.',
                     style: bodyStyle,
                   ),
                 ),
-                const SizedBox(height: 8),
-                const SizedBox(height: 12),
-                FilledButton(
-                  key: const ValueKey('visit-notice-continue'),
-                  onPressed: acknowledged && !closing
-                      ? () => close(true)
-                      : null,
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(48, 52),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
+                const SizedBox(height: 16),
+                OverflowBar(
+                  alignment: MainAxisAlignment.end,
+                  spacing: 12,
+                  overflowSpacing: 6,
+                  children: [
+                    TextButton(
+                      key: const ValueKey('visit-notice-cancel'),
+                      onPressed: () => close(false),
+                      child: const AppText(
+                        'Cancel',
+                        style: TextStyle(color: VisitColors.primary),
+                      ),
                     ),
-                  ),
-                  child: const AppText(
-                    'Select Visit Time',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                TextButton(
-                  key: const ValueKey('visit-notice-cancel'),
-                  onPressed: () => close(false),
-                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                  child: const AppText(
-                    'Cancel',
-                    style: TextStyle(fontSize: 16),
-                  ),
+                    FilledButton.icon(
+                      key: const ValueKey('visit-notice-continue'),
+                      onPressed: acknowledged && !closing
+                          ? () => close(true)
+                          : null,
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(130, 48),
+                        backgroundColor: VisitColors.primary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      iconAlignment: IconAlignment.end,
+                      icon: const Icon(Icons.arrow_forward),
+                      label: const AppText('Continue'),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -266,10 +269,10 @@ class _Instruction extends StatelessWidget {
           padding: const EdgeInsets.only(top: 4),
           child: CircleAvatar(
             radius: 13,
-            backgroundColor: AppColors.emerald,
+            backgroundColor: VisitColors.tint,
             child: Text(
               number,
-              style: const TextStyle(fontSize: 14, color: Colors.white),
+              style: const TextStyle(fontSize: 14, color: VisitColors.ink),
             ),
           ),
         ),

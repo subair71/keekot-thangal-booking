@@ -203,7 +203,10 @@ class AppShell extends ConsumerWidget {
       body: mobile
           ? Column(
               children: [
-                SanctuaryMobileHeader(keyboardOpen: keyboardOpen),
+                if (path == '/')
+                  const VisitHomeHeader()
+                else if (path != '/book')
+                  SanctuaryMobileHeader(keyboardOpen: keyboardOpen),
                 Expanded(child: RepaintBoundary(child: child)),
               ],
             )

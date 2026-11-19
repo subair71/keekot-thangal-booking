@@ -361,6 +361,17 @@ void main() {
         router.go(location.toString());
         await tester.pumpAndSettle();
         final login = find.byKey(const ValueKey('navigation-login'));
+        if (publicHome && width < 768) {
+          expect(login, findsNothing);
+          await tester.tap(find.byKey(const ValueKey('header-menu')));
+          await tester.pumpAndSettle();
+          final visitor = find.widgetWithText(ListTile, 'Visitor login');
+          await revealNavigation(tester, visitor);
+          await tester.tap(visitor);
+          await tester.pumpAndSettle();
+          expect(router.routeInformationProvider.value.uri.path, '/login');
+          continue;
+        }
         expect(login, findsOneWidget);
         expect(
           find.descendant(of: login, matching: find.text(entry.$2)),
