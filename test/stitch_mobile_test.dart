@@ -174,9 +174,15 @@ void main() {
     await tester.tap(find.text('Remembrance'));
     await tester.pumpAndSettle();
     expect(find.text('Programmes & Gatherings').hitTestable(), findsOneWidget);
+    expect(find.text('Visiting Etiquette'), findsNothing);
+    expect(find.byKey(const ValueKey('home-booking-open')), findsNothing);
     await tester.tap(find.text('Etiquette'));
     await tester.pumpAndSettle();
     expect(find.text('Visiting Etiquette').hitTestable(), findsOneWidget);
+    expect(find.text('Programmes & Gatherings'), findsNothing);
+    expect(find.byKey(const ValueKey('home-booking-open')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('bottom-navigation-/')));
+    await tester.pumpAndSettle();
     final fees = find.text(
       'Are there any fees or donations required for booking?',
     );

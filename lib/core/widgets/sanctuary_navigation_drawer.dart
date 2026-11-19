@@ -74,6 +74,12 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
             '/book',
           ),
           link('Nikah', const _WeddingRingIcon(), '/nikah'),
+          if (!mobile)
+            link(
+              'Remembrance',
+              const Icon(Icons.auto_stories_outlined),
+              '/?section=remembrance',
+            ),
           link(
             'Visitor guide',
             const Icon(Icons.menu_book_outlined),

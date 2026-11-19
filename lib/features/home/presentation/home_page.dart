@@ -26,9 +26,7 @@ class HomePage extends ConsumerStatefulWidget {
 }
 
 class _HomePageState extends ConsumerState<HomePage> {
-  final videosKey = GlobalKey(),
-      guideKey = GlobalKey(),
-      questionsKey = GlobalKey();
+  final videosKey = GlobalKey(), questionsKey = GlobalKey();
 
   @override
   void initState() {
@@ -46,7 +44,6 @@ class _HomePageState extends ConsumerState<HomePage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final key = switch (widget.section) {
-        'guide' => guideKey,
         'videos' => videosKey,
         'questions' => questionsKey,
         _ => null,
@@ -71,7 +68,22 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.sizeOf(context).width < 768) {
+    final mobile = SanctuaryLayout.mobile(context);
+    if (widget.section == 'remembrance') {
+      return PageContainer(
+        key: const PageStorageKey('remembrance'),
+        child: mobile
+            ? const RemembranceProgrammes()
+            : const ProgrammeCarousel(),
+      );
+    }
+    if (widget.section == 'guide') {
+      return PageContainer(
+        key: const PageStorageKey('guide'),
+        child: mobile ? const VisitingEtiquetteGrid() : const GuidelinesCard(),
+      );
+    }
+    if (mobile) {
       return MobileSanctuaryHome(section: widget.section);
     }
     final config = ref.watch(configurationProvider);
@@ -160,8 +172,6 @@ class _HomePageState extends ConsumerState<HomePage> {
             ),
           ),
           const SizedBox(height: 56),
-          const ProgrammeCarousel(),
-          const SizedBox(height: 32),
           const _HomeFeaturedVideo(),
           const SizedBox(height: 56),
           TwoColumn(
@@ -206,19 +216,6 @@ class _HomePageState extends ConsumerState<HomePage> {
           ),
           const SizedBox(height: 56),
           KeyedSubtree(key: videosKey, child: const VideoGallery()),
-          const SizedBox(height: 56),
-          const _SectionTitle(
-            'A CONSIDERATE ZIYARAT',
-            'Small gestures. A peaceful atmosphere.',
-          ),
-          const SizedBox(height: 16),
-          KeyedSubtree(
-            key: guideKey,
-            child: const TwoColumn(
-              main: GuidelinesCard(),
-              aside: LocationCard(),
-            ),
-          ),
           const SizedBox(height: 56),
           TwoColumn(
             main: const Column(
