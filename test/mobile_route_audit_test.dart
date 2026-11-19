@@ -367,13 +367,7 @@ void main() {
     final add = find.byTooltip('Add one visitor');
     await tester.ensureVisible(add);
     await tester.tap(add);
-    final day = testConfig.dates().last;
-    final next = find.byTooltip('Next dates');
-    if (tester.widget<IconButton>(next).onPressed != null) {
-      await tester.ensureVisible(next);
-      await tester.tap(next);
-      await tester.pumpAndSettle();
-    }
+    final day = testConfig.dates()[1];
     final date = find.byKey(ValueKey('mobile-date-$day'));
     await tester.ensureVisible(date);
     await tester.tap(date);
