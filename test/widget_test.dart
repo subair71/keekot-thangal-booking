@@ -1,5 +1,3 @@
-import 'package:keekot_thangal/features/home/presentation/home_booking_sheet.dart';
-
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -17,6 +15,7 @@ import 'package:keekot_thangal/features/booking/presentation/confirmation_page.d
 import 'package:keekot_thangal/features/booking/presentation/slot_card.dart';
 import 'package:keekot_thangal/features/admin/presentation/admin_date_hours.dart';
 import 'package:keekot_thangal/features/booking/domain/booking_models.dart';
+import 'package:keekot_thangal/features/home/presentation/home_booking_sheet.dart';
 import 'package:keekot_thangal/features/my_bookings/presentation/my_bookings_page.dart';
 import 'package:keekot_thangal/features/my_bookings/presentation/pass_card.dart';
 import 'package:keekot_thangal/features/my_bookings/data/pass_download.dart';
@@ -36,31 +35,14 @@ Future<void> capturePage(WidgetTester tester, String name) async {
   // Widget-test settling alone does not wait for asynchronous asset codecs.
   await tester.runAsync(() async {
     final context = captureKey.currentContext!;
-    await precacheImage(
-      const AssetImage('assets/brand/maqam-hero.png'),
-      context,
-    );
-    for (final name in [
-      'hero',
-      'walkthrough',
-      'pass-guide',
-      'etiquette',
-      'dhikr',
-      'arrival',
-      'map',
-    ]) {
-      if (context.mounted) {
-        await precacheImage(
-          AssetImage('assets/brand/stitch/$name.jpg'),
-          context,
-        );
-      }
-    }
-    if (context.mounted) {
-      await precacheImage(
-        const AssetImage('assets/brand/official-logo.png'),
-        context,
-      );
+    final assets = tester
+        .widgetList<Image>(find.byType(Image))
+        .map((image) => image.image)
+        .whereType<AssetImage>()
+        .toSet();
+    for (final asset in assets) {
+      if (!context.mounted) return;
+      await precacheImage(asset, context);
     }
   });
   await tester.pumpAndSettle();
@@ -254,6 +236,28 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
+  testWidgets('hold ticks update the badge and expire the form once', (
+    tester,
+  ) async {
+    await pumpPage(tester, const ConfirmationPage());
+    final name = find.byType(TextFormField).first;
+    final originalField = tester.widget<TextFormField>(name);
+    final badge = find.textContaining('Held ');
+    final initialLabel = tester.widget<Text>(badge).data;
+    await tester.pump(const Duration(seconds: 2));
+    expect(tester.widget<Text>(badge).data, isNot(initialLabel));
+    expect(tester.widget<TextFormField>(name), same(originalField));
+
+    await tester.pump(const Duration(minutes: 5));
+    expect(find.text('Hold expired'), findsOneWidget);
+    final confirm = find.widgetWithText(FilledButton, 'Confirm booking');
+    expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+    final expiredField = tester.widget<TextFormField>(name);
+    await tester.pump(const Duration(seconds: 10));
+    expect(tester.widget<TextFormField>(name), same(expiredField));
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('mobile home and booking support larger bilingual text', (
     tester,
   ) async {

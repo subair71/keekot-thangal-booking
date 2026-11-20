@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
 import '../../booking/presentation/visit_notice_dialog.dart';
@@ -16,7 +17,9 @@ class HomeWelcomeHero extends StatelessWidget {
           children: [
             Positioned.fill(
               child: Image.asset(
-                'assets/brand/maqam-hero.png',
+                mobile
+                    ? 'assets/brand/maqam-hero-compact.webp'
+                    : 'assets/brand/maqam-hero.webp',
                 fit: BoxFit.cover,
                 alignment: Alignment.centerRight,
                 excludeFromSemantics: true,
