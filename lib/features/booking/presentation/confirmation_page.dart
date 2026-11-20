@@ -1,6 +1,8 @@
 import 'package:keekot_thangal/core/localization/app_language.dart';
 
 import 'dart:async';
+import 'dart:math' as math;
+
 import 'visit_form_state.dart';
 
 import 'package:flutter/material.dart';
@@ -27,6 +29,7 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
       phone = TextEditingController();
   final form = GlobalKey<FormState>();
   final elapsed = Stopwatch();
+  final secondsLeft = ValueNotifier<int>(0);
   SlotHold? hold;
   String? error;
   bool busy = false, loading = true;
@@ -83,18 +86,30 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
         ref.invalidate(availabilityProvider(current.visitDate));
       }
       if (!mounted) return;
-      hold = current;
-      elapsed.reset();
-      elapsed.start();
       timer?.cancel();
-      timer = Timer.periodic(const Duration(seconds: 1), (_) {
-        if (mounted) setState(() {});
-      });
+      hold = current;
+      elapsed
+        ..reset()
+        ..start();
+      secondsLeft.value = remaining;
+      if (secondsLeft.value > 0) scheduleCountdownTick();
     } catch (e) {
       if (mounted) error = failureMessage(e);
     } finally {
       if (mounted) setState(() => loading = false);
     }
+  }
+
+  void scheduleCountdownTick() {
+    timer = Timer(const Duration(seconds: 1), () {
+      // A delayed callback must catch up with the server-issued hold deadline.
+      secondsLeft.value = math.min(secondsLeft.value - 1, remaining);
+      if (secondsLeft.value == 0) {
+        setState(() {});
+      } else {
+        scheduleCountdownTick();
+      }
+    });
   }
 
   Future<void> submit() async {
@@ -158,6 +173,7 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
     phone.dispose();
     timer?.cancel();
     elapsed.stop();
+    secondsLeft.dispose();
     super.dispose();
   }
 
@@ -194,11 +210,14 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                         'Booking summary',
                         style: Theme.of(context).textTheme.headlineMedium,
                       ),
-                      StatusBadge(
-                        remaining > 0
-                            ? 'Held ${remaining ~/ 60}:${(remaining % 60).toString().padLeft(2, '0')}'
-                            : 'Hold expired',
-                        danger: remaining == 0,
+                      ValueListenableBuilder<int>(
+                        valueListenable: secondsLeft,
+                        builder: (context, seconds, _) => StatusBadge(
+                          seconds > 0
+                              ? 'Held ${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}'
+                              : 'Hold expired',
+                          danger: seconds == 0,
+                        ),
                       ),
                     ],
                   ),
@@ -336,7 +355,7 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                       ),
                       const SizedBox(height: 20),
                     ],
-                    if (remaining == 0) ...[
+                    if (secondsLeft.value == 0) ...[
                       Semantics(
                         liveRegion: true,
                         child: const AppText(
@@ -348,7 +367,7 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                     const NotificationOptIn(),
                     const SizedBox(height: 20),
                     FilledButton.icon(
-                      onPressed: busy || remaining == 0 ? null : submit,
+                      onPressed: busy || secondsLeft.value == 0 ? null : submit,
                       icon: const Icon(Icons.lock_outline),
                       label: AppText(busy ? 'Confirming…' : 'Confirm booking'),
                     ),

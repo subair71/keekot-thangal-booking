@@ -40,8 +40,17 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/brand/
-    - assets/brand/stitch/
+    - assets/brand/location-map-background.svg
+    - assets/brand/maqam-hero-compact.webp
+    - assets/brand/maqam-hero.webp
+    - assets/brand/official-logo-256.webp
+    - assets/brand/programme-annual-compact-en.webp
+    - assets/brand/programme-annual-compact.webp
+    - assets/brand/programme-dhikr-compact-en.webp
+    - assets/brand/programme-dhikr-compact.webp
+    - assets/brand/programme-mawlid-compact-en.webp
+    - assets/brand/programme-mawlid-corrected.webp
+    - assets/brand/stitch/map.jpg
   fonts:
     - family: Playfair Display
       fonts:
