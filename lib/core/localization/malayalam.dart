@@ -1,5 +1,8 @@
 // Visitor interface translations.
 const malayalam = <String, String>{
+  '01 · Time': '01 · സമയം',
+  '02 · OTP': '02 · ഒടിപി',
+  '03 · Pass': '03 · പാസ്',
   'Select date': 'തീയതി തിരഞ്ഞെടുക്കുക',
   'View all availability': 'ലഭ്യമായ എല്ലാ സമയങ്ങളും കാണുക',
   'Limited': 'പരിമിതം',

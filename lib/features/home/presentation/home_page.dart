@@ -102,7 +102,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               value: config,
               onRetry: () => ref.invalidate(configurationProvider),
               builder: (c) => SurfaceCard(
-                color: AppColors.cream,
+                color: HomeColors.ivory,
                 padding: 24,
                 child: _FeatureGrid(
                   children: [
@@ -137,9 +137,9 @@ class _HomePageState extends ConsumerState<HomePage> {
               MediaQuery.sizeOf(context).width < 600 ? 24 : 36,
             ),
             decoration: BoxDecoration(
-              color: AppColors.cream,
-              border: Border.all(color: AppColors.outline),
-              borderRadius: BorderRadius.circular(16),
+              color: HomeColors.ivory,
+              border: Border.all(color: HomeColors.outline),
+              borderRadius: BorderRadius.circular(24),
             ),
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -322,7 +322,7 @@ class _VisitStep extends StatelessWidget {
     decoration: BoxDecoration(
       color: AppColors.white,
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: AppColors.outline),
+      border: Border.all(color: HomeColors.outline),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -510,7 +510,7 @@ class _HomeFeaturedVideo extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.white,
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: AppColors.outline),
+          border: Border.all(color: HomeColors.outline),
         ),
         child: compact
             ? Column(
