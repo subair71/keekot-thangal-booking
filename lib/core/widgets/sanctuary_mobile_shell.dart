@@ -478,8 +478,8 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                                               textAlign: TextAlign.center,
                                               style: TextStyle(
                                                 fontSize: 11,
-                                                 height: 1.4,
-                                                 fontWeight: i == index
+                                                height: 1.4,
+                                                fontWeight: i == index
                                                     ? FontWeight.w700
                                                     : FontWeight.w500,
                                                 color: i == index
