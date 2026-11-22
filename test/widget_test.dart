@@ -137,6 +137,13 @@ void main() {
         find.text(width < 768 ? 'Visiting Etiquette' : 'Visiting etiquette'),
         findsNothing,
       );
+      expect(find.text('FAQ'), findsNothing);
+      expect(find.text('Frequently Asked Questions'), findsNothing);
+      expect(find.text('How do I reserve a visit?'), findsNothing);
+      expect(
+        find.text('Are there any fees or donations required for booking?'),
+        findsNothing,
+      );
       await capturePage(tester, 'home_$width');
       if (width < 768) {
         for (final section in [
@@ -151,15 +158,6 @@ void main() {
           );
           expect(tester.takeException(), isNull);
         }
-        final faq = find.text(
-          'Are there any fees or donations required for booking?',
-        );
-        await tester.ensureVisible(faq);
-        await tester.tap(faq);
-        await tester.pumpAndSettle();
-        expect(find.textContaining('Absolutely not.'), findsOneWidget);
-        expect(tester.takeException(), isNull);
-        await capturePage(tester, 'home_details_$width');
         await tester.ensureVisible(find.text('Open in Google Maps'));
         await tester.pumpAndSettle();
         await capturePage(tester, 'home_footer_$width');
@@ -170,18 +168,6 @@ void main() {
         await tester.tap(find.text('Videos').first);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        await tester.ensureVisible(
-          find.text('Questions before you visit').last,
-        );
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('How do I reserve a visit?'));
-        await tester.pumpAndSettle();
-        expect(
-          find.textContaining('follow the steps to verify'),
-          findsOneWidget,
-        );
-        expect(tester.takeException(), isNull);
-        await capturePage(tester, 'home_details_$width');
         await tester.ensureVisible(
           find.text('All visit times are in India Standard Time.'),
         );

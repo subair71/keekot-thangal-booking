@@ -90,11 +90,7 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
             const Icon(Icons.play_circle_outline),
             '/?section=videos',
           ),
-          link(
-            'Questions before you visit',
-            const Icon(Icons.help_outline),
-            '/?section=questions',
-          ),
+          link('FAQ', const Icon(Icons.help_outline), '/faq'),
         ],
       ),
       const _NavigationSection('My Bookings'),

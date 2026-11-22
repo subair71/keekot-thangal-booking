@@ -96,14 +96,28 @@ void main() {
               find.text(tr(tester.element(step), 'Quick Mobile Verification')),
               findsOneWidget,
             );
-            router.go('/?section=questions');
-            await tester.pumpAndSettle();
-            expect(
-              find
-                  .text(tr(tester.element(step), 'Frequently Asked Questions'))
-                  .hitTestable(),
-              findsOneWidget,
+            final faqTitle = tr(
+              tester.element(step),
+              'Frequently Asked Questions',
             );
+            expect(find.text(faqTitle), findsNothing);
+            if (scale == 1) {
+              final menu = find.byKey(const ValueKey('header-menu'));
+              final link = find.widgetWithText(
+                ListTile,
+                tr(tester.element(step), 'FAQ'),
+              );
+              await tester.ensureVisible(menu);
+              await tester.tap(menu);
+              await tester.pumpAndSettle();
+              await tester.ensureVisible(link);
+              await tester.tap(link);
+            } else {
+              router.go('/?section=questions');
+            }
+            await tester.pumpAndSettle();
+            expect(router.routeInformationProvider.value.uri.path, '/faq');
+            expect(find.text(faqTitle).hitTestable(), findsOneWidget);
             router.go('/?section=videos');
             await tester.pumpAndSettle();
             final shorts = find.byKey(const ValueKey('archive-Shorts'));
