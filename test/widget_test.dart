@@ -390,6 +390,14 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     await capturePage(tester, 'pass_375');
+    final guide = find.text('Before you set out');
+    await tester.ensureVisible(guide);
+    await tester.tap(guide);
+    await tester.pumpAndSettle();
+    expect(find.text('Bring your digital pass'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bring your digital pass'), findsNothing);
   });
   test('PDF pass renders a long visitor name and secure QR', () async {
     final booking = sampleBooking(

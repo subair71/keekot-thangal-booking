@@ -78,47 +78,49 @@ class InformationPage extends StatelessWidget {
 }
 
 class GuidelinesCard extends ConsumerWidget {
-  const GuidelinesCard({super.key});
+  const GuidelinesCard({super.key, this.embedded = false});
+  final bool embedded;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final config = ref.watch(configurationProvider).asData?.value;
-    return SurfaceCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppText(
-            'Visiting etiquette',
-            style: Theme.of(context).textTheme.headlineMedium,
-          ),
-          const SizedBox(height: 16),
-          const InfoLine(
-            Icons.spa_outlined,
-            'Dress respectfully',
-            'Choose modest attire for your visit.',
-          ),
-          const SizedBox(height: 16),
-          InfoLine(
-            Icons.schedule,
-            'Allow time to arrive',
-            config == null
-                ? 'Check your confirmed visit time before travelling.'
-                : 'Please arrive ${config.arrivalMinutes} minutes before your visit.',
-          ),
-          const SizedBox(height: 16),
-          const InfoLine(
-            Icons.volume_off_outlined,
-            'Keep the atmosphere peaceful',
-            'Silence your mobile phone and be considerate of others.',
-          ),
-          const SizedBox(height: 16),
-          const InfoLine(
-            Icons.qr_code_2,
-            'Bring your digital pass',
-            'Show your QR pass to entry staff. One pass covers the visitors on your booking.',
-          ),
-        ],
-      ),
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppText(
+          'Visiting etiquette',
+          style: embedded
+              ? Theme.of(context).textTheme.titleMedium
+              : Theme.of(context).textTheme.headlineMedium,
+        ),
+        const SizedBox(height: 16),
+        const InfoLine(
+          Icons.spa_outlined,
+          'Dress respectfully',
+          'Choose modest attire for your visit.',
+        ),
+        const SizedBox(height: 16),
+        InfoLine(
+          Icons.schedule,
+          'Allow time to arrive',
+          config == null
+              ? 'Check your confirmed visit time before travelling.'
+              : 'Please arrive ${config.arrivalMinutes} minutes before your visit.',
+        ),
+        const SizedBox(height: 16),
+        const InfoLine(
+          Icons.volume_off_outlined,
+          'Keep the atmosphere peaceful',
+          'Silence your mobile phone and be considerate of others.',
+        ),
+        const SizedBox(height: 16),
+        const InfoLine(
+          Icons.qr_code_2,
+          'Bring your digital pass',
+          'Show your QR pass to entry staff. One pass covers the visitors on your booking.',
+        ),
+      ],
     );
+    return embedded ? content : SurfaceCard(child: content);
   }
 }
 

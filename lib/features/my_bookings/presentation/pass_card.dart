@@ -1,4 +1,5 @@
 import 'mobile_pass_ticket.dart';
+import 'pass_guide_button.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,8 +31,9 @@ class _PassCardState extends State<PassCard> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (mobile)
-          MobilePassTicket(booking: b)
-        else ...[
+          MobilePassTicket(booking: b),
+        if (mobile && b.upcoming) const PassGuideButton(),
+        if (!mobile) ...[
           Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,

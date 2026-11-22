@@ -459,6 +459,14 @@ class GalleryVideoCard extends StatelessWidget {
               ),
             ),
           ),
+          const Center(
+            child: CircleAvatar(
+              radius: 19,
+              backgroundColor: MaqamColors.ivory,
+              foregroundColor: MaqamColors.forest,
+              child: Icon(Icons.play_arrow_rounded),
+            ),
+          ),
           Positioned(
             top: 0,
             right: 0,

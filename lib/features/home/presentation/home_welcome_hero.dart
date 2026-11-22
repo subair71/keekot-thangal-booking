@@ -1,23 +1,43 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
+import '../../../core/widgets/booking_share_button.dart';
 import '../../booking/presentation/visit_notice_dialog.dart';
 import 'home_booking_sheet.dart';
 
-class HomeWelcomeHero extends StatelessWidget {
-  const HomeWelcomeHero({super.key, this.header});
-  final Widget? header;
+class HomeWelcomeHero extends ConsumerWidget {
+  const HomeWelcomeHero({super.key, this.mobile = false});
+  final bool mobile;
 
   @override
-  Widget build(BuildContext context) {
-    final mobile = header != null;
-    final radius = mobile ? BorderRadius.zero : BorderRadius.circular(24);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final duration = mobile
+        ? ref.watch(configurationProvider).asData?.value.slotDurationMinutes
+        : null;
+    final book = FilledButton.icon(
+      key: const ValueKey('home-hero-booking'),
+      onPressed: () =>
+          mobile ? showHomeBookingSheet(context) : startVisitorBooking(context),
+      style: FilledButton.styleFrom(
+        foregroundColor: mobile ? MaqamColors.deep : HomeColors.primary,
+        backgroundColor: mobile ? MaqamColors.gold : HomeColors.sand,
+        minimumSize: Size(mobile ? 130 : 160, 44),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(mobile ? 24 : 12),
+        ),
+      ),
+      iconAlignment: IconAlignment.end,
+      icon: const Icon(Icons.arrow_forward, size: 18),
+      label: const AppText('Book a visit', style: TextStyle(fontSize: 15)),
+    );
     return Material(
       elevation: mobile ? 0 : 3,
+      color: MaqamColors.forest,
       shadowColor: HomeColors.primary.withValues(alpha: .25),
-      color: HomeColors.emerald,
-      borderRadius: radius,
+      borderRadius: BorderRadius.circular(24),
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
@@ -27,7 +47,7 @@ class HomeWelcomeHero extends StatelessWidget {
                   ? 'assets/brand/maqam-hero-compact.webp'
                   : 'assets/brand/maqam-hero.webp',
               fit: BoxFit.cover,
-              alignment: mobile ? Alignment.center : Alignment.centerRight,
+              alignment: Alignment.centerRight,
               excludeFromSemantics: true,
             ),
           ),
@@ -35,143 +55,107 @@ class HomeWelcomeHero extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  begin: mobile ? Alignment.topCenter : Alignment.centerLeft,
-                  end: mobile ? Alignment.bottomCenter : Alignment.centerRight,
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
                   colors: mobile
                       ? const [
-                          Color(0xC8003427),
-                          Color(0x71064E3B),
-                          Color(0xA007543B),
-                          Color(0xFF0A5B3F),
+                          Color(0xF0143D2B),
+                          Color(0xDA143D2B),
+                          Color(0xAA0B2218),
                         ]
                       : const [
                           Color(0xF2064E3B),
                           Color(0xD9064E3B),
                           Color(0x33064E3B),
                         ],
-                  stops: mobile ? const [0, .35, .72, 1] : null,
                 ),
               ),
             ),
           ),
-          ConstrainedBox(
-            constraints: BoxConstraints(minHeight: mobile ? 384 : 320),
+          Container(
+            constraints: BoxConstraints(minHeight: mobile ? 200 : 320),
+            padding: EdgeInsets.symmetric(
+              horizontal: mobile ? 20 : 44,
+              vertical: mobile ? 18 : 38,
+            ),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ?header,
-                Padding(
-                  padding: mobile
-                      ? const EdgeInsets.fromLTRB(16, 24, 16, 14)
-                      : const EdgeInsets.symmetric(
-                          horizontal: 44,
-                          vertical: 38,
-                        ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                if (mobile)
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
                     children: [
-                      SizedBox(
-                        width: double.infinity,
-                        child: Wrap(
-                          alignment: WrapAlignment.spaceBetween,
-                          spacing: 8,
-                          runSpacing: 4,
-                          children: [
-                            const _HeroBadge('CHAVAKKAD, KERALA'),
-                            if (mobile)
-                              const _HeroBadge(
-                                '100% Free Booking',
-                                outlined: true,
-                              ),
-                          ],
+                      const AppText(
+                        '100% Free Booking',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: MaqamColors.warm,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const SizedBox(height: 14),
-                      Semantics(
-                        header: true,
-                        child: AppText(
-                          'A peaceful place.\nA heartfelt visit.',
-                          style: TextStyle(
-                            fontFamily: 'Playfair Display',
-                            fontSize: mobile ? 34 : 48,
-                            height: 1.16,
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
+                      if (duration != null)
+                        AppText(
+                          '$duration minutes per slot',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: MaqamColors.warm,
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 460),
-                        child: AppText(
-                          'Plan a reverent visit with Mr. Sayyid Ali Noufal Thangal Al-Aidrose Keekkott for spiritual counsel, guidance, and authentic dua at the sanctified family bungalow.',
-                          style: TextStyle(
-                            color: HomeColors.ivory,
-                            fontSize: mobile ? 14 : 15,
-                            height: 1.5,
+                    ],
+                  )
+                else
+                  const _HeroBadge('CHAVAKKAD, KERALA'),
+                SizedBox(height: mobile ? 8 : 14),
+                Semantics(
+                  header: true,
+                  child: AppText(
+                    'A peaceful place.\nA heartfelt visit.',
+                    style: TextStyle(
+                      fontFamily: mobile
+                          ? 'Plus Jakarta Sans'
+                          : 'Playfair Display',
+                      fontSize: mobile ? 27 : 48,
+                      height: 1.16,
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                SizedBox(height: mobile ? 7 : 12),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 460),
+                  child: AppText(
+                    'Plan a reverent visit with Mr. Sayyid Ali Noufal Thangal Al-Aidrose Keekkott for spiritual counsel, guidance, and authentic dua at the sanctified family bungalow.',
+                    style: TextStyle(
+                      color: HomeColors.ivory,
+                      fontSize: mobile ? 12 : 15,
+                      height: 1.45,
+                    ),
+                  ),
+                ),
+                SizedBox(height: mobile ? 10 : 18),
+                if (mobile)
+                  Wrap(
+                    spacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      book,
+                      BookingShareButton(
+                        builder: (share) => IconButton(
+                          onPressed: share,
+                          tooltip: tr(context, 'Share booking link'),
+                          style: IconButton.styleFrom(
+                            foregroundColor: MaqamColors.ivory,
+                            side: const BorderSide(color: Colors.white38),
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                      SizedBox(
-                        width: mobile ? double.infinity : null,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: mobile
-                                ? const LinearGradient(
-                                    colors: [
-                                      Color(0xFFFFF8E9),
-                                      Color(0xFFEAE0C8),
-                                    ],
-                                  )
-                                : null,
-                            borderRadius: BorderRadius.circular(
-                              mobile ? 20 : 12,
-                            ),
-                            boxShadow: mobile
-                                ? const [
-                                    BoxShadow(
-                                      color: Color(0x4400231B),
-                                      blurRadius: 16,
-                                      offset: Offset(0, 8),
-                                    ),
-                                  ]
-                                : null,
-                          ),
-                          child: FilledButton.icon(
-                            key: const ValueKey('home-hero-booking'),
-                            onPressed: () => mobile
-                                ? showHomeBookingSheet(context)
-                                : startVisitorBooking(context),
-                            style: FilledButton.styleFrom(
-                              minimumSize: Size(160, mobile ? 54 : 44),
-                              backgroundColor: mobile
-                                  ? Colors.transparent
-                                  : HomeColors.sand,
-                              foregroundColor: HomeColors.primary,
-                              elevation: 0,
-                              side: mobile
-                                  ? const BorderSide(color: Colors.white70)
-                                  : null,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                  mobile ? 20 : 12,
-                                ),
-                              ),
-                            ),
-                            iconAlignment: IconAlignment.end,
-                            icon: const Icon(Icons.arrow_forward, size: 18),
-                            label: const AppText(
-                              'Book a visit',
-                              style: TextStyle(fontSize: 15),
-                            ),
-                          ),
+                          icon: const Icon(Icons.share_outlined, size: 18),
                         ),
                       ),
                     ],
-                  ),
-                ),
+                  )
+                else
+                  book,
               ],
             ),
           ),
@@ -182,17 +166,13 @@ class HomeWelcomeHero extends StatelessWidget {
 }
 
 class _HeroBadge extends StatelessWidget {
-  const _HeroBadge(this.label, {this.outlined = false});
+  const _HeroBadge(this.label);
   final String label;
-  final bool outlined;
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       color: HomeColors.emerald.withValues(alpha: .85),
       borderRadius: BorderRadius.circular(30),
-      border: outlined
-          ? Border.all(color: HomeColors.sand.withValues(alpha: .5))
-          : null,
     ),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),

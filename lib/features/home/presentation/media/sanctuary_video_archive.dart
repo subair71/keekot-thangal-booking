@@ -1,4 +1,4 @@
-import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -23,8 +23,6 @@ class _SanctuaryVideoArchiveState extends State<SanctuaryVideoArchive> {
   final videos = maqamVideos.where((video) => !video.isShort).toList();
   int selected = 0;
   bool playing = false;
-  bool shorts = false;
-  final shortVideos = maqamVideos.where((v) => v.isShort).toList();
 
   String title(BuildContext context, MaqamVideo video) =>
       video.localizedTitle(AppLanguage.of(context));
@@ -47,208 +45,205 @@ class _SanctuaryVideoArchiveState extends State<SanctuaryVideoArchive> {
 
   @override
   Widget build(BuildContext context) {
-    if (videos.isEmpty) {
-      return const EmptyState(title: 'No recordings available yet.');
-    }
-    final items = shorts ? shortVideos : videos;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const MaqamShortsRail(),
+        const SizedBox(height: 24),
         const AppText(
           'MEDIA SANCTUARY ARCHIVE',
           style: TextStyle(
-            fontSize: 11,
-            letterSpacing: 1.2,
-            fontWeight: FontWeight.w600,
+            fontSize: 10,
+            letterSpacing: 1,
             color: HomeColors.muted,
           ),
         ),
-        const SizedBox(height: 4),
-        const AppText(
-          'Sanctified Visual Archive',
-          style: TextStyle(
-            fontFamily: 'Playfair Display',
-            fontSize: 26,
-            height: 1.25,
-            color: HomeColors.primary,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          spacing: 8,
-          runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
+        Row(
           children: [
-            MaqamSegments<bool>(
-              value: shorts,
-              onChanged: (value) => setState(() {
-                shorts = value;
-                playing = false;
-              }),
-              children: {
-                for (final entry in const [(false, 'Videos'), (true, 'Shorts')])
-                  entry.$1: AppText(
-                    entry.$2,
-                    key: ValueKey('archive-${entry.$2}'),
-                    style: const TextStyle(fontSize: 12),
-                  ),
-              },
+            const Expanded(
+              child: AppText(
+                'Sanctified Visual Archive',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: MaqamColors.deep,
+                ),
+              ),
             ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (!shorts)
-                  Flexible(
-                    child: AppText(
-                      '${videos.length} ${tr(context, 'Videos')}',
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                  ),
-                IconButton(
-                  tooltip: tr(context, 'Browse sanctuary recordings'),
-                  icon: const Icon(Icons.video_library_outlined, size: 20),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => Scaffold(
-                        appBar: AppBar(title: const AppText('Videos')),
-                        body: const PageContainer(child: VideoGallery()),
-                      ),
-                    ),
+            IconButton(
+              tooltip: tr(context, 'Browse sanctuary recordings'),
+              icon: const Icon(Icons.chevron_right),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => Scaffold(
+                    appBar: AppBar(title: const AppText('Videos')),
+                    body: const PageContainer(child: VideoGallery()),
                   ),
                 ),
-              ],
+              ),
             ),
           ],
         ),
+        AppText(
+          '${videos.length} ${tr(context, 'Videos')}',
+          style: const TextStyle(fontSize: 12),
+        ),
         const SizedBox(height: 10),
-        SingleChildScrollView(
-          key: PageStorageKey('archive-${shorts ? 'shorts' : 'videos'}-scroll'),
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 12,
-            children: [
-              for (var i = 0; i < items.length; i++)
-                if (shorts)
-                  SizedBox(
-                    width: 132,
-                    child: AspectRatio(
-                      aspectRatio: 9 / 16,
-                      child: GalleryVideoCard(items[i]),
-                    ),
-                  )
-                else
-                  SizedBox(
-                    width:
-                        MediaQuery.sizeOf(
-                          context,
-                        ).width.clamp(180, 320).toDouble() *
-                        .9,
-                    child: DecoratedBox(
-                      decoration: HomeColors.card(),
-                      child: Material(
-                        type: MaterialType.transparency,
-                        borderRadius: BorderRadius.circular(24),
-                        clipBehavior: Clip.antiAlias,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            AspectRatio(
-                              aspectRatio: 16 / 9,
-                              child: selected == i && playing
-                                  ? KeyedSubtree(
-                                      key: ValueKey(
-                                        'youtube-player-${items[i].id}',
-                                      ),
-                                      child: youtubePlayer(items[i].id),
-                                    )
-                                  : Stack(
-                                      fit: StackFit.expand,
-                                      children: [
-                                        _YouTubeThumbnail(items[i]),
-                                        Semantics(
-                                          button: true,
-                                          label:
-                                              '${tr(context, 'Play video')}: ${title(context, items[i])}',
-                                          child: InkWell(
-                                            key: ValueKey(
-                                              'long-video-${items[i].id}',
-                                            ),
-                                            onTap: () => setState(() {
-                                              selected = i;
-                                              playing = true;
-                                            }),
-                                            child: Center(
-                                              child: IgnorePointer(
-                                                child: CircleAvatar(
-                                                  key: i == selected
-                                                      ? const ValueKey(
-                                                          'featured-video-play',
-                                                        )
-                                                      : null,
-                                                  backgroundColor:
-                                                      HomeColors.ivory,
-                                                  foregroundColor:
-                                                      HomeColors.primary,
-                                                  child: const Icon(
-                                                    Icons.play_arrow,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(14, 6, 4, 6),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: AppText(
-                                      title(context, items[i]),
-                                      key: i == selected
-                                          ? const ValueKey(
-                                              'featured-video-title',
-                                            )
-                                          : null,
-                                      style: const TextStyle(
-                                        fontSize: 14,
-                                        height: 1.5,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                  IconButton(
+        if (videos.isEmpty)
+          const EmptyState(title: 'No recordings available yet.'),
+        for (var i = 0; i < videos.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Semantics(
+                      button: true,
+                      label:
+                          '${tr(context, 'Play video')}: ${title(context, videos[i])}',
+                      child: InkWell(
+                        key: ValueKey('long-video-${videos[i].id}'),
+                        onTap: () => setState(() {
+                          selected = i;
+                          playing = true;
+                        }),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(14),
+                          child: SizedBox(
+                            width: 100,
+                            height: 90,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                _YouTubeThumbnail(videos[i]),
+                                Center(
+                                  child: CircleAvatar(
                                     key: i == selected
-                                        ? const ValueKey(
-                                            'watch-featured-youtube',
-                                          )
+                                        ? const ValueKey('featured-video-play')
                                         : null,
-                                    tooltip:
-                                        '${tr(context, 'Watch on YouTube')}: ${title(context, items[i])}',
-                                    onPressed: () => openYouTube(items[i]),
-                                    icon: const Icon(
-                                      Icons.open_in_new,
-                                      size: 18,
-                                    ),
+                                    radius: 17,
+                                    backgroundColor: MaqamColors.ivory,
+                                    foregroundColor: MaqamColors.forest,
+                                    child: const Icon(Icons.play_arrow),
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AppText(
+                            title(context, videos[i]),
+                            key: i == selected
+                                ? const ValueKey('featured-video-title')
+                                : null,
+                            style: const TextStyle(
+                              color: MaqamColors.deep,
+                              fontSize: 14,
+                              height: 1.35,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Tooltip(
+                            message:
+                                '${tr(context, 'Watch on YouTube')}: ${title(context, videos[i])}',
+                            child: TextButton.icon(
+                              key: i == selected
+                                  ? const ValueKey('watch-featured-youtube')
+                                  : null,
+                              onPressed: () => openYouTube(videos[i]),
+                              style: TextButton.styleFrom(
+                                backgroundColor: MaqamColors.forest,
+                                foregroundColor: MaqamColors.ivory,
+                                minimumSize: const Size(44, 36),
+                                visualDensity: VisualDensity.compact,
+                              ),
+                              icon: const Icon(Icons.play_arrow, size: 16),
+                              label: const AppText('YouTube'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                if (selected == i && playing)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: AspectRatio(
+                      aspectRatio: 16 / 9,
+                      child: KeyedSubtree(
+                        key: ValueKey('youtube-player-${videos[i].id}'),
+                        child: youtubePlayer(videos[i].id),
+                      ),
+                    ),
                   ),
-            ],
+              ],
+            ),
           ),
-        ),
       ],
     );
   }
+}
+
+class MaqamShortsRail extends StatelessWidget {
+  const MaqamShortsRail({super.key, this.linkToMedia = false});
+  final bool linkToMedia;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(
+        children: [
+          const Expanded(
+            child: AppText(
+              'Moments of faith',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: MaqamColors.deep,
+              ),
+            ),
+          ),
+          if (linkToMedia)
+            TextButton(
+              onPressed: () => context.go('/?section=videos'),
+              child: const AppText('Videos'),
+            ),
+        ],
+      ),
+      const AppText(
+        'Shorts',
+        style: TextStyle(fontSize: 13, color: HomeColors.muted),
+      ),
+      const SizedBox(height: 12),
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          spacing: 10,
+          children: [
+            for (final video in maqamVideos.where((v) => v.isShort))
+              SizedBox(
+                width: 136,
+                child: AspectRatio(
+                  aspectRatio: 9 / 16,
+                  child: GalleryVideoCard(video),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ],
+  );
 }
 
 class _YouTubeThumbnail extends StatelessWidget {

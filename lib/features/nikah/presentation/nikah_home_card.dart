@@ -23,15 +23,17 @@ class NikahHomeCard extends ConsumerWidget {
 
     final mobile = SanctuaryLayout.mobile(context);
     final badge = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: mobile
+          ? EdgeInsets.zero
+          : const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: HomeColors.primary,
+        color: mobile ? Colors.transparent : HomeColors.primary,
         borderRadius: BorderRadius.circular(9),
       ),
       child: AppText(
         launched ? 'Nikah' : 'Coming soon',
-        style: const TextStyle(
-          color: Colors.white,
+        style: TextStyle(
+          color: mobile ? MaqamColors.forest : Colors.white,
           fontSize: 12,
           height: 1.4,
           fontWeight: FontWeight.w600,
@@ -110,8 +112,8 @@ class NikahHomeCard extends ConsumerWidget {
         AppText(
           'Nikah / നിക്കാഹ്',
           style: TextStyle(
-            fontFamily: 'Playfair Display',
-            fontSize: mobile ? 19 : 32,
+            fontFamily: mobile ? 'Plus Jakarta Sans' : 'Playfair Display',
+            fontSize: mobile ? 14 : 32,
             height: 1.3,
             fontWeight: FontWeight.w600,
             color: HomeColors.primary,
@@ -151,15 +153,17 @@ class NikahHomeCard extends ConsumerWidget {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: mobile ? 0 : 16),
       child: Material(
-        color: mobile ? const Color(0xFFFCFBF7) : HomeColors.ivory,
-        elevation: mobile ? 3 : 1,
+        color: mobile ? MaqamColors.sage : HomeColors.ivory,
+        elevation: mobile ? 0 : 1,
         shadowColor: HomeColors.primary.withValues(alpha: .12),
         shape: RoundedRectangleBorder(
           side: BorderSide(color: HomeColors.gold.withValues(alpha: .4)),
-          borderRadius: BorderRadius.circular(mobile ? 28 : 24),
+          borderRadius: BorderRadius.circular(mobile ? 14 : 24),
         ),
         child: Padding(
-          padding: EdgeInsets.all(mobile ? 14 : 28),
+          padding: mobile
+              ? const EdgeInsets.symmetric(horizontal: 10, vertical: 2)
+              : const EdgeInsets.all(28),
           child: mobile
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -180,12 +184,12 @@ class NikahHomeCard extends ConsumerWidget {
                           bottom: 8,
                         ),
                         minTileHeight: 44,
-                        showTrailingIcon: false,
+                        showTrailingIcon: true,
                         visualDensity: VisualDensity.compact,
                         dense: true,
                         leading: Container(
-                          width: 48,
-                          height: 48,
+                          width: 34,
+                          height: 34,
                           decoration: BoxDecoration(
                             border: Border.all(
                               color: HomeColors.gold.withValues(alpha: .4),
@@ -195,22 +199,14 @@ class NikahHomeCard extends ConsumerWidget {
                           child: const NikahIntroductionArt(),
                         ),
                         title: heading,
-                        subtitle: const Row(
-                          children: [
-                            Flexible(child: subtitle),
-                            SizedBox(width: 4),
-                            Icon(
-                              Icons.expand_more,
-                              size: 16,
-                              color: HomeColors.muted,
-                            ),
-                          ],
-                        ),
-                        children: [details],
+                        children: [
+                          subtitle,
+                          details,
+                          const SizedBox(height: 8),
+                          actions,
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    actions,
                   ],
                 )
               : Row(

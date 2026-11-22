@@ -90,6 +90,16 @@ ThemeData mobileSanctuaryTheme(ThemeData base) => base.copyWith(
   dividerTheme: const DividerThemeData(color: AppColors.outline, thickness: 1),
 );
 
+abstract final class MaqamColors {
+  static const ivory = Color(0xFFF8F5EE);
+  static const forest = Color(0xFF143D2B);
+  static const deep = Color(0xFF0B2218);
+  static const gold = Color(0xFFC5A059);
+  static const sage = Color(0xFFD8E2D9);
+  static const warm = Color(0xFFF2ECE0);
+  static const border = Color(0xFFE6DEC8);
+}
+
 abstract final class HomeColors {
   static const page = Color(0xFFF8FAF6);
   static const ivory = Color(0xFFFDFBF7);

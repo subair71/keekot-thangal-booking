@@ -12,6 +12,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/components.dart';
 import '../../../core/utils/visit_clock.dart';
 import 'pass_card.dart';
+import 'pass_guide_button.dart';
 import 'cancel_visit_button.dart';
 import '../../notifications/presentation/notifications_page.dart';
 
@@ -127,6 +128,7 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
                                       ),
                                   ],
                                 ),
+                                if (b.upcoming) const PassGuideButton(),
                               ],
                             ),
                           )

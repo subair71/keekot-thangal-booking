@@ -1,5 +1,11 @@
 /// Mobile Sanctuary Heritage editorial and interaction copy.
 const sanctuaryMalayalam = <String, String>{
+  'Assalamu alaikum': 'അസ്സലാമു അലൈക്കും',
+  'Media & Stories': 'മീഡിയയും വിശേഷങ്ങളും',
+  'Moments of faith': 'വിശ്വാസനിമിഷങ്ങൾ',
+  'Before you set out': 'പുറപ്പെടും മുമ്പ്',
+  'Media': 'മീഡിയ',
+  'Directions': 'വഴികാട്ടി',
   'Muharram': 'മുഹറം',
   'Safar': 'സഫർ',
   'Rabi al-Awwal': 'റബീഉൽ അവ്വൽ',
