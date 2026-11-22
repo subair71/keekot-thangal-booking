@@ -63,7 +63,7 @@ class HomeWelcomeHero extends StatelessWidget {
                 ?header,
                 Padding(
                   padding: mobile
-                      ? const EdgeInsets.fromLTRB(16, 24, 16, 22)
+                      ? const EdgeInsets.fromLTRB(16, 24, 16, 14)
                       : const EdgeInsets.symmetric(
                           horizontal: 44,
                           vertical: 38,
