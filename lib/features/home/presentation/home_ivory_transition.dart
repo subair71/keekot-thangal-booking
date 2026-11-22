@@ -102,11 +102,7 @@ class _HomeIvoryPainter extends CustomPainter {
         canvas.translate(8.0 + (i.isEven ? 1.0 : 7.0), 18.0 + i * 11);
         canvas.rotate(i.isEven ? -.55 : .65);
         canvas.drawOval(
-          Rect.fromCenter(
-            center: Offset.zero,
-            width: 7,
-            height: 18,
-          ),
+          Rect.fromCenter(center: Offset.zero, width: 7, height: 18),
           leaf,
         );
         canvas.restore();
