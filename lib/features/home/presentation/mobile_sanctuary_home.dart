@@ -251,6 +251,7 @@ class _QuickActions extends ConsumerWidget {
         onTap: () => context.go('/my-bookings'),
       ),
       _ActionTile(
+        key: const ValueKey('home-get-directions'),
         title: 'Get directions',
         subtitle: 'Chavakkad, Kerala',
         icon: Icons.near_me_outlined,
