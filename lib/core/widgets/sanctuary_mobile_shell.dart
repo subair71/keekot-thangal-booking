@@ -313,6 +313,9 @@ class SanctuaryHeroHeader extends ConsumerWidget {
     String label,
     String route,
   ) => IconButton(
+    key: !compact && route == '/login'
+        ? const ValueKey('navigation-login')
+        : null,
     tooltip: tr(context, label),
     onPressed: () => context.go(route),
     style: IconButton.styleFrom(
