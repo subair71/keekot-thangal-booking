@@ -50,12 +50,50 @@
   <meta name="twitter:image:alt" content="Keekkott Sayyid Attakoya Thangal logo">
 <style>
     html,body{margin:0;background:#FDFBF7;color:#064E3B;height:100%}
-    #loading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;font:16px system-ui;gap:20px}
-    #loading img{margin:auto} #loading p{margin:0}
+    #loading{
+      position:fixed;inset:0;z-index:9999;isolation:isolate;overflow:hidden;
+      display:grid;place-items:center;box-sizing:border-box;padding:24px;
+      text-align:center;color:#FFFDF3;
+      font:500 16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:linear-gradient(120deg,#04382F 0%,#0D624A 25%,#27856B 50%,#225E47 75%,#053A32 100%);
+      background-size:240% 240%;
+      animation:splash-gradient 8s ease-in-out infinite alternate;
+    }
+    #loading::before{
+      content:"";position:absolute;inset:-35%;z-index:-1;pointer-events:none;
+      background:
+        radial-gradient(circle at 25% 30%,rgba(224,198,131,.20),transparent 37%),
+        radial-gradient(circle at 75% 65%,rgba(173,230,191,.24),transparent 43%);
+      animation:splash-glow 9s ease-in-out infinite alternate;
+    }
+    #loading .splash-content{
+      display:flex;flex-direction:column;align-items:center;gap:18px;max-width:360px;
+    }
+    #loading img{
+      display:block;width:84px;height:84px;object-fit:contain;
+      filter:drop-shadow(0 10px 20px rgba(0,0,0,.18));
+    }
+    #loading p{margin:0;text-shadow:0 1px 12px rgba(0,28,20,.24)}
+    @keyframes splash-gradient{
+      from{background-position:0% 50%}
+      to{background-position:100% 50%}
+    }
+    @keyframes splash-glow{
+      from{transform:translate3d(-5%,-3%,0) scale(1)}
+      to{transform:translate3d(5%,4%,0) scale(1.1)}
+    }
+    @media (prefers-reduced-motion:reduce){
+      #loading,#loading::before{animation:none}
+    }
   </style>
 </head>
 <body>
-  <div id="loading" role="status" aria-live="polite"><img src="icons/keekkott-apple-touch-180.png" width="72" height="72" alt="KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM"><p>Preparing your visit…</p><p><a href="visitor-guide.html">Visitor guide · <span lang="ml">സന്ദർശക മാർഗനിർദേശം</span></a></p></div>
+  <div id="loading" role="status" aria-live="polite">
+    <div class="splash-content">
+      <img src="icons/keekkott-apple-touch-180.png" width="84" height="84" alt="KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM">
+      <p>Preparing your visit…</p>
+    </div>
+  </div>
   <noscript>This booking service needs JavaScript. Please enable it and refresh this page. <a href="visitor-guide.html">Read the English and Malayalam visitor guide without JavaScript.</a></noscript>
   <script src="firebase-config.js"></script>
   <script>
