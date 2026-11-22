@@ -185,9 +185,9 @@ class NikahHomeCard extends ConsumerWidget {
                         dense: true,
                         leading: Container(
                           width: 48,
-                           height: 48,
-                           decoration: BoxDecoration(
-                             border: Border.all(
+                          height: 48,
+                          decoration: BoxDecoration(
+                            border: Border.all(
                               color: HomeColors.gold.withValues(alpha: .4),
                             ),
                             borderRadius: BorderRadius.circular(12),
