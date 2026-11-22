@@ -12,7 +12,7 @@ class HomeIvoryTransition extends StatelessWidget {
     child: SizedBox(
       key: ValueKey('home-ivory-blend'),
       width: double.infinity,
-      height: 84,
+      height: 48,
       child: CustomPaint(painter: _HomeIvoryPainter()),
     ),
   );
@@ -93,6 +93,8 @@ class _HomeIvoryPainter extends CustomPainter {
         canvas.translate(size.width, 0);
         canvas.scale(-1, 1);
       }
+      // Scale the leaves with the transition so they never spill over the card.
+      canvas.scale(1, size.height / 84);
       final branch = Path()
         ..moveTo(0, 10)
         ..cubicTo(18, 20, 16, 51, 4, 69);

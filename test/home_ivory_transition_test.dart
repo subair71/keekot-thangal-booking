@@ -19,7 +19,7 @@ void main() {
 
     final transition = find.byKey(const ValueKey('home-ivory-blend'));
     expect(transition, findsOneWidget);
-    expect(tester.getSize(transition), const Size(390, 84));
+    expect(tester.getSize(transition), const Size(390, 48));
     expect(
       find.descendant(of: transition, matching: find.byType(CustomPaint)),
       findsOneWidget,
