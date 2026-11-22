@@ -247,14 +247,15 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
 
 /// Shows staff entry points only within their dedicated login routes.
 class SanctuaryLoginButton extends ConsumerWidget {
-  const SanctuaryLoginButton({super.key});
+  const SanctuaryLoginButton({super.key, this.overlay = false});
+  final bool overlay;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (ref.watch(authProvider).asData?.value != null) {
       return const SizedBox.shrink();
     }
-    final path = GoRouterState.of(context).uri.path;
+    final path = overlay ? '/' : GoRouterState.of(context).uri.path;
     final route = path == '/admin/login' || path == '/khadim/login'
         ? path
         : '/login';
@@ -272,8 +273,14 @@ class SanctuaryLoginButton extends ConsumerWidget {
       style: TextButton.styleFrom(
         minimumSize: const Size(44, 44),
         maximumSize: Size(maxWidth, double.infinity),
-        foregroundColor: AppColors.emerald,
+        foregroundColor: overlay ? HomeColors.ivory : AppColors.emerald,
         padding: const EdgeInsets.symmetric(horizontal: 8),
+        backgroundColor: overlay
+            ? HomeColors.emerald.withValues(alpha: .65)
+            : null,
+        shape: overlay
+            ? const StadiumBorder(side: BorderSide(color: Colors.white38))
+            : null,
       ),
       child: AppText(
         label,
@@ -285,7 +292,8 @@ class SanctuaryLoginButton extends ConsumerWidget {
 }
 
 class SanctuaryMenuButton extends StatelessWidget {
-  const SanctuaryMenuButton({super.key});
+  const SanctuaryMenuButton({super.key, this.overlay = false});
+  final bool overlay;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -297,9 +305,13 @@ class SanctuaryMenuButton extends StatelessWidget {
         minimumSize: const Size(44, 44),
         padding: EdgeInsets.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        backgroundColor: SanctuaryNavigationColors.container,
-        foregroundColor: AppColors.emerald,
-        side: const BorderSide(color: SanctuaryNavigationColors.border),
+        backgroundColor: overlay
+            ? HomeColors.emerald.withValues(alpha: .65)
+            : SanctuaryNavigationColors.container,
+        foregroundColor: overlay ? HomeColors.ivory : AppColors.emerald,
+        side: BorderSide(
+          color: overlay ? Colors.white38 : SanctuaryNavigationColors.border,
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       onPressed: () {

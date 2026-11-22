@@ -7,8 +7,9 @@ import '../services/sharing/booking_share.dart';
 import 'components.dart';
 
 class BookingShareButton extends StatefulWidget {
-  const BookingShareButton({super.key, this.compact = false});
+  const BookingShareButton({super.key, this.compact = false, this.builder});
   final bool compact;
+  final Widget Function(VoidCallback? onShare)? builder;
 
   @override
   State<BookingShareButton> createState() => _BookingShareButtonState();
@@ -94,15 +95,17 @@ class _BookingShareButtonState extends State<BookingShareButton> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.compact
-      ? IconButton(
-          tooltip: tr(context, 'Share booking link'),
-          onPressed: busy ? null : share,
-          icon: const Icon(Icons.share_outlined),
-        )
-      : OutlinedButton.icon(
-          onPressed: busy ? null : share,
-          icon: const Icon(Icons.share_outlined),
-          label: const AppText('Share booking link'),
-        );
+  Widget build(BuildContext context) =>
+      widget.builder?.call(busy ? null : share) ??
+      (widget.compact
+          ? IconButton(
+              tooltip: tr(context, 'Share booking link'),
+              onPressed: busy ? null : share,
+              icon: const Icon(Icons.share_outlined),
+            )
+          : OutlinedButton.icon(
+              onPressed: busy ? null : share,
+              icon: const Icon(Icons.share_outlined),
+              label: const AppText('Share booking link'),
+            ));
 }

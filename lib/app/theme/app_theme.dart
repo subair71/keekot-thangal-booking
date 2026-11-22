@@ -84,6 +84,27 @@ ThemeData mobileSanctuaryTheme(ThemeData base) => base.copyWith(
   dividerTheme: const DividerThemeData(color: AppColors.outline, thickness: 1),
 );
 
+abstract final class HomeColors {
+  static const page = Color(0xFFF8FAF6);
+  static const ivory = Color(0xFFFDFBF7);
+  static const emerald = Color(0xFF064E3B);
+  static const primary = Color(0xFF003527);
+  static const sand = Color(0xFFEAE0C8);
+  static const gold = Color(0xFFC8A96A);
+  static const selected = Color(0xFFCCE6D9);
+  static const outline = Color(0xFFCFD8D2);
+  static const muted = Color(0xFF4C6359);
+
+  static BoxDecoration card({bool accented = false}) => BoxDecoration(
+    color: accented ? ivory : Colors.white,
+    borderRadius: BorderRadius.circular(24),
+    border: Border.all(color: accented ? gold.withValues(alpha: .4) : outline),
+    boxShadow: const [
+      BoxShadow(color: Color(0x09003527), blurRadius: 4, offset: Offset(0, 2)),
+    ],
+  );
+}
+
 abstract final class AppColors {
   static const canvas = Color(0xFFF4FBF3), primary = Color(0xFF002219);
   static const emerald = Color(0xFF13382D),

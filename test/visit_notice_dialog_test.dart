@@ -319,9 +319,13 @@ void main() {
     (tester) async {
       await mount(tester);
       final button = find.byKey(const ValueKey('home-booking-open'));
-      final callback = tester.widget<FilledButton>(button).onPressed!;
-      callback();
-      callback();
+      final launcher = tester
+          .widget<InkWell>(
+            find.descendant(of: button, matching: find.byType(InkWell)),
+          )
+          .onTap!;
+      launcher();
+      launcher();
       await tester.pumpAndSettle();
       expect(find.byType(VisitNoticeDialog), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('visit-notice-acknowledge')));

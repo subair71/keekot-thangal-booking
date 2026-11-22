@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
 import '../application/nikah_launch.dart';
@@ -20,178 +21,211 @@ class NikahHomeCard extends ConsumerWidget {
       }
     }
 
+    final mobile = SanctuaryLayout.mobile(context);
+    final badge = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: HomeColors.primary,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: AppText(
+        launched ? 'Nikah' : 'Coming soon',
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 11,
+          height: 1.4,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+    final register = FilledButton(
+      key: const ValueKey('nikah-register'),
+      onPressed: () => open('/nikah/register'),
+      style: FilledButton.styleFrom(
+        shape: const StadiumBorder(),
+        backgroundColor: HomeColors.primary,
+        minimumSize: const Size(44, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+      ),
+      child: const AppText(
+        'Register Profile',
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 12),
+      ),
+    );
+    final browse = OutlinedButton(
+      key: const ValueKey('nikah-browse'),
+      onPressed: () => open('/nikah'),
+      style: OutlinedButton.styleFrom(
+        shape: const StadiumBorder(),
+        backgroundColor: Colors.white,
+        foregroundColor: HomeColors.primary,
+        minimumSize: const Size(44, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+      ),
+      child: const AppText(
+        'Browse Profiles',
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 12),
+      ),
+    );
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const AppText(
+          'A new way to explore introductions with privacy and consent.',
+          style: TextStyle(fontSize: 13),
+        ),
+        AppText(
+          launched
+              ? 'Profiles appear after admin approval.'
+              : 'Registration will open soon.',
+          style: const TextStyle(fontSize: 12),
+        ),
+        const SizedBox(height: 8),
+        const Wrap(
+          spacing: 12,
+          runSpacing: 4,
+          children: [
+            _PrivacyNote(Icons.fact_check_outlined, 'Admin review'),
+            _PrivacyNote(Icons.lock_outline, 'Private contact details'),
+            _PrivacyNote(Icons.tune, 'You control sharing'),
+          ],
+        ),
+      ],
+    );
+    final heading = Wrap(
+      spacing: 8,
+      runSpacing: 2,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        AppText(
+          'Nikah / നിക്കാഹ്',
+          style: TextStyle(
+            fontFamily: 'Playfair Display',
+            fontSize: mobile ? 18 : 32,
+            height: 1.3,
+            fontWeight: FontWeight.w600,
+            color: HomeColors.primary,
+          ),
+        ),
+        badge,
+      ],
+    );
+    const subtitle = AppText(
+      'A meaningful beginning.',
+      style: TextStyle(
+        fontFamily: 'Playfair Display',
+        fontStyle: FontStyle.italic,
+        fontSize: 14,
+        color: HomeColors.muted,
+      ),
+    );
+    final actions = LayoutBuilder(
+      builder: (context, c) {
+        if (c.maxWidth < 285 ||
+            MediaQuery.textScalerOf(context).scale(14) > 20) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 6,
+            children: [register, browse],
+          );
+        }
+        return Row(
+          spacing: 6,
+          children: [
+            Expanded(child: register),
+            Expanded(child: browse),
+          ],
+        );
+      },
+    );
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 20),
-      child: Column(
-        children: [
-          Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: AppColors.ivory,
-              border: Border.all(color: AppColors.gold),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final wide = constraints.maxWidth >= 760;
-                final actions = Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      padding: EdgeInsets.symmetric(vertical: mobile ? 0 : 16),
+      child: Material(
+        color: HomeColors.ivory,
+        elevation: 1,
+        shadowColor: HomeColors.gold.withValues(alpha: .16),
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: HomeColors.gold.withValues(alpha: .4)),
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: Padding(
+          padding: EdgeInsets.all(mobile ? 16 : 28),
+          child: mobile
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    LayoutBuilder(
-                      builder: (context, c) {
-                        final stack =
-                            c.maxWidth < 430 ||
-                            MediaQuery.textScalerOf(context).scale(1) > 1.3;
-                        final register = FilledButton(
-                          key: const ValueKey('nikah-register'),
-                          onPressed: () => open('/nikah/register'),
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size(48, 50),
-                          ),
-                          child: const AppText(
-                            'Register Profile',
-                            textAlign: TextAlign.center,
-                          ),
-                        );
-                        final browse = OutlinedButton(
-                          key: const ValueKey('nikah-browse'),
-                          onPressed: () => open('/nikah'),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(48, 50),
-                            side: const BorderSide(color: AppColors.emerald),
-                          ),
-                          child: const AppText(
-                            'Browse Profiles',
-                            textAlign: TextAlign.center,
-                          ),
-                        );
-                        return stack
-                            ? Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  register,
-                                  const SizedBox(height: 10),
-                                  browse,
-                                ],
-                              )
-                            : Wrap(
-                                spacing: 12,
-                                runSpacing: 12,
-                                children: [register, browse],
-                              );
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    AppText(
-                      launched
-                          ? 'Profiles appear after admin approval.'
-                          : 'Registration will open soon.',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        height: 1.5,
-                        color: AppColors.muted,
-                      ),
-                    ),
-                  ],
-                );
-                final introduction = Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.emerald,
-                        borderRadius: BorderRadius.circular(7),
-                      ),
-                      child: AppText(
-                        launched ? 'Nikah' : 'Coming soon',
-                        style: const TextStyle(
-                          color: AppColors.ivory,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
+                    Theme(
+                      data: Theme.of(context).copyWith(
+                        dividerColor: Colors.transparent,
+                        listTileTheme: Theme.of(context).listTileTheme.copyWith(
+                          minVerticalPadding: 0,
+                          horizontalTitleGap: 8,
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 14),
-                    AppText(
-                      'Nikah / നിക്കാഹ്',
-                      style: TextStyle(
-                        fontFamily: 'Playfair Display',
-                        fontFamilyFallback: const ['Noto Sans Malayalam'],
-                        fontSize: wide ? 40 : 28,
-                        fontWeight: FontWeight.w600,
-                        height: 1.25,
-                        color: AppColors.emerald,
+                      child: ExpansionTile(
+                        key: const PageStorageKey<String>('nikah-home-details'),
+                        tilePadding: EdgeInsets.zero,
+                        childrenPadding: const EdgeInsets.only(
+                          top: 4,
+                          bottom: 8,
+                        ),
+                        minTileHeight: 44,
+                        showTrailingIcon: false,
+                        visualDensity: VisualDensity.compact,
+                        dense: true,
+                        leading: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: HomeColors.gold.withValues(alpha: .4),
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const NikahIntroductionArt(),
+                        ),
+                        title: heading,
+                        subtitle: const Row(
+                          children: [
+                            Flexible(child: subtitle),
+                            SizedBox(width: 4),
+                            Icon(
+                              Icons.expand_more,
+                              size: 16,
+                              color: HomeColors.muted,
+                            ),
+                          ],
+                        ),
+                        children: [details],
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const AppText(
-                      'A meaningful beginning.',
-                      style: TextStyle(
-                        fontFamily: 'Playfair Display',
-                        fontSize: 23,
-                        fontStyle: FontStyle.italic,
-                        color: AppColors.goldText,
-                        height: 1.35,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    const AppText(
-                      'A new way to explore introductions with privacy and consent.',
-                      style: TextStyle(
-                        fontSize: 14,
-                        height: 1.6,
-                        color: AppColors.ink,
-                      ),
-                    ),
-                    if (wide) ...[const SizedBox(height: 22), actions],
+                    actions,
                   ],
-                );
-                return Padding(
-                  padding: EdgeInsets.all(wide ? 32 : 20),
-                  child: wide
-                      ? Row(
-                          children: [
-                            Expanded(flex: 6, child: introduction),
-                            const SizedBox(width: 24),
-                            const Expanded(
-                              flex: 4,
-                              child: NikahIntroductionArt(),
-                            ),
-                          ],
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            introduction,
-                            const SizedBox(height: 10),
-                            const SizedBox(
-                              height: 160,
-                              child: NikahIntroductionArt(),
-                            ),
-                            const SizedBox(height: 10),
-                            actions,
-                          ],
-                        ),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 18),
-          const Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 28,
-            runSpacing: 16,
-            children: [
-              _PrivacyNote(Icons.fact_check_outlined, 'Admin review'),
-              _PrivacyNote(Icons.lock_outline, 'Private contact details'),
-              _PrivacyNote(Icons.tune, 'You control sharing'),
-            ],
-          ),
-        ],
+                )
+              : Row(
+                  children: [
+                    Expanded(
+                      flex: 2,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          heading,
+                          subtitle,
+                          const SizedBox(height: 8),
+                          details,
+                          const SizedBox(height: 16),
+                          actions,
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 24),
+                    const Expanded(child: NikahIntroductionArt()),
+                  ],
+                ),
+        ),
       ),
     );
   }

@@ -1,5 +1,8 @@
 import 'home_welcome_hero.dart';
+import '../../../core/widgets/booking_share_button.dart';
+import '../../../core/widgets/sanctuary_mobile_shell.dart';
 import '../../nikah/presentation/nikah_widgets.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -58,7 +61,7 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
         duration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
             : const Duration(milliseconds: 300),
-        alignment: .02,
+        alignment: widget.section == 'heritage' ? 0 : .02,
       );
     }
   });
@@ -68,26 +71,178 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       key: const PageStorageKey('sanctuary-mobile-scroll'),
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const HomeNoticeBanner(),
-          section('heritage', const HomeWelcomeHero()),
-          const NikahHomeCard(),
-          const HomeBookingLauncher(),
-          const SizedBox(height: 32),
-          section('videos', const SanctuaryVideoArchive()),
-          const SizedBox(height: 32),
-          const _VisitSteps(),
-          const SizedBox(height: 32),
-          section('questions', const _Questions()),
-          const SizedBox(height: 32),
-          const _Location(),
+          section(
+            'heritage',
+            const HomeWelcomeHero(header: SanctuaryHeroHeader()),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              16,
+              16,
+              MediaQuery.paddingOf(context).bottom + 16,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const HomeNoticeBanner(),
+                const NikahHomeCard(),
+                const SizedBox(height: 24),
+                const _QuickActions(),
+                const SizedBox(height: 8),
+                const SanctuaryGateStatus(),
+                const SizedBox(height: 24),
+                const _VisitSteps(),
+                const SizedBox(height: 24),
+                section('videos', const SanctuaryVideoArchive()),
+                const SizedBox(height: 24),
+                section('questions', const _Questions()),
+                const SizedBox(height: 16),
+                const _Location(),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
+}
+
+class _QuickActions extends ConsumerWidget {
+  const _QuickActions();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final maps = _locationUri(
+      ref.watch(configurationProvider).asData?.value.locationUrl,
+    );
+    final tiles = [
+      _ActionTile(
+        key: const ValueKey('home-booking-open'),
+        title: 'Reserve a Visit Slot',
+        subtitle: 'Plan your visit',
+        icon: Icons.event_available_outlined,
+        background: HomeColors.primary,
+        foreground: HomeColors.sand,
+        onTap: () => showHomeBookingSheet(context),
+      ),
+      _ActionTile(
+        title: 'Keep your pass ready',
+        subtitle: 'My Bookings',
+        icon: Icons.qr_code_2,
+        background: HomeColors.selected,
+        onTap: () => context.go('/my-bookings'),
+      ),
+      _ActionTile(
+        title: 'Get directions',
+        subtitle: 'Chavakkad, Kerala',
+        icon: Icons.near_me_outlined,
+        background: HomeColors.ivory,
+        onTap: () => _openLocationLink(context, maps),
+      ),
+      BookingShareButton(
+        builder: (onShare) => _ActionTile(
+          title: 'Share booking link',
+          icon: Icons.share_outlined,
+          background: HomeColors.page,
+          onTap: onShare,
+        ),
+      ),
+    ];
+    return LayoutBuilder(
+      builder: (context, c) {
+        final single =
+            c.maxWidth < 280 || MediaQuery.textScalerOf(context).scale(14) > 23;
+        if (single) {
+          return Column(
+            spacing: 8,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: tiles,
+          );
+        }
+        return Table(
+          defaultVerticalAlignment: TableCellVerticalAlignment.intrinsicHeight,
+          columnWidths: const {1: FixedColumnWidth(8)},
+          children: [
+            TableRow(children: [tiles[0], const SizedBox.shrink(), tiles[1]]),
+            const TableRow(
+              children: [
+                SizedBox(height: 8),
+                SizedBox.shrink(),
+                SizedBox.shrink(),
+              ],
+            ),
+            TableRow(children: [tiles[2], const SizedBox.shrink(), tiles[3]]),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ActionTile extends StatelessWidget {
+  const _ActionTile({
+    super.key,
+    required this.title,
+    this.subtitle,
+    required this.icon,
+    required this.background,
+    this.foreground = HomeColors.primary,
+    required this.onTap,
+  });
+  final String title;
+  final String? subtitle;
+  final IconData icon;
+  final Color background, foreground;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: HomeColors.card(),
+    child: Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(24),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CircleAvatar(
+                radius: 20,
+                backgroundColor: background,
+                foregroundColor: foreground,
+                child: Icon(icon, size: 20),
+              ),
+              const SizedBox(height: 8),
+              AppText(
+                title,
+                style: const TextStyle(
+                  fontSize: 12,
+                  height: 1.35,
+                  fontWeight: FontWeight.w700,
+                  color: HomeColors.primary,
+                ),
+              ),
+              if (subtitle != null)
+                AppText(
+                  subtitle!,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    height: 1.45,
+                    color: HomeColors.muted,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class SanctuaryHeading extends StatelessWidget {
@@ -150,10 +305,16 @@ class SanctuaryHeading extends StatelessWidget {
   );
 }
 
-class _VisitSteps extends ConsumerWidget {
+class _VisitSteps extends ConsumerStatefulWidget {
   const _VisitSteps();
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_VisitSteps> createState() => _VisitStepsState();
+}
+
+class _VisitStepsState extends ConsumerState<_VisitSteps> {
+  int selected = 0;
+  @override
+  Widget build(BuildContext context) {
     final duration = ref
         .watch(configurationProvider)
         .asData
@@ -178,68 +339,83 @@ class _VisitSteps extends ConsumerWidget {
         'ഡിജിറ്റൽ ക്യുആർ പാസ് ഗേറ്റിൽ കാണിക്കുക',
       ),
     ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SanctuaryHeading(
-          'SEAMLESS PILGRIM PATH',
-          '3 Simple Steps to Visit',
-          'സന്ദർശനം 3 ലളിതമായ ഘട്ടങ്ങളിൽ',
-          center: true,
-        ),
-        const SizedBox(height: 16),
-        for (var i = 0; i < steps.length; i++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: SurfaceCard(
-              color: AppColors.cream,
-              padding: 14,
-              borderColor: Colors.transparent,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CircleAvatar(
-                    radius: 17,
-                    backgroundColor: AppColors.emerald,
-                    child: Text(
-                      '${i + 1}',
-                      style: const TextStyle(
-                        color: AppColors.mintStrong,
-                        fontFamily: 'Playfair Display',
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AppText(
-                          steps[i].$1,
-                          style: _body.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                        AppText(steps[i].$2, style: _small),
-                        const SizedBox(height: 4),
-                        if (AppLanguage.of(context) == 'ml')
-                          AppText(
-                            steps[i].$3,
-                            style: _small.copyWith(
-                              fontFamily: 'Noto Sans Malayalam',
-                              fontSize: 10,
-                              color: AppColors.secondary,
+    final step = steps[selected];
+    return DecoratedBox(
+      decoration: HomeColors.card(accented: true),
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SanctuaryHeading(
+              'SEAMLESS PILGRIM PATH',
+              '3 Simple Steps to Visit',
+              'സന്ദർശനം 3 ലളിതമായ ഘട്ടങ്ങളിൽ',
+            ),
+            const SizedBox(height: 16),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: const Color(0xFFECEEEB),
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: Row(
+                  children: [
+                    for (var i = 0; i < steps.length; i++)
+                      Expanded(
+                        child: Semantics(
+                          selected: i == selected,
+                          label: tr(context, steps[i].$1),
+                          child: TextButton(
+                            key: ValueKey('visit-step-${i + 1}'),
+                            onPressed: () => setState(() => selected = i),
+                            style: TextButton.styleFrom(
+                              backgroundColor: i == selected
+                                  ? HomeColors.primary
+                                  : Colors.transparent,
+                              foregroundColor: i == selected
+                                  ? HomeColors.ivory
+                                  : HomeColors.muted,
+                              minimumSize: const Size(44, 40),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
+                              shape: const StadiumBorder(),
+                            ),
+                            child: AppText(
+                              const ['01 · Time', '02 · OTP', '03 · Pass'][i],
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                height: 1.35,
+                              ),
                             ),
                           ),
-                      ],
-                    ),
-                  ),
-                ],
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
-          ),
-      ],
+            const SizedBox(height: 14),
+            Semantics(
+              liveRegion: true,
+              child: AppText(
+                step.$1,
+                style: _body.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: HomeColors.primary,
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+            AppText(step.$2, style: _small),
+            if (AppLanguage.of(context) == 'ml')
+              AppText(step.$3, style: _small),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -476,8 +652,11 @@ class _QuestionsState extends ConsumerState<_Questions> {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Material(
-              color: AppColors.cream,
-              borderRadius: BorderRadius.circular(12),
+              color: Colors.white,
+              shape: RoundedRectangleBorder(
+                side: const BorderSide(color: HomeColors.outline),
+                borderRadius: BorderRadius.circular(18),
+              ),
               clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
@@ -534,105 +713,118 @@ class _QuestionsState extends ConsumerState<_Questions> {
   }
 }
 
-class _Location extends ConsumerWidget {
-  const _Location();
-  Future<void> open(BuildContext context, Uri uri) async {
-    try {
-      if (!await launchUrl(uri, mode: LaunchMode.externalApplication) &&
-          context.mounted) {
-        showMessage(context, 'Unable to open this link. Please try again.');
-      }
-    } catch (_) {
-      if (context.mounted) {
-        showMessage(context, 'Unable to open this link. Please try again.');
-      }
+Uri _locationUri(String? url) {
+  final configured = Uri.tryParse(url ?? '');
+  return configured != null && ['https', 'http'].contains(configured.scheme)
+      ? configured
+      : Uri.parse('https://maps.app.goo.gl/EeBuXUcd7LHgeig17?g_st=ic');
+}
+
+Future<void> _openLocationLink(BuildContext context, Uri uri) async {
+  try {
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication) &&
+        context.mounted) {
+      showMessage(context, 'Unable to open this link. Please try again.');
+    }
+  } catch (_) {
+    if (context.mounted) {
+      showMessage(context, 'Unable to open this link. Please try again.');
     }
   }
+}
 
+class _Location extends ConsumerWidget {
+  const _Location();
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final config = ref.watch(configurationProvider).asData?.value;
+    final location = _locationUri(
+      ref.watch(configurationProvider).asData?.value.locationUrl,
+    );
     final content = ref.watch(sanctuaryContentProvider);
-    final configured = Uri.tryParse(config?.locationUrl ?? '');
-    final location =
-        configured != null && ['https', 'http'].contains(configured.scheme)
-        ? configured
-        : Uri.parse('https://maps.app.goo.gl/EeBuXUcd7LHgeig17?g_st=ic');
-    return SurfaceCard(
-      color: AppColors.cream,
-      padding: 16,
-      borderColor: Colors.transparent,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SanctuaryHeading('SANCTUARY LOCATION', 'Keekkott Bungalow', ''),
-          const AppText(
-            'Chavakkad, Thrissur District, Kerala 680506, India.',
-            style: _small,
-          ),
-          const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: SizedBox(
-              height: 176,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image.asset(
+    return DecoratedBox(
+      decoration: HomeColors.card(),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: Image.asset(
                     'assets/brand/stitch/map.jpg',
+                    width: 48,
+                    height: 48,
                     fit: BoxFit.cover,
                     excludeFromSemantics: true,
                   ),
-                  Positioned(
-                    left: 8,
-                    right: 8,
-                    bottom: 8,
-                    child: FilledButton.tonalIcon(
-                      onPressed: () => open(context, location),
-                      icon: const Icon(Icons.near_me_outlined, size: 16),
-                      label: const AppText(
-                        'Open in Google Maps',
-                        style: TextStyle(fontSize: 12),
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SanctuaryHeading(
+                        'SANCTUARY LOCATION',
+                        'Keekkott Bungalow',
+                        '',
                       ),
-                    ),
+                      AppText(
+                        'Chavakkad, Thrissur District, Kerala 680506, India.',
+                        style: _small,
+                      ),
+                    ],
                   ),
+                ),
+              ],
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => _openLocationLink(context, location),
+                icon: const Icon(Icons.near_me_outlined, size: 18),
+                label: const AppText('Open in Google Maps'),
+              ),
+            ),
+            const SizedBox(height: 14),
+            TextButton(
+              onPressed: () => _openLocationLink(
+                context,
+                Uri(scheme: 'mailto', path: content.email),
+              ),
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                alignment: Alignment.centerLeft,
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.mail_outline, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(content.email, style: _small)),
                 ],
               ),
             ),
-          ),
-          const SizedBox(height: 14),
-          TextButton(
-            onPressed: () =>
-                open(context, Uri(scheme: 'mailto', path: content.email)),
-            style: TextButton.styleFrom(
-              padding: EdgeInsets.zero,
-              alignment: Alignment.centerLeft,
-            ),
-            child: Row(
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.mail_outline, size: 18),
+                const Icon(
+                  Icons.support_agent,
+                  size: 18,
+                  color: AppColors.secondary,
+                ),
                 const SizedBox(width: 8),
-                Expanded(child: Text(content.email, style: _small)),
+                Expanded(
+                  child: AppText(content.assistanceHours, style: _small),
+                ),
               ],
             ),
-          ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(
-                Icons.support_agent,
-                size: 18,
-                color: AppColors.secondary,
-              ),
-              const SizedBox(width: 8),
-              Expanded(child: AppText(content.assistanceHours, style: _small)),
-            ],
-          ),
-          TextButton(
-            onPressed: () => context.go('/contact'),
-            child: const AppText('Contact us'),
-          ),
-        ],
+            TextButton(
+              onPressed: () => context.go('/contact'),
+              child: const AppText('Contact us'),
+            ),
+          ],
+        ),
       ),
     );
   }

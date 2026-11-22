@@ -60,7 +60,7 @@ class VideoGallery extends StatelessWidget {
         for (final video in maqamVideos.where((video) => !video.isShort))
           Padding(
             padding: const EdgeInsets.only(bottom: 16),
-            child: SurfaceCard(child: _VideoCard(video)),
+            child: SurfaceCard(child: GalleryVideoCard(video)),
           )
       else
         LayoutBuilder(
@@ -130,8 +130,10 @@ class _ShortsSection extends StatelessWidget {
                 scrollDirection: Axis.horizontal,
                 itemCount: videos.length,
                 separatorBuilder: (_, _) => SizedBox(width: gap),
-                itemBuilder: (_, index) =>
-                    SizedBox(width: width, child: _VideoCard(videos[index])),
+                itemBuilder: (_, index) => SizedBox(
+                  width: width,
+                  child: GalleryVideoCard(videos[index]),
+                ),
               ),
             );
           },
@@ -241,7 +243,7 @@ class _LongVideoCarouselState extends State<_LongVideoCarousel> {
                   padding: EdgeInsets.only(right: _gap),
                   child: Align(
                     alignment: Alignment.topCenter,
-                    child: _VideoCard(_videos[index % _videos.length]),
+                    child: GalleryVideoCard(_videos[index % _videos.length]),
                   ),
                 ),
               ),
@@ -253,8 +255,8 @@ class _LongVideoCarouselState extends State<_LongVideoCarousel> {
   }
 }
 
-class _VideoCard extends StatelessWidget {
-  const _VideoCard(this.video);
+class GalleryVideoCard extends StatelessWidget {
+  const GalleryVideoCard(this.video, {super.key});
   final MaqamVideo video;
 
   void _play(BuildContext context) {

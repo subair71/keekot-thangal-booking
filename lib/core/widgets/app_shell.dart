@@ -40,9 +40,17 @@ class AppShell extends ConsumerWidget {
     final wide = MediaQuery.sizeOf(context).width > 1200 && textScale <= 1.15;
     final mobile = MediaQuery.sizeOf(context).width < 768;
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final section = GoRouterState.of(context).uri.queryParameters['section'];
+    final home = path == '/' && section != 'guide' && section != 'remembrance';
+    final homeDock = mobile && home;
     const drawer = SanctuaryNavigationDrawer();
     return Scaffold(
-      backgroundColor: mobile ? AppColors.canvas : null,
+      backgroundColor: home
+          ? HomeColors.page
+          : mobile
+          ? AppColors.canvas
+          : null,
+      extendBody: homeDock,
       drawerScrimColor: AppColors.forest.withValues(alpha: .46),
       drawer: mobile ? drawer : null,
       endDrawer: mobile ? null : drawer,
@@ -203,7 +211,7 @@ class AppShell extends ConsumerWidget {
       body: mobile
           ? Column(
               children: [
-                SanctuaryMobileHeader(keyboardOpen: keyboardOpen),
+                if (!home) SanctuaryMobileHeader(keyboardOpen: keyboardOpen),
                 Expanded(child: RepaintBoundary(child: child)),
               ],
             )
@@ -211,7 +219,7 @@ class AppShell extends ConsumerWidget {
       bottomNavigationBar: keyboardOpen && mobile
           ? null
           : mobile
-          ? const SanctuaryMobileNavigation()
+          ? SanctuaryMobileNavigation(homeStyle: homeDock)
           : wide
           ? null
           : NavigationBar(

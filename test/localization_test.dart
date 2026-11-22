@@ -120,7 +120,9 @@ void main() {
         ('Visitor guide', 'guide'),
         ('Questions before you visit', 'questions'),
       ]) {
-        await tester.tap(find.byKey(const ValueKey('header-menu')));
+        // The Home header scrolls with the photograph.
+        await tester.ensureVisible(menu);
+        await tester.tap(menu);
         await tester.pumpAndSettle();
         await tester.tap(find.widgetWithText(ListTile, item.$1));
         await tester.pumpAndSettle();

@@ -22,6 +22,8 @@ class _SanctuaryVideoArchiveState extends State<SanctuaryVideoArchive> {
   final videos = maqamVideos.where((video) => !video.isShort).toList();
   int selected = 0;
   bool playing = false;
+  bool shorts = false;
+  final shortVideos = maqamVideos.where((v) => v.isShort).toList();
 
   String title(BuildContext context, MaqamVideo video) =>
       AppLanguage.of(context) == 'ml'
@@ -49,205 +51,224 @@ class _SanctuaryVideoArchiveState extends State<SanctuaryVideoArchive> {
     if (videos.isEmpty) {
       return const EmptyState(title: 'No recordings available yet.');
     }
-    final video = videos[selected];
+    final items = shorts ? shortVideos : videos;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const AppText(
           'MEDIA SANCTUARY ARCHIVE',
           style: TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.4,
-            color: AppColors.secondary,
+            fontSize: 11,
+            letterSpacing: 1.2,
+            fontWeight: FontWeight.w600,
+            color: HomeColors.muted,
           ),
         ),
         const SizedBox(height: 4),
-        const AppText(
-          'Sanctified Visual Archive',
-          style: TextStyle(
-            fontFamily: 'Playfair Display',
-            fontSize: 26,
-            height: 1.3,
-            color: AppColors.primary,
-          ),
-        ),
-        const AppText(
-          'Full-length videos from Keekkott Bungalow Online',
-          style: TextStyle(fontSize: 12, height: 1.65, color: AppColors.muted),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: AppColors.forest,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AspectRatio(
-                aspectRatio: 16 / 9,
-                child: playing
-                    ? KeyedSubtree(
-                        key: ValueKey('youtube-player-${video.id}'),
-                        child: youtubePlayer(video.id),
-                      )
-                    : Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          _YouTubeThumbnail(video),
-                          const ColoredBox(color: Color(0x33000000)),
-                          Center(
-                            child: IconButton.filled(
-                              key: const ValueKey('featured-video-play'),
-                              tooltip:
-                                  '${tr(context, 'Play video')}: ${title(context, video)}',
-                              style: IconButton.styleFrom(
-                                backgroundColor: AppColors.ivory,
-                                foregroundColor: AppColors.emerald,
-                                minimumSize: const Size(56, 56),
-                              ),
-                              onPressed: () => setState(() => playing = true),
-                              icon: const Icon(Icons.play_arrow, size: 32),
-                            ),
-                          ),
-                          Positioned(
-                            left: 10,
-                            top: 10,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.forest.withValues(alpha: .8),
-                                borderRadius: BorderRadius.circular(30),
-                              ),
-                              child: const AppText(
-                                'YouTube · Full video',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: AppColors.ivory,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 8,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            const AppText(
+              'Sanctified Visual Archive',
+              style: TextStyle(
+                fontFamily: 'Playfair Display',
+                fontSize: 26,
+                height: 1.25,
+                color: HomeColors.primary,
               ),
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                color: const Color(0xFFECEEEB),
+                border: Border.all(color: HomeColors.outline),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(3),
+                child: Wrap(
                   children: [
-                    AppText(
-                      title(context, video),
-                      key: const ValueKey('featured-video-title'),
-                      style: const TextStyle(
-                        fontSize: 14,
-                        height: 1.6,
-                        color: AppColors.ivory,
-                        fontWeight: FontWeight.w600,
+                    for (final entry in [(false, 'Videos'), (true, 'Shorts')])
+                      Semantics(
+                        selected: shorts == entry.$1,
+                        child: TextButton(
+                          key: ValueKey('archive-${entry.$2}'),
+                          onPressed: () => setState(() {
+                            shorts = entry.$1;
+                            playing = false;
+                          }),
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(44, 36),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            shape: const StadiumBorder(),
+                            backgroundColor: shorts == entry.$1
+                                ? HomeColors.primary
+                                : Colors.transparent,
+                            foregroundColor: shorts == entry.$1
+                                ? Colors.white
+                                : HomeColors.muted,
+                          ),
+                          child: AppText(
+                            entry.$2,
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    OutlinedButton.icon(
-                      key: const ValueKey('watch-featured-youtube'),
-                      onPressed: () => openYouTube(video),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.ivory,
-                        side: const BorderSide(color: AppColors.mintStrong),
-                      ),
-                      icon: const Icon(Icons.open_in_new, size: 18),
-                      label: const AppText('Watch on YouTube'),
-                    ),
                   ],
                 ),
               ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            const Expanded(
-              child: AppText(
-                'Full-length recordings',
-                style: TextStyle(fontSize: 12),
-              ),
-            ),
-            AppText(
-              '${videos.length} ${tr(context, 'Videos')}',
-              style: const TextStyle(fontSize: 12),
             ),
           ],
         ),
+        if (!shorts) ...[
+          const AppText(
+            'Full-length videos from Keekkott Bungalow Online',
+            style: TextStyle(fontSize: 13, color: HomeColors.muted),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              const Expanded(
+                child: AppText(
+                  'Full-length recordings',
+                  style: TextStyle(fontSize: 12),
+                ),
+              ),
+              AppText(
+                '${videos.length} ${tr(context, 'Videos')}',
+                style: const TextStyle(fontSize: 12),
+              ),
+            ],
+          ),
+        ],
         const SizedBox(height: 10),
         SingleChildScrollView(
+          key: PageStorageKey('archive-${shorts ? 'shorts' : 'videos'}-scroll'),
           scrollDirection: Axis.horizontal,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 12,
             children: [
-              for (var i = 0; i < videos.length; i++)
-                Padding(
-                  padding: const EdgeInsets.only(right: 12),
-                  child: SizedBox(
-                    width: 155,
-                    child: Semantics(
-                      selected: selected == i,
-                      label:
-                          '${tr(context, 'Play video')}: ${title(context, videos[i])}',
-                      button: true,
+              for (var i = 0; i < items.length; i++)
+                if (shorts)
+                  SizedBox(
+                    width: 132,
+                    child: AspectRatio(
+                      aspectRatio: 9 / 16,
+                      child: GalleryVideoCard(items[i]),
+                    ),
+                  )
+                else
+                  SizedBox(
+                    width:
+                        MediaQuery.sizeOf(
+                          context,
+                        ).width.clamp(180, 320).toDouble() *
+                        .9,
+                    child: DecoratedBox(
+                      decoration: HomeColors.card(),
                       child: Material(
-                        color: selected == i
-                            ? AppColors.cream
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(8),
+                        type: MaterialType.transparency,
+                        borderRadius: BorderRadius.circular(24),
                         clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          key: ValueKey('long-video-${videos[i].id}'),
-                          onTap: () => setState(() {
-                            selected = i;
-                            playing = true;
-                          }),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              AspectRatio(
-                                aspectRatio: 16 / 9,
-                                child: Stack(
-                                  fit: StackFit.expand,
-                                  children: [
-                                    _YouTubeThumbnail(videos[i]),
-                                    const Center(
-                                      child: Icon(
-                                        Icons.play_circle_fill,
-                                        color: AppColors.ivory,
-                                        size: 30,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            AspectRatio(
+                              aspectRatio: 16 / 9,
+                              child: selected == i && playing
+                                  ? KeyedSubtree(
+                                      key: ValueKey(
+                                        'youtube-player-${items[i].id}',
                                       ),
+                                      child: youtubePlayer(items[i].id),
+                                    )
+                                  : Stack(
+                                      fit: StackFit.expand,
+                                      children: [
+                                        _YouTubeThumbnail(items[i]),
+                                        Semantics(
+                                          button: true,
+                                          label:
+                                              '${tr(context, 'Play video')}: ${title(context, items[i])}',
+                                          child: InkWell(
+                                            key: ValueKey(
+                                              'long-video-${items[i].id}',
+                                            ),
+                                            onTap: () => setState(() {
+                                              selected = i;
+                                              playing = true;
+                                            }),
+                                            child: Center(
+                                              child: IgnorePointer(
+                                                child: CircleAvatar(
+                                                  key: i == selected
+                                                      ? const ValueKey(
+                                                          'featured-video-play',
+                                                        )
+                                                      : null,
+                                                  backgroundColor:
+                                                      HomeColors.ivory,
+                                                  foregroundColor:
+                                                      HomeColors.primary,
+                                                  child: const Icon(
+                                                    Icons.play_arrow,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.all(8),
-                                child: AppText(
-                                  title(context, videos[i]),
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    height: 1.55,
-                                    fontWeight: FontWeight.w600,
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(14, 10, 14, 2),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const AppText(
+                                    'YouTube · Full video',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: HomeColors.muted,
+                                    ),
                                   ),
+                                  AppText(
+                                    title(context, items[i]),
+                                    key: i == selected
+                                        ? const ValueKey('featured-video-title')
+                                        : null,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      height: 1.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: TextButton.icon(
+                                key: i == selected
+                                    ? const ValueKey('watch-featured-youtube')
+                                    : null,
+                                onPressed: () => openYouTube(items[i]),
+                                icon: const Icon(Icons.open_in_new, size: 16),
+                                label: const AppText(
+                                  'Watch on YouTube',
+                                  style: TextStyle(fontSize: 12),
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ),
-                ),
             ],
           ),
         ),
