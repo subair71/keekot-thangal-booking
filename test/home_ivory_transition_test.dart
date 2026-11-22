@@ -13,9 +13,7 @@ void main() {
 
     await tester.pumpWidget(
       const MaterialApp(
-        home: Scaffold(
-          body: Column(children: [HomeIvoryTransition()]),
-        ),
+        home: Scaffold(body: Column(children: [HomeIvoryTransition()])),
       ),
     );
 
