@@ -23,35 +23,44 @@ class NikahHomeCard extends ConsumerWidget {
 
     final mobile = SanctuaryLayout.mobile(context);
     final badge = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: HomeColors.primary,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(9),
       ),
       child: AppText(
         launched ? 'Nikah' : 'Coming soon',
         style: const TextStyle(
           color: Colors.white,
-          fontSize: 11,
+          fontSize: 12,
           height: 1.4,
           fontWeight: FontWeight.w600,
         ),
       ),
     );
-    final register = FilledButton(
+    final register = DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [HomeColors.emerald, HomeColors.primary],
+        ),
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: FilledButton(
       key: const ValueKey('nikah-register'),
       onPressed: () => open('/nikah/register'),
       style: FilledButton.styleFrom(
         shape: const StadiumBorder(),
         backgroundColor: HomeColors.primary,
-        minimumSize: const Size(44, 44),
+        minimumSize: const Size(44, 48),
+        backgroundColor: Colors.transparent,
         padding: const EdgeInsets.symmetric(horizontal: 10),
       ),
       child: const AppText(
         'Register Profile',
         textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 12),
+        style: TextStyle(fontSize: 13),
       ),
+    ),
     );
     final browse = OutlinedButton(
       key: const ValueKey('nikah-browse'),
@@ -60,13 +69,13 @@ class NikahHomeCard extends ConsumerWidget {
         shape: const StadiumBorder(),
         backgroundColor: Colors.white,
         foregroundColor: HomeColors.primary,
-        minimumSize: const Size(44, 44),
+        minimumSize: const Size(44, 48),
         padding: const EdgeInsets.symmetric(horizontal: 10),
       ),
       child: const AppText(
         'Browse Profiles',
         textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 12),
+        style: TextStyle(fontSize: 13),
       ),
     );
     final details = Column(
@@ -103,7 +112,7 @@ class NikahHomeCard extends ConsumerWidget {
           'Nikah / നിക്കാഹ്',
           style: TextStyle(
             fontFamily: 'Playfair Display',
-            fontSize: mobile ? 18 : 32,
+            fontSize: mobile ? 19 : 32,
             height: 1.3,
             fontWeight: FontWeight.w600,
             color: HomeColors.primary,
@@ -117,7 +126,7 @@ class NikahHomeCard extends ConsumerWidget {
       style: TextStyle(
         fontFamily: 'Playfair Display',
         fontStyle: FontStyle.italic,
-        fontSize: 14,
+        fontSize: 15,
         color: HomeColors.muted,
       ),
     );
@@ -127,12 +136,12 @@ class NikahHomeCard extends ConsumerWidget {
             MediaQuery.textScalerOf(context).scale(14) > 20) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 6,
+            spacing: 8,
             children: [register, browse],
           );
         }
         return Row(
-          spacing: 6,
+          spacing: 8,
           children: [
             Expanded(child: register),
             Expanded(child: browse),
@@ -143,15 +152,15 @@ class NikahHomeCard extends ConsumerWidget {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: mobile ? 0 : 16),
       child: Material(
-        color: HomeColors.ivory,
-        elevation: 1,
-        shadowColor: HomeColors.gold.withValues(alpha: .16),
+        color: mobile ? const Color(0xFFFCFBF7) : HomeColors.ivory,
+        elevation: mobile ? 3 : 1,
+        shadowColor: HomeColors.primary.withValues(alpha: .12),
         shape: RoundedRectangleBorder(
           side: BorderSide(color: HomeColors.gold.withValues(alpha: .4)),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(mobile ? 28 : 24),
         ),
         child: Padding(
-          padding: EdgeInsets.all(mobile ? 16 : 28),
+          padding: EdgeInsets.all(mobile ? 14 : 28),
           child: mobile
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -176,10 +185,10 @@ class NikahHomeCard extends ConsumerWidget {
                         visualDensity: VisualDensity.compact,
                         dense: true,
                         leading: Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            border: Border.all(
+                          width: 48,
+                           height: 48,
+                           decoration: BoxDecoration(
+                             border: Border.all(
                               color: HomeColors.gold.withValues(alpha: .4),
                             ),
                             borderRadius: BorderRadius.circular(12),
