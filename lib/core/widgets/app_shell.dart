@@ -33,7 +33,7 @@ class AppShell extends ConsumerWidget {
         ? 1
         : path.startsWith('/my-bookings') || path.startsWith('/pass')
         ? 2
-        : path == '/information'
+        : path == '/information' || path == '/faq'
         ? 3
         : 0;
     final textScale = MediaQuery.textScalerOf(context).scale(1);

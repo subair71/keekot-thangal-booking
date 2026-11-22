@@ -131,6 +131,7 @@ const sanctuaryMalayalam = <String, String>{
   'Free Booking': 'സൗജന്യ ബുക്കിംഗ്',
   'Booking is completely free.': 'ബുക്കിംഗ് പൂർണ്ണമായും സൗജന്യമാണ്.',
   'CLEAR GUIDANCE': 'വ്യക്തമായ മാർഗനിർദേശം',
+  'FAQ': 'പതിവുചോദ്യങ്ങൾ',
   'Frequently Asked Questions': 'പതിവുചോദ്യങ്ങൾ',
   'Why are visits scheduled in time slots?':
       'സന്ദർശനത്തിന് സമയം നിശ്ചയിക്കുന്നത് എന്തുകൊണ്ട്?',

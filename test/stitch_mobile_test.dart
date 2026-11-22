@@ -186,6 +186,14 @@ void main() {
     final fees = find.text(
       'Are there any fees or donations required for booking?',
     );
+    expect(fees, findsNothing);
+    await tester.tap(find.byKey(const ValueKey('header-menu')));
+    await tester.pumpAndSettle();
+    final faqLink = find.widgetWithText(ListTile, 'FAQ');
+    await tester.ensureVisible(faqLink);
+    await tester.tap(faqLink);
+    await tester.pumpAndSettle();
+    expect(find.text('Frequently Asked Questions'), findsOneWidget);
     await tester.ensureVisible(fees);
     await tester.tap(fees);
     await tester.pumpAndSettle();

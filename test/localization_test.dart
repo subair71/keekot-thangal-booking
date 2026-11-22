@@ -116,9 +116,9 @@ void main() {
       await tester.pumpAndSettle();
       // Header shortcuts must work from a different page and within Home.
       for (final item in const [
-        ('Videos', 'videos'),
-        ('Visitor guide', 'guide'),
-        ('Questions before you visit', 'questions'),
+        ('Videos', '/?section=videos'),
+        ('Visitor guide', '/?section=guide'),
+        ('FAQ', '/faq'),
       ]) {
         // The Home header scrolls with the photograph.
         await tester.ensureVisible(menu);
@@ -129,11 +129,16 @@ void main() {
         final uri = GoRouter.of(
           tester.element(menu),
         ).routeInformationProvider.value.uri;
-        expect(uri.path, '/');
-        expect(uri.queryParameters['section'], item.$2);
+        expect(uri.toString(), item.$2);
         expect(find.byType(Drawer), findsNothing);
         expect(tester.takeException(), isNull);
       }
+      final reserve = find.text('How do I reserve a visit?');
+      await tester.ensureVisible(reserve);
+      await tester.tap(reserve);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('follow the steps to verify'), findsOneWidget);
+      expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });
   }

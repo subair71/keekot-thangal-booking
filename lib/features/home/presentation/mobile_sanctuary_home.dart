@@ -31,11 +31,7 @@ class MobileSanctuaryHome extends ConsumerStatefulWidget {
 }
 
 class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
-  final anchors = {
-    'heritage': GlobalKey(),
-    'videos': GlobalKey(),
-    'questions': GlobalKey(),
-  };
+  final anchors = {'heritage': GlobalKey(), 'videos': GlobalKey()};
   @override
   void initState() {
     super.initState();
@@ -99,8 +95,6 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
                 const SizedBox(height: 24),
                 section('videos', const SanctuaryVideoArchive()),
                 const SizedBox(height: 24),
-                section('questions', const _Questions()),
-                const SizedBox(height: 16),
                 const _Location(),
               ],
             ),
@@ -599,115 +593,6 @@ class VisitingEtiquetteGrid extends StatelessWidget {
             );
           },
         ),
-      ],
-    );
-  }
-}
-
-class _Questions extends ConsumerStatefulWidget {
-  const _Questions();
-  @override
-  ConsumerState<_Questions> createState() => _QuestionsState();
-}
-
-class _QuestionsState extends ConsumerState<_Questions> {
-  int? expanded;
-  @override
-  Widget build(BuildContext context) {
-    final minutes = ref
-        .watch(configurationProvider)
-        .asData
-        ?.value
-        .slotDurationMinutes;
-    final questions = [
-      (
-        minutes == null
-            ? 'Why are visits scheduled in time slots?'
-            : 'Why are visits scheduled in $minutes-minute slots?',
-        'The allocated window ensures each family receives unhurried, private time for personal dua and spiritual advice without overcrowded waiting halls. It honors every visitor’s time and devotion.',
-      ),
-      (
-        'Are there any fees or donations required for booking?',
-        'Absolutely not. Booking is completely free. The digital pass helps manage visitor numbers and arrange visits in an orderly way.',
-      ),
-      (
-        'Can I bring elderly family members or wheelchairs?',
-        'Yes. Ground-floor access is prioritized. The Khadim volunteers are stationed at the main entrance to assist wheelchair access directly into the counseling veranda.',
-      ),
-      (
-        'What if I need to cancel or change my reserved time?',
-        'Open your digital pass using your verified phone number. Cancel an eligible booking from My Bookings, then choose a new slot. Releasing an unwanted slot allows waiting families to visit.',
-      ),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SanctuaryHeading(
-          'CLEAR GUIDANCE',
-          'Frequently Asked Questions',
-          'പതിവായി ചോദിക്കുന്ന ചോദ്യങ്ങൾ',
-        ),
-        const SizedBox(height: 12),
-        for (var i = 0; i < questions.length; i++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Material(
-              color: Colors.white,
-              shape: RoundedRectangleBorder(
-                side: const BorderSide(color: HomeColors.outline),
-                borderRadius: BorderRadius.circular(18),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Column(
-                children: [
-                  Semantics(
-                    expanded: expanded == i,
-                    child: InkWell(
-                      onTap: () =>
-                          setState(() => expanded = expanded == i ? null : i),
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: AppText(
-                                questions[i].$1,
-                                style: _small.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            AnimatedRotation(
-                              turns: expanded == i ? .5 : 0,
-                              duration: const Duration(milliseconds: 180),
-                              child: const Icon(
-                                Icons.expand_more,
-                                size: 20,
-                                color: AppColors.secondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  AnimatedSize(
-                    duration: MediaQuery.disableAnimationsOf(context)
-                        ? Duration.zero
-                        : const Duration(milliseconds: 180),
-                    child: expanded == i
-                        ? Padding(
-                            padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-                            child: AppText(questions[i].$2, style: _body),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                ],
-              ),
-            ),
-          ),
       ],
     );
   }

@@ -20,6 +20,7 @@ import '../../features/booking/presentation/booking_page.dart';
 import '../../features/booking/presentation/confirmation_page.dart';
 import '../../features/my_bookings/presentation/my_bookings_page.dart';
 import '../../features/notifications/presentation/notifications_page.dart';
+import '../../features/visitor_information/presentation/faq_page.dart';
 import '../../features/visitor_information/presentation/information_page.dart';
 import '../../features/admin/presentation/admin_page.dart';
 import '../../features/admin/presentation/khadim_page.dart';
@@ -130,9 +131,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: '/',
+            redirect: (_, state) =>
+                state.uri.queryParameters['section'] == 'questions'
+                ? '/faq'
+                : null,
             builder: (_, state) =>
                 HomePage(section: state.uri.queryParameters['section']),
           ),
+          GoRoute(path: '/faq', builder: (_, _) => const FaqPage()),
           GoRoute(
             path: '/khadim/login',
             builder: (_, _) => const KhadimLoginPage(),

@@ -26,7 +26,7 @@ class HomePage extends ConsumerStatefulWidget {
 }
 
 class _HomePageState extends ConsumerState<HomePage> {
-  final videosKey = GlobalKey(), questionsKey = GlobalKey();
+  final videosKey = GlobalKey();
 
   @override
   void initState() {
@@ -43,12 +43,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   void _revealSection() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final key = switch (widget.section) {
-        'videos' => videosKey,
-        'questions' => questionsKey,
-        _ => null,
-      };
-      if (key != null) reveal(key);
+      if (widget.section == 'videos') reveal(videosKey);
     });
   }
 
@@ -217,36 +212,30 @@ class _HomePageState extends ConsumerState<HomePage> {
           const SizedBox(height: 56),
           KeyedSubtree(key: videosKey, child: const VideoGallery()),
           const SizedBox(height: 56),
-          TwoColumn(
-            main: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _SectionTitle(
-                  'BEFORE YOU SET OUT',
-                  'Make room for a meaningful visit.',
-                ),
-                SizedBox(height: 18),
-                AppText(
-                  'Take a moment to review your reservation before travelling to Keekkott Sayyid Attakoya Thangal Maqam. Keep your booking details accessible, allow time for the journey and follow the guidance of the staff when you arrive.',
-                ),
-                SizedBox(height: 16),
-                InfoLine(
-                  Icons.family_restroom_outlined,
-                  'Visiting with family',
-                  'Check that the visitors included in your reservation are correct. Stay together and be mindful of children and older companions.',
-                ),
-                SizedBox(height: 16),
-                InfoLine(
-                  Icons.photo_camera_outlined,
-                  'Photography & privacy',
-                  'Ask staff before taking photographs. Respect other visitors and any restrictions within the Maqam.',
-                ),
-              ],
-            ),
-            aside: KeyedSubtree(
-              key: questionsKey,
-              child: const _VisitQuestions(),
-            ),
+          const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _SectionTitle(
+                'BEFORE YOU SET OUT',
+                'Make room for a meaningful visit.',
+              ),
+              SizedBox(height: 18),
+              AppText(
+                'Take a moment to review your reservation before travelling to Keekkott Sayyid Attakoya Thangal Maqam. Keep your booking details accessible, allow time for the journey and follow the guidance of the staff when you arrive.',
+              ),
+              SizedBox(height: 16),
+              InfoLine(
+                Icons.family_restroom_outlined,
+                'Visiting with family',
+                'Check that the visitors included in your reservation are correct. Stay together and be mindful of children and older companions.',
+              ),
+              SizedBox(height: 16),
+              InfoLine(
+                Icons.photo_camera_outlined,
+                'Photography & privacy',
+                'Ask staff before taking photographs. Respect other visitors and any restrictions within the Maqam.',
+              ),
+            ],
           ),
           const SizedBox(height: 64),
           HomeFooter(onVideos: () => reveal(videosKey)),
@@ -349,60 +338,6 @@ class _VisitStep extends StatelessWidget {
         AppText(title, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 10),
         AppText(description),
-      ],
-    ),
-  );
-}
-
-class _VisitQuestions extends StatelessWidget {
-  const _VisitQuestions();
-  @override
-  Widget build(BuildContext context) => SurfaceCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        AppText(
-          'Questions before you visit',
-          style: Theme.of(context).textTheme.headlineMedium,
-        ),
-        const SizedBox(height: 16),
-        for (final item in const [
-          (
-            'How do I reserve a visit?',
-            'Choose Book a visit, select an available date and time, and follow the steps to verify your mobile number and confirm your visitor details.',
-          ),
-          (
-            'Where can I find my entry pass?',
-            'Sign in with the mobile number used for your reservation and open My Bookings. Your confirmed booking contains your QR pass and token details.',
-          ),
-          (
-            'What if my plans change?',
-            'Open My Bookings to check whether your booking is eligible for cancellation. If it is, cancel it there before making another reservation.',
-          ),
-          (
-            'Which times are available?',
-            'The booking calendar shows the latest available slots and closures. Times are shown in India Standard Time. Check availability before travelling.',
-          ),
-          (
-            'Who can help with my visit?',
-            'Open Visitor Information for directions and the contact details supplied by the Maqam administration. Ask staff about access needs before your journey.',
-          ),
-        ])
-          ExpansionTile(
-            tilePadding: EdgeInsets.zero,
-            childrenPadding: const EdgeInsets.only(bottom: 20),
-            title: AppText(
-              item.$1,
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: AppColors.ink,
-              ),
-            ),
-            children: [
-              Align(alignment: Alignment.centerLeft, child: AppText(item.$2)),
-            ],
-          ),
       ],
     ),
   );
