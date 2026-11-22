@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A clipped, single-line announcement moving from right to left.
 class NoticeReasonTicker extends StatefulWidget {

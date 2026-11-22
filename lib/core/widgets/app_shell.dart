@@ -1,7 +1,8 @@
+import 'visitor_design.dart';
 import '../../features/booking/presentation/visit_notice_dialog.dart';
 
 import 'package:keekot_thangal/core/localization/app_language.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -40,16 +41,9 @@ class AppShell extends ConsumerWidget {
     final wide = MediaQuery.sizeOf(context).width > 1200 && textScale <= 1.15;
     final mobile = SanctuaryLayout.mobile(context);
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-    final section = GoRouterState.of(context).uri.queryParameters['section'];
-    final home = path == '/' && section != 'guide' && section != 'remembrance';
     const drawer = SanctuaryNavigationDrawer();
     return Scaffold(
-      backgroundColor: home
-          ? HomeColors.page
-          : mobile
-          ? AppColors.canvas
-          : null,
-      extendBody: mobile && home,
+      backgroundColor: mobile ? VisitorInk.canvas : null,
       drawerScrimColor: AppColors.forest.withValues(alpha: .46),
       drawer: mobile ? drawer : null,
       endDrawer: mobile ? null : drawer,
@@ -210,7 +204,7 @@ class AppShell extends ConsumerWidget {
       body: mobile
           ? Column(
               children: [
-                if (!home) SanctuaryMobileHeader(keyboardOpen: keyboardOpen),
+                SanctuaryMobileHeader(keyboardOpen: keyboardOpen),
                 Expanded(child: RepaintBoundary(child: child)),
               ],
             )

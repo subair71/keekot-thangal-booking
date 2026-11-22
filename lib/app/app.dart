@@ -1,7 +1,6 @@
 import '../core/localization/app_language.dart';
 
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/config/app_config.dart';
@@ -57,7 +56,10 @@ class KeekotApp extends ConsumerWidget {
               ),
               child: themedContent,
             );
-            if (config.environment == 'production') return content;
+            // Support package widgets that still read the SDK Material theme.
+            // ignore: deprecated_member_use
+            final bridged = MaterialUiCompatibilityBridge(child: content);
+            if (config.environment == 'production') return bridged;
             return Column(
               children: [
                 Material(
@@ -84,7 +86,7 @@ class KeekotApp extends ConsumerWidget {
                     ),
                   ),
                 ),
-                Expanded(child: content),
+                Expanded(child: bridged),
               ],
             );
           },

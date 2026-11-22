@@ -6,7 +6,7 @@ import '../../features/nikah/presentation/nikah_admin_page.dart';
 import '../../core/localization/app_language.dart';
 import '../../features/assignments/assignment_pages.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 

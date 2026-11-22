@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -133,10 +133,7 @@ void main() {
           );
           await acknowledgeVisitNotice(tester);
           expect(find.byType(VisitNoticeDialog), findsNothing);
-          expect(
-            find.byType(desktop ? BookingPage : HomeBookingSheet),
-            findsOneWidget,
-          );
+          expect(find.byType(BookingPage), findsOneWidget);
           // Acknowledgement itself never books or reserves a slot.
           expect(bookings.holds, 0);
           expect(bookings.confirmations, 0);
@@ -156,7 +153,7 @@ void main() {
         await open(tester);
         expect(tester.takeException(), isNull);
         await acknowledgeVisitNotice(tester);
-        expect(find.byType(HomeBookingSheet), findsOneWidget);
+        expect(find.byType(BookingPage), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
@@ -336,8 +333,8 @@ void main() {
       proceed();
       proceed();
       await tester.pumpAndSettle();
-      expect(find.byType(HomeBookingSheet), findsOneWidget);
-      await tester.binding.handlePopRoute();
+      expect(find.byType(BookingPage), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('bottom-navigation-/')));
       await tester.pumpAndSettle();
       expect(find.byType(HomeBookingSheet), findsNothing);
       expect(find.byType(VisitNoticeDialog), findsNothing);

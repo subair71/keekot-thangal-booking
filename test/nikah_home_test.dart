@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -71,6 +71,22 @@ void main() {
           await tester.pumpAndSettle();
           await tester.tap(button);
           await tester.pumpAndSettle();
+          if (width < 768) {
+            expect(
+              container
+                  .read(routerProvider)
+                  .routeInformationProvider
+                  .value
+                  .uri
+                  .path,
+              '/nikah/coming-soon',
+            );
+            expect(find.text(nikahComingSoonMessage), findsOneWidget);
+            expect(repo.calls, isEmpty);
+            await tester.tap(find.text('Return home'));
+            await tester.pumpAndSettle();
+            continue;
+          }
           expect(
             find.byKey(const ValueKey('nikah-coming-soon-dialog')),
             findsOneWidget,
@@ -144,6 +160,11 @@ void main() {
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await tester.pumpAndSettle();
       final button = find.byKey(const ValueKey('nikah-register'));
+      await tester.scrollUntilVisible(
+        button,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.ensureVisible(button);
       await tester.pumpAndSettle();
       await tester.tap(button);
@@ -154,7 +175,7 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       expect(repo.calls, isEmpty);
-      await tester.tap(find.text('ശരി'));
+      await tester.tap(find.byKey(const ValueKey('bottom-navigation-/')));
       await tester.pumpAndSettle();
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();

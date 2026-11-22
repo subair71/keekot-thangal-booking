@@ -1,59 +1,37 @@
+import 'mobile_pass_ticket.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../app/bootstrap/providers.dart';
+import 'cancel_visit_button.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/components.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../../booking/domain/booking_models.dart';
 import '../data/pass_download.dart' deferred as pass_download;
 
-class PassCard extends ConsumerStatefulWidget {
+class PassCard extends StatefulWidget {
   const PassCard({super.key, required this.booking, this.allowCancel = true});
   final VisitBooking booking;
   final bool allowCancel;
   @override
-  ConsumerState<PassCard> createState() => _PassCardState();
+  State<PassCard> createState() => _PassCardState();
 }
 
-class _PassCardState extends ConsumerState<PassCard> {
+class _PassCardState extends State<PassCard> {
   bool busy = false;
-  Future<void> cancel() async {
-    final yes = await confirmDialog(
-      context,
-      'Cancel this visit?',
-      'Your places will become available to other visitors.',
-      confirmLabel: 'Cancel visit',
-    );
-    if (!yes || !mounted) return;
-    setState(() => busy = true);
-    try {
-      await ref
-          .read(bookingRepositoryProvider)
-          .cancel(widget.booking.id, 'Cancelled by visitor');
-      if (mounted) {
-        ref.invalidate(availabilityProvider(widget.booking.visitDate));
-        showMessage(context, 'Your booking has been cancelled.');
-      }
-    } catch (e) {
-      if (mounted) showMessage(context, failureMessage(e));
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final b = widget.booking;
-    return SurfaceCard(
-      color: AppColors.ivory,
-      borderColor: AppColors.brass,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+    final mobile = SanctuaryLayout.mobile(context);
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (mobile)
+          MobilePassTicket(booking: b)
+        else ...[
           Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -155,70 +133,71 @@ class _PassCardState extends ConsumerState<PassCard> {
               ),
             ),
             const SizedBox(height: 20),
-            FilledButton.icon(
-              onPressed: busy
-                  ? null
-                  : () async {
-                      setState(() => busy = true);
-                      try {
-                        await pass_download.loadLibrary();
-                        await pass_download.PassDownload.download(b);
-                      } catch (e) {
-                        if (context.mounted) {
-                          showMessage(context, failureMessage(e));
-                        }
-                      } finally {
-                        if (mounted) setState(() => busy = false);
-                      }
-                    },
-              icon: const Icon(Icons.download_outlined),
-              label: const AppText('Download pass (PDF)'),
-            ),
-            const SizedBox(height: 12),
-            FilledButton.tonalIcon(
-              onPressed: () {
-                final cleanPhone = b.visitorPhone.replaceAll(
-                  RegExp(r'[^\d]'),
-                  '',
-                );
-                final passToken =
-                    (b.passViewToken != null && b.passViewToken!.isNotEmpty)
-                    ? b.passViewToken!
-                    : b.id;
-                final passUrl =
-                    'https://www.keekkottbungalow.com/#/pass/$passToken';
-                final text =
-                    'Keekkott Sayyid Attakoya Thangal Maqam\n'
-                    'Visit Confirmed: ${b.visitDate} (${b.timeLabel})\n'
-                    'Token: ${b.tokenLabel}\n'
-                    'Download Pass: $passUrl';
-                final waUrl = cleanPhone.isNotEmpty
-                    ? 'https://wa.me/$cleanPhone?text=${Uri.encodeComponent(text)}'
-                    : 'https://wa.me/?text=${Uri.encodeComponent(text)}';
-                launchUrl(
-                  Uri.parse(waUrl),
-                  mode: LaunchMode.externalApplication,
-                );
-              },
-              icon: const Icon(Icons.share_outlined),
-              label: const AppText('Share pass via WhatsApp'),
-            ),
-          ] else
-            const AppText(
-              'This pass is no longer valid for entry.',
-              textAlign: TextAlign.center,
-            ),
-          if (b.canCancel && widget.allowCancel) ...[
-            const SizedBox(height: 12),
-            TextButton.icon(
-              onPressed: busy ? null : cancel,
-              style: TextButton.styleFrom(foregroundColor: AppColors.error),
-              icon: const Icon(Icons.cancel_outlined),
-              label: const AppText('Cancel booking'),
-            ),
           ],
         ],
-      ),
+        if (b.upcoming) ...[
+          FilledButton.icon(
+            onPressed: busy
+                ? null
+                : () async {
+                    setState(() => busy = true);
+                    try {
+                      await pass_download.loadLibrary();
+                      await pass_download.PassDownload.download(b);
+                    } catch (e) {
+                      if (context.mounted) {
+                        showMessage(context, failureMessage(e));
+                      }
+                    } finally {
+                      if (mounted) setState(() => busy = false);
+                    }
+                  },
+            icon: const Icon(Icons.download_outlined),
+            label: const AppText('Download pass (PDF)'),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.tonalIcon(
+            onPressed: () {
+              final cleanPhone = b.visitorPhone.replaceAll(
+                RegExp(r'[^\d]'),
+                '',
+              );
+              final passToken =
+                  (b.passViewToken != null && b.passViewToken!.isNotEmpty)
+                  ? b.passViewToken!
+                  : b.id;
+              final passUrl =
+                  'https://www.keekkottbungalow.com/#/pass/$passToken';
+              final text =
+                  'Keekkott Sayyid Attakoya Thangal Maqam\n'
+                  'Visit Confirmed: ${b.visitDate} (${b.timeLabel})\n'
+                  'Token: ${b.tokenLabel}\n'
+                  'Download Pass: $passUrl';
+              final waUrl = cleanPhone.isNotEmpty
+                  ? 'https://wa.me/$cleanPhone?text=${Uri.encodeComponent(text)}'
+                  : 'https://wa.me/?text=${Uri.encodeComponent(text)}';
+              launchUrl(Uri.parse(waUrl), mode: LaunchMode.externalApplication);
+            },
+            icon: const Icon(Icons.share_outlined),
+            label: const AppText('Share pass via WhatsApp'),
+          ),
+        ] else if (!mobile)
+          const AppText(
+            'This pass is no longer valid for entry.',
+            textAlign: TextAlign.center,
+          ),
+        if (b.canCancel && widget.allowCancel) ...[
+          const SizedBox(height: 12),
+          CancelVisitButton(booking: b, disabled: busy),
+        ],
+      ],
     );
+    return mobile
+        ? content
+        : SurfaceCard(
+            color: AppColors.ivory,
+            borderColor: AppColors.brass,
+            child: content,
+          );
   }
 }

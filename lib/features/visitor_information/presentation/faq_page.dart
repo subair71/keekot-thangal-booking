@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import '../../../core/widgets/visitor_design.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/bootstrap/providers.dart';
@@ -70,16 +71,21 @@ class _FaqPageState extends ConsumerState<FaqPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const PageHeading(
-            'Frequently Asked Questions',
-            eyebrow: 'CLEAR GUIDANCE',
-          ),
+          if (SanctuaryLayout.mobile(context))
+            AppText('Frequently Asked Questions', style: VisitorInk.title(24))
+          else
+            const PageHeading(
+              'Frequently Asked Questions',
+              eyebrow: 'CLEAR GUIDANCE',
+            ),
           const SizedBox(height: 12),
           for (var i = 0; i < questions.length; i++)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Material(
-                color: Colors.white,
+                color: SanctuaryLayout.mobile(context)
+                    ? VisitorInk.card
+                    : Colors.white,
                 shape: RoundedRectangleBorder(
                   side: const BorderSide(color: HomeColors.outline),
                   borderRadius: BorderRadius.circular(18),
@@ -101,7 +107,7 @@ class _FaqPageState extends ConsumerState<FaqPage> {
                                 child: AppText(
                                   questions[i].$1,
                                   style: const TextStyle(
-                                    fontSize: 15,
+                                    fontSize: 13,
                                     height: 1.5,
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.primary,

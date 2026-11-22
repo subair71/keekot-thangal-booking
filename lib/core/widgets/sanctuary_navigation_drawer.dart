@@ -1,11 +1,10 @@
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 
 import '../../features/booking/presentation/visit_notice_dialog.dart';
-import '../../features/home/presentation/home_booking_sheet.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'visitor_design.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/bootstrap/providers.dart';
@@ -29,9 +28,11 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
     final unread = notices?.where((notice) => !notice.read).length ?? 0;
 
     bool selected(String route) => switch (route) {
-      '/book' => uri.path == '/book' || uri.path.startsWith('/book/'),
+      '/nikah' => uri.path == '/nikah' || uri.path.startsWith('/nikah/'),
+      '/book' => uri.path == '/book' || uri.path == '/book/confirmation',
       '/my-bookings' =>
         uri.path == '/my-bookings' ||
+            uri.path.startsWith('/book/success/') ||
             uri.path.startsWith('/booking/') ||
             uri.path.startsWith('/pass/'),
       '/admin' =>
@@ -54,9 +55,7 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
           onTap: () {
             final bookingContext = Scaffold.of(context).context;
             Navigator.of(context).pop();
-            if (mobile && uri.path == '/' && route == '/book') {
-              showHomeBookingSheet(bookingContext);
-            } else if (route == '/book') {
+            if (route == '/book') {
               startVisitorBooking(bookingContext);
             } else {
               context.go(route);
@@ -75,13 +74,12 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
             const Icon(Icons.edit_calendar_outlined),
             '/book',
           ),
-          link('Nikah', const _WeddingRingIcon(), '/nikah'),
-          if (!mobile)
-            link(
-              'Remembrance',
-              const Icon(Icons.auto_stories_outlined),
-              '/?section=remembrance',
-            ),
+          link('Nikah', const NikahRings(), '/nikah'),
+          link(
+            'Remembrance',
+            const Icon(Icons.auto_stories_outlined),
+            '/?section=remembrance',
+          ),
           link(
             'Visitor guide',
             const Icon(Icons.menu_book_outlined),
@@ -203,8 +201,8 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
     ];
 
     return Drawer(
-      width: MediaQuery.sizeOf(context).width,
-      backgroundColor: AppColors.canvas,
+      width: MediaQuery.sizeOf(context).width * (mobile ? .82 : 1),
+      backgroundColor: mobile ? VisitorInk.canvas : AppColors.canvas,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       shape: const RoundedRectangleBorder(),
@@ -224,7 +222,7 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
                     Expanded(
                       child: ListView(
                         key: const ValueKey('navigation-links'),
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
                         children: [
                           ...entries,
                           if (!pinFooter) const _NavigationFooter(),
@@ -357,17 +355,18 @@ class _NavigationHeader extends StatelessWidget {
           child: const Emblem(size: 36),
         ),
         const SizedBox(width: 12),
-        const Expanded(
-          child: AppText(
-            'KEEKKOTT SAYYID ATTAKKOYA THANGAL MAQAM',
-            style: TextStyle(
-              fontFamily: 'Playfair Display',
-              fontSize: 18,
-              height: 1.45,
-              fontWeight: FontWeight.w700,
-              color: AppColors.primary,
-              letterSpacing: .4,
-            ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const AppText('CHAVAKKAD, KERALA', style: VisitorInk.eyebrow),
+              AppText(
+                'KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM',
+                style: VisitorInk.title(
+                  SanctuaryLayout.mobile(context) ? 14 : 18,
+                ),
+              ),
+            ],
           ),
         ),
         const SizedBox(width: 4),
@@ -387,30 +386,6 @@ class _NavigationHeader extends StatelessWidget {
       ],
     ),
   );
-}
-
-class _WeddingRingIcon extends StatelessWidget {
-  const _WeddingRingIcon();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = IconTheme.of(context);
-    return Center(
-      child: SvgPicture.string(
-        '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-          fill="none" stroke="currentColor" stroke-width="1.8"
-          stroke-linejoin="round">
-          <circle cx="12" cy="15" r="7.5"/>
-          <path d="M12 7.5 8.5 3.8 10 1.8h4l1.5 2z"/>
-          <path d="M8.5 3.8h7" stroke-width="1"/>
-        </svg>''',
-        width: theme.size,
-        height: theme.size,
-        theme: SvgTheme(currentColor: theme.color ?? AppColors.emerald),
-        excludeFromSemantics: true,
-      ),
-    );
-  }
 }
 
 class _NavigationItem extends StatelessWidget {
@@ -447,16 +422,20 @@ class _NavigationItem extends StatelessWidget {
               )
             : null,
         child: Material(
-          color: primary
-              ? AppColors.emerald
+          color: (primary || selected && SanctuaryLayout.mobile(context))
+              ? VisitorInk.green
               : selected
               ? SanctuaryNavigationColors.container
+              : SanctuaryLayout.mobile(context)
+              ? VisitorInk.card
               : AppColors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(primary ? 16 : 12),
             side: BorderSide(
               color: selected && !primary
                   ? SanctuaryNavigationColors.border
+                  : SanctuaryLayout.mobile(context)
+                  ? VisitorInk.line
                   : Colors.transparent,
             ),
           ),
@@ -481,8 +460,8 @@ class _NavigationItem extends StatelessWidget {
               child: IconTheme.merge(
                 data: IconThemeData(
                   size: 22,
-                  color: primary
-                      ? SanctuaryNavigationColors.goldLight
+                  color: primary || selected && SanctuaryLayout.mobile(context)
+                      ? VisitorInk.lightGold
                       : AppColors.emerald,
                 ),
                 child: icon,
@@ -496,10 +475,13 @@ class _NavigationItem extends StatelessWidget {
                 AppText(
                   label,
                   style: TextStyle(
-                    fontSize: 17,
+                    fontSize: SanctuaryLayout.mobile(context) ? 12 : 17,
                     height: 1.4,
                     fontWeight: primary ? FontWeight.w600 : FontWeight.w400,
-                    color: primary ? AppColors.ivory : AppColors.primary,
+                    color:
+                        primary || selected && SanctuaryLayout.mobile(context)
+                        ? VisitorInk.lightGold
+                        : AppColors.primary,
                   ),
                 ),
                 if (primary) const _NavigationBadge('Free Pass', gold: true),
@@ -590,27 +572,33 @@ class _NavigationCard extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: AppColors.white,
-    borderRadius: BorderRadius.circular(12),
-    clipBehavior: Clip.antiAlias,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < children.length; i++) ...[
-          if (i > 0 && children[i] is! SizedBox && children[i - 1] is! SizedBox)
-            Padding(
-              padding: const EdgeInsets.only(left: 52),
-              child: Divider(
-                height: 1,
-                color: SanctuaryNavigationColors.border.withValues(alpha: .4),
-              ),
-            ),
-          children[i],
-        ],
-      ],
-    ),
-  );
+  Widget build(BuildContext context) => SanctuaryLayout.mobile(context)
+      ? Column(spacing: 8, children: children)
+      : Material(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(12),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0 &&
+                    children[i] is! SizedBox &&
+                    children[i - 1] is! SizedBox)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 52),
+                    child: Divider(
+                      height: 1,
+                      color: SanctuaryNavigationColors.border.withValues(
+                        alpha: .4,
+                      ),
+                    ),
+                  ),
+                children[i],
+              ],
+            ],
+          ),
+        );
 }
 
 class _NavigationFooter extends StatelessWidget {
@@ -630,16 +618,33 @@ class _NavigationFooter extends StatelessWidget {
       ),
       child: Semantics(
         label: tr(context, 'Choose language'),
-        child: MaqamSegments<String>(
-          value: language,
-          onChanged: (value) => AppLanguage.select(context, value),
-          children: {
-            for (final entry in const [('en', 'EN'), ('ml', 'MA')])
-              entry.$1: Text(
-                entry.$2,
-                key: ValueKey('navigation-language-${entry.$1}'),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (SanctuaryLayout.mobile(context)) ...[
+              AppText(
+                'KEEKKOTT BUNGALOW THIBBU NABI SOCIETY',
+                style: VisitorInk.body(10, VisitorInk.green, FontWeight.w700),
               ),
-          },
+              AppText(
+                'Beach Road, Blangad, Chavakkad 680506',
+                style: VisitorInk.body(10, VisitorInk.muted),
+              ),
+              const SizedBox(height: 6),
+            ],
+            MaqamSegments<String>(
+              value: language,
+              onChanged: (value) => AppLanguage.select(context, value),
+              children: {
+                for (final entry in const [('en', 'EN'), ('ml', 'MA')])
+                  entry.$1: Text(
+                    entry.$2,
+                    key: ValueKey('navigation-language-${entry.$1}'),
+                  ),
+              },
+            ),
+          ],
         ),
       ),
     );

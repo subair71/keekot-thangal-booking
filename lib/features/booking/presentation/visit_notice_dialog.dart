@@ -1,8 +1,9 @@
+import '../../../core/widgets/visitor_design.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -105,15 +106,18 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
         },
       );
     }
-    const bodyStyle = TextStyle(
-      fontSize: 18,
+    final bodyStyle = TextStyle(
+      fontSize: SanctuaryLayout.mobile(context) ? 13 : 18,
       height: 1.6,
       color: AppColors.ink,
     );
     return MaqamDialog(
       key: const ValueKey('visit-notice-dialog'),
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: const BorderSide(color: VisitorInk.gold, width: 2),
+      ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
         child: SingleChildScrollView(
@@ -136,6 +140,7 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                           child: const AppText(
                             'Important Visit Notice',
                             style: TextStyle(
+                              fontFamily: 'Cormorant Garamond',
                               fontSize: 22,
                               height: 1.4,
                               color: AppColors.emerald,
@@ -157,7 +162,7 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                     ),
                   ],
                 ),
-                const _Instruction(
+                _Instruction(
                   number: '1',
                   child: AppText(
                     'Please select the time you intend to arrive for your visit.',
@@ -208,40 +213,35 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                   controlAffinity: ListTileControlAffinity.leading,
                   contentPadding: EdgeInsets.zero,
                   activeColor: AppColors.emerald,
-                  title: const AppText(
+                  title: AppText(
                     'I have already booked by phone.',
                     style: bodyStyle,
                   ),
                 ),
-                const SizedBox(height: 8),
                 const SizedBox(height: 12),
-                FilledButton(
-                  key: const ValueKey('visit-notice-continue'),
-                  onPressed: acknowledged && !closing
-                      ? () => close(true)
-                      : null,
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(48, 52),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    OutlinedButton(
+                      key: const ValueKey('visit-notice-cancel'),
+                      onPressed: () => close(false),
+                      child: const AppText('Cancel'),
                     ),
-                  ),
-                  child: const AppText(
-                    'Select Visit Time',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                TextButton(
-                  key: const ValueKey('visit-notice-cancel'),
-                  onPressed: () => close(false),
-                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                  child: const AppText(
-                    'Cancel',
-                    style: TextStyle(fontSize: 16),
-                  ),
+                    FilledButton(
+                      key: const ValueKey('visit-notice-continue'),
+                      onPressed: acknowledged && !closing
+                          ? () => close(true)
+                          : null,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: VisitorInk.green,
+                        foregroundColor: VisitorInk.lightGold,
+                      ),
+                      child: const AppText('Select Visit Time'),
+                    ),
+                  ],
                 ),
               ],
             ),

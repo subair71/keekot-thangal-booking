@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_theme.dart';
 
@@ -212,7 +212,12 @@ class MaqamDialog extends StatelessWidget {
       padding: MediaQuery.viewInsetsOf(context) + insetPadding,
       child: Center(
         child: CupertinoPopupSurface(
-          child: Material(color: AppColors.ivory, child: child),
+          child: Material(
+            color: AppColors.ivory,
+            shape: shape,
+            clipBehavior: Clip.antiAlias,
+            child: child,
+          ),
         ),
       ),
     );

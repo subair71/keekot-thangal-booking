@@ -1,7 +1,7 @@
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -16,7 +16,9 @@ class Emblem extends StatelessWidget {
     label: 'Keekkott Bungalow Thibbu Nabi Society, Chavakkad logo',
     image: true,
     child: Image.asset(
-      'assets/brand/official-logo-256.webp',
+      SanctuaryLayout.mobile(context)
+          ? 'assets/brand/maqam-emblem.png'
+          : 'assets/brand/official-logo-256.webp',
       width: size,
       height: size,
       fit: BoxFit.contain,

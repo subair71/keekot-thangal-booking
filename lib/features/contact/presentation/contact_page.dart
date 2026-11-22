@@ -1,5 +1,7 @@
+import '../../../core/widgets/visitor_design.dart';
+import '../../home/data/visitor_copy.dart';
 import 'package:cloud_functions/cloud_functions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -118,11 +120,63 @@ class _ContactPageState extends ConsumerState<ContactPage> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const PageHeading(
-          'Contact us',
-          eyebrow: 'KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM',
-          subtitle: 'Have a question about your visit? Send us a message.',
-        ),
+        if (SanctuaryLayout.mobile(context)) ...[
+          AppText('Contact us', style: VisitorInk.title(24)),
+          AppText(
+            'Have a question about your visit? Send us a message.',
+            style: VisitorInk.body(12, VisitorInk.muted),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: VisitorInk.panel(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
+              children: [
+                AppText(
+                  VisitorCopy.address,
+                  style: VisitorInk.body(11, VisitorInk.green, FontWeight.w700),
+                ),
+                VisitorButton('Get directions', () async {
+                  final url = ref
+                      .read(configurationProvider)
+                      .asData
+                      ?.value
+                      .locationUrl;
+                  final configured = Uri.tryParse(url ?? '');
+                  final uri =
+                      configured != null &&
+                          ['https', 'http'].contains(configured.scheme)
+                      ? configured
+                      : Uri.parse(
+                          'https://maps.app.goo.gl/EeBuXUcd7LHgeig17?g_st=ic',
+                        );
+                  try {
+                    if (await launchUrl(
+                      uri,
+                      mode: LaunchMode.externalApplication,
+                    )) {
+                      return;
+                    }
+                  } catch (_) {}
+                  if (context.mounted) {
+                    showMessage(
+                      context,
+                      'Unable to open this link. Please try again.',
+                    );
+                  }
+                }),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+        ] else
+          const PageHeading(
+            'Contact us',
+            eyebrow: 'KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM',
+            subtitle: 'Have a question about your visit? Send us a message.',
+          ),
         SurfaceCard(
           child: sent
               ? Column(
