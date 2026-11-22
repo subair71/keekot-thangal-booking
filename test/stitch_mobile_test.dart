@@ -172,12 +172,16 @@ void main() {
     tester,
   ) async {
     final c = await pump(tester, HomeBookings());
-    await tester.tap(find.text('Remembrance'));
+    await tester.tap(find.byKey(const ValueKey('header-menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, 'Remembrance'));
     await tester.pumpAndSettle();
     expect(find.text('Programmes & Gatherings').hitTestable(), findsOneWidget);
     expect(find.text('Visiting Etiquette'), findsNothing);
     expect(find.byKey(const ValueKey('home-booking-open')), findsNothing);
-    await tester.tap(find.text('Etiquette'));
+    await tester.tap(find.byKey(const ValueKey('header-menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, 'Visitor guide'));
     await tester.pumpAndSettle();
     expect(find.text('Visiting Etiquette').hitTestable(), findsOneWidget);
     expect(find.text('Programmes & Gatherings'), findsNothing);

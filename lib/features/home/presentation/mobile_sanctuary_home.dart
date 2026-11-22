@@ -1,13 +1,11 @@
-import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
+import '../../nikah/application/nikah_launch.dart';
+import '../../nikah/presentation/nikah_coming_soon.dart';
 
 import 'home_welcome_hero.dart';
-import 'home_ivory_transition.dart';
-import '../../../core/widgets/booking_share_button.dart';
 import '../../../core/widgets/sanctuary_mobile_shell.dart';
 import '../../nikah/presentation/nikah_widgets.dart';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show RenderProxySliver;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -24,331 +22,185 @@ import 'media/sanctuary_video_archive.dart';
 const _small = TextStyle(fontSize: 12, height: 1.55);
 const _body = TextStyle(fontSize: 14, height: 1.6);
 
-/// Mobile composition follows the supplied Stitch screenshot. The existing
-/// desktop home and all authentication/booking routes remain independently intact.
-class MobileSanctuaryHome extends ConsumerStatefulWidget {
+class MobileSanctuaryHome extends StatefulWidget {
   const MobileSanctuaryHome({super.key, this.section});
   final String? section;
   @override
-  ConsumerState<MobileSanctuaryHome> createState() =>
-      _MobileSanctuaryHomeState();
+  State<MobileSanctuaryHome> createState() => _MobileSanctuaryHomeState();
 }
 
-class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
+class _MobileSanctuaryHomeState extends State<MobileSanctuaryHome> {
   final scroll = ScrollController();
-  final expandedHeader = GlobalKey();
-  final collapse = ValueNotifier(0.0);
-  final anchors = {'heritage': GlobalKey(), 'videos': GlobalKey()};
   @override
   void initState() {
     super.initState();
-    scroll.addListener(updateHeader);
-    reveal();
+    revealSection();
   }
 
   @override
   void didUpdateWidget(covariant MobileSanctuaryHome oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.section != oldWidget.section) reveal();
+    if (widget.section != oldWidget.section) revealSection();
   }
+
+  void revealSection() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+    if (widget.section == 'book') showHomeBookingSheet(context);
+    if (widget.section == 'heritage' && scroll.hasClients) scroll.jumpTo(0);
+  });
 
   @override
   void dispose() {
     scroll.dispose();
-    collapse.dispose();
     super.dispose();
   }
 
-  void updateHeader() {
-    final height = expandedHeader.currentContext?.size?.height;
-    if (!scroll.hasClients || height == null) return;
-    final threshold = (height - MediaQuery.paddingOf(context).top).clamp(
-      24.0,
-      height,
-    );
-    collapse.value = ((scroll.offset - threshold + 52) / 40).clamp(0.0, 1.0);
-  }
-
-  void reveal() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (!mounted || !scroll.hasClients) return;
-    updateHeader();
-    if (widget.section == 'book') {
-      showHomeBookingSheet(context);
-      return;
-    }
-    final target = anchors[widget.section]?.currentContext;
-    if (target != null) {
-      Scrollable.ensureVisible(
-        target,
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 300),
-        curve: Curves.easeOut,
-      );
-    }
-  });
-
-  Widget header(bool compact) => ValueListenableBuilder<double>(
-    valueListenable: collapse,
-    child: SanctuaryHeroHeader(
-      key: compact ? const ValueKey('home-pinned-header') : expandedHeader,
-      compact: compact,
-    ),
-    builder: (context, progress, child) {
-      final opacity = compact ? progress : 1 - progress;
-      final active = compact == (progress >= .35);
-      return IndexedStack(
-        index: opacity == 0 ? 0 : 1,
-        sizing: StackFit.passthrough,
-        children: [
-          const SizedBox.shrink(),
-          ExcludeFocus(
-            excluding: !active,
-            child: ExcludeSemantics(
-              excluding: !active,
-              child: IgnorePointer(
-                ignoring: !active,
-                child: compact
-                    ? ClipRect(
-                        child: FractionalTranslation(
-                          translation: Offset(
-                            0,
-                            Curves.easeOutCubic.transform(progress) - 1,
-                          ),
-                          child: child,
-                        ),
-                      )
-                    : Opacity(opacity: opacity, child: child),
-              ),
-            ),
-          ),
-        ],
-      );
-    },
-  );
-  Widget section(String name, Widget child) =>
-      KeyedSubtree(key: anchors[name], child: child);
   @override
-  Widget build(BuildContext context) {
-    return CustomScrollView(
-      controller: scroll,
-      key: const PageStorageKey('sanctuary-mobile-scroll'),
-      slivers: [
-        ValueListenableBuilder<double>(
-          valueListenable: collapse,
-          child: PinnedHeaderSliver(child: header(true)),
-          builder: (_, progress, child) => _PinnedOverlay(
-            fraction: Curves.easeOutCubic.transform(progress),
-            child: child!,
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              section('heritage', HomeWelcomeHero(header: header(false))),
-              const HomeIvoryTransition(),
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  0,
-                  16,
-                  MediaQuery.paddingOf(context).bottom + 16,
-                ),
+  Widget build(BuildContext context) => Column(
+    children: [
+      const SanctuaryHeroHeader(key: ValueKey('home-pinned-header')),
+      Expanded(
+        child: CustomScrollView(
+          controller: scroll,
+          key: const PageStorageKey('sanctuary-mobile-scroll'),
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+              sliver: SliverToBoxAdapter(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const NikahHomeCard(),
-                    const SizedBox(height: 18),
+                    if (MediaQuery.textScalerOf(context).scale(14) > 20)
+                      const AppText(
+                        AppBrand.name,
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    if (MediaQuery.textScalerOf(context).scale(14) > 20)
+                      const AppText('Chavakkad, Kerala'),
+                    const HomeWelcomeHero(mobile: true),
+                    const SizedBox(height: 20),
                     const _QuickActions(),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 16),
+                    const NikahHomeCard(),
                     const HomeNoticeBanner(),
-                    const SizedBox(height: 8),
-                    const SanctuaryGateStatus(),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 18),
                     const _VisitSteps(),
                     const SizedBox(height: 24),
-                    section('videos', const SanctuaryVideoArchive()),
-                    const SizedBox(height: 24),
+                    const MaqamShortsRail(linkToMedia: true),
+                    const SizedBox(height: 18),
+                    const SanctuaryGateStatus(),
+                    const SizedBox(height: 12),
                     const _Location(),
                   ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-      ],
-    );
-  }
-}
-
-/// A pinned bar over the photograph takes no space in the scrolling column.
-/// Only its visible portion may obscure the semantics of the hero underneath.
-/// Its full height still offsets anchor and focus targets further down the page.
-class _PinnedOverlay extends SingleChildRenderObjectWidget {
-  const _PinnedOverlay({required this.fraction, required super.child});
-  final double fraction;
-  @override
-  _RenderPinnedOverlay createRenderObject(BuildContext context) =>
-      _RenderPinnedOverlay(fraction);
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderPinnedOverlay renderObject,
-  ) {
-    renderObject.fraction = fraction;
-  }
-}
-
-class _RenderPinnedOverlay extends RenderProxySliver {
-  _RenderPinnedOverlay(this._fraction);
-  double _fraction;
-  set fraction(double value) {
-    if (_fraction == value) return;
-    _fraction = value;
-    markNeedsLayout();
-  }
-
-  @override
-  void performLayout() {
-    super.performLayout();
-    final bar = child!.geometry!;
-    final visible = bar.paintExtent * _fraction;
-    geometry = bar.copyWith(
-      scrollExtent: 0,
-      layoutExtent: 0,
-      cacheExtent: 0,
-      paintExtent: visible,
-      hitTestExtent: visible,
-      visible: visible > 0,
-    );
-  }
+      ),
+    ],
+  );
 }
 
 class _QuickActions extends ConsumerWidget {
   const _QuickActions();
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final maps = _locationUri(
       ref.watch(configurationProvider).asData?.value.locationUrl,
     );
-    final tiles = [
-      _ActionTile(
-        key: const ValueKey('home-booking-open'),
-        title: 'Reserve a Visit Slot',
-        subtitle: 'Plan your visit',
-        icon: Icons.calendar_month_outlined,
-        background: HomeColors.selected,
-        foreground: HomeColors.primary,
-        onTap: () => showHomeBookingSheet(context),
+    final launched = ref.watch(nikahLaunchedProvider);
+    final actions = [
+      (
+        'Book Slot',
+        Icons.calendar_month_outlined,
+        'home-booking-open',
+        () => showHomeBookingSheet(context),
       ),
-      _ActionTile(
-        title: 'Keep your pass ready',
-        subtitle: 'My Bookings',
-        icon: Icons.menu_book_outlined,
-        background: HomeColors.selected,
-        onTap: () => context.go('/my-bookings'),
+      (
+        'My Pass',
+        Icons.badge_outlined,
+        'home-pass',
+        () => context.go('/my-bookings'),
       ),
-      _ActionTile(
-        key: const ValueKey('home-get-directions'),
-        title: 'Get directions',
-        subtitle: 'Chavakkad, Kerala',
-        icon: Icons.near_me_outlined,
-        background: HomeColors.ivory,
-        onTap: () => _openLocationLink(context, maps),
+      (
+        'Nikah',
+        Icons.favorite_border_rounded,
+        'home-nikah',
+        () {
+          if (launched) {
+            context.go('/nikah');
+          } else {
+            showNikahComingSoon(context);
+          }
+        },
       ),
-      BookingShareButton(
-        builder: (onShare) => _ActionTile(
-          title: 'Share booking link',
-          icon: Icons.share_outlined,
-          background: HomeColors.page,
-          onTap: onShare,
-        ),
+      (
+        'Directions',
+        Icons.directions_outlined,
+        'home-get-directions',
+        () => _openLocationLink(context, maps),
       ),
     ];
     return LayoutBuilder(
-      builder: (context, c) {
-        final single =
-            c.maxWidth < 280 || MediaQuery.textScalerOf(context).scale(14) > 23;
-        if (single) {
-          return Column(
-            spacing: 8,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: tiles,
-          );
-        }
-        return Table(
-          defaultVerticalAlignment: TableCellVerticalAlignment.intrinsicHeight,
-          columnWidths: const {1: FixedColumnWidth(8)},
+      builder: (context, constraints) {
+        final columns =
+            constraints.maxWidth < 280 ||
+                MediaQuery.textScalerOf(context).scale(14) > 20
+            ? 2
+            : 4;
+        final width = (constraints.maxWidth - (columns - 1) * 8) / columns;
+        return Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 7.9,
+          runSpacing: 8,
           children: [
-            TableRow(children: [tiles[0], const SizedBox.shrink(), tiles[1]]),
-            const TableRow(
-              children: [
-                SizedBox(height: 8),
-                SizedBox.shrink(),
-                SizedBox.shrink(),
-              ],
-            ),
-            TableRow(children: [tiles[2], const SizedBox.shrink(), tiles[3]]),
+            for (final item in actions)
+              SizedBox(
+                key: ValueKey(item.$3),
+                width: width,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    onTap: item.$4,
+                    borderRadius: BorderRadius.circular(16),
+                    child: Column(
+                      children: [
+                        Container(
+                          width: 66,
+                          height: 64,
+                          decoration: BoxDecoration(
+                            color: item.$1 == 'Nikah'
+                                ? MaqamColors.gold
+                                : MaqamColors.sage,
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                          child: Icon(
+                            item.$2,
+                            size: 26,
+                            color: MaqamColors.forest,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        AppText(
+                          item.$1,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            height: 1.4,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
           ],
         );
       },
     );
   }
-}
-
-class _ActionTile extends StatelessWidget {
-  const _ActionTile({
-    super.key,
-    required this.title,
-    this.subtitle,
-    required this.icon,
-    required this.background,
-    this.foreground = HomeColors.primary,
-    required this.onTap,
-  });
-  final String title;
-  final String? subtitle;
-  final IconData icon;
-  final Color background, foreground;
-  final VoidCallback? onTap;
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: HomeColors.card(),
-    child: Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(24),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: background,
-                foregroundColor: foreground,
-                child: Icon(icon, size: 22),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: AppText(
-                  subtitle ?? title,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    height: 1.4,
-                    fontWeight: FontWeight.w600,
-                    color: HomeColors.primary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 class SanctuaryHeading extends StatelessWidget {
@@ -418,7 +270,14 @@ class _VisitSteps extends ConsumerStatefulWidget {
 }
 
 class _VisitStepsState extends ConsumerState<_VisitSteps> {
-  int selected = 0;
+  final controller = ScrollController();
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final duration = ref
@@ -445,52 +304,118 @@ class _VisitStepsState extends ConsumerState<_VisitSteps> {
         'ഡിജിറ്റൽ ക്യുആർ പാസ് ഗേറ്റിൽ കാണിക്കുക',
       ),
     ];
-    final step = steps[selected];
-    return DecoratedBox(
-      decoration: HomeColors.card(accented: true),
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SanctuaryHeading(
-              'SEAMLESS PILGRIM PATH',
-              '3 Simple Steps to Visit',
-              'സന്ദർശനം 3 ലളിതമായ ഘട്ടങ്ങളിൽ',
-            ),
-            const SizedBox(height: 16),
-            MaqamSegments<int>(
-              value: selected,
-              onChanged: (value) => setState(() => selected = value),
-              children: {
-                for (var i = 0; i < steps.length; i++)
-                  i: AppText(
-                    const ['01 · Time', '02 · OTP', '03 · Pass'][i],
-                    key: ValueKey('visit-step-${i + 1}'),
-                    semanticsLabel: steps[i].$1,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 11, height: 1.35),
-                  ),
-              },
-            ),
-            const SizedBox(height: 14),
-            Semantics(
-              liveRegion: true,
-              child: AppText(
-                step.$1,
-                style: _body.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: HomeColors.primary,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SanctuaryHeading(
+          'SEAMLESS PILGRIM PATH',
+          '3 Simple Steps to Visit',
+          'സന്ദർശനം 3 ലളിതമായ ഘട്ടങ്ങളിൽ',
+        ),
+        const SizedBox(height: 10),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth * .86;
+            return SingleChildScrollView(
+              controller: controller,
+              scrollDirection: Axis.horizontal,
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 12,
+                  children: [
+                    for (var i = 0; i < steps.length; i++)
+                      Container(
+                        width: width,
+                        padding: const EdgeInsets.fromLTRB(16, 10, 12, 16),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            begin: Alignment.bottomLeft,
+                            end: Alignment.topRight,
+                            colors: [
+                              MaqamColors.warm,
+                              Color(0xFFEBE4D5),
+                              Color(0xFFDDCAA3),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  '0${i + 1}',
+                                  style: const TextStyle(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.w700,
+                                    color: MaqamColors.forest,
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: MaterialLocalizations.of(context)
+                                      .tabLabel(
+                                        tabIndex: (i + 1) % steps.length + 1,
+                                        tabCount: steps.length,
+                                      ),
+                                  onPressed: () {
+                                    final target =
+                                        (((i + 1) % steps.length) *
+                                                (width + 12))
+                                            .clamp(
+                                              0.0,
+                                              controller
+                                                  .position
+                                                  .maxScrollExtent,
+                                            )
+                                            .toDouble();
+                                    if (MediaQuery.disableAnimationsOf(
+                                      context,
+                                    )) {
+                                      controller.jumpTo(target);
+                                    } else {
+                                      controller.animateTo(
+                                        target,
+                                        duration: const Duration(
+                                          milliseconds: 240,
+                                        ),
+                                        curve: Curves.easeOut,
+                                      );
+                                    }
+                                  },
+                                  icon: Icon(
+                                    i == steps.length - 1
+                                        ? Icons.first_page
+                                        : Icons.arrow_forward,
+                                    size: 20,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            AppText(
+                              steps[i].$1,
+                              key: ValueKey('visit-step-${i + 1}'),
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            AppText(steps[i].$2, style: _body),
+                            if (AppLanguage.of(context) == 'ml')
+                              AppText(steps[i].$3, style: _small),
+                          ],
+                        ),
+                      ),
+                  ],
                 ),
               ),
-            ),
-            const SizedBox(height: 4),
-            AppText(step.$2, style: _small),
-            if (AppLanguage.of(context) == 'ml')
-              AppText(step.$3, style: _small),
-          ],
+            );
+          },
         ),
-      ),
+      ],
     );
   }
 }

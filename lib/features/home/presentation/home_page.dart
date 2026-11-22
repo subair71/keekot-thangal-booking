@@ -14,6 +14,7 @@ import 'home_notice_banner.dart';
 import 'mobile_sanctuary_home.dart';
 import '../../visitor_information/presentation/information_page.dart';
 import 'media/video_gallery.dart';
+import 'media/sanctuary_video_archive.dart';
 import 'home_footer.dart';
 import 'programme_carousel.dart';
 import 'media/youtube_player.dart';
@@ -76,6 +77,12 @@ class _HomePageState extends ConsumerState<HomePage> {
       return PageContainer(
         key: const PageStorageKey('guide'),
         child: mobile ? const VisitingEtiquetteGrid() : const GuidelinesCard(),
+      );
+    }
+    if (mobile && widget.section == 'videos') {
+      return const PageContainer(
+        key: PageStorageKey('media-page'),
+        child: SanctuaryVideoArchive(),
       );
     }
     if (mobile) {

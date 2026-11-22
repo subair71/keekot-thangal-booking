@@ -11,6 +11,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/components.dart';
 import '../../../core/utils/visit_clock.dart';
 import 'pass_card.dart';
+import 'pass_wallet.dart';
 import '../../notifications/presentation/notifications_page.dart';
 
 class MyBookingsPage extends ConsumerStatefulWidget {
@@ -21,18 +22,19 @@ class MyBookingsPage extends ConsumerStatefulWidget {
 
 class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
   bool past = false;
+  static const heading = PageHeading(
+    'My bookings & passes',
+    eyebrow: 'Your visits',
+    subtitle: 'Everything you need for your next visit.',
+  );
   @override
   Widget build(BuildContext context) => PageContainer(
     width: 1000,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const PageHeading(
-          'My bookings & passes',
-          eyebrow: 'Your visits',
-          subtitle: 'Everything you need for your next visit.',
-        ),
-        const NikahHomeCard(),
+        if (!SanctuaryLayout.mobile(context)) heading,
+        if (!SanctuaryLayout.mobile(context)) const NikahHomeCard(),
         SanctuaryChoices<bool>(
           options: const {false: 'Upcoming', true: 'Past bookings'},
           value: past,
@@ -56,12 +58,20 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
                 ),
               );
             }
-            return Column(
-              children: [
-                for (final b in items)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 18),
-                    child: SurfaceCard(
+            final wallet = SanctuaryLayout.mobile(context) && !past;
+            final cards = [
+              for (final b in items)
+                Column(
+                  key: ValueKey(b.id),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (wallet) ...[
+                      PassWallet(b),
+                      const SizedBox(height: 8),
+                      const PassGuideButton(),
+                      const SizedBox(height: 8),
+                    ],
+                    SurfaceCard(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -91,7 +101,7 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
                           const SizedBox(height: 8),
                           AppText('${b.timeLabel} · ${b.visitors} visitors'),
                           const SizedBox(height: 8),
-                          Text(b.visitorName),
+                          if (!wallet) Text(b.visitorName),
                           const SizedBox(height: 8),
                           InfoLine(
                             Icons.phone_outlined,
@@ -109,11 +119,35 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
                         ],
                       ),
                     ),
+                  ],
+                ),
+            ];
+            if (wallet && cards.length > 1) {
+              return LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 12,
+                    children: [
+                      for (final card in cards)
+                        SizedBox(
+                          width: constraints.maxWidth * .90,
+                          child: card,
+                        ),
+                    ],
                   ),
-              ],
-            );
+                ),
+              );
+            }
+            return Column(spacing: 18, children: cards);
           },
         ),
+        if (SanctuaryLayout.mobile(context)) ...[
+          const SizedBox(height: 16),
+          heading,
+          const NikahHomeCard(),
+        ],
       ],
     ),
   );

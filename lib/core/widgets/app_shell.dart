@@ -41,15 +41,22 @@ class AppShell extends ConsumerWidget {
     final mobile = SanctuaryLayout.mobile(context);
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     final section = GoRouterState.of(context).uri.queryParameters['section'];
-    final home = path == '/' && section != 'guide' && section != 'remembrance';
+    final media = path == '/' && section == 'videos';
+    final pass =
+        path == '/my-bookings' ||
+        path.startsWith('/pass/') ||
+        path.startsWith('/booking/') ||
+        path.startsWith('/book/success/');
+    final home =
+        path == '/' && section != 'guide' && section != 'remembrance' && !media;
     const drawer = SanctuaryNavigationDrawer();
     return Scaffold(
-      backgroundColor: home
+      backgroundColor: mobile
+          ? MaqamColors.ivory
+          : home || media
           ? HomeColors.page
-          : mobile
-          ? AppColors.canvas
           : null,
-      extendBody: mobile && home,
+      extendBody: false,
       drawerScrimColor: AppColors.forest.withValues(alpha: .46),
       drawer: mobile ? drawer : null,
       endDrawer: mobile ? null : drawer,
@@ -210,7 +217,12 @@ class AppShell extends ConsumerWidget {
       body: mobile
           ? Column(
               children: [
-                if (!home) SanctuaryMobileHeader(keyboardOpen: keyboardOpen),
+                if (media || pass)
+                  SanctuaryHeroHeader(
+                    pageTitle: media ? 'Media & Stories' : 'My Pass',
+                  )
+                else if (!home)
+                  SanctuaryMobileHeader(keyboardOpen: keyboardOpen),
                 Expanded(child: RepaintBoundary(child: child)),
               ],
             )

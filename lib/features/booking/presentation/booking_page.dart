@@ -10,6 +10,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../../../core/widgets/components.dart';
 import 'slot_card.dart';
+import 'visit_schedule_facts.dart';
 import 'visit_form_state.dart';
 
 class BookingPage extends ConsumerStatefulWidget {
@@ -112,6 +113,10 @@ class _BookingPageState extends ConsumerState<BookingPage> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (SanctuaryLayout.mobile(context)) ...[
+                  VisitScheduleFacts(config: config, day: day),
+                  const SizedBox(height: 12),
+                ],
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: 16,

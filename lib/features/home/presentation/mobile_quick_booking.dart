@@ -9,6 +9,7 @@ import '../../../core/localization/app_language.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../../../core/widgets/components.dart';
 import '../../booking/domain/booking_models.dart';
+import '../../booking/presentation/visit_schedule_facts.dart';
 
 class MobileVisitSelection {
   const MobileVisitSelection({this.date, this.slotId, this.visitors = 2});
@@ -61,41 +62,39 @@ class MobileQuickBooking extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.event_available_outlined,
-                color: AppColors.secondary,
-                size: 24,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const AppText(
-                      'Reserve a Visit Slot',
-                      style: TextStyle(
-                        fontFamily: 'Playfair Display',
-                        fontSize: 21,
-                        height: 1.3,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    if (AppLanguage.of(context) == 'ml')
-                      const AppText(
-                        'സന്ദർശന സമയം തിരഞ്ഞെടുക്കുക',
-                        style: TextStyle(
-                          fontFamily: 'Noto Sans Malayalam',
-                          fontSize: 10,
-                          height: 1.7,
-                          color: AppColors.muted,
-                        ),
-                      ),
-                  ],
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: MaqamColors.forest,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const AppText(
+                  'Plan your visit',
+                  style: TextStyle(color: MaqamColors.sage, fontSize: 12),
                 ),
-              ),
-            ],
+                const AppText(
+                  'Reserve a Visit Slot',
+                  style: TextStyle(
+                    color: MaqamColors.ivory,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                if (AppLanguage.of(context) == 'ml')
+                  const AppText(
+                    'സന്ദർശന സമയം തിരഞ്ഞെടുക്കുക',
+                    style: TextStyle(color: MaqamColors.warm, fontSize: 12),
+                  ),
+                const SizedBox(height: 6),
+                const AppText(
+                  '100% Free Booking',
+                  style: TextStyle(color: MaqamColors.warm, fontSize: 12),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 16),
           AsyncPanel(
@@ -113,6 +112,8 @@ class MobileQuickBooking extends ConsumerWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  VisitScheduleFacts(config: config, day: day),
+                  const SizedBox(height: 12),
                   Row(
                     children: [
                       const Expanded(

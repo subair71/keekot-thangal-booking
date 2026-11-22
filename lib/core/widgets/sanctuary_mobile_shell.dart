@@ -1,6 +1,3 @@
-import 'dart:ui' show ImageFilter;
-
-import 'components.dart';
 import '../../features/booking/presentation/visit_notice_dialog.dart';
 import '../../features/home/presentation/home_booking_sheet.dart';
 
@@ -196,141 +193,86 @@ class SanctuaryGateStatus extends ConsumerWidget {
 }
 
 class SanctuaryHeroHeader extends ConsumerWidget {
-  const SanctuaryHeroHeader({super.key, this.compact = false});
-  final bool compact;
+  const SanctuaryHeroHeader({super.key, this.pageTitle});
+  final String? pageTitle;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final guest = ref.watch(authProvider).asData?.value == null;
-    final title = compact ? '${AppBrand.name} MAQAM' : AppBrand.name;
-    final largeText = MediaQuery.textScalerOf(context).scale(14) > 20;
-    final identity = Row(
-      children: [
-        Container(
-          width: compact ? 36 : 44,
-          height: compact ? 36 : 44,
-          padding: const EdgeInsets.all(1),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: HomeColors.ivory,
-            border: Border.all(color: HomeColors.gold),
-          ),
-          child: ClipOval(child: Emblem(size: compact ? 34 : 42)),
-        ),
-        SizedBox(width: compact ? 6 : 8),
-        Flexible(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return ColoredBox(
+      color: MaqamColors.ivory,
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
+          child: Row(
             children: [
-              Tooltip(
-                message: tr(context, title),
-                child: AppText(
-                  title,
-                  maxLines: largeText ? null : 2,
-                  overflow: largeText ? null : TextOverflow.ellipsis,
-                  semanticsLabel: title,
-                  style: TextStyle(
-                    fontFamily: 'Playfair Display',
-                    fontSize: compact ? 12 : 14,
-                    height: 1.2,
-                    color: compact ? HomeColors.primary : HomeColors.ivory,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+              const SanctuaryMenuButton(branded: true),
+              const SizedBox(width: 10),
+              Expanded(
+                child: pageTitle != null
+                    ? AppText(
+                        pageTitle!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 18,
+                          color: MaqamColors.deep,
+                        ),
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const AppText(
+                            'Assalamu alaikum',
+                            style: TextStyle(
+                              fontSize: 17,
+                              color: MaqamColors.deep,
+                              height: 1.25,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          if (MediaQuery.textScalerOf(context).scale(14) <= 20)
+                            const AppText(
+                              AppBrand.name,
+                              style: TextStyle(
+                                fontSize: 10,
+                                height: 1.35,
+                                color: MaqamColors.forest,
+                              ),
+                            ),
+                          if (MediaQuery.textScalerOf(context).scale(14) <= 20)
+                            AppText(
+                              AppLanguage.of(context) == 'ml'
+                                  ? 'Chavakkad, Kerala'
+                                  : 'Chavakkad Maqam',
+                              style: const TextStyle(fontSize: 11, height: 1.3),
+                            ),
+                        ],
+                      ),
               ),
-              if (!compact)
-                AppText(
-                  AppLanguage.of(context) == 'ml'
-                      ? 'Chavakkad, Kerala'
-                      : 'Chavakkad Maqam',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    height: 1.3,
-                    color: HomeColors.sand,
-                  ),
+              if (pageTitle == null)
+                IconButton(
+                  tooltip: tr(context, 'Notifications'),
+                  onPressed: () => context.go('/notifications'),
+                  icon: const Icon(Icons.notifications_none_rounded, size: 22),
                 ),
+              IconButton(
+                key: guest ? const ValueKey('navigation-login') : null,
+                tooltip: tr(context, guest ? 'Visitor login' : 'My Pass'),
+                onPressed: () => context.go(guest ? '/login' : '/my-bookings'),
+                style: IconButton.styleFrom(
+                  backgroundColor: MaqamColors.sage,
+                  minimumSize: const Size(44, 44),
+                ),
+                icon: const Icon(Icons.person_outline_rounded, size: 22),
+              ),
             ],
           ),
         ),
-      ],
-    );
-    final controls = Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 2,
-      children: [
-        _icon(
-          context,
-          Icons.confirmation_number_outlined,
-          guest ? 'Visitor login' : 'My Pass',
-          guest ? '/login' : '/my-bookings',
-        ),
-        _icon(
-          context,
-          Icons.notifications_none,
-          'Notifications',
-          '/notifications',
-        ),
-        SanctuaryMenuButton(overlay: !compact),
-      ],
-    );
-    final header = SafeArea(
-      bottom: false,
-      child: Padding(
-        padding: compact
-            ? const EdgeInsets.symmetric(horizontal: 8, vertical: 4)
-            : const EdgeInsets.fromLTRB(16, 12, 12, 8),
-        child: LayoutBuilder(
-          builder: (context, c) {
-            if (c.maxWidth < 305 || largeText) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [identity, const SizedBox(height: 6), controls],
-              );
-            }
-            return Row(
-              children: [
-                Expanded(child: identity),
-                const SizedBox(width: 4),
-                controls,
-              ],
-            );
-          },
-        ),
       ),
-    );
-    if (!compact) return header;
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: HomeColors.ivory,
-        border: Border(bottom: BorderSide(color: HomeColors.outline)),
-      ),
-      child: header,
     );
   }
-
-  Widget _icon(
-    BuildContext context,
-    IconData icon,
-    String label,
-    String route,
-  ) => IconButton(
-    key: !compact && route == '/login'
-        ? const ValueKey('navigation-login')
-        : null,
-    tooltip: tr(context, label),
-    onPressed: () => context.go(route),
-    style: IconButton.styleFrom(
-      minimumSize: const Size(44, 44),
-      padding: EdgeInsets.zero,
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      foregroundColor: compact ? HomeColors.primary : HomeColors.ivory,
-      backgroundColor: compact
-          ? Colors.transparent
-          : HomeColors.emerald.withValues(alpha: .65),
-      side: compact ? BorderSide.none : const BorderSide(color: Colors.white38),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-    ),
-    icon: Icon(icon, size: 19),
-  );
 }
 
 class SanctuaryMobileNavigation extends ConsumerWidget {
@@ -344,7 +286,7 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
       ('/', 'Home', Icons.home_outlined, Icons.home_rounded),
       (
         '/book',
-        'Book Slot',
+        'Book',
         Icons.calendar_month_outlined,
         Icons.calendar_month_rounded,
       ),
@@ -356,158 +298,96 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
           Icons.qr_code_scanner,
         ),
       (
-        '/?section=remembrance',
-        'Remembrance',
-        Icons.auto_stories_outlined,
-        Icons.auto_stories_rounded,
+        '/?section=videos',
+        'Media',
+        Icons.video_library_outlined,
+        Icons.video_library,
       ),
-      (
-        '/?section=guide',
-        'Etiquette',
-        Icons.volunteer_activism_outlined,
-        Icons.volunteer_activism_rounded,
-      ),
+      ('/my-bookings', 'My Pass', Icons.badge_outlined, Icons.badge),
     ];
     final uri = GoRouterState.of(context).uri;
-    final selectedRoute = uri.path.startsWith('/book')
-        ? '/book'
-        : uri.path == '/'
-        ? (['remembrance', 'guide'].contains(uri.queryParameters['section'])
-              ? '/?section=${uri.queryParameters['section']}'
-              : '/')
-        : uri.path;
-    final index = destinations.indexWhere((item) => item.$1 == selectedRoute);
-    final sideInset = MediaQuery.sizeOf(context).width < 360 ? 12.0 : 16.0;
-    // The shell reserves the bar's height, keeping page content reachable.
-    // Natural-height cells allow Malayalam and accessibility text to wrap.
-    return SafeArea(
-      top: false,
-      minimum: EdgeInsets.fromLTRB(sideInset, 0, sideInset, 16),
-      child: Padding(
-        padding: const EdgeInsets.only(top: 10),
-        child: Center(
-          heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(36),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.forest.withValues(alpha: .12),
-                    blurRadius: 28,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(36),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                  child: Material(
-                    color: Colors.white.withValues(alpha: .95),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(36),
-                      side: const BorderSide(color: HomeColors.outline),
-                    ),
-                    clipBehavior: Clip.antiAlias,
+    final selectedRoute = switch (uri.path) {
+      '/' when uri.queryParameters['section'] == 'videos' => '/?section=videos',
+      '/'
+          when uri.queryParameters['section'] == null ||
+              uri.queryParameters['section'] == 'heritage' =>
+        '/',
+      '/book' || '/book/confirmation' => '/book',
+      final path
+          when path.startsWith('/pass/') ||
+              path.startsWith('/book/success/') ||
+              path.startsWith('/booking/') =>
+        '/my-bookings',
+      '/login' => uri.queryParameters['next'],
+      '/' => null,
+      _ => uri.path,
+    };
+    return Material(
+      color: MaqamColors.forest,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+      clipBehavior: Clip.antiAlias,
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final item in destinations)
+              Expanded(
+                child: Semantics(
+                  selected: item.$1 == selectedRoute,
+                  child: InkWell(
+                    key: ValueKey('bottom-navigation-${item.$1}'),
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () {
+                      if (item.$1 == '/book') {
+                        if (uri.path == '/' &&
+                            uri.queryParameters['section'] != 'videos') {
+                          showHomeBookingSheet(context);
+                        } else {
+                          startVisitorBooking(context);
+                        }
+                      } else {
+                        context.go(item.$1);
+                      }
+                    },
                     child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: sideInset == 12 ? 0 : 4,
-                        vertical: 4,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 8,
+                        horizontal: 2,
                       ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          for (var i = 0; i < destinations.length; i++)
-                            Expanded(
-                              child: Semantics(
-                                selected: i == index,
-                                child: Ink(
-                                  decoration: BoxDecoration(
-                                    color: i == index
-                                        ? null
-                                        : Colors.transparent,
-                                    gradient: i == index
-                                        ? const LinearGradient(
-                                            begin: Alignment.topLeft,
-                                            end: Alignment.bottomRight,
-                                            colors: [
-                                              Color(0xFFE2F3E7),
-                                              Color(0xFFBEE3CC),
-                                            ],
-                                          )
-                                        : null,
-                                    borderRadius: BorderRadius.circular(28),
-                                  ),
-                                  child: InkWell(
-                                    borderRadius: BorderRadius.circular(28),
-                                    key: ValueKey(
-                                      'bottom-navigation-${destinations[i].$1}',
-                                    ),
-                                    onTap: () {
-                                      final route = destinations[i].$1;
-                                      if (uri.path == '/' && route == '/book') {
-                                        showHomeBookingSheet(context);
-                                      } else if (route == '/book') {
-                                        startVisitorBooking(context);
-                                      } else {
-                                        context.go(route);
-                                      }
-                                    },
-                                    child: ConstrainedBox(
-                                      constraints: const BoxConstraints(
-                                        minHeight: 56,
-                                        minWidth: 44,
-                                      ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 6,
-                                          horizontal: 0,
-                                        ),
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Icon(
-                                              i == index
-                                                  ? destinations[i].$4
-                                                  : destinations[i].$3,
-                                              size: 22,
-                                              color: i == index
-                                                  ? HomeColors.primary
-                                                  : AppColors.muted,
-                                            ),
-                                            const SizedBox(height: 4),
-                                            AppText(
-                                              destinations[i].$2,
-                                              textAlign: TextAlign.center,
-                                              style: TextStyle(
-                                                fontSize: 11,
-                                                height: 1.4,
-                                                fontWeight: i == index
-                                                    ? FontWeight.w700
-                                                    : FontWeight.w500,
-                                                color: i == index
-                                                    ? HomeColors.primary
-                                                    : AppColors.muted,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
+                          Icon(
+                            item.$1 == selectedRoute ? item.$4 : item.$3,
+                            size: 22,
+                            color: item.$1 == selectedRoute
+                                ? MaqamColors.ivory
+                                : MaqamColors.sage,
+                          ),
+                          const SizedBox(height: 4),
+                          AppText(
+                            item.$2,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 11,
+                              height: 1.35,
+                              fontWeight: item.$1 == selectedRoute
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: item.$1 == selectedRoute
+                                  ? MaqamColors.ivory
+                                  : MaqamColors.sage,
                             ),
+                          ),
                         ],
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ),
+          ],
         ),
       ),
     );

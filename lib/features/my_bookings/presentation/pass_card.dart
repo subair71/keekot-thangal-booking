@@ -1,7 +1,7 @@
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:qr_flutter/qr_flutter.dart';
+import 'pass_wallet.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/bootstrap/providers.dart';
@@ -48,7 +48,8 @@ class _PassCardState extends ConsumerState<PassCard> {
   @override
   Widget build(BuildContext context) {
     final b = widget.booking;
-    return SurfaceCard(
+    final wallet = SanctuaryLayout.mobile(context) && b.upcoming;
+    final details = SurfaceCard(
       color: AppColors.ivory,
       borderColor: AppColors.brass,
       child: Column(
@@ -95,11 +96,13 @@ class _PassCardState extends ConsumerState<PassCard> {
             '${b.timeLabel}\nIndia Standard Time',
           ),
           const SizedBox(height: 22),
-          InfoLine(
-            Icons.confirmation_number_outlined,
-            'Token number: ${b.tokenLabel}',
-            'For your scheduled visit time',
-          ),
+          if (!wallet) ...[
+            InfoLine(
+              Icons.confirmation_number_outlined,
+              'Token number: ${b.tokenLabel}',
+              'For your scheduled visit time',
+            ),
+          ],
           const SizedBox(height: 22),
           InfoLine(
             Icons.person_outline,
@@ -120,41 +123,24 @@ class _PassCardState extends ConsumerState<PassCard> {
           const Divider(),
           const SizedBox(height: 24),
           if (b.upcoming) ...[
-            Center(
-              child: Semantics(
-                label: tr(context, 'Private QR pass for entry staff'),
-                image: true,
-                child: Container(
-                  color: AppColors.white,
-                  padding: const EdgeInsets.all(12),
-                  child: QrImageView(
-                    data: b.qrToken,
-                    size: (MediaQuery.sizeOf(context).width - 110)
-                        .clamp(120, 210)
-                        .toDouble(),
-                    backgroundColor: AppColors.white,
-                    eyeStyle: const QrEyeStyle(
-                      eyeShape: QrEyeShape.square,
-                      color: Colors.black,
-                    ),
-                    dataModuleStyle: const QrDataModuleStyle(
-                      dataModuleShape: QrDataModuleShape.square,
-                      color: Colors.black,
-                    ),
-                  ),
+            if (!wallet) ...[
+              PassQrCode(
+                b.qrToken,
+                size: (MediaQuery.sizeOf(context).width - 110)
+                    .clamp(120, 210)
+                    .toDouble(),
+              ),
+              const SizedBox(height: 14),
+              const AppText(
+                'Show this pass to entry staff',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.emerald,
                 ),
               ),
-            ),
-            const SizedBox(height: 14),
-            const AppText(
-              'Show this pass to entry staff',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: AppColors.emerald,
-              ),
-            ),
-            const SizedBox(height: 20),
+              const SizedBox(height: 20),
+            ],
             FilledButton.icon(
               onPressed: busy
                   ? null
@@ -219,6 +205,17 @@ class _PassCardState extends ConsumerState<PassCard> {
           ],
         ],
       ),
+    );
+    if (!wallet) return details;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PassWallet(b),
+        const SizedBox(height: 8),
+        const PassGuideButton(),
+        const SizedBox(height: 12),
+        details,
+      ],
     );
   }
 }
