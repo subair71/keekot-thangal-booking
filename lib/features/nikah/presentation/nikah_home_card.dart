@@ -46,21 +46,20 @@ class NikahHomeCard extends ConsumerWidget {
         borderRadius: BorderRadius.circular(28),
       ),
       child: FilledButton(
-      key: const ValueKey('nikah-register'),
-      onPressed: () => open('/nikah/register'),
-      style: FilledButton.styleFrom(
-        shape: const StadiumBorder(),
-        backgroundColor: HomeColors.primary,
-        minimumSize: const Size(44, 48),
-        backgroundColor: Colors.transparent,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
+        key: const ValueKey('nikah-register'),
+        onPressed: () => open('/nikah/register'),
+        style: FilledButton.styleFrom(
+          shape: const StadiumBorder(),
+          backgroundColor: Colors.transparent,
+          minimumSize: const Size(44, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+        ),
+        child: const AppText(
+          'Register Profile',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 13),
+        ),
       ),
-      child: const AppText(
-        'Register Profile',
-        textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 13),
-      ),
-    ),
     );
     final browse = OutlinedButton(
       key: const ValueKey('nikah-browse'),
