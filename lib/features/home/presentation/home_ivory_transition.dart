@@ -99,7 +99,7 @@ class _HomeIvoryPainter extends CustomPainter {
       canvas.drawPath(branch, stem);
       for (var i = 0; i < 4; i++) {
         canvas.save();
-        canvas.translate(8 + (i.isEven ? 1 : 7), 18.0 + i * 11);
+        canvas.translate(8.0 + (i.isEven ? 1.0 : 7.0), 18.0 + i * 11);
         canvas.rotate(i.isEven ? -.55 : .65);
         canvas.drawOval(
           Rect.fromCenter(
