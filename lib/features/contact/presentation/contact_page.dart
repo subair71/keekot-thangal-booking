@@ -197,9 +197,11 @@ class _ContactPageState extends ConsumerState<ContactPage> {
                             ? const SizedBox(
                                 width: 18,
                                 height: 18,
-                                child: CircularProgressIndicator(
+                                child: CircularProgressIndicator.adaptive(
                                   strokeWidth: 2,
-                                  color: AppColors.ivory,
+                                  valueColor: AlwaysStoppedAnimation(
+                                    AppColors.ivory,
+                                  ),
                                 ),
                               )
                             : const Icon(Icons.send_outlined),

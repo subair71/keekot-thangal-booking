@@ -185,7 +185,7 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
         ? const Center(
             child: Padding(
               padding: EdgeInsets.all(60),
-              child: CircularProgressIndicator(),
+              child: CircularProgressIndicator.adaptive(),
             ),
           )
         : hold == null

@@ -68,6 +68,7 @@ void main() {
         for (final action in ['nikah-register', 'nikah-browse']) {
           final button = find.byKey(ValueKey(action));
           await tester.ensureVisible(button);
+          await tester.pumpAndSettle();
           await tester.tap(button);
           await tester.pumpAndSettle();
           expect(
@@ -144,6 +145,7 @@ void main() {
       await tester.pumpAndSettle();
       final button = find.byKey(const ValueKey('nikah-register'));
       await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
       await tester.tap(button);
       await tester.pumpAndSettle();
       expect(

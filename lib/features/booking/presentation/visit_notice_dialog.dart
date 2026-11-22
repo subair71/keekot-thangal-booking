@@ -1,3 +1,5 @@
+import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -30,7 +32,7 @@ Future<void> runVisitorBookingEntry(
     final staff = user?.admin == true || user?.khadim == true;
     final accepted =
         staff ||
-        await showDialog<bool>(
+        await showAdaptiveDialog<bool>(
               context: context,
               useRootNavigator: true,
               barrierDismissible: true,
@@ -108,10 +110,8 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
       height: 1.6,
       color: AppColors.ink,
     );
-    return Dialog(
+    return MaqamDialog(
       key: const ValueKey('visit-notice-dialog'),
-      backgroundColor: AppColors.ivory,
-      surfaceTintColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: ConstrainedBox(

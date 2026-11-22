@@ -202,19 +202,19 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
                   },
                 ),
                 const SizedBox(height: 24),
-                SwitchListTile(
+                SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
                   title: const AppText('Open bookings to visitors'),
                   value: enabled,
                   onChanged: (v) => setState(() => enabled = v),
                 ),
-                SwitchListTile(
+                SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
                   title: const AppText('Allow same-day booking'),
                   value: sameDay,
                   onChanged: (v) => setState(() => sameDay = v),
                 ),
-                SwitchListTile(
+                SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
                   title: const AppText('Send visit reminders'),
                   subtitle: const AppText(

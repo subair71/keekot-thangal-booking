@@ -235,9 +235,11 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                         ? const SizedBox(
                             height: 20,
                             width: 20,
-                            child: CircularProgressIndicator(
+                            child: CircularProgressIndicator.adaptive(
                               strokeWidth: 2,
-                              color: AppColors.ivory,
+                              valueColor: AlwaysStoppedAnimation(
+                                AppColors.ivory,
+                              ),
                             ),
                           )
                         : AppText(

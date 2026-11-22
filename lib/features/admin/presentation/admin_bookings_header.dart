@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -47,10 +48,8 @@ class AdminBookingsHeader extends ConsumerWidget {
                     vertical: 10,
                   ),
                 ),
-                onPressed: () => showModalBottomSheet<void>(
+                onPressed: () => showMaqamSheet<void>(
                   context: context,
-                  isScrollControlled: true,
-                  useSafeArea: true,
                   builder: (context) => Padding(
                     padding: EdgeInsets.only(
                       bottom: MediaQuery.viewInsetsOf(context).bottom,

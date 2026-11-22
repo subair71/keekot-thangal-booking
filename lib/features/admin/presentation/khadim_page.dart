@@ -1,3 +1,5 @@
+import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
+
 import '../../../core/localization/app_language.dart';
 
 import 'package:flutter/material.dart';
@@ -193,9 +195,10 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
 
   Future<void> deleteKhadim(String targetUid, String targetName) async {
     if (busy) return;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      barrierDismissible: true,
+      builder: (dialogContext) => MaqamAlertDialog(
         scrollable: true,
         title: const AppText('Delete Khadim?'),
         content: AppText(
@@ -322,7 +325,7 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
                             }
                           }),
                   ),
-                SwitchListTile(
+                SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
                   title: const AppText('Account enabled'),
                   value: enabled,

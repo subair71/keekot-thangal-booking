@@ -1,8 +1,13 @@
+import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
+
 export 'nikah_home_card.dart' show NikahHomeCard;
+
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../core/localization/app_language.dart';
 import '../../../core/widgets/components.dart';
 import '../application/nikah_providers.dart';
@@ -64,7 +69,7 @@ class NikahData extends ConsumerWidget {
         skipError: false,
         loading: () => const Padding(
           padding: EdgeInsets.all(32),
-          child: Center(child: CircularProgressIndicator()),
+          child: Center(child: CircularProgressIndicator.adaptive()),
         ),
         error: (e, _) => SurfaceCard(
           child: Column(
@@ -193,8 +198,9 @@ Future<NikahMap?> nikahDecision(
   required String title,
   bool reason = false,
   bool share = false,
-}) => showDialog<NikahMap>(
+}) => showAdaptiveDialog<NikahMap>(
   context: context,
+  barrierDismissible: true,
   builder: (_) => ProviderScope(
     child: _NikahDecision(title: title, reason: reason, share: share),
   ),
@@ -217,7 +223,7 @@ class _NikahDecision extends ConsumerWidget {
       'guardianName',
       'guardianPhone',
     ].where((key) => values[key] == true).toList();
-    return AlertDialog(
+    return MaqamAlertDialog(
       title: AppText(title),
       content: SizedBox(
         width: 420,

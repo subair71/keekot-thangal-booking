@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart'
+    show CupertinoPageTransitionsBuilder, CupertinoThemeData;
+import 'presentation_platform.dart';
 
 /// The web identity is also used by the mobile shell and application metadata.
 abstract final class AppBrand {
@@ -11,8 +14,11 @@ abstract final class SanctuaryLayout {
   static const mobileBreakpoint = 768.0;
   static const pageMargin = 20.0;
   static const cardRadius = 16.0;
+  static bool get phonePlatform =>
+      presentationPlatform == TargetPlatform.iOS ||
+      presentationPlatform == TargetPlatform.android;
   static bool mobile(BuildContext context) =>
-      MediaQuery.sizeOf(context).width < mobileBreakpoint;
+      phonePlatform && MediaQuery.sizeOf(context).width < mobileBreakpoint;
 }
 
 /// Shared Stitch navigation surfaces for both the desktop and mobile shells.
@@ -132,6 +138,22 @@ abstract final class AppColors {
 ThemeData buildTheme() {
   final base = ThemeData(
     useMaterial3: true,
+    platform: presentationPlatform,
+    cupertinoOverrideTheme: const CupertinoThemeData(
+      primaryColor: AppColors.emerald,
+      scaffoldBackgroundColor: AppColors.ivory,
+      barBackgroundColor: AppColors.ivory,
+    ),
+    pageTransitionsTheme: PageTransitionsTheme(
+      builders: {
+        ...const PageTransitionsTheme().builders,
+        TargetPlatform.iOS: const CupertinoPageTransitionsBuilder(),
+        TargetPlatform.android: const PredictiveBackPageTransitionsBuilder(),
+      },
+    ),
+    splashFactory: presentationPlatform == TargetPlatform.iOS
+        ? NoSplash.splashFactory
+        : null,
     fontFamily: 'Plus Jakarta Sans',
     fontFamilyFallback: const ['Noto Sans Malayalam'],
     scaffoldBackgroundColor: AppColors.ivory,

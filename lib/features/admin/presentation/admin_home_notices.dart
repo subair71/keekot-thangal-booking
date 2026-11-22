@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -93,7 +94,7 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
     final today = DateTime.parse(VisitClock.today());
     final last = today.add(const Duration(days: 365));
     final selected = DateTime.parse(day);
-    final picked = await showDatePicker(
+    final picked = await pickMaqamDate(
       context: context,
       firstDate: today,
       lastDate: last,

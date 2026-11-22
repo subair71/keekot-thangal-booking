@@ -1,7 +1,11 @@
+import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
+
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../core/localization/app_language.dart';
 import '../../../core/widgets/components.dart';
 import '../application/nikah_providers.dart';
@@ -587,9 +591,10 @@ class NikahContactsPage extends ConsumerWidget {
                               if (tab == 'outgoing' &&
                                   p['status'] == 'accepted')
                                 FilledButton(
-                                  onPressed: () => showDialog<void>(
+                                  onPressed: () => showAdaptiveDialog<void>(
                                     context: context,
-                                    builder: (_) => AlertDialog(
+                                    barrierDismissible: true,
+                                    builder: (_) => MaqamAlertDialog(
                                       title: const AppText(
                                         'Shared contact details',
                                       ),

@@ -1,3 +1,5 @@
+import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
+
 import '../../booking/presentation/visit_notice_dialog.dart';
 
 import 'package:flutter/material.dart';
@@ -17,13 +19,10 @@ Future<void> showHomeBookingSheet(BuildContext context) =>
 Future<void> _openHomeBookingSheet(BuildContext context) async {
   final router = GoRouter.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
-  final next = await showModalBottomSheet<String>(
+  final next = await showMaqamSheet<String>(
     context: context,
     useRootNavigator: true,
-    isScrollControlled: true,
-    useSafeArea: true,
     showDragHandle: true,
-    backgroundColor: AppColors.ivory,
     constraints: const BoxConstraints(maxWidth: 640),
     routeSettings: const RouteSettings(name: 'home-booking-sheet'),
     builder: (_) => const HomeBookingSheet(),
@@ -36,7 +35,7 @@ class HomeBookingSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => FractionallySizedBox(
-    heightFactor: .9,
+    heightFactor: usesCupertino(context) ? 1 : .9,
     child: SafeArea(
       top: false,
       child: Padding(
@@ -76,7 +75,7 @@ class HomeBookingSheet extends ConsumerWidget {
                   onRetry: () => ref.invalidate(configurationProvider),
                   builder: (config) => QuickBookingCard(
                     config: config,
-                    mobileDesign: MediaQuery.sizeOf(context).width < 768,
+                    mobileDesign: SanctuaryLayout.mobile(context),
                     showViewAll: false,
                     onContinue: () =>
                         Navigator.of(context).pop('/book/confirmation'),
@@ -108,7 +107,7 @@ class HomeBookingLauncher extends StatelessWidget {
         const SizedBox(height: 12),
         FilledButton.icon(
           key: const ValueKey('home-booking-open'),
-          onPressed: () => MediaQuery.sizeOf(context).width < 768
+          onPressed: () => SanctuaryLayout.mobile(context)
               ? showHomeBookingSheet(context)
               : startVisitorBooking(context),
           icon: const Icon(Icons.calendar_month_outlined),

@@ -1,4 +1,7 @@
+import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
+
 import '../../../core/localization/app_language.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -294,7 +297,7 @@ class _AdminBookingsState extends ConsumerState<AdminBookings> {
                         ),
                       ),
                       onPressed: () async {
-                        final picked = await showDatePicker(
+                        final picked = await pickMaqamDate(
                           context: context,
                           initialDate: DateTime.parse(day),
                           firstDate: DateTime(2020),
@@ -439,8 +442,9 @@ class _GateValidationState extends ConsumerState<GateValidation> {
   }
 
   Future<void> scanPass() async {
-    final scanned = await showDialog<String>(
+    final scanned = await showAdaptiveDialog<String>(
       context: context,
+      barrierDismissible: true,
       builder: (_) => const PassScannerDialog(),
     );
     if (!mounted || scanned == null) return;
