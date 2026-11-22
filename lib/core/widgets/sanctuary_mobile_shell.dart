@@ -422,7 +422,9 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                                 selected: i == index,
                                 child: Ink(
                                   decoration: BoxDecoration(
-                                    color: i == index ? null : Colors.transparent,
+                                    color: i == index
+                                        ? null
+                                        : Colors.transparent,
                                     gradient: i == index
                                         ? const LinearGradient(
                                             begin: Alignment.topLeft,
