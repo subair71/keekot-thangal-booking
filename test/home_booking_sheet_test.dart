@@ -1,6 +1,6 @@
 import 'navigation_helpers.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keekot_thangal/app/app.dart';
@@ -51,10 +51,10 @@ void main() {
   }
 
   Future<void> open(WidgetTester tester) async {
-    final button = find.byKey(const ValueKey('home-booking-open'));
-    await tester.ensureVisible(button);
-    await tester.pumpAndSettle();
-    await tester.tap(button);
+    final context = tester.element(find.byType(Scaffold).first);
+    ProviderScope.containerOf(
+      context,
+    ).read(routerProvider).go('/?section=book');
     await tester.pumpAndSettle();
     await acknowledgeVisitNotice(tester);
   }
@@ -115,24 +115,25 @@ void main() {
     });
   }
 
-  testWidgets('bottom booking button opens sheet and back returns home', (
-    tester,
-  ) async {
-    final container = await mount(tester);
-    await tester.tap(find.byKey(const ValueKey('bottom-navigation-/book')));
-    await tester.pumpAndSettle();
-    await acknowledgeVisitNotice(tester);
-    expect(find.byType(HomeBookingSheet), findsOneWidget);
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    expect(find.byType(HomeBookingSheet), findsNothing);
-    expect(
-      container.read(routerProvider).routeInformationProvider.value.uri.path,
-      '/',
-    );
-    expect(tester.takeException(), isNull);
-    await finish(tester, container);
-  });
+  testWidgets(
+    'bottom booking button opens full calendar and Home returns to the landing page',
+    (tester) async {
+      final container = await mount(tester);
+      await tester.tap(find.byKey(const ValueKey('bottom-navigation-/book')));
+      await tester.pumpAndSettle();
+      await acknowledgeVisitNotice(tester);
+      expect(find.byType(BookingPage), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('bottom-navigation-/')));
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeBookingSheet), findsNothing);
+      expect(
+        container.read(routerProvider).routeInformationProvider.value.uri.path,
+        '/',
+      );
+      expect(tester.takeException(), isNull);
+      await finish(tester, container);
+    },
+  );
 
   testWidgets('mobile selection survives dismissing and reopening the sheet', (
     tester,
@@ -148,6 +149,8 @@ void main() {
     await tester.pumpAndSettle();
     final selected = container.read(mobileVisitSelectionProvider);
     await tester.tap(find.byKey(const ValueKey('home-booking-close')));
+    await tester.pumpAndSettle();
+    container.read(routerProvider).go('/');
     await tester.pumpAndSettle();
     await open(tester);
     expect(container.read(mobileVisitSelectionProvider), same(selected));

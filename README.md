@@ -6,7 +6,7 @@ A native Flutter Web application for visits to Keekot Thangal Maqam, Chavakkad, 
 
 ## Prerequisites
 
-- Flutter **3.47.4 stable**, Dart **3.13.3** (the SDK used for this delivery).
+- Flutter **3.50.1 stable**, Dart **3.14.0**. CI and Amplify use this SDK.
 - Node.js **22** for Firebase Functions, npm, and Java **21+** for Firestore emulators.
 - Python 3 for public web configuration generation.
 - A Firebase project with billing enabled for phone auth, Functions and scheduled jobs when deploying. Configure quotas and budget alerts appropriate to your expected traffic.

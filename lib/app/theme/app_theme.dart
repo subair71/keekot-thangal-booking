@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart'
+import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoPageTransitionsBuilder, CupertinoThemeData;
 import 'presentation_platform.dart';
 
@@ -12,7 +12,7 @@ abstract final class AppBrand {
 
 abstract final class SanctuaryLayout {
   static const mobileBreakpoint = 768.0;
-  static const pageMargin = 20.0;
+  static const pageMargin = 16.0;
   static const cardRadius = 16.0;
   static bool get phonePlatform =>
       presentationPlatform == TargetPlatform.iOS ||

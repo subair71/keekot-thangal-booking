@@ -1,6 +1,10 @@
+import 'mobile_visit_calendar.dart';
+import 'mobile_visit_slots.dart';
+import '../../../core/widgets/visitor_design.dart';
+import '../../home/data/visitor_copy.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -10,7 +14,6 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../../../core/widgets/components.dart';
 import 'slot_card.dart';
-import 'visit_schedule_facts.dart';
 import 'visit_form_state.dart';
 
 class BookingPage extends ConsumerStatefulWidget {
@@ -83,12 +86,34 @@ class _BookingPageState extends ConsumerState<BookingPage> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const PageHeading(
-          'Select your visit',
-          eyebrow: 'A time for quiet reflection',
-          subtitle: 'Choose a date, a time, and the number of visitors.',
-        ),
-        const BookingProgress(current: 0),
+        if (SanctuaryLayout.mobile(context))
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: VisitorInk.panel(
+              color: VisitorInk.green,
+              border: VisitorInk.green,
+            ),
+            child: Column(
+              children: [
+                AppText(
+                  'Select your visit',
+                  style: VisitorInk.title(21, VisitorInk.canvas),
+                ),
+                AppText(
+                  VisitorCopy.bookSub,
+                  textAlign: TextAlign.center,
+                  style: VisitorInk.body(10.5, VisitorInk.canvas),
+                ),
+              ],
+            ),
+          )
+        else
+          const PageHeading(
+            'Select your visit',
+            eyebrow: 'A time for quiet reflection',
+            subtitle: 'Choose a date, a time, and the number of visitors.',
+          ),
+        if (!SanctuaryLayout.mobile(context)) const BookingProgress(current: 0),
         const SizedBox(height: 24),
         AsyncPanel(
           value: ref.watch(configurationProvider),
@@ -110,13 +135,44 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                     (d) => !closed.contains(d),
                     orElse: () => dates.first,
                   );
+            if (SanctuaryLayout.mobile(context)) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 14,
+                children: [
+                  MobileVisitCalendar(
+                    day: day,
+                    dates: dates,
+                    closed: closed,
+                    onSelect: (value) => updateSelection(() {
+                      date = value;
+                      selectedId = null;
+                    }),
+                  ),
+                  MobileVisitSlots(
+                    day: day,
+                    config: config,
+                    visitors: visitors,
+                    period: periodFilter,
+                    selectedId: selectedId,
+                    changeVisitors: (value) =>
+                        updateSelection(() => visitors = value),
+                    changePeriod: (value) =>
+                        updateSelection(() => periodFilter = value),
+                    selectSlot: _selectSlot,
+                    continueKey: _continueKey,
+                    continueFocus: _continueFocus,
+                    continueBooking: (slot) {
+                      ref.read(draftProvider.notifier).select(slot, visitors);
+                      context.go('/book/confirmation');
+                    },
+                  ),
+                ],
+              );
+            }
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (SanctuaryLayout.mobile(context)) ...[
-                  VisitScheduleFacts(config: config, day: day),
-                  const SizedBox(height: 12),
-                ],
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: 16,

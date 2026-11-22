@@ -1,9 +1,11 @@
+import '../../../core/widgets/visitor_design.dart';
+import 'media/mobile_video_library.dart';
 import 'home_welcome_hero.dart';
 import '../../nikah/presentation/nikah_widgets.dart';
 import 'home_booking_sheet.dart';
 
 import 'package:keekot_thangal/core/localization/app_language.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/bootstrap/providers.dart';
@@ -14,7 +16,6 @@ import 'home_notice_banner.dart';
 import 'mobile_sanctuary_home.dart';
 import '../../visitor_information/presentation/information_page.dart';
 import 'media/video_gallery.dart';
-import 'media/sanctuary_video_archive.dart';
 import 'home_footer.dart';
 import 'programme_carousel.dart';
 import 'media/youtube_player.dart';
@@ -45,6 +46,9 @@ class _HomePageState extends ConsumerState<HomePage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (widget.section == 'videos') reveal(videosKey);
+      if (widget.section == 'book' && SanctuaryLayout.mobile(context)) {
+        showHomeBookingSheet(context);
+      }
     });
   }
 
@@ -69,24 +73,26 @@ class _HomePageState extends ConsumerState<HomePage> {
       return PageContainer(
         key: const PageStorageKey('remembrance'),
         child: mobile
-            ? const RemembranceProgrammes()
+            ? const VisitorEntrance(child: RemembranceProgrammes())
             : const ProgrammeCarousel(),
       );
     }
-    if (widget.section == 'guide') {
+    if (widget.section == 'guide' || (mobile && widget.section == 'heritage')) {
       return PageContainer(
         key: const PageStorageKey('guide'),
-        child: mobile ? const VisitingEtiquetteGrid() : const GuidelinesCard(),
-      );
-    }
-    if (mobile && widget.section == 'videos') {
-      return const PageContainer(
-        key: PageStorageKey('media-page'),
-        child: SanctuaryVideoArchive(),
+        child: mobile
+            ? const VisitorEntrance(child: VisitorGuide())
+            : const GuidelinesCard(),
       );
     }
     if (mobile) {
-      return MobileSanctuaryHome(section: widget.section);
+      if (widget.section == 'videos') {
+        return const PageContainer(
+          key: PageStorageKey('videos'),
+          child: VisitorEntrance(child: MobileVideoLibrary()),
+        );
+      }
+      return const VisitorEntrance(child: MobileSanctuaryHome());
     }
     final config = ref.watch(configurationProvider);
     return PageContainer(

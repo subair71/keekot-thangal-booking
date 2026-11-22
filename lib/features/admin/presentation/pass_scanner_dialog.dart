@@ -2,7 +2,7 @@ import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 
 import '../../../core/localization/app_language.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 /// Closing this dialog disposes the camera before verifying the pass.

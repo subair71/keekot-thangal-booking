@@ -5,7 +5,7 @@ import 'dart:async';
 import '../../../core/localization/app_language.dart';
 import 'admin_date_hours.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/bootstrap/providers.dart';

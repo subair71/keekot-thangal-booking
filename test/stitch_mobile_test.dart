@@ -1,7 +1,7 @@
 import 'navigation_helpers.dart';
 
 import 'package:flutter/services.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -74,10 +74,9 @@ void main() {
   }
 
   Future<void> openBooking(WidgetTester tester) async {
-    final open = find.byKey(const ValueKey('home-booking-open'));
-    await tester.ensureVisible(open);
-    await tester.pumpAndSettle();
-    await tester.tap(open);
+    GoRouter.of(
+      tester.element(find.byType(Scaffold).first),
+    ).go('/?section=book');
     await tester.pumpAndSettle();
     await acknowledgeVisitNotice(tester);
   }
@@ -176,15 +175,20 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ListTile, 'Remembrance'));
     await tester.pumpAndSettle();
-    expect(find.text('Programmes & Gatherings').hitTestable(), findsOneWidget);
+    expect(find.text('Spiritual gatherings').hitTestable(), findsOneWidget);
     expect(find.text('Visiting Etiquette'), findsNothing);
     expect(find.byKey(const ValueKey('home-booking-open')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('header-menu')));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ListTile, 'Visitor guide'));
     await tester.pumpAndSettle();
-    expect(find.text('Visiting Etiquette').hitTestable(), findsOneWidget);
-    expect(find.text('Programmes & Gatherings'), findsNothing);
+    expect(
+      find
+          .text('A place for remembrance. A moment for yourself.')
+          .hitTestable(),
+      findsOneWidget,
+    );
+    expect(find.text('Spiritual gatherings'), findsNothing);
     expect(find.byKey(const ValueKey('home-booking-open')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('bottom-navigation-/')));
     await tester.pumpAndSettle();

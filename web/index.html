@@ -24,7 +24,7 @@
   </script>
   <base href="$FLUTTER_BASE_HREF">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#064E3B">
   <meta name="description" content="Book your visit to Keekkott Sayyid Attakoya Thangal Maqam in Chavakkad, Kerala. Check available dates, visiting times and visitor guidance.">
   <meta property="og:title" content="KEEKKOTT SAYYID ATTAKOYA THANGAL | Online Booking">
@@ -49,13 +49,13 @@
   <meta name="twitter:image" content="https://www.keekkottbungalow.com/icons/keekkott-logo-512.png">
   <meta name="twitter:image:alt" content="Keekkott Sayyid Attakoya Thangal logo">
 <style>
-    html,body{margin:0;background:#FDFBF7;color:#064E3B;height:100%}
+    html,body{margin:0;background:#FAF7F2;color:#143D2B;height:100%}
     #loading{
       position:fixed;inset:0;z-index:9999;isolation:isolate;overflow:hidden;
       display:grid;place-items:center;box-sizing:border-box;padding:24px;
       text-align:center;color:#FFFDF3;
       font:500 16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-      background:linear-gradient(120deg,#04382F 0%,#0D624A 25%,#27856B 50%,#225E47 75%,#053A32 100%);
+      background:linear-gradient(120deg,#164430 0%,#143D2B 30%,#263F2D 58%,#0C2319 100%);
       background-size:240% 240%;
       animation:splash-gradient 8s ease-in-out infinite alternate;
     }
@@ -70,10 +70,17 @@
       display:flex;flex-direction:column;align-items:center;gap:18px;max-width:360px;
     }
     #loading img{
-      display:block;width:84px;height:84px;object-fit:contain;
+      display:block;width:112px;height:112px;object-fit:contain;
       filter:drop-shadow(0 10px 20px rgba(0,0,0,.18));
     }
+    #loading .place{color:#C5A059;text-transform:uppercase;letter-spacing:.18em;font-size:10px;font-weight:700}
+    #loading strong{font:700 24px/1.2 Georgia,serif;color:#FAF7F2}
+    #loading small{color:#D7E4DC;font-size:11px}
+    #loading .rail{width:176px;height:6px;background:#0C2319;border-radius:12px;overflow:hidden}
+    #loading .rail::before{content:"";display:block;width:55%;height:100%;background:#C5A059;border-radius:12px;animation:loading-rail 1.5s ease-in-out infinite alternate}
+    @keyframes loading-rail{to{transform:translateX(85%)}}
     #loading p{margin:0;text-shadow:0 1px 12px rgba(0,28,20,.24)}
+    #loading-retry{border:1px solid #C5A059;background:#143D2B;color:#FAF7F2;border-radius:22px;padding:10px 22px;cursor:pointer}
     @keyframes splash-gradient{
       from{background-position:0% 50%}
       to{background-position:100% 50%}
@@ -83,18 +90,48 @@
       to{transform:translate3d(5%,4%,0) scale(1.1)}
     }
     @media (prefers-reduced-motion:reduce){
-      #loading,#loading::before{animation:none}
+      #loading,#loading::before,#loading .rail::before{animation:none}
     }
   </style>
 </head>
 <body>
   <div id="loading" role="status" aria-live="polite">
     <div class="splash-content">
-      <img src="icons/keekkott-apple-touch-180.png" width="84" height="84" alt="KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM">
-      <p>Preparing your visit…</p>
+      <img src="assets/assets/brand/maqam-emblem.png" width="112" height="112" alt="KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM">
+      <span class="place">Chavakkad, Kerala</span>
+      <strong>KEEKKOTT SAYYID ATTAKOYA THANGAL</strong>
+      <small>KEEKKOTT BUNGALOW THIBBU NABI SOCIETY · CHAVAKKAD</small>
+      <span aria-hidden="true" class="rail"></span>
+      <p id="loading-status">Preparing your visit…</p>
+      <button id="loading-retry" type="button" hidden>Try again</button>
     </div>
   </div>
   <noscript>This booking service needs JavaScript. Please enable it and refresh this page. <a href="visitor-guide.html">Read the English and Malayalam visitor guide without JavaScript.</a></noscript>
+  <script>
+    (() => {
+      const splash = document.getElementById('loading');
+      const retry = document.getElementById('loading-retry');
+      let ml = false;
+      try { ml = localStorage.getItem('keekkott.language') === 'ml'; } catch (_) {}
+      const status = document.getElementById('loading-status');
+      if (ml) {
+        splash.lang = 'ml';
+        splash.querySelector('.place').textContent = 'ചാവക്കാട്, കേരളം';
+        splash.querySelector('strong').textContent = 'കീക്കോട് സയ്യിദ് ആറ്റക്കോയ തങ്ങൾ';
+        status.textContent = 'സന്ദർശന വിവരങ്ങൾ തയ്യാറാക്കുന്നു…';
+        retry.textContent = 'വീണ്ടും ശ്രമിക്കുക';
+      }
+      const timer = setTimeout(() => {
+        status.textContent = ml ? 'ലോഡ് ചെയ്യാൻ കൂടുതൽ സമയമെടുക്കുന്നു.' : 'Loading is taking a little longer.';
+        retry.hidden = false;
+      }, 8000);
+      retry.addEventListener('click', () => location.reload());
+      window.addEventListener('flutter-first-frame', () => {
+        clearTimeout(timer);
+        splash.remove();
+      }, {once:true});
+    })();
+  </script>
   <script src="firebase-config.js"></script>
   <script>
     // External entry links load the root document (HTTP 200) before selecting a

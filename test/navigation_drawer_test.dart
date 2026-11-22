@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -102,7 +102,7 @@ Future<void> openNavigation(
   );
   await tester.pumpAndSettle();
   AppLanguage.select(
-    tester.element(find.byType(SanctuaryMenuButton)),
+    tester.element(find.byKey(const ValueKey('header-menu'))),
     language,
   );
   await tester.pumpAndSettle();
@@ -168,7 +168,10 @@ void main() {
       expect(tester.takeException(), isNull);
       final drawer = find.byType(Drawer);
       expect(drawer, findsOneWidget);
-      expect(tester.getSize(drawer).width, spec.$1);
+      expect(
+        tester.getSize(drawer).width,
+        spec.$1 < 768 ? closeTo(spec.$1 * .82, .1) : spec.$1,
+      );
       if (spec.$3 == 1 && [375, 430, 1440].contains(spec.$1)) {
         await capturePage(tester, 'navigation_${spec.$1.toInt()}_${spec.$2}');
       }
@@ -360,21 +363,14 @@ void main() {
         );
         router.go(location.toString());
         await tester.pumpAndSettle();
-        final login = find.byKey(const ValueKey('navigation-login'));
-        expect(login, findsOneWidget);
-        if (publicHome && width == 375) {
-          expect(
-            find.descendant(
-              of: login,
-              matching: find.byIcon(Icons.person_outline_rounded),
-            ),
-            findsOneWidget,
-          );
-          expect(
-            tester.widget<IconButton>(login).tooltip,
-            tr(tester.element(login), 'Visitor login'),
-          );
+        Finder login;
+        if (width < 768) {
+          await tester.tap(find.byKey(const ValueKey('header-menu')));
+          await tester.pumpAndSettle();
+          login = find.widgetWithText(ListTile, entry.$2);
+          await tester.ensureVisible(login);
         } else {
+          login = find.byKey(const ValueKey('navigation-login'));
           expect(
             find.descendant(of: login, matching: find.text(entry.$2)),
             findsOneWidget,

@@ -6,6 +6,107 @@ const sanctuaryMalayalam = <String, String>{
   'Before you set out': 'പുറപ്പെടും മുമ്പ്',
   'Media': 'മീഡിയ',
   'Directions': 'വഴികാട്ടി',
+  'Muharram': 'മുഹറം',
+  'Safar': 'സഫർ',
+  'Rabi al-Awwal': 'റബീഉൽ അവ്വൽ',
+  'Rabi al-Thani': 'റബീഉൽ ആഖിർ',
+  'Jumada al-Awwal': 'ജുമാദൽ ഊല',
+  'Jumada al-Thani': 'ജുമാദൽ ആഖിറ',
+  'Rajab': 'റജബ്',
+  'Sha’ban': 'ശഅബാൻ',
+  'Ramadan': 'റമദാൻ',
+  'Shawwal': 'ശവ്വാൽ',
+  'Dhul-Qadah': 'ദുൽഖഅദ',
+  'Dhul-Hijjah': 'ദുൽഹിജ്ജ',
+
+  "KEEKKOTT SAYYID ATTAKOYA THANGAL": "കീക്കോട് സയ്യിദ് ആറ്റക്കോയ തങ്ങൾ",
+  "KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM":
+      "കീക്കോട് സയ്യിദ് ആറ്റക്കോയ തങ്ങൾ മഖാം",
+  "MAQAM · CHAVAKKAD": "മഖാം · ചാവക്കാട്",
+  "CHAVAKKAD, KERALA": "ചാവക്കാട്, കേരളം",
+  "A peaceful place. A heartfelt visit.":
+      "ശാന്തമായ ഒരിടം. ഹൃദയപൂർവമായ സന്ദർശനം.",
+  "Book a visit": "സന്ദർശനം ബുക്ക് ചെയ്യുക",
+  "Book Visit": "ബുക്കിംഗ്",
+  "Nikah": "നിക്കാഹ്",
+  "Videos": "വീഡിയോകൾ",
+  "Visiting hours": "സന്ദർശന സമയം",
+  "Time for your visit": "സന്ദർശന ദൈർഘ്യം",
+  "15 minutes per slot": "ഓരോ സ്ലോട്ടിനും 15 മിനിറ്റ്",
+  "YOUR VISIT, SIMPLIFIED": "സന്ദർശനം എളുപ്പമാക്കാം",
+  "Arrive prepared. Be fully present.":
+      "തയ്യാറായി എത്തൂ. മനസ്സമാധാനത്തോടെ സന്ദർശിക്കൂ.",
+  "Choose your time": "സമയം തിരഞ്ഞെടുക്കുക",
+  "Select an available date and time that works for you. Check the latest schedule before making travel plans.":
+      "നിങ്ങൾക്ക് അനുയോജ്യമായ ലഭ്യമായ തീയതിയും സമയവും തിരഞ്ഞെടുക്കുക. യാത്ര ആസൂത്രണം ചെയ്യുന്നതിന് മുമ്പ് പുതുക്കിയ സമയക്രമം പരിശോധിക്കുക.",
+  "Confirm your details": "വിവരങ്ങൾ സ്ഥിരീകുക",
+  "Verify your mobile number and add the visitor details requested to complete your reservation.":
+      "മൊബൈൽ നമ്പർ സ്ഥിരീകരിച്ച് ആവശ്യമായ സന്ദർശക വിവരങ്ങൾ നൽകി ബുക്കിംഗ് പൂർത്തിയാക്കുക.",
+  "Keep your pass ready": "പാസ് തയ്യാറാക്കി വയ്ക്കുക",
+  "Open My Bookings to access your QR pass and token details. Follow the arrival time on your booking.":
+      "QR പാസും ടോക്കൺ വിവരങ്ങളും കാണാൻ 'എന്റെ ബുക്കിംഗുകൾ' തുറക്കുക. ബുക്കിംഗിൽ നൽകിയ എത്തിച്ചേരൽ സമയം പാലിക്കുക.",
+  "A meaningful beginning.": "അർത്ഥവത്തായ ഒരു തുടക്കം.",
+  "A new way to explore introductions with privacy and consent. Registration will open soon.":
+      "സ്വകാര്യതയും സമ്മതവും സംരക്ഷിച്ച് പരിചയങ്ങൾ കണ്ടെത്താൻ ഒരു പുതിയ വഴി. രജിസ്ട്രേഷൻ ഉടൻ ആരംഭിക്കും.",
+  "Admin review": "അഡ്മിൻ അവലോകനം",
+  "Private contact details": "സ്വകാര്യ ബന്ധപ്പെടൽ വിവരങ്ങൾ",
+  "You control sharing": "പങ്കിടൽ നിങ്ങളുടെ നിയന്ത്രണത്തിൽ",
+  "Register Profile": "പ്രൊഫൈൽ രജിസ്റ്റർ ചെയ്യുക",
+  "Browse Profiles": "പ്രൊഫൈലുകൾ കാണുക",
+  "The Nikah feature is coming soon. Profile registration and browsing are not available yet.":
+      "നിക്കാഹ് ഫീച്ചർ ഉടൻ ലഭ്യമാകും. പ്രൊഫൈൽ രജിസ്ട്രേഷനും പ്രൊഫൈലുകൾ കാണാനുള്ള സൗകര്യവും ഇപ്പോൾ ലഭ്യമല്ല.",
+  "Return home": "ഹോമിലേക്ക് മടങ്ങുക",
+  "A place for remembrance. A moment for yourself.":
+      "സ്മരണയ്ക്കൊരു ഇടം. നിങ്ങൾക്കായി ഒരു നിമിഷം.",
+  "Assalamu alaikum. Welcome to Keekkott Sayyid Attakoya Thangal Maqam in Chavakkad, Kerala. Make time for ziyarat, dua and quiet reflection, and approach your visit with a spirit of respect and consideration.":
+      "അസ്സലാമു അലൈക്കും. കേരളത്തിലെ ചാവക്കാടുള്ള കീക്കോട് സയ്യിദ് ആറ്റക്കോയ തങ്ങൾ മഖാമിലേക്ക് സ്വാഗതം. സിയാറത്തിനും ദുആക്കും ശാന്തമായ ആത്മചിന്തയ്ക്കും സമയം കണ്ടെത്തൂ. ആദരവോടെയും മറ്റുള്ളവരെ പരിഗണിച്ചും സന്ദർശിക്കുക.",
+  "Dress respectfully": "മാന്യമായ വസ്ത്രം ധരിക്കുക",
+  "Choose modest attire for your visit.":
+      "സന്ദർശനത്തിന് അനുയോജ്യമായ മാന്യമായ വസ്ത്രം തിരഞ്ഞെടുക്കുക.",
+  "Allow time to arrive": "നേരത്തെ എത്താൻ സമയം കരുതുക",
+  "Please arrive 11 minutes before your visit.":
+      "സന്ദർശനത്തിന് 11 മിനിറ്റ് മുമ്പ് എത്തുക.",
+  "Keep the atmosphere peaceful": "ശാന്തമായ അന്തരീക്ഷം നിലനിർത്തുക",
+  "Silence your mobile phone and be considerate of others.":
+      "മൊബൈൽ ഫോൺ നിശ്ശബ്ദമാക്കി മറ്റുള്ളവരെ പരിഗണിക്കുക.",
+  "Bring your digital pass": "ഡിജിറ്റൽ പാസ് കൊണ്ടുവരുക",
+  "Show your QR pass to entry staff. One pass covers the visitors on your booking.":
+      "പ്രവേശന ജീവനക്കാരെ QR പാസ് കാണിക്കുക. ബുക്കിംഗിലെ എല്ലാ സന്ദർശകർക്കും ഒരൊറ്റ പാസ് മതിയാകും.",
+  "KEEKKOTT BUNGALOW ONLINE": "കീക്കോട് ബംഗ്ലാവ് ഓൺലൈൻ",
+  "Moments of faith. Stories that bring us together.":
+      "വിശ്വാസത്തിന്റെ നിമിഷങ്ങൾ. നമ്മെ ഒന്നിപ്പിക്കുന്ന കഥകൾ.",
+  "Watch glimpses of the Maqam, gatherings and moments of remembrance from our YouTube channel.":
+      "മഖാമിന്റെ കാഴ്ചകളും സംഗമങ്ങളും സ്മരണയുടെ നിമിഷങ്ങളും ഞങ്ങളുടെ YouTube ചാനലിൽ കാണൂ.",
+  "Spiritual gatherings": "ആത്മീയ സംഗമങ്ങൾ",
+  "Weekly Dhikr": "വ്യാഴാഴ്ച തോറും",
+  "Dhikr Gathering": "ദിക്ർ ഹൽഖ",
+  "Every Thursday after Maghrib": "എല്ലാ വ്യാഴാഴ്ചയും മഗ്രിബിന് ശേഷം",
+  "Mawlid gathering": "മൗലിദ് സദസ്സ്",
+  "Mawlid Gathering": "മൗലിദ് സദസ്സ്",
+  "24th of every Hijri month: Keekkott Attakoya Uppappa · 10th of every Hijri month: Ahlul Aba":
+      "എല്ലാ അറബിമാസം 24 ന് മഹാനായ കീക്കോട് ആറ്റക്കോയ ഉപ്പാപ്പാടെയും · എല്ലാ അറബിമാസം 10 ന് അഹ്‌ലുൽ അബാഇന്റെയും",
+  "Annual remembrance": "ആണ്ട് നേർച്ച",
+  "Ramadan 8: Keekkott Valiya Uppappa · Safar 24: Keekkott Attakoya Uppappa · Muharram 10: Ahlul Aba":
+      "റമദാൻ 8 ന് കീക്കോട് വലിയ ഉപ്പാപ്പാടെ ആണ്ട് · സഫർ 24 ന് കീക്കോട് ആറ്റക്കോയ ഉപ്പാപ്പാടെ ആണ്ട് · മുഹറം 10 ന് അഹ്‌ലുൽ അബാഇന്റെ ആണ്ട്",
+  "1. Please select the time you intend to arrive for your visit.":
+      "1. നിങ്ങൾ സന്ദർശനത്തിനായി എത്താൻ ഉദ്ദേശിക്കുന്ന സമയം തിരഞ്ഞെടുക്കുക.",
+  "2. Only visitors who have already booked by phone should obtain a visit pass.":
+      "2. ഫോണിലൂടെ മുൻകൂട്ടി ബുക്ക് ചെയ്തവർ മാത്രം സന്ദർശന പാസ് എടുക്കുക.",
+  "Select your visit": "സന്ദർശന സമയം തിരഞ്ഞെടുക്കുക",
+  "1. Pick a time slot · 2. Visitor details · 3. Receive your pass":
+      "1. സമയം തിരഞ്ഞെടുക്കുക · 2. വിവരങ്ങൾ · 3. പാസ് സ്വീകരിക്കുക",
+  "Contact us": "ബന്ധപ്പെടുക",
+  "Have a question about your visit? Send us a message.":
+      "സന്ദർശനത്തെക്കുറിച്ച് സംശയങ്ങളുണ്ടോ? ഞങ്ങൾക്ക് സന്ദേശം അയയ്ക്കുക.",
+  "Full Guide": "പൂർണ്ണ മാർഗനിർദേശം",
+  "All": "എല്ലാം",
+  "Visitor Information & Privacy": "സന്ദർശക വിവരങ്ങളും സ്വകാര്യതയും",
+  "Approximate Hijri dates": "ഏകദേശ ഹിജ്റ തീയതികൾ",
+  "Get directions": "വഴി കാണിക്കുക",
+  "ONLINE ENTRY PASS": "ഓൺലൈൻ പ്രവേശന പാസ്",
+  "One pass covers the visitors on your booking":
+      "ബുക്കിംഗിലെ എല്ലാവർക്കും ഒരു പാസ് മതി",
+
   'Important Visit Notice': 'സന്ദർശകർക്കുള്ള പ്രധാന അറിയിപ്പ്',
   'Please select the time you intend to arrive for your visit.':
       'നിങ്ങൾ സന്ദർശനത്തിനായി എത്താൻ ഉദ്ദേശിക്കുന്ന സമയം തിരഞ്ഞെടുക്കുക.',

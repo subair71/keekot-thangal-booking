@@ -3,7 +3,8 @@ description: Secure visit booking for Keekot Thangal, Chavakkad.
 publish_to: none
 version: 1.0.0+1
 environment:
-  sdk: '>=3.10.0 <4.0.0'
+  sdk: '>=3.14.0 <4.0.0'
+  flutter: '>=3.50.1'
 dependencies:
   flutter:
     sdk: flutter
@@ -13,6 +14,8 @@ dependencies:
     sdk: flutter
   archive: ^4.0.9
   web: ^1.1.1
+  material_ui: ^1.5.0
+  cupertino_ui: ^1.1.1
   cupertino_icons: ^1.0.9
   firebase_core: ^4.14.0
   firebase_auth: ^6.6.1
@@ -43,6 +46,7 @@ flutter:
     - assets/brand/location-map-background.svg
     - assets/brand/maqam-hero-compact.webp
     - assets/brand/maqam-hero.webp
+    - assets/brand/maqam-emblem.png
     - assets/brand/official-logo-256.webp
     - assets/brand/programme-annual-compact-en.webp
     - assets/brand/programme-annual-compact.webp
@@ -52,6 +56,10 @@ flutter:
     - assets/brand/programme-mawlid-corrected.webp
     - assets/brand/stitch/map.jpg
   fonts:
+    - family: Cormorant Garamond
+      fonts:
+        - asset: assets/fonts/CormorantGaramond-Bold.ttf
+          weight: 700
     - family: Playfair Display
       fonts:
         - asset: assets/fonts/PlayfairDisplay.ttf
