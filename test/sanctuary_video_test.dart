@@ -2,10 +2,64 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keekot_thangal/app/theme/app_theme.dart';
+import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:keekot_thangal/features/home/presentation/media/sanctuary_video_archive.dart';
+import 'package:keekot_thangal/features/home/presentation/media/video_gallery.dart';
 import 'package:keekot_thangal/features/home/presentation/media/video_catalog.dart';
 
 void main() {
+  for (final language in ['en', 'ml']) {
+    testWidgets(
+      'Home archive omits marked labels and opens gallery in $language',
+      (tester) async {
+        final locale = ValueNotifier(language);
+        addTearDown(locale.dispose);
+        await tester.pumpWidget(
+          AppLanguage(
+            notifier: locale,
+            child: MaterialApp(
+              theme: buildTheme(),
+              home: const Scaffold(
+                body: SingleChildScrollView(child: SanctuaryVideoArchive()),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final context = tester.element(find.byType(SanctuaryVideoArchive));
+        for (final label in [
+          'Full-length videos from Keekkott Bungalow Online',
+          'Full-length recordings',
+          'YouTube · Full video',
+          'Watch on YouTube',
+          'Browse sanctuary recordings',
+        ]) {
+          expect(find.text(tr(context, label)), findsNothing);
+        }
+        final videos = maqamVideos.where((v) => !v.isShort);
+        expect(
+          find.text('${videos.length} ${tr(context, 'Videos')}'),
+          findsOneWidget,
+        );
+        expect(
+          find.byTooltip(
+            '${tr(context, 'Watch on YouTube')}: ${videos.first.localizedTitle(language)}',
+          ),
+          findsOneWidget,
+        );
+        final browse = find.byTooltip(
+          tr(context, 'Browse sanctuary recordings'),
+        );
+        await tester.tap(browse);
+        await tester.pumpAndSettle();
+        expect(find.byType(VideoGallery), findsOneWidget);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(browse, findsOneWidget);
+      },
+    );
+  }
+
   testWidgets(
     'long video selection changes player and its direct YouTube link',
     (tester) async {
