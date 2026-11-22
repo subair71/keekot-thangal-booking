@@ -1,6 +1,7 @@
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 
 import 'home_welcome_hero.dart';
+import 'home_ivory_transition.dart';
 import '../../../core/widgets/booking_share_button.dart';
 import '../../../core/widgets/sanctuary_mobile_shell.dart';
 import '../../nikah/presentation/nikah_widgets.dart';
@@ -146,20 +147,22 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               section('heritage', HomeWelcomeHero(header: header(false))),
+              const HomeIvoryTransition(),
               Padding(
                 padding: EdgeInsets.fromLTRB(
                   16,
-                  16,
+                  0,
                   16,
                   MediaQuery.paddingOf(context).bottom + 16,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const HomeNoticeBanner(),
                     const NikahHomeCard(),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 18),
                     const _QuickActions(),
+                    const SizedBox(height: 18),
+                    const HomeNoticeBanner(),
                     const SizedBox(height: 8),
                     const SanctuaryGateStatus(),
                     const SizedBox(height: 24),
@@ -235,15 +238,15 @@ class _QuickActions extends ConsumerWidget {
         key: const ValueKey('home-booking-open'),
         title: 'Reserve a Visit Slot',
         subtitle: 'Plan your visit',
-        icon: Icons.event_available_outlined,
-        background: HomeColors.primary,
-        foreground: HomeColors.sand,
+        icon: Icons.calendar_month_outlined,
+        background: HomeColors.selected,
+        foreground: HomeColors.primary,
         onTap: () => showHomeBookingSheet(context),
       ),
       _ActionTile(
         title: 'Keep your pass ready',
         subtitle: 'My Bookings',
-        icon: Icons.qr_code_2,
+        icon: Icons.menu_book_outlined,
         background: HomeColors.selected,
         onTap: () => context.go('/my-bookings'),
       ),
@@ -318,36 +321,27 @@ class _ActionTile extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(24),
         child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),
+          child: Row(
             children: [
               CircleAvatar(
-                radius: 20,
+                radius: 22,
                 backgroundColor: background,
                 foregroundColor: foreground,
-                child: Icon(icon, size: 20),
+                child: Icon(icon, size: 22),
               ),
-              const SizedBox(height: 8),
-              AppText(
-                title,
-                style: const TextStyle(
-                  fontSize: 12,
-                  height: 1.35,
-                  fontWeight: FontWeight.w700,
-                  color: HomeColors.primary,
-                ),
-              ),
-              if (subtitle != null)
-                AppText(
-                  subtitle!,
+              const SizedBox(width: 10),
+              Expanded(
+                child: AppText(
+                  subtitle ?? title,
                   style: const TextStyle(
                     fontSize: 13,
-                    height: 1.45,
-                    color: HomeColors.muted,
+                    height: 1.4,
+                    fontWeight: FontWeight.w600,
+                    color: HomeColors.primary,
                   ),
                 ),
+              ),
             ],
           ),
         ),
