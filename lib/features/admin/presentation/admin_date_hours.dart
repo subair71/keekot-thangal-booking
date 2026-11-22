@@ -1,4 +1,7 @@
+import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
+
 import '../../../core/localization/app_language.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -51,13 +54,9 @@ class _AdminDateHoursState extends ConsumerState<AdminDateHours> {
   String value(TimeOfDay t) =>
       '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
   Future<void> pickTime(bool opening) async {
-    final picked = await showTimePicker(
+    final picked = await pickMaqamTime(
       context: context,
       initialTime: opening ? start : end,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
-        child: child!,
-      ),
     );
     if (picked != null && mounted) {
       setState(() {
@@ -136,7 +135,7 @@ class _AdminDateHoursState extends ConsumerState<AdminDateHours> {
                 ? null
                 : () async {
                     final today = DateTime.parse(VisitClock.today());
-                    final picked = await showDatePicker(
+                    final picked = await pickMaqamDate(
                       context: context,
                       initialDate: DateTime.parse(day),
                       firstDate: today,

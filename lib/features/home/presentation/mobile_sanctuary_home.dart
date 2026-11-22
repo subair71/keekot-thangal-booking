@@ -1,9 +1,12 @@
+import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
+
 import 'home_welcome_hero.dart';
 import '../../../core/widgets/booking_share_button.dart';
 import '../../../core/widgets/sanctuary_mobile_shell.dart';
 import '../../nikah/presentation/nikah_widgets.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderProxySliver;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -31,10 +34,14 @@ class MobileSanctuaryHome extends ConsumerStatefulWidget {
 }
 
 class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
+  final scroll = ScrollController();
+  final expandedHeader = GlobalKey();
+  final collapse = ValueNotifier(0.0);
   final anchors = {'heritage': GlobalKey(), 'videos': GlobalKey()};
   @override
   void initState() {
     super.initState();
+    scroll.addListener(updateHeader);
     reveal();
   }
 
@@ -44,8 +51,26 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
     if (widget.section != oldWidget.section) reveal();
   }
 
+  @override
+  void dispose() {
+    scroll.dispose();
+    collapse.dispose();
+    super.dispose();
+  }
+
+  void updateHeader() {
+    final height = expandedHeader.currentContext?.size?.height;
+    if (!scroll.hasClients || height == null) return;
+    final threshold = (height - MediaQuery.paddingOf(context).top).clamp(
+      24.0,
+      height,
+    );
+    collapse.value = ((scroll.offset - threshold + 52) / 40).clamp(0.0, 1.0);
+  }
+
   void reveal() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (!mounted) return;
+    if (!mounted || !scroll.hasClients) return;
+    updateHeader();
     if (widget.section == 'book') {
       showHomeBookingSheet(context);
       return;
@@ -57,50 +82,142 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
         duration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
             : const Duration(milliseconds: 300),
-        alignment: widget.section == 'heritage' ? 0 : .02,
+        curve: Curves.easeOut,
       );
     }
   });
+
+  Widget header(bool compact) => ValueListenableBuilder<double>(
+    valueListenable: collapse,
+    child: SanctuaryHeroHeader(
+      key: compact ? const ValueKey('home-pinned-header') : expandedHeader,
+      compact: compact,
+    ),
+    builder: (context, progress, child) {
+      final opacity = compact ? progress : 1 - progress;
+      final active = compact == (progress >= .35);
+      return IndexedStack(
+        index: opacity == 0 ? 0 : 1,
+        sizing: StackFit.passthrough,
+        children: [
+          const SizedBox.shrink(),
+          ExcludeFocus(
+            excluding: !active,
+            child: ExcludeSemantics(
+              excluding: !active,
+              child: IgnorePointer(
+                ignoring: !active,
+                child: compact
+                    ? ClipRect(
+                        child: FractionalTranslation(
+                          translation: Offset(
+                            0,
+                            Curves.easeOutCubic.transform(progress) - 1,
+                          ),
+                          child: child,
+                        ),
+                      )
+                    : Opacity(opacity: opacity, child: child),
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
   Widget section(String name, Widget child) =>
       KeyedSubtree(key: anchors[name], child: child);
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
+    return CustomScrollView(
+      controller: scroll,
       key: const PageStorageKey('sanctuary-mobile-scroll'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          section(
-            'heritage',
-            const HomeWelcomeHero(header: SanctuaryHeroHeader()),
+      slivers: [
+        ValueListenableBuilder<double>(
+          valueListenable: collapse,
+          child: PinnedHeaderSliver(child: header(true)),
+          builder: (_, progress, child) => _PinnedOverlay(
+            fraction: Curves.easeOutCubic.transform(progress),
+            child: child!,
           ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              16,
-              16,
-              16,
-              MediaQuery.paddingOf(context).bottom + 16,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const HomeNoticeBanner(),
-                const NikahHomeCard(),
-                const SizedBox(height: 24),
-                const _QuickActions(),
-                const SizedBox(height: 8),
-                const SanctuaryGateStatus(),
-                const SizedBox(height: 24),
-                const _VisitSteps(),
-                const SizedBox(height: 24),
-                section('videos', const SanctuaryVideoArchive()),
-                const SizedBox(height: 24),
-                const _Location(),
-              ],
-            ),
+        ),
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              section('heritage', HomeWelcomeHero(header: header(false))),
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  16,
+                  16,
+                  MediaQuery.paddingOf(context).bottom + 16,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const HomeNoticeBanner(),
+                    const NikahHomeCard(),
+                    const SizedBox(height: 24),
+                    const _QuickActions(),
+                    const SizedBox(height: 8),
+                    const SanctuaryGateStatus(),
+                    const SizedBox(height: 24),
+                    const _VisitSteps(),
+                    const SizedBox(height: 24),
+                    section('videos', const SanctuaryVideoArchive()),
+                    const SizedBox(height: 24),
+                    const _Location(),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A pinned bar over the photograph takes no space in the scrolling column.
+/// Only its visible portion may obscure the semantics of the hero underneath.
+/// Its full height still offsets anchor and focus targets further down the page.
+class _PinnedOverlay extends SingleChildRenderObjectWidget {
+  const _PinnedOverlay({required this.fraction, required super.child});
+  final double fraction;
+  @override
+  _RenderPinnedOverlay createRenderObject(BuildContext context) =>
+      _RenderPinnedOverlay(fraction);
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderPinnedOverlay renderObject,
+  ) {
+    renderObject.fraction = fraction;
+  }
+}
+
+class _RenderPinnedOverlay extends RenderProxySliver {
+  _RenderPinnedOverlay(this._fraction);
+  double _fraction;
+  set fraction(double value) {
+    if (_fraction == value) return;
+    _fraction = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final bar = child!.geometry!;
+    final visible = bar.paintExtent * _fraction;
+    geometry = bar.copyWith(
+      scrollExtent: 0,
+      layoutExtent: 0,
+      cacheExtent: 0,
+      paintExtent: visible,
+      hitTestExtent: visible,
+      visible: visible > 0,
     );
   }
 }
@@ -347,50 +464,19 @@ class _VisitStepsState extends ConsumerState<_VisitSteps> {
               'സന്ദർശനം 3 ലളിതമായ ഘട്ടങ്ങളിൽ',
             ),
             const SizedBox(height: 16),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: const Color(0xFFECEEEB),
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(4),
-                child: Row(
-                  children: [
-                    for (var i = 0; i < steps.length; i++)
-                      Expanded(
-                        child: Semantics(
-                          selected: i == selected,
-                          label: tr(context, steps[i].$1),
-                          child: TextButton(
-                            key: ValueKey('visit-step-${i + 1}'),
-                            onPressed: () => setState(() => selected = i),
-                            style: TextButton.styleFrom(
-                              backgroundColor: i == selected
-                                  ? HomeColors.primary
-                                  : Colors.transparent,
-                              foregroundColor: i == selected
-                                  ? HomeColors.ivory
-                                  : HomeColors.muted,
-                              minimumSize: const Size(44, 40),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                              ),
-                              shape: const StadiumBorder(),
-                            ),
-                            child: AppText(
-                              const ['01 · Time', '02 · OTP', '03 · Pass'][i],
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                height: 1.35,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+            MaqamSegments<int>(
+              value: selected,
+              onChanged: (value) => setState(() => selected = value),
+              children: {
+                for (var i = 0; i < steps.length; i++)
+                  i: AppText(
+                    const ['01 · Time', '02 · OTP', '03 · Pass'][i],
+                    key: ValueKey('visit-step-${i + 1}'),
+                    semanticsLabel: steps[i].$1,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 11, height: 1.35),
+                  ),
+              },
             ),
             const SizedBox(height: 14),
             Semantics(

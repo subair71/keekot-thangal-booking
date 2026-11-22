@@ -1,3 +1,5 @@
+import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
+
 import 'dart:async';
 
 import 'availability_state.dart';
@@ -102,7 +104,7 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                     children: [
                       OutlinedButton.icon(
                         onPressed: () async {
-                          final d = await showDatePicker(
+                          final d = await pickMaqamDate(
                             context: context,
                             initialDate: DateTime.parse(day),
                             firstDate: DateTime(2020),
@@ -305,11 +307,13 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                                               b['checkedInAt'] != null) &&
                                           serviceLabel(b) != 'Completed')
                                         FilledButton.icon(
-                                          onPressed: () => showDialog<void>(
-                                            context: context,
-                                            builder: (_) =>
-                                                AssignDialog(booking: b),
-                                          ),
+                                          onPressed: () =>
+                                              showAdaptiveDialog<void>(
+                                                context: context,
+                                                barrierDismissible: true,
+                                                builder: (_) =>
+                                                    AssignDialog(booking: b),
+                                              ),
                                           icon: const Icon(
                                             Icons.person_add_alt,
                                           ),
@@ -446,7 +450,7 @@ class _AssignDialogState extends ConsumerState<AssignDialog> {
     });
     final assigned =
         (widget.booking['assignment'] as Map?)?['khadimId'] != null;
-    return AlertDialog(
+    return MaqamAlertDialog(
       title: AppText(assigned ? 'Reassign Khadim' : 'Assign Khadim'),
       content: SizedBox(
         width: 520,
@@ -465,7 +469,7 @@ class _AssignDialogState extends ConsumerState<AssignDialog> {
               ),
               const Divider(height: 28),
               if (candidates == null && error == null)
-                const Center(child: CircularProgressIndicator()),
+                const Center(child: CircularProgressIndicator.adaptive()),
               if (candidates != null &&
                   !candidates!.any((c) => c['eligible'] == true))
                 const AppText('No khadim available for this time'),
@@ -716,7 +720,7 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
                   onPressed: busy
                       ? null
                       : () async {
-                          final d = await showDatePicker(
+                          final d = await pickMaqamDate(
                             context: context,
                             initialDate: DateTime.parse(day),
                             firstDate: DateTime(2020),
@@ -751,7 +755,7 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
                       ),
                     ),
                 ],
-                SwitchListTile(
+                SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
                   title: const AppText('Available within working hours'),
                   subtitle: const AppText(

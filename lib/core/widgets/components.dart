@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 
 import 'package:flutter/material.dart';
@@ -236,7 +237,7 @@ class PageHeading extends StatelessWidget {
 }
 
 /// Wraps at large text sizes instead of squeezing translated segmented labels.
-class SanctuaryChoices<T> extends StatelessWidget {
+class SanctuaryChoices<T extends Object> extends StatelessWidget {
   const SanctuaryChoices({
     super.key,
     required this.options,
@@ -247,31 +248,13 @@ class SanctuaryChoices<T> extends StatelessWidget {
   final T value;
   final ValueChanged<T>? onChanged;
   @override
-  Widget build(BuildContext context) => !SanctuaryLayout.mobile(context)
-      ? SegmentedButton<T>(
-          segments: [
-            for (final entry in options.entries)
-              ButtonSegment(value: entry.key, label: AppText(entry.value)),
-          ],
-          selected: {value},
-          onSelectionChanged: onChanged == null
-              ? null
-              : (selection) => onChanged!(selection.first),
-        )
-      : Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final entry in options.entries)
-              ChoiceChip(
-                label: AppText(entry.value),
-                selected: value == entry.key,
-                onSelected: onChanged == null
-                    ? null
-                    : (_) => onChanged!(entry.key),
-              ),
-          ],
-        );
+  Widget build(BuildContext context) => MaqamSegments<T>(
+    value: value,
+    onChanged: onChanged,
+    children: {
+      for (final entry in options.entries) entry.key: AppText(entry.value),
+    },
+  );
 }
 
 class BookingProgress extends StatelessWidget {
@@ -491,7 +474,7 @@ class AsyncPanel<T> extends StatelessWidget {
       child: Center(
         child: Column(
           children: [
-            CircularProgressIndicator(),
+            CircularProgressIndicator.adaptive(),
             SizedBox(height: 16),
             AppText('Loading…'),
           ],
@@ -569,9 +552,10 @@ Future<bool> confirmDialog(
   String message, {
   String confirmLabel = 'Confirm',
 }) async =>
-    await showDialog<bool>(
+    await showAdaptiveDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      barrierDismissible: true,
+      builder: (context) => MaqamAlertDialog(
         scrollable: true,
         title: AppText(title),
         content: AppText(message),

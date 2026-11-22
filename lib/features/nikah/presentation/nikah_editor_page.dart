@@ -1,7 +1,9 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../core/localization/app_language.dart';
 import '../application/nikah_providers.dart';
 import '../domain/nikah_models.dart';
@@ -40,7 +42,7 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
           'Save a draft at any step. Your profile appears only after approval.',
       children: [
         if (state.loading)
-          const Center(child: CircularProgressIndicator())
+          const Center(child: CircularProgressIndicator.adaptive())
         else ...[
           if (widget.adminCreate) ...[
             const AppText(

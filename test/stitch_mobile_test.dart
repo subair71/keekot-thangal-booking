@@ -76,6 +76,7 @@ void main() {
   Future<void> openBooking(WidgetTester tester) async {
     final open = find.byKey(const ValueKey('home-booking-open'));
     await tester.ensureVisible(open);
+    await tester.pumpAndSettle();
     await tester.tap(open);
     await tester.pumpAndSettle();
     await acknowledgeVisitNotice(tester);

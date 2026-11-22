@@ -21,54 +21,59 @@ void main() {
     const AppUser('scanner-khadim', '', khadim: true, permissions: ['gate']),
     const AppUser('gate-khadim', '', khadim: true, gate: true),
   ]) {
-    testWidgets('bottom navigation access for ${user?.id ?? 'guest'}', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(375, 812);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      final router = GoRouter(
-        routes: [
-          ShellRoute(
-            builder: (_, _, child) => Scaffold(
-              body: child,
-              bottomNavigationBar: const SanctuaryMobileNavigation(),
-            ),
-            routes: [
-              GoRoute(path: '/', builder: (_, _) => const SizedBox()),
-              GoRoute(
-                path: '/admin/gate',
-                builder: (_, _) => const Text('Scanner destination'),
+    testWidgets(
+      'bottom navigation access for ${user?.id ?? 'guest'}',
+      (tester) async {
+        tester.view.physicalSize = const Size(375, 812);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final router = GoRouter(
+          routes: [
+            ShellRoute(
+              builder: (_, _, child) => Scaffold(
+                body: child,
+                bottomNavigationBar: const SanctuaryMobileNavigation(),
               ),
-            ],
+              routes: [
+                GoRoute(path: '/', builder: (_, _) => const SizedBox()),
+                GoRoute(
+                  path: '/admin/gate',
+                  builder: (_, _) => const Text('Scanner destination'),
+                ),
+              ],
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [authProvider.overrideWith((ref) => Stream.value(user))],
+            child: MaterialApp.router(routerConfig: router),
           ),
-        ],
-      );
-      addTearDown(router.dispose);
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [authProvider.overrideWith((ref) => Stream.value(user))],
-          child: MaterialApp.router(routerConfig: router),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Heritage'), findsNothing);
-      final scanner = find.byKey(
-        const ValueKey('bottom-navigation-/admin/gate'),
-      );
-      final allowed =
-          user != null && (user.admin || (user.khadim && user.can('gate')));
-      expect(scanner, allowed ? findsOneWidget : findsNothing);
-      if (allowed) {
-        expect(tester.getCenter(scanner).dx, closeTo(187.5, 1));
-        await tester.tap(scanner);
+        );
         await tester.pumpAndSettle();
-        expect(router.routeInformationProvider.value.uri.path, '/admin/gate');
-        expect(find.text('Scanner destination'), findsOneWidget);
-      }
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox());
-    });
+        expect(find.text('Heritage'), findsNothing);
+        final scanner = find.byKey(
+          const ValueKey('bottom-navigation-/admin/gate'),
+        );
+        final allowed =
+            user != null && (user.admin || (user.khadim && user.can('gate')));
+        expect(scanner, allowed ? findsOneWidget : findsNothing);
+        if (allowed) {
+          expect(tester.getCenter(scanner).dx, closeTo(187.5, 1));
+          await tester.tap(scanner);
+          await tester.pumpAndSettle();
+          expect(router.routeInformationProvider.value.uri.path, '/admin/gate');
+          expect(find.text('Scanner destination'), findsOneWidget);
+        }
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.iOS,
+        TargetPlatform.android,
+      }),
+    );
   }
 }

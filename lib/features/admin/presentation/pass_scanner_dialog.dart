@@ -1,4 +1,7 @@
+import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
+
 import '../../../core/localization/app_language.dart';
+
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
@@ -24,7 +27,7 @@ class _PassScannerDialogState extends State<PassScannerDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => MaqamAlertDialog(
     scrollable: true,
     title: const AppText('Scan visitor pass'),
     content: SizedBox(

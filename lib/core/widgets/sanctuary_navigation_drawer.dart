@@ -1,3 +1,5 @@
+import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
+
 import '../../features/booking/presentation/visit_notice_dialog.dart';
 import '../../features/home/presentation/home_booking_sheet.dart';
 
@@ -628,47 +630,16 @@ class _NavigationFooter extends StatelessWidget {
       ),
       child: Semantics(
         label: tr(context, 'Choose language'),
-        child: Container(
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: SanctuaryNavigationColors.border),
-          ),
-          child: Row(
-            children: [
-              for (final entry in const [('en', 'EN'), ('ml', 'MA')])
-                Expanded(
-                  child: Semantics(
-                    selected: language == entry.$1,
-                    child: TextButton(
-                      key: ValueKey('navigation-language-${entry.$1}'),
-                      onPressed: () => AppLanguage.select(context, entry.$1),
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(44, 44),
-                        backgroundColor: language == entry.$1
-                            ? AppColors.emerald
-                            : Colors.transparent,
-                        foregroundColor: language == entry.$1
-                            ? AppColors.ivory
-                            : AppColors.emerald,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      child: Text(
-                        entry.$2,
-                        style: const TextStyle(
-                          fontFamily: 'Plus Jakarta Sans',
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
+        child: MaqamSegments<String>(
+          value: language,
+          onChanged: (value) => AppLanguage.select(context, value),
+          children: {
+            for (final entry in const [('en', 'EN'), ('ml', 'MA')])
+              entry.$1: Text(
+                entry.$2,
+                key: ValueKey('navigation-language-${entry.$1}'),
+              ),
+          },
         ),
       ),
     );

@@ -53,6 +53,7 @@ void main() {
   Future<void> open(WidgetTester tester) async {
     final button = find.byKey(const ValueKey('home-booking-open'));
     await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
     await tester.tap(button);
     await tester.pumpAndSettle();
     await acknowledgeVisitNotice(tester);

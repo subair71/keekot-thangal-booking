@@ -1,3 +1,5 @@
+import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
+
 import 'dart:async';
 
 import 'package:keekot_thangal/core/localization/app_language.dart';
@@ -260,9 +262,10 @@ class GalleryVideoCard extends StatelessWidget {
   final MaqamVideo video;
 
   void _play(BuildContext context) {
-    showDialog<void>(
+    showAdaptiveDialog<void>(
       context: context,
-      builder: (context) => Dialog(
+      barrierDismissible: true,
+      builder: (context) => MaqamDialog(
         insetPadding: const EdgeInsets.all(16),
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: video.isShort ? 420 : 960),

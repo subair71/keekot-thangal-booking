@@ -6,7 +6,8 @@ import 'app_theme.dart';
 
 /// A modest readability boost for small English text on mobile screens.
 MediaQueryData mobileEnglishTypography(MediaQueryData media, String language) {
-  if (language != 'en' ||
+  if (!SanctuaryLayout.phonePlatform ||
+      language != 'en' ||
       media.size.width >= SanctuaryLayout.mobileBreakpoint) {
     return media;
   }

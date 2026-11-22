@@ -1,3 +1,5 @@
+import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
+
 import 'dart:async';
 
 import '../../../core/localization/app_language.dart';
@@ -63,7 +65,7 @@ class _AdminSlotsState extends ConsumerState<AdminSlots> {
     final today = DateTime.parse(VisitClock.today());
     final last = today.add(const Duration(days: 30));
     if (range) {
-      final picked = await showDateRangePicker(
+      final picked = await pickMaqamDateRange(
         context: context,
         firstDate: today,
         lastDate: last,
@@ -79,7 +81,7 @@ class _AdminSlotsState extends ConsumerState<AdminSlots> {
         }
       });
     } else {
-      final picked = await showDatePicker(
+      final picked = await pickMaqamDate(
         context: context,
         initialDate: today,
         firstDate: today,
@@ -343,7 +345,7 @@ class _AdminSlotsState extends ConsumerState<AdminSlots> {
                   ],
                 ),
                 const SizedBox(height: 20),
-                SwitchListTile(
+                SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
                   title: const AppText('Entire selected days'),
                   subtitle: const AppText(

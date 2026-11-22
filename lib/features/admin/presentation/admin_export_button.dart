@@ -1,4 +1,7 @@
+import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
+
 import '../../../core/localization/app_language.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -29,7 +32,7 @@ class _AdminExportButtonState extends ConsumerState<AdminExportButton> {
   );
 
   Future<void> pickDate() async {
-    final value = await showDatePicker(
+    final value = await pickMaqamDate(
       context: context,
       initialDate: selectedDate,
       firstDate: DateTime(2020),
@@ -39,13 +42,9 @@ class _AdminExportButtonState extends ConsumerState<AdminExportButton> {
   }
 
   Future<void> pickTime(bool isStart) async {
-    final value = await showTimePicker(
+    final value = await pickMaqamTime(
       context: context,
       initialTime: isStart ? start : end,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
-        child: child!,
-      ),
     );
     if (value != null && mounted) {
       setState(() {

@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -132,7 +133,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                           );
                           return;
                         }
-                        final picked = await showDatePicker(
+                        final picked = await pickMaqamDate(
                           context: context,
                           initialDate: DateTime.parse(
                             closed.contains(day) ? initial : day,

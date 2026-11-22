@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -24,9 +25,10 @@ class _BookingShareButtonState extends State<BookingShareButton> {
     try {
       final handled = await shareBookingMessage(bookingShareMessage);
       if (handled || !mounted) return;
-      await showDialog<void>(
+      await showAdaptiveDialog<void>(
         context: context,
-        builder: (dialogContext) => AlertDialog(
+        barrierDismissible: true,
+        builder: (dialogContext) => MaqamAlertDialog(
           title: const AppText('Share booking link'),
           content: const SingleChildScrollView(
             child: SelectableText(

@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -80,45 +81,20 @@ class _SanctuaryVideoArchiveState extends State<SanctuaryVideoArchive> {
                 color: HomeColors.primary,
               ),
             ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(24),
-                color: const Color(0xFFECEEEB),
-                border: Border.all(color: HomeColors.outline),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(3),
-                child: Wrap(
-                  children: [
-                    for (final entry in [(false, 'Videos'), (true, 'Shorts')])
-                      Semantics(
-                        selected: shorts == entry.$1,
-                        child: TextButton(
-                          key: ValueKey('archive-${entry.$2}'),
-                          onPressed: () => setState(() {
-                            shorts = entry.$1;
-                            playing = false;
-                          }),
-                          style: TextButton.styleFrom(
-                            minimumSize: const Size(44, 36),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            shape: const StadiumBorder(),
-                            backgroundColor: shorts == entry.$1
-                                ? HomeColors.primary
-                                : Colors.transparent,
-                            foregroundColor: shorts == entry.$1
-                                ? Colors.white
-                                : HomeColors.muted,
-                          ),
-                          child: AppText(
-                            entry.$2,
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+            MaqamSegments<bool>(
+              value: shorts,
+              onChanged: (value) => setState(() {
+                shorts = value;
+                playing = false;
+              }),
+              children: {
+                for (final entry in const [(false, 'Videos'), (true, 'Shorts')])
+                  entry.$1: AppText(
+                    entry.$2,
+                    key: ValueKey('archive-${entry.$2}'),
+                    style: const TextStyle(fontSize: 12),
+                  ),
+              },
             ),
           ],
         ),

@@ -196,10 +196,12 @@ class SanctuaryGateStatus extends ConsumerWidget {
 }
 
 class SanctuaryHeroHeader extends ConsumerWidget {
-  const SanctuaryHeroHeader({super.key});
+  const SanctuaryHeroHeader({super.key, this.compact = false});
+  final bool compact;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final guest = ref.watch(authProvider).asData?.value == null;
+    final title = compact ? '${AppBrand.name} MAQAM' : AppBrand.name;
     final largeText = MediaQuery.textScalerOf(context).scale(14) > 20;
     final identity = Row(
       children: [
@@ -214,37 +216,38 @@ class SanctuaryHeroHeader extends ConsumerWidget {
           ),
           child: const ClipOval(child: Emblem(size: 34)),
         ),
-        const SizedBox(width: 8),
+        SizedBox(width: compact ? 6 : 8),
         Flexible(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Tooltip(
-                message: tr(context, AppBrand.name),
+                message: tr(context, title),
                 child: AppText(
-                  AppBrand.name,
+                  title,
                   maxLines: largeText ? null : 2,
                   overflow: largeText ? null : TextOverflow.ellipsis,
-                  semanticsLabel: AppBrand.name,
-                  style: const TextStyle(
+                  semanticsLabel: title,
+                  style: TextStyle(
                     fontFamily: 'Playfair Display',
-                    fontSize: 13,
+                    fontSize: compact ? 12 : 13,
                     height: 1.2,
-                    color: HomeColors.ivory,
+                    color: compact ? HomeColors.primary : HomeColors.ivory,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-              AppText(
-                AppLanguage.of(context) == 'ml'
-                    ? 'Chavakkad, Kerala'
-                    : 'Chavakkad Maqam',
-                style: const TextStyle(
-                  fontSize: 10,
-                  height: 1.3,
-                  color: HomeColors.sand,
+              if (!compact)
+                AppText(
+                  AppLanguage.of(context) == 'ml'
+                      ? 'Chavakkad, Kerala'
+                      : 'Chavakkad Maqam',
+                  style: const TextStyle(
+                    fontSize: 10,
+                    height: 1.3,
+                    color: HomeColors.sand,
+                  ),
                 ),
-              ),
             ],
           ),
         ),
@@ -254,7 +257,9 @@ class SanctuaryHeroHeader extends ConsumerWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 2,
       children: [
-        if (guest) const SanctuaryLoginButton(overlay: true),
+        if (guest && !compact) const SanctuaryLoginButton(overlay: true),
+        if (guest && compact)
+          _icon(context, Icons.person_outline, 'Visitor login', '/login'),
         if (!guest)
           _icon(
             context,
@@ -268,13 +273,15 @@ class SanctuaryHeroHeader extends ConsumerWidget {
           'Notifications',
           '/notifications',
         ),
-        const SanctuaryMenuButton(overlay: true),
+        SanctuaryMenuButton(overlay: !compact),
       ],
     );
-    return SafeArea(
+    final header = SafeArea(
       bottom: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
+        padding: compact
+            ? const EdgeInsets.symmetric(horizontal: 8, vertical: 4)
+            : const EdgeInsets.fromLTRB(16, 12, 12, 8),
         child: LayoutBuilder(
           builder: (context, c) {
             if (c.maxWidth < 305 || largeText) {
@@ -294,6 +301,14 @@ class SanctuaryHeroHeader extends ConsumerWidget {
         ),
       ),
     );
+    if (!compact) return header;
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: HomeColors.ivory,
+        border: Border(bottom: BorderSide(color: HomeColors.outline)),
+      ),
+      child: header,
+    );
   }
 
   Widget _icon(
@@ -308,9 +323,11 @@ class SanctuaryHeroHeader extends ConsumerWidget {
       minimumSize: const Size(44, 44),
       padding: EdgeInsets.zero,
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      foregroundColor: HomeColors.ivory,
-      backgroundColor: HomeColors.emerald.withValues(alpha: .65),
-      side: const BorderSide(color: Colors.white38),
+      foregroundColor: compact ? HomeColors.primary : HomeColors.ivory,
+      backgroundColor: compact
+          ? Colors.transparent
+          : HomeColors.emerald.withValues(alpha: .65),
+      side: compact ? BorderSide.none : const BorderSide(color: Colors.white38),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
     icon: Icon(icon, size: 19),
@@ -318,8 +335,7 @@ class SanctuaryHeroHeader extends ConsumerWidget {
 }
 
 class SanctuaryMobileNavigation extends ConsumerWidget {
-  const SanctuaryMobileNavigation({super.key, this.homeStyle = false});
-  final bool homeStyle;
+  const SanctuaryMobileNavigation({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).asData?.value;
@@ -367,12 +383,7 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
     // Natural-height cells allow Malayalam and accessibility text to wrap.
     return SafeArea(
       top: false,
-      minimum: EdgeInsets.fromLTRB(
-        sideInset,
-        0,
-        sideInset,
-        homeStyle ? 16 : 12,
-      ),
+      minimum: EdgeInsets.fromLTRB(sideInset, 0, sideInset, 16),
       child: Padding(
         padding: const EdgeInsets.only(top: 10),
         child: Center(
@@ -393,19 +404,12 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(36),
                 child: BackdropFilter(
-                  enabled: homeStyle,
                   filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                   child: Material(
-                    color: homeStyle
-                        ? HomeColors.ivory.withValues(alpha: .95)
-                        : AppColors.white,
+                    color: HomeColors.ivory.withValues(alpha: .95),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(36),
-                      side: BorderSide(
-                        color: homeStyle
-                            ? HomeColors.outline
-                            : AppColors.forest.withValues(alpha: .06),
-                      ),
+                      side: const BorderSide(color: HomeColors.outline),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: Padding(
@@ -422,7 +426,7 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                                 selected: i == index,
                                 child: Ink(
                                   decoration: BoxDecoration(
-                                    color: homeStyle && i == index
+                                    color: i == index
                                         ? HomeColors.selected
                                         : Colors.transparent,
                                     borderRadius: BorderRadius.circular(28),
@@ -455,36 +459,13 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                                         child: Column(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            if (!homeStyle)
-                                              AnimatedContainer(
-                                                duration:
-                                                    MediaQuery.disableAnimationsOf(
-                                                      context,
-                                                    )
-                                                    ? Duration.zero
-                                                    : const Duration(
-                                                        milliseconds: 180,
-                                                      ),
-                                                width: 4,
-                                                height: 4,
-                                                decoration: BoxDecoration(
-                                                  color: i == index
-                                                      ? AppColors.brass
-                                                      : Colors.transparent,
-                                                  shape: BoxShape.circle,
-                                                ),
-                                              ),
-                                            if (!homeStyle)
-                                              const SizedBox(height: 5),
                                             Icon(
                                               i == index
                                                   ? destinations[i].$4
                                                   : destinations[i].$3,
                                               size: 22,
                                               color: i == index
-                                                  ? (homeStyle
-                                                        ? HomeColors.primary
-                                                        : AppColors.goldText)
+                                                  ? HomeColors.primary
                                                   : AppColors.muted,
                                             ),
                                             const SizedBox(height: 4),
@@ -492,15 +473,13 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                                               destinations[i].$2,
                                               textAlign: TextAlign.center,
                                               style: TextStyle(
-                                                fontSize: homeStyle ? 10 : 9,
+                                                fontSize: 10,
                                                 height: 1.4,
                                                 fontWeight: i == index
                                                     ? FontWeight.w700
                                                     : FontWeight.w500,
                                                 color: i == index
-                                                    ? (homeStyle
-                                                          ? HomeColors.primary
-                                                          : AppColors.goldText)
+                                                    ? HomeColors.primary
                                                     : AppColors.muted,
                                               ),
                                             ),

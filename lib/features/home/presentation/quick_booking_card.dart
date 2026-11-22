@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 import 'package:flutter/material.dart';
 
 import 'mobile_quick_booking.dart';
@@ -115,7 +116,7 @@ class _QuickBookingCardState extends ConsumerState<QuickBookingCard> {
                   OutlinedButton.icon(
                     key: const ValueKey('quick-date'),
                     onPressed: () async {
-                      final picked = await showDatePicker(
+                      final picked = await pickMaqamDate(
                         context: context,
                         initialDate: DateTime.parse(day),
                         firstDate: DateTime.parse(dates.first),
