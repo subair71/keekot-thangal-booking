@@ -27,9 +27,7 @@ class _SanctuaryVideoArchiveState extends State<SanctuaryVideoArchive> {
   final shortVideos = maqamVideos.where((v) => v.isShort).toList();
 
   String title(BuildContext context, MaqamVideo video) =>
-      AppLanguage.of(context) == 'ml'
-      ? video.title
-      : video.englishTitle ?? video.title;
+      video.localizedTitle(AppLanguage.of(context));
 
   Future<void> openYouTube(MaqamVideo video) async {
     try {
@@ -66,21 +64,22 @@ class _SanctuaryVideoArchiveState extends State<SanctuaryVideoArchive> {
           ),
         ),
         const SizedBox(height: 4),
+        const AppText(
+          'Sanctified Visual Archive',
+          style: TextStyle(
+            fontFamily: 'Playfair Display',
+            fontSize: 26,
+            height: 1.25,
+            color: HomeColors.primary,
+          ),
+        ),
+        const SizedBox(height: 4),
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           spacing: 8,
-          runSpacing: 8,
+          runSpacing: 4,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            const AppText(
-              'Sanctified Visual Archive',
-              style: TextStyle(
-                fontFamily: 'Playfair Display',
-                fontSize: 26,
-                height: 1.25,
-                color: HomeColors.primary,
-              ),
-            ),
             MaqamSegments<bool>(
               value: shorts,
               onChanged: (value) => setState(() {
@@ -96,29 +95,32 @@ class _SanctuaryVideoArchiveState extends State<SanctuaryVideoArchive> {
                   ),
               },
             ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (!shorts)
+                  Flexible(
+                    child: AppText(
+                      '${videos.length} ${tr(context, 'Videos')}',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
+                IconButton(
+                  tooltip: tr(context, 'Browse sanctuary recordings'),
+                  icon: const Icon(Icons.video_library_outlined, size: 20),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => Scaffold(
+                        appBar: AppBar(title: const AppText('Videos')),
+                        body: const PageContainer(child: VideoGallery()),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
-        if (!shorts) ...[
-          const AppText(
-            'Full-length videos from Keekkott Bungalow Online',
-            style: TextStyle(fontSize: 13, color: HomeColors.muted),
-          ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              const Expanded(
-                child: AppText(
-                  'Full-length recordings',
-                  style: TextStyle(fontSize: 12),
-                ),
-              ),
-              AppText(
-                '${videos.length} ${tr(context, 'Videos')}',
-                style: const TextStyle(fontSize: 12),
-              ),
-            ],
-          ),
-        ],
         const SizedBox(height: 10),
         SingleChildScrollView(
           key: PageStorageKey('archive-${shorts ? 'shorts' : 'videos'}-scroll'),
@@ -201,43 +203,39 @@ class _SanctuaryVideoArchiveState extends State<SanctuaryVideoArchive> {
                                     ),
                             ),
                             Padding(
-                              padding: const EdgeInsets.fromLTRB(14, 10, 14, 2),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              padding: const EdgeInsets.fromLTRB(14, 6, 4, 6),
+                              child: Row(
                                 children: [
-                                  const AppText(
-                                    'YouTube · Full video',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: HomeColors.muted,
+                                  Expanded(
+                                    child: AppText(
+                                      title(context, items[i]),
+                                      key: i == selected
+                                          ? const ValueKey(
+                                              'featured-video-title',
+                                            )
+                                          : null,
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        height: 1.5,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                   ),
-                                  AppText(
-                                    title(context, items[i]),
+                                  IconButton(
                                     key: i == selected
-                                        ? const ValueKey('featured-video-title')
+                                        ? const ValueKey(
+                                            'watch-featured-youtube',
+                                          )
                                         : null,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      height: 1.5,
-                                      fontWeight: FontWeight.w600,
+                                    tooltip:
+                                        '${tr(context, 'Watch on YouTube')}: ${title(context, items[i])}',
+                                    onPressed: () => openYouTube(items[i]),
+                                    icon: const Icon(
+                                      Icons.open_in_new,
+                                      size: 18,
                                     ),
                                   ),
                                 ],
-                              ),
-                            ),
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: TextButton.icon(
-                                key: i == selected
-                                    ? const ValueKey('watch-featured-youtube')
-                                    : null,
-                                onPressed: () => openYouTube(items[i]),
-                                icon: const Icon(Icons.open_in_new, size: 16),
-                                label: const AppText(
-                                  'Watch on YouTube',
-                                  style: TextStyle(fontSize: 12),
-                                ),
                               ),
                             ),
                           ],
@@ -247,18 +245,6 @@ class _SanctuaryVideoArchiveState extends State<SanctuaryVideoArchive> {
                   ),
             ],
           ),
-        ),
-        TextButton.icon(
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => Scaffold(
-                appBar: AppBar(title: const AppText('Videos')),
-                body: const PageContainer(child: VideoGallery()),
-              ),
-            ),
-          ),
-          icon: const Icon(Icons.video_library_outlined, size: 18),
-          label: const AppText('Browse sanctuary recordings'),
         ),
       ],
     );
