@@ -206,15 +206,15 @@ class SanctuaryHeroHeader extends ConsumerWidget {
     final identity = Row(
       children: [
         Container(
-          width: 36,
-          height: 36,
+          width: compact ? 36 : 44,
+          height: compact ? 36 : 44,
           padding: const EdgeInsets.all(1),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: HomeColors.ivory,
             border: Border.all(color: HomeColors.gold),
           ),
-          child: const ClipOval(child: Emblem(size: 34)),
+          child: ClipOval(child: Emblem(size: compact ? 34 : 42)),
         ),
         SizedBox(width: compact ? 6 : 8),
         Flexible(
@@ -230,7 +230,7 @@ class SanctuaryHeroHeader extends ConsumerWidget {
                   semanticsLabel: title,
                   style: TextStyle(
                     fontFamily: 'Playfair Display',
-                    fontSize: compact ? 12 : 13,
+                    fontSize: compact ? 12 : 14,
                     height: 1.2,
                     color: compact ? HomeColors.primary : HomeColors.ivory,
                     fontWeight: FontWeight.w600,
@@ -243,7 +243,7 @@ class SanctuaryHeroHeader extends ConsumerWidget {
                       ? 'Chavakkad, Kerala'
                       : 'Chavakkad Maqam',
                   style: const TextStyle(
-                    fontSize: 10,
+                    fontSize: 11,
                     height: 1.3,
                     color: HomeColors.sand,
                   ),
@@ -257,16 +257,12 @@ class SanctuaryHeroHeader extends ConsumerWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 2,
       children: [
-        if (guest && !compact) const SanctuaryLoginButton(overlay: true),
-        if (guest && compact)
-          _icon(context, Icons.person_outline, 'Visitor login', '/login'),
-        if (!guest)
-          _icon(
-            context,
-            Icons.confirmation_number_outlined,
-            'My Pass',
-            '/my-bookings',
-          ),
+        _icon(
+          context,
+          Icons.confirmation_number_outlined,
+          guest ? 'Visitor login' : 'My Pass',
+          guest ? '/login' : '/my-bookings',
+        ),
         _icon(
           context,
           Icons.notifications_none,
@@ -317,6 +313,9 @@ class SanctuaryHeroHeader extends ConsumerWidget {
     String label,
     String route,
   ) => IconButton(
+    key: !compact && route == '/login'
+        ? const ValueKey('navigation-login')
+        : null,
     tooltip: tr(context, label),
     onPressed: () => context.go(route),
     style: IconButton.styleFrom(
@@ -395,8 +394,8 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(36),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.forest.withValues(alpha: .09),
-                    blurRadius: 24,
+                    color: AppColors.forest.withValues(alpha: .12),
+                    blurRadius: 28,
                     offset: const Offset(0, 6),
                   ),
                 ],
@@ -406,7 +405,7 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                 child: BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                   child: Material(
-                    color: HomeColors.ivory.withValues(alpha: .95),
+                    color: Colors.white.withValues(alpha: .95),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(36),
                       side: const BorderSide(color: HomeColors.outline),
@@ -427,8 +426,18 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                                 child: Ink(
                                   decoration: BoxDecoration(
                                     color: i == index
-                                        ? HomeColors.selected
+                                        ? null
                                         : Colors.transparent,
+                                    gradient: i == index
+                                        ? const LinearGradient(
+                                            begin: Alignment.topLeft,
+                                            end: Alignment.bottomRight,
+                                            colors: [
+                                              Color(0xFFE2F3E7),
+                                              Color(0xFFBEE3CC),
+                                            ],
+                                          )
+                                        : null,
                                     borderRadius: BorderRadius.circular(28),
                                   ),
                                   child: InkWell(
@@ -448,7 +457,7 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                                     },
                                     child: ConstrainedBox(
                                       constraints: const BoxConstraints(
-                                        minHeight: 52,
+                                        minHeight: 56,
                                         minWidth: 44,
                                       ),
                                       child: Padding(
@@ -473,7 +482,7 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                                               destinations[i].$2,
                                               textAlign: TextAlign.center,
                                               style: TextStyle(
-                                                fontSize: 10,
+                                                fontSize: 11,
                                                 height: 1.4,
                                                 fontWeight: i == index
                                                     ? FontWeight.w700

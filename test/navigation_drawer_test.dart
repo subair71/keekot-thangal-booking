@@ -362,10 +362,24 @@ void main() {
         await tester.pumpAndSettle();
         final login = find.byKey(const ValueKey('navigation-login'));
         expect(login, findsOneWidget);
-        expect(
-          find.descendant(of: login, matching: find.text(entry.$2)),
-          findsOneWidget,
-        );
+        if (publicHome && width == 375) {
+          expect(
+            find.descendant(
+              of: login,
+              matching: find.byIcon(Icons.confirmation_number_outlined),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            tester.widget<IconButton>(login).tooltip,
+            tr(tester.element(login), 'Visitor login'),
+          );
+        } else {
+          expect(
+            find.descendant(of: login, matching: find.text(entry.$2)),
+            findsOneWidget,
+          );
+        }
         if (publicHome) {
           expect(find.text('Admin login'), findsNothing);
           expect(find.text('Khadim login'), findsNothing);

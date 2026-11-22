@@ -34,7 +34,9 @@ jobs:
       - run: flutter analyze
       - run: flutter test --coverage --dart-define=CAPTURE_QA=true
       - name: Save responsive UI previews
-        if: always()
+        # QA screenshots are still generated locally; uploading is opt-in
+        # to avoid blocking CI while Actions artifact storage is exhausted.
+        if: ${{ always() && vars.UPLOAD_RESPONSIVE_PREVIEWS == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: responsive-ui-previews
@@ -50,7 +52,9 @@ jobs:
         run: |
           python3 tool/configure_web.py config/development.json
           flutter build web --release --dart-define-from-file=config/development.json
-      - uses: actions/upload-artifact@v4
+      - name: Save web release test build
+        if: ${{ vars.UPLOAD_WEB_RELEASE_TEST_ARTIFACT == 'true' }}
+        uses: actions/upload-artifact@v4
         with:
           name: web-release-test-configuration
           path: build/web

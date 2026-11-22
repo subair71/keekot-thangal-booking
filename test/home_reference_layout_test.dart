@@ -323,7 +323,9 @@ void main() {
         ),
       );
       for (final label in ['Get directions', 'Open in Google Maps']) {
-        final target = find.text(label);
+        final target = label == 'Get directions'
+            ? find.byKey(const ValueKey('home-get-directions'))
+            : find.text(label);
         await tester.ensureVisible(target);
         await tester.pumpAndSettle();
         await tester.tap(target);
