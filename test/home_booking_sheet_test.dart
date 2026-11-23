@@ -51,7 +51,7 @@ void main() {
   }
 
   Future<void> open(WidgetTester tester) async {
-    final button = find.byKey(const ValueKey('home-booking-open'));
+    final button = find.byKey(const ValueKey('home-hero-booking'));
     await tester.ensureVisible(button);
     await tester.pumpAndSettle();
     await tester.tap(button);

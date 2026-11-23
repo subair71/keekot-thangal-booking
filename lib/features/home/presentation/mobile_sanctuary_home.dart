@@ -2,14 +2,12 @@ import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 
 import 'home_welcome_hero.dart';
 import 'home_ivory_transition.dart';
-import '../../../core/widgets/booking_share_button.dart';
 import '../../../core/widgets/sanctuary_mobile_shell.dart';
 import '../../nikah/presentation/nikah_widgets.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderProxySliver;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
@@ -20,7 +18,6 @@ import 'home_booking_sheet.dart';
 import 'home_notice_banner.dart';
 import 'media/sanctuary_video_archive.dart';
 import 'sanctuary_heading.dart';
-import 'sanctuary_location_card.dart';
 
 const _small = TextStyle(fontSize: 12, height: 1.55);
 const _body = TextStyle(fontSize: 14, height: 1.6);
@@ -161,8 +158,6 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
                   children: [
                     const NikahHomeCard(),
                     const SizedBox(height: 18),
-                    const _QuickActions(),
-                    const SizedBox(height: 18),
                     const HomeNoticeBanner(),
                     const _VisitSteps(),
                     const SizedBox(height: 24),
@@ -219,132 +214,6 @@ class _RenderPinnedOverlay extends RenderProxySliver {
       visible: visible > 0,
     );
   }
-}
-
-class _QuickActions extends ConsumerWidget {
-  const _QuickActions();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final maps = sanctuaryMapUri(
-      ref.watch(configurationProvider).asData?.value.locationUrl,
-    );
-    final tiles = [
-      _ActionTile(
-        key: const ValueKey('home-booking-open'),
-        title: 'Reserve a Visit Slot',
-        subtitle: 'Plan your visit',
-        icon: Icons.calendar_month_outlined,
-        background: HomeColors.selected,
-        foreground: HomeColors.primary,
-        onTap: () => showHomeBookingSheet(context),
-      ),
-      _ActionTile(
-        title: 'Keep your pass ready',
-        subtitle: 'My Bookings',
-        icon: Icons.menu_book_outlined,
-        background: HomeColors.selected,
-        onTap: () => context.go('/my-bookings'),
-      ),
-      _ActionTile(
-        key: const ValueKey('home-get-directions'),
-        title: 'Get directions',
-        subtitle: 'Chavakkad, Kerala',
-        icon: Icons.near_me_outlined,
-        background: HomeColors.ivory,
-        onTap: () => openSanctuaryLink(context, maps),
-      ),
-      BookingShareButton(
-        builder: (onShare) => _ActionTile(
-          title: 'Share booking link',
-          icon: Icons.share_outlined,
-          background: HomeColors.page,
-          onTap: onShare,
-        ),
-      ),
-    ];
-    return LayoutBuilder(
-      builder: (context, c) {
-        final single =
-            c.maxWidth < 280 || MediaQuery.textScalerOf(context).scale(14) > 23;
-        if (single) {
-          return Column(
-            spacing: 8,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: tiles,
-          );
-        }
-        return Table(
-          defaultVerticalAlignment: TableCellVerticalAlignment.intrinsicHeight,
-          columnWidths: const {1: FixedColumnWidth(8)},
-          children: [
-            TableRow(children: [tiles[0], const SizedBox.shrink(), tiles[1]]),
-            const TableRow(
-              children: [
-                SizedBox(height: 8),
-                SizedBox.shrink(),
-                SizedBox.shrink(),
-              ],
-            ),
-            TableRow(children: [tiles[2], const SizedBox.shrink(), tiles[3]]),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _ActionTile extends StatelessWidget {
-  const _ActionTile({
-    super.key,
-    required this.title,
-    this.subtitle,
-    required this.icon,
-    required this.background,
-    this.foreground = HomeColors.primary,
-    required this.onTap,
-  });
-  final String title;
-  final String? subtitle;
-  final IconData icon;
-  final Color background, foreground;
-  final VoidCallback? onTap;
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: HomeColors.card(),
-    child: Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(24),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: background,
-                foregroundColor: foreground,
-                child: Icon(icon, size: 22),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: AppText(
-                  subtitle ?? title,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    height: 1.4,
-                    fontWeight: FontWeight.w600,
-                    color: HomeColors.primary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 class _VisitSteps extends ConsumerStatefulWidget {
