@@ -15,13 +15,12 @@ import '../utils/visit_clock.dart';
 import 'home_language_button.dart';
 import 'sanctuary_navigation_drawer.dart';
 
-class SanctuaryMobileHeader extends ConsumerWidget {
+class SanctuaryMobileHeader extends StatelessWidget {
   const SanctuaryMobileHeader({super.key, this.keyboardOpen = false});
   final bool keyboardOpen;
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final ml = AppLanguage.of(context) == 'ml';
-    final user = ref.watch(authProvider).asData?.value;
     if (keyboardOpen) {
       return SafeArea(
         bottom: false,
@@ -70,19 +69,6 @@ class SanctuaryMobileHeader extends ConsumerWidget {
           const _MaqamSubtitle(),
       ],
     );
-    final controls = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        IconButton(
-          constraints: const BoxConstraints.tightFor(width: 44, height: 44),
-          padding: EdgeInsets.zero,
-          tooltip: tr(context, 'My Pass'),
-          onPressed: () => context.go('/my-bookings'),
-          icon: const Icon(Icons.confirmation_number_outlined, size: 19),
-        ),
-        if (user == null) const SanctuaryLoginButton(),
-      ],
-    );
     return ClipRect(
       child: RepaintBoundary(
         child: ColoredBox(
@@ -101,7 +87,7 @@ class SanctuaryMobileHeader extends ConsumerWidget {
                     children: [
                       const SanctuaryMenuButton(),
                       Expanded(child: identity),
-                      controls,
+                      const SanctuaryLoginButton(),
                     ],
                   ),
                 ),
@@ -196,12 +182,11 @@ class SanctuaryGateStatus extends ConsumerWidget {
   }
 }
 
-class SanctuaryHeroHeader extends ConsumerWidget {
+class SanctuaryHeroHeader extends StatelessWidget {
   const SanctuaryHeroHeader({super.key, this.compact = false});
   final bool compact;
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final guest = ref.watch(authProvider).asData?.value == null;
+  Widget build(BuildContext context) {
     final title = compact ? '${AppBrand.name} MAQAM' : AppBrand.name;
     final largeText = MediaQuery.textScalerOf(context).scale(14) > 20;
     final identity = Row(
@@ -259,18 +244,6 @@ class SanctuaryHeroHeader extends ConsumerWidget {
       spacing: 2,
       children: [
         HomeLanguageButton(overlay: !compact),
-        _icon(
-          context,
-          Icons.confirmation_number_outlined,
-          guest ? 'Visitor login' : 'My Pass',
-          guest ? '/login' : '/my-bookings',
-        ),
-        _icon(
-          context,
-          Icons.notifications_none,
-          'Notifications',
-          '/notifications',
-        ),
         SanctuaryMenuButton(overlay: !compact),
       ],
     );
@@ -308,31 +281,6 @@ class SanctuaryHeroHeader extends ConsumerWidget {
       child: header,
     );
   }
-
-  Widget _icon(
-    BuildContext context,
-    IconData icon,
-    String label,
-    String route,
-  ) => IconButton(
-    key: !compact && route == '/login'
-        ? const ValueKey('navigation-login')
-        : null,
-    tooltip: tr(context, label),
-    onPressed: () => context.go(route),
-    style: IconButton.styleFrom(
-      minimumSize: const Size(44, 44),
-      padding: EdgeInsets.zero,
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      foregroundColor: compact ? HomeColors.primary : HomeColors.ivory,
-      backgroundColor: compact
-          ? Colors.transparent
-          : HomeColors.emerald.withValues(alpha: .65),
-      side: compact ? BorderSide.none : const BorderSide(color: Colors.white38),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-    ),
-    icon: Icon(icon, size: 19),
-  );
 }
 
 class SanctuaryMobileNavigation extends ConsumerWidget {

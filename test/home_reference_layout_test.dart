@@ -16,7 +16,7 @@ import 'package:keekot_thangal/features/home/presentation/media/video_gallery.da
 
 import 'fixtures.dart';
 import 'navigation_helpers.dart';
-import 'navigation_drawer_test.dart' show NavigationNotices;
+import 'navigation_drawer_test.dart' show NavigationNotices, revealNavigation;
 import 'widget_test.dart' show captureKey, capturePage;
 
 class _HomePreviewConfig extends AppConfig {
@@ -220,7 +220,7 @@ void main() {
     }
   }
   testWidgets(
-    'pinned actions respect the safe area and signed-in visitor',
+    'Home shortcuts live in the menu before and after scrolling',
     (tester) async {
       tester.view.padding = const FakeViewPadding(top: 24, bottom: 20);
       tester.view.viewPadding = const FakeViewPadding(top: 24, bottom: 20);
@@ -233,19 +233,39 @@ void main() {
             find.byKey(const PageStorageKey('sanctuary-mobile-scroll')),
           )
           .controller!;
-      scroll.jumpTo(400);
-      await tester.pumpAndSettle();
-      final bell = find.byTooltip('Notifications').hitTestable();
-      expect(tester.getTopLeft(bell).dy, greaterThanOrEqualTo(24));
-      await tester.tap(bell);
-      await tester.pumpAndSettle();
-      expect(router.routeInformationProvider.value.uri.path, '/notifications');
-      expect(find.text('You are all caught up'), findsOneWidget);
-      router.go('/');
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('My Pass').hitTestable());
-      await tester.pumpAndSettle();
-      expect(router.routeInformationProvider.value.uri.path, '/my-bookings');
+      final menu = find.byKey(const ValueKey('header-menu')).hitTestable();
+      for (final offset in [0.0, 400.0]) {
+        scroll.jumpTo(offset);
+        await tester.pumpAndSettle();
+        final header = find.byType(SanctuaryHeroHeader);
+        for (final icon in [
+          Icons.confirmation_number_outlined,
+          Icons.notifications_none,
+        ]) {
+          expect(
+            find.descendant(of: header, matching: find.byIcon(icon)),
+            findsNothing,
+          );
+        }
+        expect(menu, findsOneWidget);
+        expect(tester.getTopLeft(menu).dy, greaterThanOrEqualTo(24));
+      }
+      for (final (label, path) in [
+        ('Notifications', '/notifications'),
+        ('My Pass', '/my-bookings'),
+      ]) {
+        await tester.tap(menu);
+        await tester.pumpAndSettle();
+        final link = find.widgetWithText(ListTile, label);
+        await revealNavigation(tester, link);
+        await tester.tap(link);
+        await tester.pumpAndSettle();
+        expect(router.routeInformationProvider.value.uri.path, path);
+        if (path == '/notifications') {
+          router.go('/');
+          await tester.pumpAndSettle();
+        }
+      }
       expect(find.byType(SanctuaryMobileNavigation), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       container.dispose();
@@ -261,7 +281,11 @@ void main() {
     'visitor login hides the dock while the keyboard is open',
     (tester) async {
       final container = await _mount(tester, 360);
-      await tester.tap(find.byKey(const ValueKey('navigation-login')));
+      await tester.tap(find.byKey(const ValueKey('header-menu')).hitTestable());
+      await tester.pumpAndSettle();
+      final login = find.widgetWithText(ListTile, 'Visitor login');
+      await revealNavigation(tester, login);
+      await tester.tap(login);
       await tester.pumpAndSettle();
       expect(
         container.read(routerProvider).routeInformationProvider.value.uri.path,
@@ -290,6 +314,16 @@ void main() {
     final container = await _mount(tester, 360);
     expect(find.byType(SanctuaryMobileNavigation), findsNothing);
     expect(find.byType(SanctuaryHeroHeader), findsNothing);
+    final appBar = tester.widget<Scaffold>(find.byType(Scaffold).first).appBar!;
+    for (final icon in [
+      Icons.notifications_none,
+      Icons.confirmation_number_outlined,
+    ]) {
+      expect(
+        find.descendant(of: find.byWidget(appBar), matching: find.byIcon(icon)),
+        findsNothing,
+      );
+    }
     await tester.tap(find.byKey(const ValueKey('header-menu')));
     await tester.pumpAndSettle();
     expect(

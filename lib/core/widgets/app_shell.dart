@@ -189,14 +189,6 @@ class AppShell extends ConsumerWidget {
                                     if (home) const HomeLanguageButton(),
                                     const SanctuaryLoginButton(),
                                     const SanctuaryMenuButton(),
-                                    IconButton(
-                                      tooltip: tr(context, 'Notifications'),
-                                      onPressed: () =>
-                                          context.go('/notifications'),
-                                      icon: const Icon(
-                                        Icons.notifications_none,
-                                      ),
-                                    ),
                                   ],
                                 ),
                               ],
