@@ -2,14 +2,12 @@ import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 
 import 'home_welcome_hero.dart';
 import 'home_ivory_transition.dart';
-import '../../../core/widgets/booking_share_button.dart';
 import '../../../core/widgets/sanctuary_mobile_shell.dart';
 import '../../nikah/presentation/nikah_widgets.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderProxySliver;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
@@ -20,7 +18,6 @@ import 'home_booking_sheet.dart';
 import 'home_notice_banner.dart';
 import 'media/sanctuary_video_archive.dart';
 import 'sanctuary_heading.dart';
-import 'sanctuary_location_card.dart';
 
 const _small = TextStyle(fontSize: 12, height: 1.55);
 const _body = TextStyle(fontSize: 14, height: 1.6);
@@ -161,8 +158,6 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
                   children: [
                     const NikahHomeCard(),
                     const SizedBox(height: 18),
-                    const _QuickActions(),
-                    const SizedBox(height: 18),
                     const HomeNoticeBanner(),
                     const _VisitSteps(),
                     const SizedBox(height: 24),
@@ -219,173 +214,6 @@ class _RenderPinnedOverlay extends RenderProxySliver {
       visible: visible > 0,
     );
   }
-}
-
-class _QuickActions extends ConsumerWidget {
-  const _QuickActions();
-
-  static const labelStyle = TextStyle(
-    fontSize: 14,
-    height: 1.35,
-    fontWeight: FontWeight.w600,
-    color: HomeColors.primary,
-  );
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final maps = sanctuaryMapUri(
-      ref.watch(configurationProvider).asData?.value.locationUrl,
-    );
-    final visit = Material(
-      key: const ValueKey('home-booking-open'),
-      color: HomeColors.primary,
-      borderRadius: BorderRadius.circular(18),
-      clipBehavior: Clip.antiAlias,
-      child: Ink(
-        decoration: const BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage('assets/brand/maqam-hero-compact.webp'),
-            fit: BoxFit.cover,
-            alignment: Alignment(.08, 0),
-          ),
-        ),
-        child: Ink(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0x19052D23), Color(0x33052D23), Color(0xFF072F25)],
-              stops: [0, .38, 1],
-            ),
-          ),
-          child: InkWell(
-            onTap: () => showHomeBookingSheet(context),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: Color(0xF5FDFBF7),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.all(7),
-                      child: Icon(
-                        Icons.calendar_month_outlined,
-                        size: 17,
-                        color: HomeColors.primary,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 38),
-                  AppText(
-                    'Plan your visit',
-                    style: labelStyle.copyWith(color: Colors.white),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    const divider = Divider(
-      height: 1,
-      thickness: 1,
-      indent: 41,
-      endIndent: 12,
-      color: Color(0xFFE1E6DF),
-    );
-    final links = Material(
-      color: HomeColors.ivory,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: Color(0xFFDAE2DA)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _ShortcutRow(
-            label: 'My Bookings',
-            icon: Icons.confirmation_number_outlined,
-            onTap: () => context.go('/my-bookings'),
-          ),
-          divider,
-          _ShortcutRow(
-            key: const ValueKey('home-get-directions'),
-            label: 'Chavakkad, Kerala',
-            icon: Icons.location_on_outlined,
-            onTap: () => openSanctuaryLink(context, maps),
-          ),
-          divider,
-          BookingShareButton(
-            builder: (onShare) => _ShortcutRow(
-              label: 'Share booking link',
-              icon: Icons.ios_share_outlined,
-              onTap: onShare,
-            ),
-          ),
-        ],
-      ),
-    );
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth < 292 ||
-            MediaQuery.textScalerOf(context).scale(14) > 20) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 8,
-            children: [visit, links],
-          );
-        }
-        return Table(
-          columnWidths: const {
-            0: FlexColumnWidth(.42),
-            1: FixedColumnWidth(8),
-            2: FlexColumnWidth(.58),
-          },
-          defaultVerticalAlignment: TableCellVerticalAlignment.intrinsicHeight,
-          children: [
-            TableRow(children: [visit, const SizedBox.shrink(), links]),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _ShortcutRow extends StatelessWidget {
-  const _ShortcutRow({
-    super.key,
-    required this.label,
-    required this.icon,
-    required this.onTap,
-  });
-  final String label;
-  final IconData icon;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 51),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-        child: Row(
-          children: [
-            Icon(icon, size: 19, color: HomeColors.muted),
-            const SizedBox(width: 10),
-            Expanded(child: AppText(label, style: _QuickActions.labelStyle)),
-          ],
-        ),
-      ),
-    ),
-  );
 }
 
 class _VisitSteps extends ConsumerStatefulWidget {

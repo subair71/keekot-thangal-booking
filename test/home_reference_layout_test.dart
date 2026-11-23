@@ -358,11 +358,9 @@ void main() {
         ),
       );
       expect(find.text('SANCTUARY LOCATION'), findsNothing);
-      final directions = find.byKey(const ValueKey('home-get-directions'));
-      await tester.ensureVisible(directions);
-      await tester.pumpAndSettle();
-      await tester.tap(directions);
-      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('home-get-directions')), findsNothing);
+      expect(find.text('Plan your visit'), findsNothing);
+      expect(find.text('Share booking link'), findsNothing);
       await tester.tap(find.byKey(const ValueKey('header-menu')).hitTestable());
       await tester.pumpAndSettle();
 
@@ -372,9 +370,7 @@ void main() {
       expect(drawerText('Keekkott Bungalow'), findsOneWidget);
       await tester.tap(maps);
       await tester.pumpAndSettle();
-      expect(opened, hasLength(2));
-      expect(opened.first, opened.last);
-      expect(Uri.parse(opened.first).scheme, 'https');
+      expect(Uri.parse(opened.single).scheme, 'https');
 
       const email = 'keekkottbungalowonline@gmail.com';
       await revealNavigation(tester, drawerText(email));
