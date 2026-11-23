@@ -16,7 +16,8 @@ import 'package:keekot_thangal/features/home/presentation/media/video_gallery.da
 
 import 'fixtures.dart';
 import 'navigation_helpers.dart';
-import 'navigation_drawer_test.dart' show NavigationNotices, revealNavigation;
+import 'navigation_drawer_test.dart'
+    show NavigationNotices, drawerText, revealNavigation;
 import 'widget_test.dart' show captureKey, capturePage;
 
 class _HomePreviewConfig extends AppConfig {
@@ -337,7 +338,7 @@ void main() {
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets(
-    'directions tile and location button open the same configured map',
+    'mobile drawer contains the location card and its working actions',
     (tester) async {
       final container = await _mount(tester, 390);
       const channel = MethodChannel('plugins.flutter.io/url_launcher');
@@ -356,18 +357,41 @@ void main() {
           null,
         ),
       );
-      for (final label in ['Get directions', 'Open in Google Maps']) {
-        final target = label == 'Get directions'
-            ? find.byKey(const ValueKey('home-get-directions'))
-            : find.text(label);
-        await tester.ensureVisible(target);
-        await tester.pumpAndSettle();
-        await tester.tap(target);
-        await tester.pumpAndSettle();
-      }
+      expect(find.text('SANCTUARY LOCATION'), findsNothing);
+      final directions = find.byKey(const ValueKey('home-get-directions'));
+      await tester.ensureVisible(directions);
+      await tester.pumpAndSettle();
+      await tester.tap(directions);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('header-menu')).hitTestable());
+      await tester.pumpAndSettle();
+
+      final maps = drawerText('Open in Google Maps');
+      await revealNavigation(tester, maps);
+      expect(drawerText('SANCTUARY LOCATION'), findsOneWidget);
+      expect(drawerText('Keekkott Bungalow'), findsOneWidget);
+      await tester.tap(maps);
+      await tester.pumpAndSettle();
       expect(opened, hasLength(2));
       expect(opened.first, opened.last);
       expect(Uri.parse(opened.first).scheme, 'https');
+
+      const email = 'keekkottbungalowonline@gmail.com';
+      await revealNavigation(tester, drawerText(email));
+      await tester.tap(drawerText(email));
+      await tester.pumpAndSettle();
+      expect(opened.last, 'mailto:$email');
+
+      final contact = drawerText('Contact us');
+      await revealNavigation(tester, contact);
+      await tester.tap(contact);
+      await tester.pumpAndSettle();
+      expect(find.byType(Drawer), findsNothing);
+      expect(
+        container.read(routerProvider).routeInformationProvider.value.uri.path,
+        '/contact',
+      );
+      expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       container.dispose();
       await tester.pump();
