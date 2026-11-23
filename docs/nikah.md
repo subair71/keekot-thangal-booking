@@ -1,27 +1,21 @@
 # Nikah module
 
-## Current public rollout: coming soon
+Nikah uses the app’s visitor authentication, configured Firebase project and
+region, English and Malayalam translations, and verified administrator claims.
 
-The homepage now uses the approved cream/forest-green/gold design, with the
-heritage visit hero followed by the Nikah introduction card. Register Profile
-and Browse Profiles show a localized Coming soon dialog without login, data
-collection or profile calls. All public `/nikah` routes, including old deep
-links, resolve to `/nikah/coming-soon`. Existing visit booking remains available.
+## Visitor access
 
-Public access is disabled by `nikahLaunchedProvider`. The trusted callable also
-denies visitor operations unless the operator-managed `settings/nikah.enabled`
-field is exactly boolean `true` (missing/false/string values keep it closed).
-Verified admin management remains available for internal review. A later launch
-requires a separately approved frontend change and enabling the setting on the
-correct environment after staging verification. No launch setting was written
-to any live environment. The implementation below is retained for that launch.
+Register Profile and Browse Profiles open registration and browsing. Signed-out
+visitors sign in first and return to their selected destination. Older links to
+`/nikah/coming-soon` now open browsing. To show the coming-soon experience in a
+specific Flutter build, pass `--dart-define=NIKAH_ENABLED=false`.
 
-Nikah is integrated into the existing Flutter web application. It reuses visitor
-authentication, the configured Firebase project and region, app routing, theme,
-English/Malayalam translation mechanism, and verified administrator claims.
-
-The review branch is `feature/nikah-matrimony`, based on main commit
-`0bebfe77179f9016539b712cc50bb716a46e5edd`. Nothing is merged or deployed by this change.
+The Nikah callable checks the target Firebase project's Firestore document
+`settings/nikah` before serving visitor requests. Set its `enabled` field to
+the boolean `true` in the environment being launched. A missing field or any
+other value keeps visitor operations closed. The local emulator seed sets the
+field for the demo project. Profile approval and contact-sharing consent still
+apply when visitor access is enabled.
 
 ## User journeys
 
@@ -47,7 +41,7 @@ The review branch is `feature/nikah-matrimony`, based on main commit
 
 | Route | Access |
 | --- | --- |
-| `/nikah/coming-soon` | Public prelaunch information; all public Nikah routes currently redirect here |
+| `/nikah/coming-soon` | Redirects to browsing in enabled builds |
 | `/nikah` | Signed-in browsing |
 | `/nikah/register` | Visitor-owned editor |
 | `/nikah/my-profile` | Own status, actions and photo |

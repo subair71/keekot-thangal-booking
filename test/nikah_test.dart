@@ -1,4 +1,3 @@
-import 'package:keekot_thangal/features/nikah/application/nikah_launch.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -289,7 +288,6 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            nikahLaunchedProvider.overrideWithValue(true),
             authRepositoryProvider.overrideWithValue(FakeAuth(user: null)),
             bookingRepositoryProvider.overrideWithValue(FakeBookings()),
             nikahRepositoryProvider.overrideWithValue(FakeNikah()),
