@@ -224,69 +224,133 @@ class _RenderPinnedOverlay extends RenderProxySliver {
 class _QuickActions extends ConsumerWidget {
   const _QuickActions();
 
+  static const labelStyle = TextStyle(
+    fontSize: 14,
+    height: 1.35,
+    fontWeight: FontWeight.w600,
+    color: HomeColors.primary,
+  );
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final maps = sanctuaryMapUri(
       ref.watch(configurationProvider).asData?.value.locationUrl,
     );
-    final tiles = [
-      _ActionTile(
-        key: const ValueKey('home-booking-open'),
-        title: 'Reserve a Visit Slot',
-        subtitle: 'Plan your visit',
-        icon: Icons.calendar_month_outlined,
-        background: HomeColors.selected,
-        foreground: HomeColors.primary,
-        onTap: () => showHomeBookingSheet(context),
-      ),
-      _ActionTile(
-        title: 'Keep your pass ready',
-        subtitle: 'My Bookings',
-        icon: Icons.menu_book_outlined,
-        background: HomeColors.selected,
-        onTap: () => context.go('/my-bookings'),
-      ),
-      _ActionTile(
-        key: const ValueKey('home-get-directions'),
-        title: 'Get directions',
-        subtitle: 'Chavakkad, Kerala',
-        icon: Icons.near_me_outlined,
-        background: HomeColors.ivory,
-        onTap: () => openSanctuaryLink(context, maps),
-      ),
-      BookingShareButton(
-        builder: (onShare) => _ActionTile(
-          title: 'Share booking link',
-          icon: Icons.share_outlined,
-          background: HomeColors.page,
-          onTap: onShare,
+    final visit = Material(
+      key: const ValueKey('home-booking-open'),
+      color: HomeColors.primary,
+      borderRadius: BorderRadius.circular(18),
+      clipBehavior: Clip.antiAlias,
+      child: Ink(
+        decoration: const BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage('assets/brand/maqam-hero-compact.webp'),
+            fit: BoxFit.cover,
+            alignment: Alignment(.08, 0),
+          ),
+        ),
+        child: Ink(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x19052D23), Color(0x33052D23), Color(0xFF072F25)],
+              stops: [0, .38, 1],
+            ),
+          ),
+          child: InkWell(
+            onTap: () => showHomeBookingSheet(context),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Color(0xF5FDFBF7),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.all(7),
+                      child: Icon(
+                        Icons.calendar_month_outlined,
+                        size: 17,
+                        color: HomeColors.primary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 38),
+                  AppText(
+                    'Plan your visit',
+                    style: labelStyle.copyWith(color: Colors.white),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
-    ];
+    );
+    const divider = Divider(
+      height: 1,
+      thickness: 1,
+      indent: 41,
+      endIndent: 12,
+      color: Color(0xFFE1E6DF),
+    );
+    final links = Material(
+      color: HomeColors.ivory,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Color(0xFFDAE2DA)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _ShortcutRow(
+            label: 'My Bookings',
+            icon: Icons.confirmation_number_outlined,
+            onTap: () => context.go('/my-bookings'),
+          ),
+          divider,
+          _ShortcutRow(
+            key: const ValueKey('home-get-directions'),
+            label: 'Chavakkad, Kerala',
+            icon: Icons.location_on_outlined,
+            onTap: () => openSanctuaryLink(context, maps),
+          ),
+          divider,
+          BookingShareButton(
+            builder: (onShare) => _ShortcutRow(
+              label: 'Share booking link',
+              icon: Icons.ios_share_outlined,
+              onTap: onShare,
+            ),
+          ),
+        ],
+      ),
+    );
     return LayoutBuilder(
-      builder: (context, c) {
-        final single =
-            c.maxWidth < 280 || MediaQuery.textScalerOf(context).scale(14) > 23;
-        if (single) {
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 292 ||
+            MediaQuery.textScalerOf(context).scale(14) > 20) {
           return Column(
-            spacing: 8,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: tiles,
+            spacing: 8,
+            children: [visit, links],
           );
         }
         return Table(
+          columnWidths: const {
+            0: FlexColumnWidth(.42),
+            1: FixedColumnWidth(8),
+            2: FlexColumnWidth(.58),
+          },
           defaultVerticalAlignment: TableCellVerticalAlignment.intrinsicHeight,
-          columnWidths: const {1: FixedColumnWidth(8)},
           children: [
-            TableRow(children: [tiles[0], const SizedBox.shrink(), tiles[1]]),
-            const TableRow(
-              children: [
-                SizedBox(height: 8),
-                SizedBox.shrink(),
-                SizedBox.shrink(),
-              ],
-            ),
-            TableRow(children: [tiles[2], const SizedBox.shrink(), tiles[3]]),
+            TableRow(children: [visit, const SizedBox.shrink(), links]),
           ],
         );
       },
@@ -294,53 +358,30 @@ class _QuickActions extends ConsumerWidget {
   }
 }
 
-class _ActionTile extends StatelessWidget {
-  const _ActionTile({
+class _ShortcutRow extends StatelessWidget {
+  const _ShortcutRow({
     super.key,
-    required this.title,
-    this.subtitle,
+    required this.label,
     required this.icon,
-    required this.background,
-    this.foreground = HomeColors.primary,
     required this.onTap,
   });
-  final String title;
-  final String? subtitle;
+  final String label;
   final IconData icon;
-  final Color background, foreground;
   final VoidCallback? onTap;
+
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: HomeColors.card(),
-    child: Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(24),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: background,
-                foregroundColor: foreground,
-                child: Icon(icon, size: 22),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: AppText(
-                  subtitle ?? title,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    height: 1.4,
-                    fontWeight: FontWeight.w600,
-                    color: HomeColors.primary,
-                  ),
-                ),
-              ),
-            ],
-          ),
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 51),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        child: Row(
+          children: [
+            Icon(icon, size: 19, color: HomeColors.muted),
+            const SizedBox(width: 10),
+            Expanded(child: AppText(label, style: _QuickActions.labelStyle)),
+          ],
         ),
       ),
     ),
