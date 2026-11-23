@@ -1,16 +1,20 @@
 import '../../features/nikah/application/nikah_launch.dart';
 import '../../features/nikah/presentation/nikah_coming_soon.dart';
-import '../../features/nikah/presentation/nikah_pages.dart';
-import '../../features/nikah/presentation/nikah_editor_page.dart';
-import '../../features/nikah/presentation/nikah_admin_page.dart';
+import '../../features/nikah/presentation/nikah_pages.dart' deferred as nikah;
+import '../../features/nikah/presentation/nikah_editor_page.dart'
+    deferred as nikah_editor;
+import '../../features/nikah/presentation/nikah_admin_page.dart'
+    deferred as nikah_admin;
 import '../../core/localization/app_language.dart';
-import '../../features/assignments/assignment_pages.dart';
+import '../../features/assignments/assignment_pages.dart'
+    deferred as assignments;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../bootstrap/providers.dart';
+import 'deferred_page.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/components.dart';
 import '../../features/home/presentation/home_page.dart';
@@ -22,8 +26,19 @@ import '../../features/my_bookings/presentation/my_bookings_page.dart';
 import '../../features/notifications/presentation/notifications_page.dart';
 import '../../features/visitor_information/presentation/faq_page.dart';
 import '../../features/visitor_information/presentation/information_page.dart';
-import '../../features/admin/presentation/admin_page.dart';
-import '../../features/admin/presentation/khadim_page.dart';
+import '../../features/admin/presentation/admin_page.dart' deferred as admin;
+import '../../features/admin/presentation/khadim_page.dart' deferred as khadim;
+
+/// Widget tests run library I/O before entering their simulated frame clocks.
+@visibleForTesting
+Future<void> loadDeferredRouteLibraries() => Future.wait([
+  admin.loadLibrary(),
+  khadim.loadLibrary(),
+  assignments.loadLibrary(),
+  nikah_admin.loadLibrary(),
+  nikah_editor.loadLibrary(),
+  nikah.loadLibrary(),
+]);
 
 class _AuthRefresh extends ChangeNotifier {
   void refresh() => notifyListeners();
@@ -141,11 +156,17 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/faq', builder: (_, _) => const FaqPage()),
           GoRoute(
             path: '/khadim/login',
-            builder: (_, _) => const KhadimLoginPage(),
+            builder: (_, _) => DeferredPage(
+              khadim.loadLibrary,
+              () => khadim.KhadimLoginPage(),
+            ),
           ),
           GoRoute(
             path: '/admin/khadims',
-            builder: (_, _) => const KhadimManagementPage(),
+            builder: (_, _) => DeferredPage(
+              khadim.loadLibrary,
+              () => khadim.KhadimManagementPage(),
+            ),
           ),
           GoRoute(
             path: '/auth',
@@ -162,19 +183,31 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/admin/assignments',
-            builder: (_, _) => const AssignmentPage(),
+            builder: (_, _) => DeferredPage(
+              assignments.loadLibrary,
+              () => assignments.AssignmentPage(),
+            ),
           ),
           GoRoute(
             path: '/admin/availability',
-            builder: (_, _) => const AvailabilityPage(),
+            builder: (_, _) => DeferredPage(
+              assignments.loadLibrary,
+              () => assignments.AvailabilityPage(),
+            ),
           ),
           GoRoute(
             path: '/khadim',
-            builder: (_, _) => const AssignmentPage(staff: true),
+            builder: (_, _) => DeferredPage(
+              assignments.loadLibrary,
+              () => assignments.AssignmentPage(staff: true),
+            ),
           ),
           GoRoute(
             path: '/khadim/availability',
-            builder: (_, _) => const AvailabilityPage(staff: true),
+            builder: (_, _) => DeferredPage(
+              assignments.loadLibrary,
+              () => assignments.AvailabilityPage(staff: true),
+            ),
           ),
           GoRoute(path: '/contact', builder: (_, _) => const ContactPage()),
           GoRoute(
@@ -217,47 +250,85 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: '/nikah/coming-soon',
             builder: (_, _) => const NikahComingSoonPage(),
           ),
-          GoRoute(path: '/nikah', builder: (_, _) => const NikahBrowsePage()),
+          GoRoute(
+            path: '/nikah',
+            builder: (_, _) =>
+                DeferredPage(nikah.loadLibrary, () => nikah.NikahBrowsePage()),
+          ),
           GoRoute(
             path: '/nikah/register',
-            builder: (_, _) => const NikahEditorPage(),
+            builder: (_, _) => DeferredPage(
+              nikah_editor.loadLibrary,
+              () => nikah_editor.NikahEditorPage(),
+            ),
           ),
           GoRoute(
             path: '/nikah/my-profile',
-            builder: (_, _) => const NikahMyProfilePage(),
+            builder: (_, _) => DeferredPage(
+              nikah.loadLibrary,
+              () => nikah.NikahMyProfilePage(),
+            ),
           ),
           GoRoute(
             path: '/nikah/matches',
-            builder: (_, _) => const NikahBrowsePage(matches: true),
+            builder: (_, _) => DeferredPage(
+              nikah.loadLibrary,
+              () => nikah.NikahBrowsePage(matches: true),
+            ),
           ),
           GoRoute(
             path: '/nikah/contacts',
-            builder: (_, _) => const NikahContactsPage(),
+            builder: (_, _) => DeferredPage(
+              nikah.loadLibrary,
+              () => nikah.NikahContactsPage(),
+            ),
           ),
           GoRoute(
             path: '/nikah/profiles/:profileId',
-            builder: (_, s) =>
-                NikahDetailPage(profileId: s.pathParameters['profileId']!),
+            builder: (_, s) => DeferredPage(
+              nikah.loadLibrary,
+              () => nikah.NikahDetailPage(
+                profileId: s.pathParameters['profileId']!,
+              ),
+            ),
           ),
           GoRoute(
             path: '/admin/nikah',
-            builder: (_, _) => const NikahAdminPage(),
+            builder: (_, _) => DeferredPage(
+              nikah_admin.loadLibrary,
+              () => nikah_admin.NikahAdminPage(),
+            ),
           ),
           GoRoute(
             path: '/admin/nikah/new',
-            builder: (_, _) => const NikahEditorPage(adminCreate: true),
+            builder: (_, _) => DeferredPage(
+              nikah_editor.loadLibrary,
+              () => nikah_editor.NikahEditorPage(adminCreate: true),
+            ),
           ),
           GoRoute(
             path: '/admin/nikah/review/:profileId',
-            builder: (_, s) =>
-                NikahReviewPage(profileId: s.pathParameters['profileId']!),
+            builder: (_, s) => DeferredPage(
+              nikah_admin.loadLibrary,
+              () => nikah_admin.NikahReviewPage(
+                profileId: s.pathParameters['profileId']!,
+              ),
+            ),
           ),
           GoRoute(
             path: '/admin/nikah/edit/:profileId',
-            builder: (_, s) =>
-                NikahEditorPage(profileId: s.pathParameters['profileId']!),
+            builder: (_, s) => DeferredPage(
+              nikah_editor.loadLibrary,
+              () => nikah_editor.NikahEditorPage(
+                profileId: s.pathParameters['profileId']!,
+              ),
+            ),
           ),
-          GoRoute(path: '/admin', builder: (_, _) => const AdminPage()),
+          GoRoute(
+            path: '/admin',
+            builder: (_, _) =>
+                DeferredPage(admin.loadLibrary, () => admin.AdminPage()),
+          ),
           for (final section in [
             'bookings',
             'slots',
@@ -267,7 +338,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           ])
             GoRoute(
               path: '/admin/$section',
-              builder: (_, _) => AdminPage(section: section),
+              builder: (_, _) => DeferredPage(
+                admin.loadLibrary,
+                () => admin.AdminPage(section: section),
+              ),
             ),
           GoRoute(
             path: '/access-denied',
