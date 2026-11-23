@@ -26,6 +26,7 @@ class AppUser {
 
 abstract interface class AuthRepository {
   Stream<AppUser?> get userChanges;
+  Future<void> preparePhoneVerification();
   Future<void> sendCode(String phone);
   Future<void> verifyCode(String code);
   Future<void> signOut();

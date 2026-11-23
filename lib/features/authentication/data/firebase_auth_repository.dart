@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth_platform_interface/firebase_auth_platform_interface.dart'
+    show FirebaseAuthPlatform;
 
 import '../../../core/errors/app_failure.dart';
 import '../../../core/services/firebase_errors.dart';
@@ -84,6 +86,9 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> preparePhoneVerification() => auth.initializeRecaptchaConfig();
+
+  @override
   Future<void> sendCode(String phone) => protect(() async {
     if (!RegExp(r'^\+[1-9]\d{6,14}$').hasMatch(phone)) {
       throw const AppFailure(
@@ -95,19 +100,35 @@ class FirebaseAuthRepository implements AuthRepository {
     }
     _sending = true;
     _confirmation = null;
+    RecaptchaVerifier? verifier;
     try {
-      // Use FirebaseAuth's existing delegate. Creating another platform
-      // delegate replaces the web auth streams and breaks router listeners.
-      _confirmation = await auth
-          .signInWithPhoneNumber(phone)
-          .timeout(
+      final expired = Completer<ConfirmationResult>();
+      // The registered platform uses this app's default Firebase project. A
+      // new platform delegate would replace its active auth stream listeners.
+      verifier = RecaptchaVerifier(
+        auth: FirebaseAuthPlatform.instance,
+        onExpired: () {
+          if (!expired.isCompleted) {
+            expired.completeError(
+              FirebaseAuthException(code: 'recaptcha-expired'),
+            );
+          }
+        },
+      );
+      _confirmation =
+          await Future.any([
+            auth.signInWithPhoneNumber(phone, verifier),
+            expired.future,
+          ]).timeout(
             const Duration(seconds: 90),
             onTimeout: () => throw const AppFailure(
-              'Verification took too long. Refresh the page and request a new code.',
+              'The security check timed out. Tap Send verification code to try again.',
+              code: 'verification-timeout',
             ),
           );
     } finally {
       _sending = false;
+      verifier?.clear();
     }
   });
   @override

@@ -542,12 +542,14 @@ const malayalam = <String, String>{
   "We could not find this booking.": "ഈ ബുക്കിംഗ് കണ്ടെത്താനായില്ല.",
   "Phone sign-in is not enabled for this Firebase project.":
       "മൊബൈൽ ലോഗിൻ നിലവിൽ പ്രവർത്തനക്ഷമമല്ല.",
-  "This website domain is not authorized for phone verification. Please add keekkottbungalow.com to Firebase Authentication authorized domains.":
-      "ഈ വെബ്സൈറ്റിന് മൊബൈൽ സ്ഥിരീകരണ അനുമതി സജ്ജമാക്കിയിട്ടില്ല. അഡ്മിനിസ്ട്രേഷനുമായി ബന്ധപ്പെടുക.",
-  "The reCAPTCHA verification failed. Check that keekkottbungalow.com is allowed in the reCAPTCHA/App Check configuration, then refresh and try again.":
-      "സുരക്ഷാ പരിശോധന പരാജയപ്പെട്ടു. പേജ് പുതുക്കി വീണ്ടും ശ്രമിക്കുക. പ്രശ്നം തുടർന്നാൽ അഡ്മിനിസ്ട്രേഷനുമായി ബന്ധപ്പെടുക.",
-  "Firebase could not validate the verification request. Check the authorized domain, reCAPTCHA configuration, and Firebase web app settings.":
-      "സ്ഥിരീകരണ അഭ്യർഥന പരിശോധിക്കാനായില്ല. അഡ്മിനിസ്ട്രേഷനുമായി ബന്ധപ്പെടുക.",
+  "Phone verification is unavailable on this website address. Please contact the booking office.":
+      "ഈ വെബ്സൈറ്റ് വിലാസത്തിൽ മൊബൈൽ നമ്പർ സ്ഥിരീകരിക്കാൻ കഴിയില്ല. ബുക്കിംഗ് ഓഫീസുമായി ബന്ധപ്പെടുക.",
+  "The security check failed. Tap Send verification code to start a new check.":
+      "സുരക്ഷാ പരിശോധന പരാജയപ്പെട്ടു. വീണ്ടും ശ്രമിക്കാൻ ‘സ്ഥിരീകരണ കോഡ് അയയ്ക്കുക’ അമർത്തുക.",
+  "The security check expired. Tap Send verification code to try again.":
+      "സുരക്ഷാ പരിശോധനയുടെ സമയം കഴിഞ്ഞു. വീണ്ടും ശ്രമിക്കാൻ ‘സ്ഥിരീകരണ കോഡ് അയയ്ക്കുക’ അമർത്തുക.",
+  "The security check timed out. Tap Send verification code to try again.":
+      "സുരക്ഷാ പരിശോധന സമയത്തിനുള്ളിൽ പൂർത്തിയായില്ല. വീണ്ടും ശ്രമിക്കാൻ ‘സ്ഥിരീകരണ കോഡ് അയയ്ക്കുക’ അമർത്തുക.",
   "The phone verification configuration is incomplete. Please check the Firebase web authentication setup.":
       "മൊബൈൽ സ്ഥിരീകരണ ക്രമീകരണം പൂർത്തിയായിട്ടില്ല. അഡ്മിനിസ്ട്രേഷനുമായി ബന്ധപ്പെടുക.",
   "SMS verification is unavailable because billing is not enabled for the Firebase project.":

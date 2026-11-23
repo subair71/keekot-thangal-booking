@@ -4,12 +4,14 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../core/config/app_config.dart';
 import '../../../core/widgets/components.dart';
 
 class AuthPage extends ConsumerStatefulWidget {
@@ -29,6 +31,15 @@ class _AuthPageState extends ConsumerState<AuthPage> {
   String? error;
   int seconds = 0;
   Timer? timer;
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.admin && kIsWeb && !ref.read(appConfigProvider).emulators) {
+      // Firebase also loads this configuration on demand when sending a code.
+      ref.read(authRepositoryProvider).preparePhoneVerification().ignore();
+    }
+  }
+
   @override
   void dispose() {
     username.dispose();
