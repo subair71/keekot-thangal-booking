@@ -145,25 +145,34 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               section('heritage', HomeWelcomeHero(header: header(false))),
-              const HomeIvoryTransition(),
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  0,
-                  16,
-                  MediaQuery.paddingOf(context).bottom + 16,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const NikahHomeCard(),
-                    const SizedBox(height: 18),
-                    const HomeNoticeBanner(),
-                    const _VisitSteps(),
-                    const SizedBox(height: 24),
-                    section('videos', const SanctuaryVideoArchive()),
-                  ],
-                ),
+              Stack(
+                children: [
+                  const Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: IgnorePointer(child: HomeIvoryTransition()),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      30,
+                      16,
+                      MediaQuery.paddingOf(context).bottom + 16,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const NikahHomeCard(),
+                        const SizedBox(height: 18),
+                        const HomeNoticeBanner(),
+                        const _VisitSteps(),
+                        const SizedBox(height: 24),
+                        section('videos', const SanctuaryVideoArchive()),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

@@ -63,7 +63,7 @@ class HomeWelcomeHero extends StatelessWidget {
                 ?header,
                 Padding(
                   padding: mobile
-                      ? const EdgeInsets.fromLTRB(16, 24, 16, 14)
+                      ? const EdgeInsets.fromLTRB(16, 24, 16, 0)
                       : const EdgeInsets.symmetric(
                           horizontal: 44,
                           vertical: 38,
@@ -118,14 +118,6 @@ class HomeWelcomeHero extends StatelessWidget {
                         width: mobile ? double.infinity : null,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            gradient: mobile
-                                ? const LinearGradient(
-                                    colors: [
-                                      Color(0xFFFFF8E9),
-                                      Color(0xFFEAE0C8),
-                                    ],
-                                  )
-                                : null,
                             borderRadius: BorderRadius.circular(
                               mobile ? 20 : 12,
                             ),
@@ -147,7 +139,7 @@ class HomeWelcomeHero extends StatelessWidget {
                             style: FilledButton.styleFrom(
                               minimumSize: Size(160, mobile ? 54 : 44),
                               backgroundColor: mobile
-                                  ? Colors.transparent
+                                  ? const Color(0xFFFFF6E7)
                                   : HomeColors.sand,
                               foregroundColor: HomeColors.primary,
                               elevation: 0,
