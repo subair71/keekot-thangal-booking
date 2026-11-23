@@ -360,20 +360,15 @@ void main() {
         );
         router.go(location.toString());
         await tester.pumpAndSettle();
-        final login = find.byKey(const ValueKey('navigation-login'));
-        expect(login, findsOneWidget);
+        Finder login = find.byKey(const ValueKey('navigation-login'));
         if (publicHome && width == 375) {
-          expect(
-            find.descendant(
-              of: login,
-              matching: find.byIcon(Icons.confirmation_number_outlined),
-            ),
-            findsOneWidget,
+          expect(login, findsNothing);
+          await tester.tap(
+            find.byKey(const ValueKey('header-menu')).hitTestable(),
           );
-          expect(
-            tester.widget<IconButton>(login).tooltip,
-            tr(tester.element(login), 'Visitor login'),
-          );
+          await tester.pumpAndSettle();
+          login = find.widgetWithText(ListTile, entry.$2);
+          await revealNavigation(tester, login);
         } else {
           expect(
             find.descendant(of: login, matching: find.text(entry.$2)),

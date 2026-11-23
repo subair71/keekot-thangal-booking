@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/theme/app_theme.dart';
 import 'components.dart';
+import 'home_language_button.dart';
 import 'sanctuary_mobile_shell.dart';
 import 'sanctuary_navigation_drawer.dart';
 
@@ -185,16 +186,9 @@ class AppShell extends ConsumerWidget {
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
+                                    if (home) const HomeLanguageButton(),
                                     const SanctuaryLoginButton(),
                                     const SanctuaryMenuButton(),
-                                    IconButton(
-                                      tooltip: tr(context, 'Notifications'),
-                                      onPressed: () =>
-                                          context.go('/notifications'),
-                                      icon: const Icon(
-                                        Icons.notifications_none,
-                                      ),
-                                    ),
                                   ],
                                 ),
                               ],

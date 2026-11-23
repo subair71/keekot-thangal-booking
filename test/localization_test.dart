@@ -43,6 +43,51 @@ void main() {
       'KT-20300110-012345ABCDEF',
     );
   });
+  for (final (width, scale) in [(320.0, 2.0), (393.0, 1.0), (1440.0, 1.0)]) {
+    testWidgets('Home app bar switches language at $width', (tester) async {
+      tester.view.physicalSize = Size(width, 900);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authRepositoryProvider.overrideWithValue(FakeAuth()),
+            bookingRepositoryProvider.overrideWithValue(FakeBookings()),
+          ],
+          child: const KeekotApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final button = find
+          .byKey(const ValueKey('home-language-button'))
+          .hitTestable();
+      for (final (label, locale) in [('മലയാളം', 'ml'), ('English', 'en')]) {
+        expect(
+          find.descendant(of: button, matching: find.text(label)),
+          findsOneWidget,
+        );
+        expect(tester.getSize(button).shortestSide, greaterThanOrEqualTo(48));
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        expect(Localizations.localeOf(tester.element(button)), Locale(locale));
+        expect(find.byType(Drawer), findsNothing);
+        expect(tester.takeException(), isNull);
+        if (width < 768 && locale == 'ml') {
+          final scroll = find.byKey(
+            const PageStorageKey('sanctuary-mobile-scroll'),
+          );
+          await tester.drag(scroll, const Offset(0, -500));
+          await tester.pumpAndSettle();
+          final pinned = find.byKey(const ValueKey('home-pinned-header'));
+          expect(find.descendant(of: pinned, matching: button), findsOneWidget);
+        }
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
   for (final width in [375.0, 768.0, 1440.0]) {
     testWidgets('language toggle and booking state at $width', (tester) async {
       tester.view.physicalSize = Size(width, 1100);
