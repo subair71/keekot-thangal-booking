@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keekot_thangal/features/admin/data/booking_export.dart';
 import 'package:keekot_thangal/features/booking/domain/booking_models.dart';
@@ -140,10 +140,28 @@ void main() {
     expect(BookingExport.filePeriod(420, 540), '0700-0900');
     expect(BookingExport.filePeriod(0, 1440), 'all-day');
   });
+  test('first PDF download paints distinct Malayalam initial letters', () async {
+    Future<List<int>> namePixels(String name) async {
+      final report = await BookingExport.pdf(day, [
+        example(day, 'KT-N', name: name),
+      ]);
+      // This booking has one image, the visitor name. Read its colour pixels
+      // independently of the searchable text and the PDF transparency mask.
+      final object = RegExp(
+        r'/Subtype\s*/Image\b[^>]*?/ColorSpace\s*/DeviceRGB\b[^>]*?/Length\s+(\d+)\s*>>\s*stream\r?\n',
+      ).firstMatch(latin1.decode(report))!;
+      final length = int.parse(object[1]!);
+      return zlib.decode(report.sublist(object.end, object.end + length));
+    }
+
+    final first = await namePixels('സുഹറ');
+    final second = await namePixels('ഷുഹറ');
+    // These names have the same length, so missing-glyph boxes look alike.
+    expect(first, isNot(equals(second)));
+    expect(first, contains(0)); // Black ink.
+    expect(first, contains(255)); // White paper.
+  });
   test('PDFs shape Malayalam visitor details and staff names', () async {
-    final font = FontLoader('Noto Sans Malayalam')
-      ..addFont(rootBundle.load('assets/fonts/NotoSansMalayalam.ttf'));
-    await font.load();
     final eng = example(day, 'KT-EN');
     int imageCount(Uint8List bytes) =>
         RegExp(r'/Subtype\s*/Image\b').allMatches(latin1.decode(bytes)).length;

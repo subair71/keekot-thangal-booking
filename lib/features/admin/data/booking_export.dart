@@ -334,16 +334,18 @@ class BookingExport {
     );
     // As in bookedByDisplay, older records without a staff role are self-booked.
     final role = _pdfRoles[booking.bookedByRole] ?? _pdfRoles['visitor']!;
+    final background = shaded
+        ? const PdfColor.fromInt(0xFFF5F4EF)
+        : PdfColors.white;
     return pw.TableRow(
-      decoration: shaded
-          ? pw.BoxDecoration(color: PdfColor.fromHex('#F5F4EF'))
-          : null,
+      decoration: shaded ? pw.BoxDecoration(color: background) : null,
       children: [
         cell([
           await pdfText.field(
             booking.visitorName,
             size: 13,
             maxWidth: visitorWidth - 2 * padding,
+            background: background,
           ),
           text(booking.visitorPhoneDisplay),
           if (booking.visitorAddress.isNotEmpty)
@@ -351,6 +353,7 @@ class BookingExport {
               booking.visitorAddress,
               size: 11.5,
               maxWidth: visitorWidth - 2 * padding,
+              background: background,
             ),
           text(booking.reference, size: 10.5),
         ]),
@@ -364,6 +367,7 @@ class BookingExport {
               booking.bookedByName,
               size: 11.5,
               maxWidth: staffWidth - 2 * padding,
+              background: background,
             )
           else if (role == 'Visitor')
             text('Self'),
