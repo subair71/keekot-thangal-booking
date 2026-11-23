@@ -18,6 +18,7 @@ import 'package:keekot_thangal/features/booking/domain/booking_models.dart';
 import 'package:keekot_thangal/features/home/presentation/home_booking_sheet.dart';
 import 'package:keekot_thangal/features/my_bookings/presentation/my_bookings_page.dart';
 import 'package:keekot_thangal/features/my_bookings/presentation/pass_card.dart';
+import 'package:keekot_thangal/features/my_bookings/presentation/pass_wallet.dart';
 import 'package:keekot_thangal/features/my_bookings/data/pass_download.dart';
 
 import 'fixtures.dart';
@@ -146,10 +147,7 @@ void main() {
       );
       await capturePage(tester, 'home_$width');
       if (width < 768) {
-        for (final section in [
-          'Sanctified Visual Archive',
-          '3 Simple Steps to Visit',
-        ]) {
+        for (final section in ['Moments of faith', '3 Simple Steps to Visit']) {
           await tester.ensureVisible(find.text(section));
           await tester.pumpAndSettle();
           await capturePage(
@@ -161,7 +159,7 @@ void main() {
         await tester.ensureVisible(find.text('Open in Google Maps'));
         await tester.pumpAndSettle();
         await capturePage(tester, 'home_footer_$width');
-        await tester.tap(find.text('Book Slot'));
+        await tester.tap(find.byKey(const ValueKey('bottom-navigation-/book')));
         await tester.pumpAndSettle();
       } else {
         await tester.ensureVisible(find.text('Videos').first);
@@ -271,7 +269,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     await capturePage(tester, 'home_malayalam_large_text_375');
-    final book = find.text('ബുക്കിംഗ്').first;
+    final book = find.byKey(const ValueKey('bottom-navigation-/book'));
     await tester.ensureVisible(book);
     await tester.tap(book);
     await tester.pumpAndSettle();
@@ -393,7 +391,17 @@ void main() {
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
+    expect(
+      tester.widget<PassQrCode>(find.byType(PassQrCode)).token,
+      sampleBooking().qrToken,
+    );
     await capturePage(tester, 'pass_375');
+    await tester.tap(find.byType(PassGuideButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Dress respectfully').hitTestable(), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PassWallet), findsOneWidget);
   });
   test('PDF pass renders a long visitor name and secure QR', () async {
     final booking = sampleBooking(

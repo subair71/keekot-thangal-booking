@@ -76,12 +76,11 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
             '/book',
           ),
           link('Nikah', const _WeddingRingIcon(), '/nikah'),
-          if (!mobile)
-            link(
-              'Remembrance',
-              const Icon(Icons.auto_stories_outlined),
-              '/?section=remembrance',
-            ),
+          link(
+            'Remembrance',
+            const Icon(Icons.auto_stories_outlined),
+            '/?section=remembrance',
+          ),
           link(
             'Visitor guide',
             const Icon(Icons.menu_book_outlined),
@@ -245,8 +244,12 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
 
 /// Shows staff entry points only within their dedicated login routes.
 class SanctuaryLoginButton extends ConsumerWidget {
-  const SanctuaryLoginButton({super.key, this.overlay = false});
-  final bool overlay;
+  const SanctuaryLoginButton({
+    super.key,
+    this.overlay = false,
+    this.branded = false,
+  });
+  final bool overlay, branded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -273,7 +276,9 @@ class SanctuaryLoginButton extends ConsumerWidget {
         maximumSize: Size(maxWidth, double.infinity),
         foregroundColor: overlay ? HomeColors.ivory : AppColors.emerald,
         padding: const EdgeInsets.symmetric(horizontal: 8),
-        backgroundColor: overlay
+        backgroundColor: branded
+            ? MaqamColors.forest
+            : overlay
             ? HomeColors.emerald.withValues(alpha: .65)
             : null,
         shape: overlay
@@ -290,8 +295,12 @@ class SanctuaryLoginButton extends ConsumerWidget {
 }
 
 class SanctuaryMenuButton extends StatelessWidget {
-  const SanctuaryMenuButton({super.key, this.overlay = false});
-  final bool overlay;
+  const SanctuaryMenuButton({
+    super.key,
+    this.overlay = false,
+    this.branded = false,
+  });
+  final bool overlay, branded;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -303,7 +312,9 @@ class SanctuaryMenuButton extends StatelessWidget {
         minimumSize: const Size(44, 44),
         padding: EdgeInsets.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        backgroundColor: overlay
+        backgroundColor: branded
+            ? MaqamColors.forest
+            : overlay
             ? HomeColors.emerald.withValues(alpha: .65)
             : SanctuaryNavigationColors.container,
         foregroundColor: overlay ? HomeColors.ivory : AppColors.emerald,
@@ -321,7 +332,7 @@ class SanctuaryMenuButton extends StatelessWidget {
           scaffold.openEndDrawer();
         }
       },
-      icon: const Icon(Icons.menu, size: 20),
+      icon: branded ? const Emblem(size: 36) : const Icon(Icons.menu, size: 20),
     ),
   );
 }

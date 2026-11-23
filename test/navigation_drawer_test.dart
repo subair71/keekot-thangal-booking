@@ -366,7 +366,7 @@ void main() {
           expect(
             find.descendant(
               of: login,
-              matching: find.byIcon(Icons.confirmation_number_outlined),
+              matching: find.byIcon(Icons.person_outline_rounded),
             ),
             findsOneWidget,
           );

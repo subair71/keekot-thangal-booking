@@ -65,6 +65,10 @@ void main() {
         final container = await mount(tester, repo, width: width);
         expect(tester.takeException(), isNull);
         await capturePage(tester, 'nikah_home_${width.toInt()}');
+        if (width == 390) {
+          await tester.tap(find.byType(ExpansionTile));
+          await tester.pumpAndSettle();
+        }
         for (final action in ['nikah-register', 'nikah-browse']) {
           final button = find.byKey(ValueKey(action));
           await tester.ensureVisible(button);
@@ -142,6 +146,11 @@ void main() {
       AppLanguage.select(tester.element(find.byType(Scaffold).first), 'ml');
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+      final details = find.byType(ExpansionTile);
+      await tester.ensureVisible(details);
+      await tester.pumpAndSettle();
+      await tester.tap(details);
       await tester.pumpAndSettle();
       final button = find.byKey(const ValueKey('nikah-register'));
       await tester.ensureVisible(button);

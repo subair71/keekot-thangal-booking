@@ -3,6 +3,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
+import '../../../core/pdf/booking_pdf_text.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../../booking/domain/booking_models.dart';
 
@@ -14,10 +15,23 @@ class PassDownload {
     final doc = pw.Document(
       theme: pw.ThemeData.withFont(base: font, bold: font),
     );
+    const margin = 20.0;
+    final width = PdfPageFormat.a5.width - 2 * margin;
+    final pdfText = BookingPdfText();
+    final visitor = await pdfText.field(
+      booking.visitorName,
+      size: 12,
+      maxWidth: width,
+    );
+    final bookedBy = await pdfText.field(
+      'Booked by: ${booking.bookedByDisplay}',
+      size: 10,
+      maxWidth: width,
+    );
     doc.addPage(
       pw.Page(
         pageFormat: PdfPageFormat.a5,
-        margin: const pw.EdgeInsets.all(20),
+        margin: const pw.EdgeInsets.all(margin),
         build: (context) => pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.stretch,
           children: [
@@ -50,10 +64,7 @@ class PassDownload {
               style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
             ),
             pw.SizedBox(height: 8),
-            pw.Text(
-              booking.visitorName,
-              style: const pw.TextStyle(fontSize: 12),
-            ),
+            visitor,
             pw.SizedBox(height: 8),
             pw.Text('${booking.visitors} visitor(s)'),
             pw.SizedBox(height: 8),
@@ -62,10 +73,7 @@ class PassDownload {
               style: const pw.TextStyle(fontSize: 10),
             ),
             pw.SizedBox(height: 8),
-            pw.Text(
-              'Booked by: ${booking.bookedByDisplay}',
-              style: const pw.TextStyle(fontSize: 10),
-            ),
+            bookedBy,
             pw.SizedBox(height: 10),
             pw.Center(
               child: pw.BarcodeWidget(

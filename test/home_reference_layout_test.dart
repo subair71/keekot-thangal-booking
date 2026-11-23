@@ -70,7 +70,7 @@ void main() {
   for (final width in [360.0, 390.0]) {
     for (final lang in ['en', 'ml']) {
       testWidgets(
-        'Home overlay, dock and steps at ${width.toInt()} dp in $lang',
+        'Home greeting, visit card and dock at ${width.toInt()} dp in $lang',
         (tester) async {
           final container = await _mount(tester, width);
           AppLanguage.select(tester.element(find.byType(Scaffold).first), lang);
@@ -82,16 +82,21 @@ void main() {
             router.go('/?section=heritage');
             await tester.pumpAndSettle();
             final hero = tester.getRect(find.byType(HomeWelcomeHero));
-            expect(hero.width, width);
-            expect(hero.top, closeTo(0, 1));
-            expect(hero.height, greaterThanOrEqualTo(384));
-            expect(find.byType(SanctuaryMobileHeader), findsNothing);
+            final pinned = find.byKey(const ValueKey('home-pinned-header'));
+            expect(hero.width, width - 32);
             expect(
-              hero.contains(
-                tester.getCenter(find.byKey(const ValueKey('header-menu'))),
-              ),
+              hero.top,
+              greaterThanOrEqualTo(tester.getBottomLeft(pinned).dy),
+            );
+            expect(
+              tester
+                  .getRect(pinned)
+                  .contains(
+                    tester.getCenter(find.byKey(const ValueKey('header-menu'))),
+                  ),
               isTrue,
             );
+            expect(find.byType(SanctuaryMobileHeader), findsNothing);
             expect(tester.takeException(), isNull);
             final platform = defaultTargetPlatform.name;
             final preview =
@@ -123,10 +128,9 @@ void main() {
             await tester.pumpAndSettle();
             scroll.jumpTo(scroll.offset - 14);
             await tester.pumpAndSettle();
-            final pinned = find.byKey(const ValueKey('home-pinned-header'));
             expect(tester.getTopLeft(pinned).dy, 0);
             if (scale == 1) {
-              expect(tester.getSize(pinned).height, inInclusiveRange(48, 56));
+              expect(tester.getSize(pinned).height, expandedHeight);
             }
             expect(menu.hitTestable(), findsOneWidget);
             await capturePage(tester, '${preview}_pinned');
@@ -154,7 +158,7 @@ void main() {
             final step = find.byKey(const ValueKey('visit-step-2'));
             await tester.ensureVisible(step);
             await tester.pumpAndSettle();
-            await tester.tap(step);
+            expect(step.hitTestable(), findsOneWidget);
             await tester.pumpAndSettle();
             expect(
               find.text(tr(tester.element(step), 'Quick Mobile Verification')),
@@ -184,24 +188,23 @@ void main() {
             expect(find.text(faqTitle).hitTestable(), findsOneWidget);
             expect(tester.getRect(dock), dockRect);
             await capturePage(tester, '${preview}_faq');
-            router.go('/?section=videos');
+            await tester.tap(
+              find.byKey(const ValueKey('bottom-navigation-/?section=videos')),
+            );
             await tester.pumpAndSettle();
-            final heading = find.text(
-              tr(tester.element(dock), 'Sanctified Visual Archive'),
+            expect(
+              find
+                  .text(tr(tester.element(dock), 'Media & Stories'))
+                  .hitTestable(),
+              findsOneWidget,
             );
             expect(
-              tester.getTopLeft(heading).dy,
-              greaterThanOrEqualTo(tester.getBottomLeft(pinned).dy),
+              find
+                  .text(tr(tester.element(dock), 'Moments of faith'))
+                  .hitTestable(),
+              findsOneWidget,
             );
-            expect(
-              tester.getTopLeft(heading).dy,
-              lessThan(tester.view.physicalSize.height / 2),
-            );
-            final shorts = find.byKey(const ValueKey('archive-Shorts'));
-            await tester.ensureVisible(shorts);
-            await tester.pumpAndSettle();
-            await tester.tap(shorts);
-            await tester.pumpAndSettle();
+            await capturePage(tester, '${preview}_media');
             expect(
               find.byType(GalleryVideoCard),
               findsNWidgets(maqamVideos.where((v) => v.isShort).length),
