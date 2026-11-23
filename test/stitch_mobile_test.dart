@@ -74,7 +74,7 @@ void main() {
   }
 
   Future<void> openBooking(WidgetTester tester) async {
-    final open = find.byKey(const ValueKey('home-booking-open'));
+    final open = find.byKey(const ValueKey('home-hero-booking'));
     await tester.ensureVisible(open);
     await tester.pumpAndSettle();
     await tester.tap(open);
@@ -176,12 +176,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Programmes & Gatherings').hitTestable(), findsOneWidget);
     expect(find.text('Visiting Etiquette'), findsNothing);
-    expect(find.byKey(const ValueKey('home-booking-open')), findsNothing);
+    expect(find.byKey(const ValueKey('home-hero-booking')), findsNothing);
     await tester.tap(find.text('Etiquette'));
     await tester.pumpAndSettle();
     expect(find.text('Visiting Etiquette').hitTestable(), findsOneWidget);
     expect(find.text('Programmes & Gatherings'), findsNothing);
-    expect(find.byKey(const ValueKey('home-booking-open')), findsNothing);
+    expect(find.byKey(const ValueKey('home-hero-booking')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('bottom-navigation-/')));
     await tester.pumpAndSettle();
     final fees = find.text(
