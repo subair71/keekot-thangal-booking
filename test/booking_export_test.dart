@@ -2,15 +2,18 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keekot_thangal/features/admin/data/booking_export.dart';
 import 'package:keekot_thangal/features/booking/domain/booking_models.dart';
+import 'package:keekot_thangal/features/my_bookings/data/pass_download.dart';
 import 'package:pdf/pdf.dart';
 
 VisitBooking example(
   String day,
   String ref, {
   String name = 'Test Visitor',
+  String address = '12 Test Street, Chavakkad',
   String start = '07:00',
   String bookedByRole = 'khadim',
   String bookedByName = 'Test Khadim',
@@ -18,7 +21,7 @@ VisitBooking example(
   id: ref,
   reference: ref,
   visitorName: name,
-  visitorAddress: '12 Test Street, Chavakkad',
+  visitorAddress: address,
   phoneMasked: '+91 ••••• 1234',
   visitorPhone: '+919876541234',
   bookedByRole: bookedByRole,
@@ -136,6 +139,31 @@ void main() {
     }
     expect(BookingExport.filePeriod(420, 540), '0700-0900');
     expect(BookingExport.filePeriod(0, 1440), 'all-day');
+  });
+  test('PDFs shape Malayalam visitor details and staff names', () async {
+    final font = FontLoader('Noto Sans Malayalam')
+      ..addFont(rootBundle.load('assets/fonts/NotoSansMalayalam.ttf'));
+    await font.load();
+    final eng = example(day, 'KT-EN');
+    int imageCount(Uint8List bytes) =>
+        RegExp(r'/Subtype\s*/Image\b').allMatches(latin1.decode(bytes)).length;
+    final reportImages = imageCount(await BookingExport.pdf(day, [eng]));
+    final passImages = imageCount(await PassDownload.bytes(eng));
+    final name = example(day, 'KT-N', name: 'മുഹമ്മദ് ഷൗക്കത്ത്');
+    final staff = example(day, 'KT-S', bookedByName: 'Khadim കൃഷ്ണൻ');
+    final address = example(
+      day,
+      'KT-A',
+      address: 'ചാവക്കാട് പി.ഒ., തൃശ്ശൂർ ജില്ല, Kerala 680506',
+    );
+    for (final booking in [name, staff, address]) {
+      final report = await BookingExport.pdf(day, [booking]);
+      expect(imageCount(report), greaterThan(reportImages));
+    }
+    for (final booking in [name, staff]) {
+      final pass = await PassDownload.bytes(booking);
+      expect(imageCount(pass), greaterThan(passImages));
+    }
   });
   test('PDF uses A4 portrait for empty and multi-page exports', () async {
     final empty = await BookingExport.pdf(day, []);

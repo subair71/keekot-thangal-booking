@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../../../core/pdf/booking_pdf_text.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../../booking/domain/booking_models.dart';
 
@@ -167,10 +168,29 @@ class BookingExport {
     final doc = pw.Document(
       theme: pw.ThemeData.withFont(base: font, bold: font),
     );
+    const margin = 28.0;
+    const startWidth = 82.0;
+    const tokenWidth = 67.0;
+    const statusWidth = 86.0;
+    const fixedWidth = startWidth + tokenWidth + statusWidth;
+    final flexibleWidth = PdfPageFormat.a4.width - 2 * margin - fixedWidth;
+    final visitorWidth = flexibleWidth * 5 / 7;
+    final staffWidth = flexibleWidth - visitorWidth;
+    final pdfText = BookingPdfText();
+    final bookingRows = [
+      for (var i = 0; i < selected.length; i++)
+        await _pdfBookingRow(
+          selected[i],
+          pdfText,
+          visitorWidth: visitorWidth,
+          staffWidth: staffWidth,
+          shaded: i.isOdd,
+        ),
+    ];
     doc.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
-        margin: const pw.EdgeInsets.all(28),
+        margin: const pw.EdgeInsets.all(margin),
         maxPages: 1000,
         header: (_) => pw.Padding(
           padding: const pw.EdgeInsets.only(bottom: 16),
@@ -216,12 +236,12 @@ class BookingExport {
                 width: .5,
               ),
               defaultVerticalAlignment: pw.TableCellVerticalAlignment.top,
-              columnWidths: const {
-                0: pw.FlexColumnWidth(4.5),
-                1: pw.FixedColumnWidth(82),
-                2: pw.FixedColumnWidth(67),
-                3: pw.FixedColumnWidth(86),
-                4: pw.FlexColumnWidth(1.8),
+              columnWidths: {
+                0: pw.FixedColumnWidth(visitorWidth),
+                1: const pw.FixedColumnWidth(startWidth),
+                2: const pw.FixedColumnWidth(tokenWidth),
+                3: const pw.FixedColumnWidth(statusWidth),
+                4: pw.FixedColumnWidth(staffWidth),
               },
               children: [
                 pw.TableRow(
@@ -253,8 +273,7 @@ class BookingExport {
                       ),
                   ],
                 ),
-                for (var i = 0; i < selected.length; i++)
-                  _pdfBookingRow(selected[i], shaded: i.isOdd),
+                ...bookingRows,
               ],
             ),
         ],
@@ -291,14 +310,18 @@ class BookingExport {
     ),
   );
 
-  static pw.TableRow _pdfBookingRow(
-    VisitBooking booking, {
+  static Future<pw.TableRow> _pdfBookingRow(
+    VisitBooking booking,
+    BookingPdfText pdfText, {
+    required double visitorWidth,
+    required double staffWidth,
     required bool shaded,
-  }) {
+  }) async {
+    const padding = 8.0;
     pw.Text text(String value, {double size = 11.5}) =>
         pw.Text(value, style: pw.TextStyle(fontSize: size));
     pw.Widget cell(List<pw.Widget> children) => pw.Padding(
-      padding: const pw.EdgeInsets.all(8),
+      padding: const pw.EdgeInsets.all(padding),
       child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
@@ -317,9 +340,18 @@ class BookingExport {
           : null,
       children: [
         cell([
-          text(booking.visitorName, size: 13),
+          await pdfText.field(
+            booking.visitorName,
+            size: 13,
+            maxWidth: visitorWidth - 2 * padding,
+          ),
           text(booking.visitorPhoneDisplay),
-          if (booking.visitorAddress.isNotEmpty) text(booking.visitorAddress),
+          if (booking.visitorAddress.isNotEmpty)
+            await pdfText.field(
+              booking.visitorAddress,
+              size: 11.5,
+              maxWidth: visitorWidth - 2 * padding,
+            ),
           text(booking.reference, size: 10.5),
         ]),
         cell([text(VisitClock.timeLabel(booking.startTime), size: 12)]),
@@ -328,7 +360,11 @@ class BookingExport {
         cell([
           text(role),
           if (booking.bookedByName.isNotEmpty)
-            text(booking.bookedByName)
+            await pdfText.field(
+              booking.bookedByName,
+              size: 11.5,
+              maxWidth: staffWidth - 2 * padding,
+            )
           else if (role == 'Visitor')
             text('Self'),
         ]),

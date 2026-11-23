@@ -12,6 +12,7 @@ import '../../app/bootstrap/providers.dart';
 import '../../app/theme/app_theme.dart';
 import '../localization/app_language.dart';
 import '../utils/visit_clock.dart';
+import 'home_language_button.dart';
 import 'sanctuary_navigation_drawer.dart';
 
 class SanctuaryMobileHeader extends ConsumerWidget {
@@ -257,6 +258,7 @@ class SanctuaryHeroHeader extends ConsumerWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 2,
       children: [
+        HomeLanguageButton(overlay: !compact),
         _icon(
           context,
           Icons.confirmation_number_outlined,
