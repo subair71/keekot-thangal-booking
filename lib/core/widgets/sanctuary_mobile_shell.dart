@@ -9,6 +9,7 @@ import '../../app/bootstrap/providers.dart';
 import '../../app/theme/app_theme.dart';
 import '../localization/app_language.dart';
 import '../utils/visit_clock.dart';
+import 'home_language_button.dart';
 import 'sanctuary_navigation_drawer.dart';
 
 class SanctuaryMobileHeader extends ConsumerWidget {
@@ -199,6 +200,9 @@ class SanctuaryHeroHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final guest = ref.watch(authProvider).asData?.value == null;
+    final stackLanguage =
+        MediaQuery.sizeOf(context).width < 360 ||
+        MediaQuery.textScalerOf(context).scale(14) > 20;
     return ColoredBox(
       color: MaqamColors.ivory,
       child: SafeArea(
@@ -248,9 +252,12 @@ class SanctuaryHeroHeader extends ConsumerWidget {
                                   : 'Chavakkad Maqam',
                               style: const TextStyle(fontSize: 11, height: 1.3),
                             ),
+                          if (stackLanguage) const HomeLanguageButton(),
                         ],
                       ),
               ),
+              if (pageTitle == null && !stackLanguage)
+                const HomeLanguageButton(),
               if (pageTitle == null)
                 IconButton(
                   tooltip: tr(context, 'Notifications'),
