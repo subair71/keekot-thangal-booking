@@ -6,46 +6,33 @@ import '../../../core/widgets/components.dart';
 import '../application/nikah_providers.dart';
 import '../domain/nikah_models.dart';
 import 'nikah_widgets.dart';
+import 'nikah_dashboard.dart';
 
 class NikahAdminPage extends ConsumerWidget {
   const NikahAdminPage({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final filters = ref.watch(nikahFiltersProvider),
-        controller = ref.read(nikahFiltersProvider.notifier);
-    final status = '${filters['status'] ?? 'pending'}';
+    final query = GoRouterState.of(context).uri.queryParameters;
+    final status = query['queue'];
+    final title = nikahQueueLabels[status];
+    if (status == null || title == null) return const NikahDashboard();
+    final cursor = query['cursor'];
     return NikahFrame(
-      title: 'Nikah management',
+      title: title,
       children: [
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: [
-            FilledButton(
-              onPressed: () => context.go('/admin/nikah/new'),
-              child: const AppText('Create a profile for a visitor'),
-            ),
-            for (final value in [
-              'pending',
-              'approved',
-              'draft',
-              'rejected',
-              'suspended',
-              'reports',
-            ])
-              OutlinedButton(
-                onPressed: () => controller.set('status', value),
-                child: AppText(value),
-              ),
-          ],
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => context.go('/admin/nikah'),
+            icon: const Icon(Icons.arrow_back),
+            label: const AppText('Nikah dashboard'),
+          ),
         ),
-        const SizedBox(height: 20),
-        AppText(status, style: Theme.of(context).textTheme.headlineSmall),
         const NikahActionError(),
         NikahData(
           query: nikahQuery(status == 'reports' ? 'reports' : 'queue', {
             'status': status,
-            'cursor': filters['cursor'],
+            'cursor': cursor,
           }),
           builder: (data) {
             final items = (data['items'] as List? ?? []).map(nikahMap).toList();
@@ -69,7 +56,11 @@ class NikahAdminPage extends ConsumerWidget {
                             children: [
                               FilledButton(
                                 onPressed: () => context.go(
-                                  '/admin/nikah/review/${p['profileId']}',
+                                  Uri(
+                                    path:
+                                        '/admin/nikah/review/${p['profileId']}',
+                                    queryParameters: query,
+                                  ).toString(),
                                 ),
                                 child: const AppText('Review profile'),
                               ),
@@ -98,14 +89,19 @@ class NikahAdminPage extends ConsumerWidget {
                       ),
                     ),
                   ),
-                if (filters['cursor'] != null)
+                if (cursor != null)
                   TextButton(
-                    onPressed: () => controller.cursor(null),
+                    onPressed: () => context.go(nikahQueueLocation(status)),
                     child: const AppText('First page'),
                   ),
                 if (data['nextCursor'] != null)
                   FilledButton(
-                    onPressed: () => controller.cursor('${data['nextCursor']}'),
+                    onPressed: () => context.go(
+                      nikahQueueLocation(
+                        status,
+                        cursor: '${data['nextCursor']}',
+                      ),
+                    ),
                     child: const AppText('Next page'),
                   ),
               ],
@@ -213,7 +209,15 @@ class NikahReviewPage extends ConsumerWidget {
                     child: const AppText('Edit profile'),
                   ),
                   TextButton(
-                    onPressed: () => context.go('/admin/nikah'),
+                    onPressed: () {
+                      final query = GoRouterState.of(
+                        context,
+                      ).uri.queryParameters;
+                      final queue = query['queue'] ?? 'pending';
+                      context.go(
+                        nikahQueueLocation(queue, cursor: query['cursor']),
+                      );
+                    },
                     child: const AppText('Back to queue'),
                   ),
                 ],
