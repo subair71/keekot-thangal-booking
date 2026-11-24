@@ -10,6 +10,7 @@ import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/widgets/components.dart';
+import '../../booking/domain/booking_models.dart';
 import 'quick_booking_card.dart';
 
 /// Keep the home route and its scroll position beneath the booking controls.
@@ -34,60 +35,73 @@ class HomeBookingSheet extends ConsumerWidget {
   const HomeBookingSheet({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => FractionallySizedBox(
-    heightFactor: usesCupertino(context) ? 1 : .9,
-    child: SafeArea(
-      top: false,
-      child: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 8, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: AppText(
-                        'Book a visit',
-                        style: Theme.of(context).textTheme.titleLarge,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mobile = SanctuaryLayout.mobile(context);
+    final configuration = ref.watch(configurationProvider);
+    final booking = AsyncPanel(
+      value: mobile && configuration.isLoading
+          ? const AsyncLoading<BookingConfiguration>()
+          : configuration,
+      onRetry: () => ref.invalidate(configurationProvider),
+      builder: (config) => QuickBookingCard(
+        config: config,
+        mobileDesign: mobile,
+        showViewAll: false,
+        onContinue: () => Navigator.of(context).pop('/book/confirmation'),
+      ),
+    );
+    return FractionallySizedBox(
+      heightFactor: mobile || usesCupertino(context) ? 1 : .9,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: Column(
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(20, 0, 8, mobile ? 4 : 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: AppText(
+                          'Book a visit',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
                       ),
                     ),
-                  ),
-                  IconButton(
-                    key: const ValueKey('home-booking-close'),
-                    tooltip: tr(context, 'Close'),
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                key: const ValueKey('home-booking-scroll'),
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-                child: AsyncPanel(
-                  value: ref.watch(configurationProvider),
-                  onRetry: () => ref.invalidate(configurationProvider),
-                  builder: (config) => QuickBookingCard(
-                    config: config,
-                    mobileDesign: SanctuaryLayout.mobile(context),
-                    showViewAll: false,
-                    onContinue: () =>
-                        Navigator.of(context).pop('/book/confirmation'),
-                  ),
+                    IconButton(
+                      key: const ValueKey('home-booking-close'),
+                      tooltip: tr(context, 'Close'),
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ],
+              Expanded(
+                child: mobile
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: configuration.isLoading || configuration.hasError
+                            ? SingleChildScrollView(child: booking)
+                            : booking,
+                      )
+                    : SingleChildScrollView(
+                        key: const ValueKey('home-booking-scroll'),
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+                        child: booking,
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class HomeBookingLauncher extends StatelessWidget {
