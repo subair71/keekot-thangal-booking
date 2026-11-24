@@ -20,6 +20,7 @@ class AdminDashboardNavigation extends ConsumerWidget {
     const settings = ('settings', 'Settings', Icons.settings_outlined);
     final items = [
       ('nikah', 'Nikah management', Icons.favorite_border),
+      ('visitor-history', 'Visitor history', Icons.history_rounded),
       ('bookings', 'Bookings', Icons.calendar_month_outlined),
       ('slots', 'Slots & closures', Icons.event_busy_outlined),
       ('gate', 'Scan visitor pass', Icons.qr_code_scanner),
@@ -58,7 +59,7 @@ class AdminDashboardNavigation extends ConsumerWidget {
                 for (final item in items)
                   if (mobile)
                     SizedBox(
-                      width: item.$1 == 'nikah'
+                      width: item.$1 == 'nikah' || item.$1 == 'visitor-history'
                           ? constraints.maxWidth
                           : (constraints.maxWidth - 10 * (columns - 1)) /
                                 columns,
@@ -130,21 +131,26 @@ class _MobileShortcut extends StatelessWidget {
   Widget build(BuildContext context) {
     final (route, label, icon) = item;
     final nikah = route == 'nikah';
+    final history = route == 'visitor-history';
+    final featured = nikah || history;
     return OutlinedButton(
       onPressed: () => context.go('/admin/$route'),
       style: OutlinedButton.styleFrom(
-        padding: EdgeInsets.symmetric(vertical: nikah ? 9 : 10, horizontal: 10),
-        minimumSize: Size(44, nikah ? 73 : 58),
-        backgroundColor: nikah ? const Color(0xFFF9F3E7) : AppColors.white,
+        padding: EdgeInsets.symmetric(
+          vertical: featured ? 9 : 10,
+          horizontal: 10,
+        ),
+        minimumSize: Size(44, featured ? 73 : 58),
+        backgroundColor: featured ? const Color(0xFFF9F3E7) : AppColors.white,
         foregroundColor: AppColors.emerald,
         side: BorderSide(
-          color: nikah ? AppColors.mintStrong : AppColors.outline,
+          color: featured ? AppColors.mintStrong : AppColors.outline,
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       child: Row(
         children: [
-          if (nikah) ...[
+          if (featured) ...[
             Container(
               width: 52,
               height: 52,
@@ -157,10 +163,16 @@ class _MobileShortcut extends StatelessWidget {
                   colors: [AppColors.emerald, AppColors.forest],
                 ),
               ),
-              child: SvgPicture.asset(
-                'assets/brand/nikah-bands.svg',
-                excludeFromSemantics: true,
-              ),
+              child: history
+                  ? const Icon(
+                      Icons.history_rounded,
+                      color: AppColors.brass,
+                      size: 32,
+                    )
+                  : SvgPicture.asset(
+                      'assets/brand/nikah-bands.svg',
+                      excludeFromSemantics: true,
+                    ),
             ),
             Container(
               width: 1,
@@ -173,22 +185,32 @@ class _MobileShortcut extends StatelessWidget {
             const SizedBox(width: 8),
           ],
           Expanded(
-            child: AppText(
-              label,
-              style: nikah
-                  ? Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      fontSize: 21,
-                      fontWeight: FontWeight.w600,
-                    )
-                  : const TextStyle(
-                      fontSize: 13,
-                      height: 1.4,
-                      fontWeight: FontWeight.w600,
-                    ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppText(
+                  label,
+                  style: featured
+                      ? Theme.of(context).textTheme.headlineMedium?.copyWith(
+                          fontSize: 21,
+                          fontWeight: FontWeight.w600,
+                        )
+                      : const TextStyle(
+                          fontSize: 13,
+                          height: 1.4,
+                          fontWeight: FontWeight.w600,
+                        ),
+                ),
+                if (history)
+                  const AppText(
+                    'Search by phone number',
+                    style: TextStyle(fontSize: 13, color: AppColors.muted),
+                  ),
+              ],
             ),
           ),
           const SizedBox(width: 3),
-          Icon(Icons.chevron_right, size: nikah ? 20 : 15),
+          Icon(Icons.chevron_right, size: featured ? 20 : 15),
         ],
       ),
     );

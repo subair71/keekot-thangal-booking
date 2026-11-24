@@ -1,5 +1,24 @@
 /// Staff controls use the same language selection as the visitor journey.
 const staffMalayalam = <String, String>{
+  'Visitor history': 'സന്ദർശന ചരിത്രം',
+  'Search by phone number': 'ഫോൺ നമ്പർ ഉപയോഗിച്ച് തിരയുക',
+  'Find visits': 'സന്ദർശനങ്ങൾ തിരയുക',
+  'Previous visits': 'മുൻ സന്ദർശനങ്ങൾ',
+  'visit': 'സന്ദർശനം',
+  'visits': 'സന്ദർശനങ്ങൾ',
+  'Searching…': 'തിരയുന്നു…',
+  'Preparing PDF…': 'PDF തയ്യാറാക്കുന്നു…',
+  'Download history PDF': 'സന്ദർശന ചരിത്രം PDF ആയി ഡൗൺലോഡ് ചെയ്യുക',
+  'Booked by visitor': 'ബുക്ക് ചെയ്തത് സന്ദർശകൻ',
+  'Booked by admin': 'ബുക്ക് ചെയ്തത് അഡ്മിൻ',
+  'Booked by khadim': 'ബുക്ക് ചെയ്തത് ഖാദിം',
+  'Booker not recorded': 'ബുക്ക് ചെയ്ത വ്യക്തിയുടെ വിവരം ലഭ്യമല്ല',
+  'No attended visits found for this number.':
+      'ഈ നമ്പറിൽ ഹാജർ രേഖപ്പെടുത്തിയ സന്ദർശനങ്ങളില്ല.',
+  'Enter 10 digits or an international number starting with +.':
+      '10 അക്ക നമ്പറോ + ചിഹ്നത്തിൽ തുടങ്ങുന്ന അന്താരാഷ്ട്ര നമ്പറോ നൽകുക.',
+  'Could not download the PDF. Please try again.':
+      'PDF ഡൗൺലോഡ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക.',
   'Visitor bookings': 'സന്ദർശക ബുക്കിംഗുകൾ',
   'Search name, phone or reference': 'പേര്, ഫോൺ അല്ലെങ്കിൽ റഫറൻസ് തിരയുക',
   'Next day': 'അടുത്ത ദിവസം',

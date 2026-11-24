@@ -15,6 +15,7 @@ import 'package:keekot_thangal/app/theme/app_theme.dart';
 import 'package:keekot_thangal/app/theme/mobile_text_scaler.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:keekot_thangal/features/admin/domain/admin_repository.dart';
+import 'package:keekot_thangal/features/admin/domain/visitor_history_entry.dart';
 import 'package:keekot_thangal/features/admin/presentation/khadim_page.dart';
 import 'package:keekot_thangal/features/assignments/assignment_repository.dart';
 import 'package:keekot_thangal/features/authentication/domain/auth_repository.dart';
@@ -47,6 +48,9 @@ class AuditAdmin implements AdminRepository {
   Future<List<VisitBooking>> exportBookingsForDate(String date) async => [
     sampleBooking(),
   ];
+  @override
+  Future<List<VisitorHistoryEntry>> visitorHistory(String visitorPhone) async =>
+      [];
   @override
   Future<void> updateSlots(Map<String, dynamic> change) async {}
   @override

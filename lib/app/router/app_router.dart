@@ -35,6 +35,8 @@ import '../../features/visitor_information/presentation/faq_page.dart'
     deferred as faq;
 import '../../features/visitor_information/presentation/information_page.dart';
 import '../../features/admin/presentation/admin_page.dart' deferred as admin;
+import '../../features/admin/presentation/visitor_history_page.dart'
+    deferred as history;
 import '../../features/admin/presentation/khadim_page.dart' deferred as khadim;
 
 /// Widget tests run library I/O before entering their simulated frame clocks.
@@ -48,6 +50,7 @@ Future<void> loadDeferredRouteLibraries() => Future.wait([
   confirmation.loadLibrary(),
   bookings.loadLibrary(),
   admin.loadLibrary(),
+  history.loadLibrary(),
   khadim.loadLibrary(),
   assignments.loadLibrary(),
   nikah_admin.loadLibrary(),
@@ -143,6 +146,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               'availability',
               'bookings',
               'dashboard',
+              'visitor-history',
               'notices',
             ].contains(section) &&
             !user.admin) {
@@ -375,6 +379,13 @@ final routerProvider = Provider<GoRouter>((ref) {
               () => nikah_editor.NikahEditorPage(
                 profileId: s.pathParameters['profileId']!,
               ),
+            ),
+          ),
+          GoRoute(
+            path: '/admin/visitor-history',
+            builder: (_, _) => DeferredPage(
+              history.loadLibrary,
+              () => history.VisitorHistoryPage(),
             ),
           ),
           GoRoute(

@@ -267,6 +267,7 @@ void main() {
 
       for (final destination in [
         'nikah',
+        'visitor-history',
         'bookings',
         'slots',
         'gate',
