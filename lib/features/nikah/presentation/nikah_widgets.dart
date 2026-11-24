@@ -13,6 +13,16 @@ import '../../../core/widgets/components.dart';
 import '../application/nikah_providers.dart';
 import '../domain/nikah_models.dart';
 
+const nikahProfileShortcuts = [
+  ('Browse Profiles', '/nikah', Icons.people_outline),
+  ('My Profile', '/nikah/my-profile', Icons.person_outline),
+  ('Matching Profiles', '/nikah/matches', Icons.link),
+  ('Contact requests', '/nikah/contacts', Icons.mail_outline),
+];
+
+const nikahApprovalNotice =
+    'Admin approval is a content review. It does not verify identity or guarantee compatibility.';
+
 class NikahFrame extends StatelessWidget {
   const NikahFrame({
     super.key,
@@ -33,12 +43,7 @@ class NikahFrame extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final item in [
-              ('Browse Profiles', '/nikah'),
-              ('My Profile', '/nikah/my-profile'),
-              ('Matching Profiles', '/nikah/matches'),
-              ('Contact requests', '/nikah/contacts'),
-            ])
+            for (final item in nikahProfileShortcuts)
               TextButton(
                 onPressed: () => context.go(item.$2),
                 child: AppText(item.$1),
@@ -48,9 +53,7 @@ class NikahFrame extends StatelessWidget {
         const SizedBox(height: 20),
         ...children,
         const SizedBox(height: 24),
-        const AppText(
-          'Admin approval is a content review. It does not verify identity or guarantee compatibility.',
-        ),
+        const AppText(nikahApprovalNotice),
       ],
     ),
   );

@@ -40,6 +40,24 @@ test('Nikah transactions, contact authorization and direct access rules', async 
     await db.doc('settings/nikah').delete();
   });
   for (const name of ['nikahProfiles', 'nikahPrivate', 'nikahPreferences', 'nikahOwners', 'nikahDiscovery', 'nikahRequests', 'nikahBlocks', 'nikahAudit', 'nikahReports']) await db.recursiveDelete(db.collection(name));
+  await t.test('dashboard totals span pages and exclude deleted drafts', async () => {
+    const profiles = db.collection('nikahProfiles');
+    const batch = db.batch();
+    for (let i = 0; i < 23; i++) batch.set(profiles.doc(`summary-${i}`), {status: 'pending', deleted: false});
+    batch.set(profiles.doc('summary-legacy'), {status: 'draft'});
+    batch.set(profiles.doc('summary-deleted'), {status: 'draft', deleted: true});
+    await batch.commit();
+    await db.doc('settings/nikah').set({enabled: true});
+    try {
+      await assert.rejects(() => service.execute(actor('visitor'), {operation: 'dashboard', admin: true}), /Administrator/);
+      assert.deepEqual((await service.execute(admin, {operation: 'dashboard'})).counts,
+        {draft: 1, pending: 23, approved: 0, rejected: 0, suspended: 0});
+      assert.equal((await service.adminQueue(admin, {status: 'pending'})).items.length, 20);
+    } finally {
+      await db.recursiveDelete(profiles);
+      await db.doc('settings/nikah').delete();
+    }
+  });
   await t.test('simultaneous registration reserves exactly one owner profile', async () => {
     const results = await Promise.allSettled(Array.from({length: 8}, () => service.save(actor('duplicate'), input())));
     assert.equal(results.filter(x => x.status === 'fulfilled').length, 1);
