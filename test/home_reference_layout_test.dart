@@ -409,7 +409,7 @@ void main() {
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets(
-    'mobile drawer contains the location card and its working actions',
+    'Contact us opens a separate page with directions, email, desk hours and the form',
     (tester) async {
       final container = await _mount(tester, 390);
       const channel = MethodChannel('plugins.flutter.io/url_launcher');
@@ -435,22 +435,10 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('header-menu')).hitTestable());
       await tester.pumpAndSettle();
 
-      final maps = drawerText('Open in Google Maps');
-      await revealNavigation(tester, maps);
-      expect(drawerText('SANCTUARY LOCATION'), findsOneWidget);
-      expect(drawerText('Keekkott Bungalow'), findsOneWidget);
-      await tester.tap(maps);
-      await tester.pumpAndSettle();
-      expect(Uri.parse(opened.single).scheme, 'https');
-
-      const email = 'keekkottbungalowonline@gmail.com';
-      await revealNavigation(tester, drawerText(email));
-      await tester.tap(drawerText(email));
-      await tester.pumpAndSettle();
-      expect(opened.last, 'mailto:$email');
-
       final contact = drawerText('Contact us');
       await revealNavigation(tester, contact);
+      expect(drawerText('SANCTUARY LOCATION'), findsNothing);
+      expect(drawerText('Open in Google Maps'), findsNothing);
       await tester.tap(contact);
       await tester.pumpAndSettle();
       expect(find.byType(Drawer), findsNothing);
@@ -458,6 +446,30 @@ void main() {
         container.read(routerProvider).routeInformationProvider.value.uri.path,
         '/contact',
       );
+      expect(find.text('SANCTUARY LOCATION'), findsOneWidget);
+      expect(find.text('Keekkott Bungalow'), findsOneWidget);
+      expect(
+        find.text('Chavakkad, Thrissur District, Kerala 680506, India.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Khadim Desk Assistance available daily 8:30 AM – 8:30 PM'),
+        findsOneWidget,
+      );
+      expect(find.text('Your message'), findsOneWidget);
+      final maps = find.text('Open in Google Maps');
+      await tester.ensureVisible(maps);
+      await tester.tap(maps);
+      await tester.pumpAndSettle();
+      expect(Uri.parse(opened.single).scheme, 'https');
+
+      const email = 'keekkottbungalowonline@gmail.com';
+      expect(find.text(email), findsOneWidget);
+      final openEmail = find.text('Open email app');
+      await tester.ensureVisible(openEmail);
+      await tester.tap(openEmail);
+      await tester.pumpAndSettle();
+      expect(opened.last, 'mailto:$email');
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       container.dispose();
