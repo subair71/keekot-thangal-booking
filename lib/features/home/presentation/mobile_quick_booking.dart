@@ -1,12 +1,15 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/utils/visit_clock.dart';
+import '../../../core/widgets/adaptive_presentation.dart';
 import '../../../core/widgets/components.dart';
 import '../../booking/domain/booking_models.dart';
 
@@ -38,10 +41,12 @@ final mobileVisitSelectionProvider =
       MobileVisitController.new,
     );
 
+/// The home sheet supplies bounded height so only availability scrolls.
 class MobileQuickBooking extends ConsumerWidget {
   const MobileQuickBooking({super.key, required this.config, this.onContinue});
   final BookingConfiguration config;
   final VoidCallback? onContinue;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(mobileVisitSelectionProvider);
@@ -49,462 +54,624 @@ class MobileQuickBooking extends ConsumerWidget {
     final count = state.visitors.clamp(1, config.maxVisitorsPerBooking);
     final dates = config.dates();
     if (!config.bookingEnabled || dates.isEmpty) {
-      return const EmptyState(
-        title: 'Bookings are currently paused',
-        detail: 'Please check again soon.',
+      return const SingleChildScrollView(
+        child: EmptyState(
+          title: 'Bookings are currently paused',
+          detail: 'Please check again soon.',
+        ),
       );
     }
-    return SurfaceCard(
-      color: AppColors.cream,
-      borderColor: AppColors.outline,
-      padding: 14,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+    final closedDays = ref.watch(closedDaysProvider);
+    final panel = AsyncPanel<Set<String>>(
+      value: closedDays.isLoading
+          ? const AsyncLoading<Set<String>>()
+          : closedDays,
+      onRetry: () => ref.invalidate(closedDaysProvider),
+      builder: (closed) {
+        final open = dates.where((day) => !closed.contains(day)).toList();
+        if (open.isEmpty) {
+          return const SingleChildScrollView(
+            child: EmptyState(
+              title: 'No available dates in this booking window.',
+            ),
+          );
+        }
+        final day = open.contains(state.date) ? state.date! : open.first;
+        final current = ref.watch(availabilityProvider(day));
+        // A refresh or failed stream must not leave a stale Continue action.
+        final availability = !current.isLoading && !current.hasError
+            ? current.asData?.value
+            : null;
+        final slots = availability == null || availability.closed
+            ? <VisitSlot>[]
+            : availability.slots.where((slot) => slot.accepts(count)).toList();
+        final selected = slots
+            .where(
+              (slot) =>
+                  state.date == day &&
+                  slot.visitDate == day &&
+                  slot.id == state.slotId,
+            )
+            .firstOrNull;
+        final invalidSelection =
+            state.slotId != null &&
+            selected == null &&
+            availability != null &&
+            !availability.closed;
+
+        return _BookingLayout(
+          header: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Icon(
-                Icons.event_available_outlined,
-                color: AppColors.secondary,
-                size: 24,
+              _DateButton(
+                day: day,
+                dates: dates,
+                open: open,
+                onChanged: controller.date,
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const AppText(
-                      'Reserve a Visit Slot',
-                      style: TextStyle(
-                        fontFamily: 'Playfair Display',
-                        fontSize: 21,
-                        height: 1.3,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    if (AppLanguage.of(context) == 'ml')
-                      const AppText(
-                        'സന്ദർശന സമയം തിരഞ്ഞെടുക്കുക',
-                        style: TextStyle(
-                          fontFamily: 'Noto Sans Malayalam',
-                          fontSize: 10,
-                          height: 1.7,
-                          color: AppColors.muted,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          AsyncPanel(
-            value: ref.watch(closedDaysProvider),
-            onRetry: () => ref.invalidate(closedDaysProvider),
-            builder: (closed) {
-              final open = dates.where((d) => !closed.contains(d)).toList();
-              if (open.isEmpty) {
-                return const EmptyState(
-                  title: 'No available dates in this booking window.',
-                );
-              }
-              final day = open.contains(state.date) ? state.date! : open.first;
-              final current = ref.watch(availabilityProvider(day));
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+              const SizedBox(height: 8),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 4,
                 children: [
-                  Row(
-                    children: [
-                      const Expanded(
-                        child: AppText(
-                          'Select date',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                      ),
-                      Flexible(
-                        child: AppText(
-                          DateFormat(
-                            'MMMM yyyy',
-                            AppLanguage.of(context),
-                          ).format(DateTime.parse(day)),
-                          style: const TextStyle(fontSize: 11),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        for (final d in dates)
-                          Padding(
-                            padding: const EdgeInsets.only(right: 7),
-                            child: SizedBox(
-                              width:
-                                  56 *
-                                  MediaQuery.textScalerOf(
-                                    context,
-                                  ).scale(1).clamp(1, 1.8),
-                              child: Semantics(
-                                selected: d == day,
-                                label: VisitClock.dayLabel(d),
-                                child: TextButton(
-                                  key: ValueKey('mobile-date-$d'),
-                                  onPressed: closed.contains(d)
-                                      ? null
-                                      : () => controller.date(d),
-                                  style: TextButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 4,
-                                      vertical: 10,
-                                    ),
-                                    backgroundColor: d == day
-                                        ? AppColors.emerald
-                                        : AppColors.disabled,
-                                    foregroundColor: d == day
-                                        ? AppColors.ivory
-                                        : AppColors.primary,
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      AppText(
-                                        DateFormat(
-                                          'EEE',
-                                          AppLanguage.of(context),
-                                        ).format(DateTime.parse(d)),
-                                        style: const TextStyle(fontSize: 10),
-                                      ),
-                                      Text(
-                                        '${DateTime.parse(d).day}',
-                                        style: const TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                      AppText(
-                                        closed.contains(d)
-                                            ? 'Closed'
-                                            : d == VisitClock.today()
-                                            ? 'Today'
-                                            : 'Select',
-                                        style: TextStyle(
-                                          fontSize: 9,
-                                          color: d == day
-                                              ? AppColors.mintStrong
-                                              : AppColors.muted,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
+                  const AppText(
+                    'Available Time Slots',
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 1.4,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primary,
                     ),
                   ),
-                  const SizedBox(height: 14),
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
-                      AppText(
-                        '${tr(context, 'Available Time Slots')} (${config.slotDurationMinutes} ${tr(context, 'Mins')})',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      AppText(
-                        config.hoursForDate(day),
-                        style: const TextStyle(
-                          fontSize: 10,
-                          color: AppColors.muted,
-                        ),
-                      ),
-                      if (current.hasValue && !current.hasError)
-                        const AppText(
-                          '● Live',
+                  if (availability != null)
+                    const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.circle, size: 7, color: AppColors.available),
+                        SizedBox(width: 4),
+                        AppText(
+                          'Live',
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: 11,
+                            height: 1.4,
                             color: AppColors.available,
                           ),
                         ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  AsyncPanel<Availability>(
-                    value: current,
-                    onRetry: () => ref.invalidate(availabilityProvider(day)),
-                    builder: (availability) {
-                      final slots = availability.closed
-                          ? <VisitSlot>[]
-                          : availability.slots
-                                .where((s) => s.accepts(count))
-                                .toList();
-                      final selected = slots
-                          .where(
-                            (s) => s.id == state.slotId && s.accepts(count),
-                          )
-                          .firstOrNull;
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (availability.closed) ...[
-                            const AppText('No visits on this date'),
-                            if (availability.reason.isNotEmpty)
-                              AppText(availability.reason),
-                          ] else if (slots.isEmpty)
-                            const AppText(
-                              'Choose another date to find an available time.',
-                            )
-                          else
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxHeight: 136),
-                              child: SingleChildScrollView(
-                                primary: false,
-                                child: LayoutBuilder(
-                                  builder: (context, c) {
-                                    final columns =
-                                        MediaQuery.textScalerOf(
-                                              context,
-                                            ).scale(1) >
-                                            1.3
-                                        ? 1
-                                        : 2;
-                                    return Wrap(
-                                      spacing: 8,
-                                      runSpacing: 8,
-                                      children: [
-                                        for (final slot in slots)
-                                          SizedBox(
-                                            width:
-                                                (c.maxWidth -
-                                                    (columns - 1) * 8) /
-                                                columns,
-                                            child: _Slot(
-                                              slot: slot,
-                                              count: count,
-                                              selected: selected?.id == slot.id,
-                                              onTap: () =>
-                                                  controller.slot(day, slot.id),
-                                            ),
-                                          ),
-                                      ],
-                                    );
-                                  },
-                                ),
-                              ),
-                            ),
-                          const SizedBox(height: 12),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.disabled,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      const AppText(
-                                        'Visitors',
-                                        style: TextStyle(
-                                          fontSize: 10,
-                                          color: AppColors.muted,
-                                        ),
-                                      ),
-                                      AppText(
-                                        '$count ${tr(context, count == 1
-                                            ? 'Person (Individual)'
-                                            : count <= 3
-                                            ? 'Persons (Family)'
-                                            : 'Persons (Group)')}',
-                                        style: const TextStyle(
-                                          fontSize: 12,
-                                          color: AppColors.primary,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                IconButton(
-                                  tooltip: tr(context, 'Remove one visitor'),
-                                  onPressed: count <= 1
-                                      ? null
-                                      : () => controller.visitors(count - 1),
-                                  icon: const Icon(Icons.remove, size: 18),
-                                ),
-                                Semantics(
-                                  liveRegion: true,
-                                  child: Text(
-                                    '$count',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                                IconButton(
-                                  tooltip: tr(context, 'Add one visitor'),
-                                  onPressed:
-                                      count >= config.maxVisitorsPerBooking
-                                      ? null
-                                      : () => controller.visitors(count + 1),
-                                  icon: const Icon(Icons.add, size: 18),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          if (state.slotId != null &&
-                              selected == null &&
-                              !availability.closed)
-                            const AppText(
-                              'Your selected time is no longer available for this group. Choose another time.',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.error,
-                              ),
-                            ),
-                          FilledButton.icon(
-                            key: const ValueKey('quick-continue'),
-                            onPressed: selected == null
-                                ? null
-                                : () {
-                                    ref
-                                        .read(draftProvider.notifier)
-                                        .select(selected, count);
-                                    if (onContinue != null) {
-                                      onContinue!();
-                                    } else {
-                                      context.go('/book/confirmation');
-                                    }
-                                  },
-                            icon: const Icon(
-                              Icons.how_to_reg_outlined,
-                              size: 18,
-                            ),
-                            label: const AppText(
-                              'Proceed to Instant Verification',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 12),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          const AppText(
-                            '100% Free Booking',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: AppColors.muted,
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
+                      ],
+                    ),
                 ],
-              );
-            },
+              ),
+              const SizedBox(height: 4),
+              AppText(
+                '${config.slotDurationMinutes} ${tr(context, 'Mins')} · ${config.hoursForDate(day)}',
+                style: const TextStyle(
+                  fontSize: 11,
+                  height: 1.4,
+                  color: AppColors.muted,
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
           ),
-        ],
-      ),
+          bodyBuilder: (scrollable) => current.when(
+            skipLoadingOnRefresh: false,
+            skipLoadingOnReload: false,
+            loading: () => const Padding(
+              padding: EdgeInsets.all(16),
+              child: Center(child: CircularProgressIndicator.adaptive()),
+            ),
+            error: (error, _) {
+              final message = EmptyState(
+                icon: Icons.cloud_off_outlined,
+                title: failureMessage(error),
+                action: OutlinedButton.icon(
+                  onPressed: () => ref.invalidate(availabilityProvider(day)),
+                  icon: const Icon(Icons.refresh),
+                  label: const AppText('Try again'),
+                ),
+              );
+              return scrollable
+                  ? SingleChildScrollView(child: message)
+                  : message;
+            },
+            data: (value) => _SlotGrid(
+              scrollable: scrollable,
+              day: day,
+              slots: slots,
+              selected: selected,
+              invalidSelection: invalidSelection,
+              closed: value.closed,
+              reason: value.reason,
+              onSelected: (slot) => controller.slot(day, slot.id),
+            ),
+          ),
+          footer: _BookingFooter(
+            day: day,
+            count: count,
+            maximum: config.maxVisitorsPerBooking,
+            selected: selected,
+            onCountChanged: controller.visitors,
+            onContinue: selected == null
+                ? null
+                : () {
+                    ref.read(draftProvider.notifier).select(selected, count);
+                    if (onContinue != null) {
+                      onContinue!();
+                    } else {
+                      context.go('/book/confirmation');
+                    }
+                  },
+          ),
+        );
+      },
     );
+    return closedDays.isLoading || closedDays.hasError
+        ? SingleChildScrollView(child: panel)
+        : panel;
   }
+}
+
+class _BookingLayout extends StatelessWidget {
+  const _BookingLayout({
+    required this.header,
+    required this.bodyBuilder,
+    required this.footer,
+  });
+  final Widget header, footer;
+  final Widget Function(bool scrollable) bodyBuilder;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      // Keep a usable slot region when text is enlarged. Short viewports scroll
+      // the complete form so the footer can never be pushed out of reach.
+      final minimumHeight = math.max(
+        320.0,
+        MediaQuery.textScalerOf(context).scale(14) * 18,
+      );
+      final scrollAll = constraints.maxHeight < minimumHeight;
+      final body = bodyBuilder(!scrollAll);
+      final content = Column(
+        mainAxisSize: scrollAll ? MainAxisSize.min : MainAxisSize.max,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          header,
+          if (scrollAll) body else Expanded(child: body),
+          footer,
+        ],
+      );
+      return scrollAll
+          ? SingleChildScrollView(
+              key: const ValueKey('mobile-booking-scroll'),
+              child: content,
+            )
+          : content;
+    },
+  );
+}
+
+class _DateButton extends StatelessWidget {
+  const _DateButton({
+    required this.day,
+    required this.dates,
+    required this.open,
+    required this.onChanged,
+  });
+  final String day;
+  final List<String> dates, open;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: tr(context, 'Select date'),
+    child: Semantics(
+      label: tr(context, 'Select date'),
+      child: OutlinedButton(
+        key: const ValueKey('quick-date'),
+        onPressed: () async {
+          final picked = await pickMaqamDate(
+            context: context,
+            initialDate: DateTime.parse(day),
+            firstDate: DateTime.parse(dates.first),
+            lastDate: DateTime.parse(dates.last),
+            selectableDayPredicate: (date) =>
+                open.contains(VisitClock.dayKey(date)),
+          );
+          if (picked != null && context.mounted) {
+            final next = VisitClock.dayKey(picked);
+            if (next != day) onChanged(next);
+          }
+        },
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(0, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          backgroundColor: AppColors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.calendar_today_outlined, size: 18),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 2,
+                children: [
+                  AppText(
+                    DateFormat(
+                      'EEE, d MMM yyyy',
+                      AppLanguage.of(context),
+                    ).format(DateTime.parse(day)),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      height: 1.4,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  if (day == VisitClock.today())
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.mint,
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      child: const AppText(
+                        'Today',
+                        style: TextStyle(
+                          fontSize: 10,
+                          height: 1.4,
+                          color: AppColors.secondary,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            const Icon(Icons.expand_more, size: 20),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+const _timeStyle = TextStyle(
+  fontFamily: 'Plus Jakarta Sans',
+  fontSize: 14,
+  height: 1.25,
+  fontWeight: FontWeight.w600,
+);
+
+class _SlotGrid extends StatelessWidget {
+  const _SlotGrid({
+    required this.scrollable,
+    required this.day,
+    required this.slots,
+    required this.selected,
+    required this.invalidSelection,
+    required this.closed,
+    required this.reason,
+    required this.onSelected,
+  });
+  final String day, reason;
+  final List<VisitSlot> slots;
+  final VisitSlot? selected;
+  final bool invalidSelection, closed, scrollable;
+  final ValueChanged<VisitSlot> onSelected;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final scaler = MediaQuery.textScalerOf(context);
+      // Measure actual labels at the user's text size; never scale times down.
+      final painter = TextPainter(
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+      );
+      var labelWidth = 0.0;
+      var labelHeight = 0.0;
+      for (final slot in slots) {
+        painter.text = TextSpan(
+          text: VisitClock.timeLabel(slot.startTime),
+          style: _timeStyle,
+        );
+        painter.layout();
+        labelWidth = math.max(labelWidth, painter.width);
+        labelHeight = math.max(labelHeight, painter.height);
+      }
+      painter.dispose();
+      final minimumWidth = labelWidth + 36;
+      var columns =
+          scaler.scale(14) <= 17.5 &&
+              constraints.maxWidth >= minimumWidth * 3 + 16
+          ? 3
+          : 2;
+      if (constraints.maxWidth < minimumWidth * 2 + 8) columns = 1;
+      final rowHeight = math.max(44.0, labelHeight + 20);
+
+      return CustomScrollView(
+        key: ValueKey('mobile-slots-$day'),
+        primary: scrollable,
+        shrinkWrap: !scrollable,
+        physics: scrollable ? null : const NeverScrollableScrollPhysics(),
+        slivers: [
+          if (invalidSelection)
+            SliverPadding(
+              padding: const EdgeInsets.only(bottom: 10),
+              sliver: SliverToBoxAdapter(
+                child: Semantics(
+                  liveRegion: true,
+                  child: const AppText(
+                    'Your selected time is no longer available for this group. Choose another time.',
+                    style: TextStyle(fontSize: 12, color: AppColors.error),
+                  ),
+                ),
+              ),
+            ),
+          if (closed || slots.isEmpty)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppText(
+                      closed
+                          ? 'No visits on this date'
+                          : 'Choose another date to find an available time.',
+                    ),
+                    if (closed && reason.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      AppText(reason),
+                    ],
+                  ],
+                ),
+              ),
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.only(bottom: 8),
+              sliver: SliverGrid.builder(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  crossAxisSpacing: 8,
+                  mainAxisSpacing: 6,
+                  mainAxisExtent: rowHeight,
+                ),
+                itemCount: slots.length,
+                itemBuilder: (context, index) => _Slot(
+                  slot: slots[index],
+                  selected: selected?.id == slots[index].id,
+                  onTap: () => onSelected(slots[index]),
+                ),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}
+
+class _BookingFooter extends StatelessWidget {
+  const _BookingFooter({
+    required this.day,
+    required this.count,
+    required this.maximum,
+    required this.selected,
+    required this.onCountChanged,
+    required this.onContinue,
+  });
+  final String day;
+  final int count, maximum;
+  final VisitSlot? selected;
+  final ValueChanged<int> onCountChanged;
+  final VoidCallback? onContinue;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    key: const ValueKey('mobile-booking-footer'),
+    padding: const EdgeInsets.only(top: 8, bottom: 6),
+    decoration: const BoxDecoration(
+      color: AppColors.ivory,
+      border: Border(top: BorderSide(color: AppColors.outline)),
+    ),
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final stacked =
+            MediaQuery.textScalerOf(context).scale(14) > 18.2 ||
+            constraints.maxWidth < 320;
+        final stepper = Container(
+          decoration: BoxDecoration(
+            color: AppColors.cream,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                tooltip: tr(context, 'Remove one visitor'),
+                constraints: const BoxConstraints.tightFor(
+                  width: 44,
+                  height: 44,
+                ),
+                onPressed: count <= 1 ? null : () => onCountChanged(count - 1),
+                icon: const Icon(Icons.remove, size: 18),
+              ),
+              Semantics(
+                liveRegion: true,
+                label: tr(context, '$count visitors'),
+                excludeSemantics: true,
+                child: SizedBox(
+                  width: math.max(
+                    30.0,
+                    MediaQuery.textScalerOf(context).scale(24),
+                  ),
+                  child: Text(
+                    '$count',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: tr(context, 'Add one visitor'),
+                constraints: const BoxConstraints.tightFor(
+                  width: 44,
+                  height: 44,
+                ),
+                onPressed: count >= maximum
+                    ? null
+                    : () => onCountChanged(count + 1),
+                icon: const Icon(Icons.add, size: 18),
+              ),
+            ],
+          ),
+        );
+        final proceed = FilledButton.icon(
+          key: const ValueKey('quick-continue'),
+          onPressed: onContinue,
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+          iconAlignment: IconAlignment.end,
+          icon: const Icon(Icons.arrow_forward, size: 18),
+          label: const AppText(
+            'Continue',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 14, height: 1.4),
+          ),
+        );
+        const label = AppText(
+          'Visitors',
+          style: TextStyle(fontSize: 11, height: 1.4, color: AppColors.muted),
+        );
+
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (stacked) ...[
+              Row(
+                children: [
+                  const Expanded(child: label),
+                  stepper,
+                ],
+              ),
+              const SizedBox(height: 8),
+              proceed,
+            ] else
+              Row(
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [label, const SizedBox(height: 2), stepper],
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(child: proceed),
+                ],
+              ),
+            const SizedBox(height: 4),
+            Wrap(
+              alignment: selected == null
+                  ? WrapAlignment.center
+                  : WrapAlignment.spaceBetween,
+              spacing: 12,
+              runSpacing: 2,
+              children: [
+                if (selected != null)
+                  Semantics(
+                    liveRegion: true,
+                    child: AppText(
+                      "${DateFormat('d MMM', AppLanguage.of(context)).format(DateTime.parse(day))} · ${VisitClock.timeLabel(selected!.startTime)}",
+                      style: const TextStyle(
+                        fontSize: 11,
+                        height: 1.4,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                const AppText(
+                  '100% Free Booking',
+                  style: TextStyle(
+                    fontSize: 11,
+                    height: 1.4,
+                    color: AppColors.muted,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+      },
+    ),
+  );
 }
 
 class _Slot extends StatelessWidget {
   const _Slot({
     required this.slot,
-    required this.count,
     required this.selected,
     required this.onTap,
   });
   final VisitSlot slot;
-  final int count;
   final bool selected;
   final VoidCallback onTap;
+
   @override
-  Widget build(BuildContext context) {
-    final enabled = slot.accepts(count);
-    final limited = enabled && slot.remaining < slot.capacity;
-    final status = switch (slot.status) {
-      SlotStatus.full => 'Fully booked',
-      SlotStatus.blocked => 'Closed',
-      SlotStatus.past => '',
-      SlotStatus.available =>
-        enabled
-            ? limited
-                  ? '${slot.remaining} places left'
-                  : 'Open'
-            : 'Not enough places for this group',
-    };
-    return Semantics(
-      selected: selected,
-      child: OutlinedButton(
-        onPressed: enabled ? onTap : null,
-        style: OutlinedButton.styleFrom(
-          padding: const EdgeInsets.all(9),
-          backgroundColor: selected
-              ? AppColors.emerald
-              : enabled
-              ? AppColors.ivory
-              : AppColors.disabled,
-          foregroundColor: selected ? AppColors.ivory : AppColors.primary,
-          side: BorderSide(
-            color: selected ? AppColors.brass : AppColors.outline,
-          ),
+  Widget build(BuildContext context) => Semantics(
+    label: '${slot.label}, ${tr(context, '${slot.remaining} places left')}',
+    button: true,
+    enabled: true,
+    selected: selected,
+    onTap: onTap,
+    excludeSemantics: true,
+    child: OutlinedButton(
+      key: ValueKey('mobile-slot-${slot.id}'),
+      onPressed: onTap,
+      style: OutlinedButton.styleFrom(
+        minimumSize: Size.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        backgroundColor: selected ? AppColors.emerald : AppColors.white,
+        foregroundColor: selected ? AppColors.white : AppColors.primary,
+        side: BorderSide(
+          color: selected ? AppColors.emerald : AppColors.outline,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: AppText(
-                    VisitClock.timeLabel(slot.startTime),
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                if (selected)
-                  const Icon(
-                    Icons.check_circle,
-                    size: 16,
-                    color: AppColors.mintStrong,
-                  ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            AppText(
-              status,
-              style: TextStyle(
-                fontSize: 10,
-                color: selected
-                    ? AppColors.mintStrong
-                    : limited
-                    ? AppColors.limitedText
-                    : enabled
-                    ? AppColors.available
-                    : AppColors.muted,
-              ),
-            ),
-          ],
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
-    );
-  }
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            VisitClock.timeLabel(slot.startTime),
+            style: _timeStyle,
+            softWrap: false,
+          ),
+          if (selected) ...[
+            const SizedBox(width: 4),
+            const Icon(Icons.check, size: 12),
+          ],
+        ],
+      ),
+    ),
+  );
 }
