@@ -15,6 +15,7 @@ import 'admin_booking_list_row.dart';
 import 'admin_bookings_header.dart';
 import 'admin_dashboard_navigation.dart';
 import 'admin_settings_page.dart';
+import 'mobile_dashboard_overview.dart';
 import 'admin_home_notices.dart';
 import 'admin_slots_page.dart';
 import 'admin_export_button.dart';
@@ -26,6 +27,22 @@ class AdminPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).asData?.value;
+    if (section == 'dashboard' &&
+        user?.admin == true &&
+        SanctuaryLayout.mobile(context)) {
+      return const PageContainer(
+        padding: EdgeInsets.fromLTRB(14, 6, 14, 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            MobileDashboardHeading(),
+            AdminDashboard(compactOverview: true),
+            SizedBox(height: 20),
+            AdminDashboardNavigation(),
+          ],
+        ),
+      );
+    }
     final navigation = Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -152,63 +169,75 @@ class AdminPage extends ConsumerWidget {
 }
 
 class AdminDashboard extends ConsumerWidget {
-  const AdminDashboard({super.key});
+  const AdminDashboard({super.key, this.compactOverview = false});
+  final bool compactOverview;
+
+  static const labels = {
+    'bookingsToday': 'Bookings today',
+    'visitorsToday': 'Visitors today',
+    'upcoming': 'Upcoming bookings',
+    'availableSlots': 'Available slots today',
+    'fullSlots': 'Full slots today',
+    'cancelled': 'Cancellations today',
+  };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) => AsyncPanel(
     value: ref.watch(adminDashboardProvider),
     onRetry: () => ref.invalidate(adminDashboardProvider),
-    builder: (data) => Column(
-      children: [
-        LayoutBuilder(
-          builder: (context, c) {
-            final cols = c.maxWidth > 900
-                ? 3
-                : c.maxWidth > 550 ||
-                      (SanctuaryLayout.mobile(context) &&
-                          MediaQuery.textScalerOf(context).scale(1) <= 1.3)
-                ? 2
-                : 1;
-            const labels = {
-              'bookingsToday': 'Bookings today',
-              'visitorsToday': 'Visitors today',
-              'upcoming': 'Upcoming bookings',
-              'availableSlots': 'Available slots today',
-              'fullSlots': 'Full slots today',
-              'cancelled': 'Cancellations today',
-            };
-            return Wrap(
-              spacing: 18,
-              runSpacing: 18,
-              children: [
-                for (final item in labels.entries)
-                  SizedBox(
-                    width: (c.maxWidth - 18 * (cols - 1)) / cols,
-                    child: SurfaceCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          AppText(item.value),
-                          const SizedBox(height: 12),
-                          AppText(
-                            '${data[item.key] ?? 0}',
-                            style: Theme.of(context).textTheme.displayLarge,
+    builder: (data) => compactOverview
+        ? MobileDashboardOverview(
+            labels: labels,
+            values: data,
+            onRefresh: () => ref.invalidate(adminDashboardProvider),
+          )
+        : Column(
+            children: [
+              LayoutBuilder(
+                builder: (context, c) {
+                  final cols = c.maxWidth > 900
+                      ? 3
+                      : c.maxWidth > 550 ||
+                            (SanctuaryLayout.mobile(context) &&
+                                MediaQuery.textScalerOf(context).scale(1) <=
+                                    1.3)
+                      ? 2
+                      : 1;
+                  return Wrap(
+                    spacing: 18,
+                    runSpacing: 18,
+                    children: [
+                      for (final item in labels.entries)
+                        SizedBox(
+                          width: (c.maxWidth - 18 * (cols - 1)) / cols,
+                          child: SurfaceCard(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                AppText(item.value),
+                                const SizedBox(height: 12),
+                                AppText(
+                                  '${data[item.key] ?? 0}',
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.displayLarge,
+                                ),
+                              ],
+                            ),
                           ),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            );
-          },
-        ),
-        const SizedBox(height: 20),
-        OutlinedButton.icon(
-          onPressed: () => ref.invalidate(adminDashboardProvider),
-          icon: const Icon(Icons.refresh),
-          label: const AppText('Refresh overview'),
-        ),
-      ],
-    ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: 20),
+              OutlinedButton.icon(
+                onPressed: () => ref.invalidate(adminDashboardProvider),
+                icon: const Icon(Icons.refresh),
+                label: const AppText('Refresh overview'),
+              ),
+            ],
+          ),
   );
 }
 

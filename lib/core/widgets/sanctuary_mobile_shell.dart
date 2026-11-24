@@ -134,7 +134,7 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
       if (showScanner)
         (
           '/admin/gate',
-          'Scan visitor pass',
+          'Scan pass',
           Icons.qr_code_scanner,
           Icons.qr_code_scanner,
         ),
@@ -159,7 +159,11 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
               : '/')
         : uri.path;
     final index = destinations.indexWhere((item) => item.$1 == selectedRoute);
-    final sideInset = MediaQuery.sizeOf(context).width < 360 ? 12.0 : 16.0;
+    final sideInset = showScanner
+        ? 8.0
+        : MediaQuery.sizeOf(context).width < 360
+        ? 12.0
+        : 16.0;
     // The shell reserves the bar's height, keeping page content reachable.
     // Natural-height cells allow Malayalam and accessibility text to wrap.
     return SafeArea(
@@ -203,6 +207,8 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                         children: [
                           for (var i = 0; i < destinations.length; i++)
                             Expanded(
+                              // Give the longer labels room on both sides of the centered scanner.
+                              flex: showScanner && i.isOdd ? 15 : 10,
                               child: Semantics(
                                 selected: i == index,
                                 child: Ink(
@@ -262,6 +268,11 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                                             const SizedBox(height: 4),
                                             AppText(
                                               destinations[i].$2,
+                                              semanticsLabel:
+                                                  destinations[i].$1 ==
+                                                      '/admin/gate'
+                                                  ? 'Scan visitor pass'
+                                                  : null,
                                               textAlign: TextAlign.center,
                                               style: TextStyle(
                                                 fontSize: 11,
