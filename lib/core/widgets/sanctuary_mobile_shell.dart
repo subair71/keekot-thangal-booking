@@ -207,12 +207,8 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                         children: [
                           for (var i = 0; i < destinations.length; i++)
                             Expanded(
-                              flex:
-                                  showScanner &&
-                                      destinations[i].$1 ==
-                                          '/?section=remembrance'
-                                  ? 15
-                                  : 10,
+                              // Give the longer labels room on both sides of the centered scanner.
+                              flex: showScanner && i.isOdd ? 15 : 10,
                               child: Semantics(
                                 selected: i == index,
                                 child: Ink(
