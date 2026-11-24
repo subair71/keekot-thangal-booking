@@ -37,7 +37,7 @@ Future<Uint8List> visitorHistoryPdf(
             name,
             pw.SizedBox(height: 3),
             pw.Text(
-              '${VisitClock.dayLabel(visit.date)}  |  ${VisitClock.timeLabel(visit.startTime)} IST  |  ${visit.bookedBy}',
+              '${VisitClock.dayLabel(visit.date)}  |  ${VisitClock.timeLabel(visit.startTime)} IST  |  ${visit.statusLabel}',
             ),
           ],
         ),
@@ -61,7 +61,7 @@ Future<Uint8List> visitorHistoryPdf(
           ),
           pw.SizedBox(height: 6),
           pw.Text('Visitor history  |  $phone'),
-          pw.Text('Attended visits: ${visits.length}'),
+          pw.Text('Bookings: ${visits.length}'),
           pw.SizedBox(height: 10),
         ],
       ),

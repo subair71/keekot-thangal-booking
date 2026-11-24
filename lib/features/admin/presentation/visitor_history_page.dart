@@ -150,7 +150,7 @@ class _VisitorHistoryPageState extends ConsumerState<VisitorHistoryPage> {
                     : _findVisits,
                 icon: const Icon(Icons.search),
                 label: AppText(
-                  result?.isLoading == true ? 'Searching…' : 'Find visits',
+                  result?.isLoading == true ? 'Searching…' : 'Find bookings',
                 ),
               ),
               if (result != null) ...[
@@ -159,10 +159,10 @@ class _VisitorHistoryPageState extends ConsumerState<VisitorHistoryPage> {
                   alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    AppText('Previous visits', style: style.headlineMedium),
+                    AppText('Booking history', style: style.headlineMedium),
                     if (visits != null)
                       Text(
-                        '${visits.length} ${tr(context, visits.length == 1 ? 'visit' : 'visits')}',
+                        '${visits.length} ${tr(context, visits.length == 1 ? 'booking' : 'bookings')}',
                       ),
                   ],
                 ),
@@ -173,7 +173,7 @@ class _VisitorHistoryPageState extends ConsumerState<VisitorHistoryPage> {
                   AppText(failureMessage(result.error!))
                 else if (visits!.isEmpty)
                   const SurfaceCard(
-                    child: AppText('No attended visits found for this number.'),
+                    child: AppText('No bookings found for this number.'),
                   ),
               ],
             ],
@@ -262,7 +262,19 @@ class _VisitRow extends StatelessWidget {
               children: [
                 Text(visit.visitorName, style: style.titleMedium),
                 Text('${date.year} · ${VisitClock.timeLabel(visit.startTime)}'),
-                AppText(visit.bookedBy, style: style.bodySmall),
+                AppText(
+                  visit.statusLabel,
+                  style: style.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: switch (visit.status) {
+                      'cancelled' || 'noShow' => AppColors.error,
+                      'confirmed' ||
+                      'completed' ||
+                      'visited' => AppColors.emerald,
+                      _ => AppColors.muted,
+                    },
+                  ),
+                ),
               ],
             ),
           ),

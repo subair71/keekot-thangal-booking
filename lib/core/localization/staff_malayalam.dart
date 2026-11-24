@@ -2,19 +2,21 @@
 const staffMalayalam = <String, String>{
   'Visitor history': 'സന്ദർശന ചരിത്രം',
   'Search by phone number': 'ഫോൺ നമ്പർ ഉപയോഗിച്ച് തിരയുക',
-  'Find visits': 'സന്ദർശനങ്ങൾ തിരയുക',
-  'Previous visits': 'മുൻ സന്ദർശനങ്ങൾ',
+  'Find bookings': 'ബുക്കിംഗുകൾ തിരയുക',
+  'Booking history': 'ബുക്കിംഗ് ചരിത്രം',
+  'booking': 'ബുക്കിംഗ്',
+  'bookings': 'ബുക്കിംഗുകൾ',
   'visit': 'സന്ദർശനം',
   'visits': 'സന്ദർശനങ്ങൾ',
   'Searching…': 'തിരയുന്നു…',
   'Preparing PDF…': 'PDF തയ്യാറാക്കുന്നു…',
   'Download history PDF': 'സന്ദർശന ചരിത്രം PDF ആയി ഡൗൺലോഡ് ചെയ്യുക',
-  'Booked by visitor': 'ബുക്ക് ചെയ്തത് സന്ദർശകൻ',
-  'Booked by admin': 'ബുക്ക് ചെയ്തത് അഡ്മിൻ',
-  'Booked by khadim': 'ബുക്ക് ചെയ്തത് ഖാദിം',
-  'Booker not recorded': 'ബുക്ക് ചെയ്ത വ്യക്തിയുടെ വിവരം ലഭ്യമല്ല',
-  'No attended visits found for this number.':
-      'ഈ നമ്പറിൽ ഹാജർ രേഖപ്പെടുത്തിയ സന്ദർശനങ്ങളില്ല.',
+  'Booked': 'ബുക്ക് ചെയ്തു',
+  'Visited': 'സന്ദർശിച്ചു',
+  'No-show': 'എത്തിയില്ല',
+  'Status unavailable': 'സ്ഥിതി ലഭ്യമല്ല',
+  'No bookings found for this number.':
+      'ഈ നമ്പറിൽ ബുക്കിംഗുകളൊന്നും കണ്ടെത്തിയില്ല.',
   'Enter 10 digits or an international number starting with +.':
       '10 അക്ക നമ്പറോ + ചിഹ്നത്തിൽ തുടങ്ങുന്ന അന്താരാഷ്ട്ര നമ്പറോ നൽകുക.',
   'Could not download the PDF. Please try again.':
