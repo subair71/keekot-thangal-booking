@@ -68,6 +68,12 @@ void main() {
         await tester.pumpAndSettle();
         expect(router.routeInformationProvider.value.uri.path, '/login');
       }
+      router.go('/admin/visitor-history');
+      await tester.pumpAndSettle();
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        user == null ? '/admin/login' : '/access-denied',
+      );
       if (user?.khadim == true) {
         router.go('/book/confirmation');
         await tester.pumpAndSettle();

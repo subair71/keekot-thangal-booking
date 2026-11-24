@@ -8,6 +8,7 @@ import '../../notifications/domain/home_notice.dart';
 import '../../booking/data/firebase_booking_repository.dart';
 import '../../booking/domain/booking_models.dart';
 import '../domain/admin_repository.dart';
+import '../domain/visitor_history_entry.dart';
 
 class FirebaseAdminRepository implements AdminRepository {
   FirebaseAdminRepository(this.source);
@@ -51,6 +52,20 @@ class FirebaseAdminRepository implements AdminRepository {
     }
     return snapshot.docs.map((d) => VisitBooking.fromMap(d.data())).toList();
   }
+
+  @override
+  Future<List<VisitorHistoryEntry>> visitorHistory(String visitorPhone) =>
+      protect(() async {
+        final snapshot = await source.db
+            .collection('bookings')
+            .where('visitorPhone', isEqualTo: visitorPhone)
+            .where('status', isEqualTo: 'completed')
+            .get(const GetOptions(source: Source.server));
+        return snapshot.docs
+            .map((doc) => VisitorHistoryEntry.fromBooking(doc.id, doc.data()))
+            .toList()
+          ..sort(VisitorHistoryEntry.newestFirst);
+      });
 
   @override
   Future<void> updateSlots(Map<String, dynamic> change) async {
