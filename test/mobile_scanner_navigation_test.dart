@@ -31,9 +31,9 @@ void main() {
         final router = GoRouter(
           routes: [
             ShellRoute(
-              builder: (_, _, child) => Scaffold(
+              builder: (_, state, child) => Scaffold(
                 body: child,
-                bottomNavigationBar: const SanctuaryMobileNavigation(),
+                bottomNavigationBar: SanctuaryMobileNavigation(uri: state.uri),
               ),
               routes: [
                 GoRoute(path: '/', builder: (_, _) => const SizedBox()),

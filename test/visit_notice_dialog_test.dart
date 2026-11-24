@@ -119,9 +119,24 @@ void main() {
           await open(tester);
           expect(continueButton(tester).onPressed, isNull);
           final text = language == 'ml'
-              ? translateMalayalam('Important Visit Notice')
-              : 'Important Visit Notice';
-          expect(find.text(text), findsOneWidget);
+              ? translateMalayalam('Important visit notice')
+              : 'Important visit notice';
+          final notice = find.byType(VisitNoticeDialog);
+          expect(
+            find.descendant(of: notice, matching: find.text(text)),
+            findsOneWidget,
+          );
+          final sheet = find.ancestor(
+            of: notice,
+            matching: find.byType(BottomSheet),
+          );
+          expect(sheet, desktop ? findsNothing : findsOneWidget);
+          if (!desktop) {
+            final surface = tester.getRect(sheet);
+            expect(surface.left, 0);
+            expect(surface.right, tester.view.physicalSize.width);
+            expect(surface.bottom, tester.view.physicalSize.height);
+          }
           expect(find.byType(HomeBookingSheet), findsNothing);
           expect(find.byType(BookingPage), findsNothing);
           expect(bookings.holds, 0);
@@ -162,7 +177,14 @@ void main() {
     );
   }
 
-  for (final action in ['cancel', 'close', 'escape', 'back', 'outside']) {
+  for (final action in [
+    'cancel',
+    'close',
+    'escape',
+    'back',
+    'outside',
+    'swipe',
+  ]) {
     testWidgets(
       '$action dismisses without mutation and next attempt is unchecked',
       (tester) async {
@@ -179,8 +201,14 @@ void main() {
             await tester.sendKeyEvent(LogicalKeyboardKey.escape);
           case 'back':
             await tester.binding.handlePopRoute();
+          case 'swipe':
+            final handle =
+                tester.getRect(find.byType(BottomSheet)).topCenter +
+                const Offset(0, 18);
+            await tester.flingFrom(handle, const Offset(0, 400), 1400);
           case 'outside':
-            await tester.tapAt(const Offset(2, 400));
+            final top = tester.getTopLeft(find.byType(BottomSheet)).dy;
+            await tester.tapAt(Offset(20, top / 2));
           default:
             await tester.tap(find.byKey(ValueKey('visit-notice-$action')));
         }
@@ -312,8 +340,12 @@ void main() {
     );
     AppLanguage.select(tester.element(find.byType(VisitNoticeDialog)), 'en');
     await tester.pumpAndSettle();
-    expect(find.text('Select Visit Time'), findsOneWidget);
+    expect(find.text('Select visit time'), findsOneWidget);
     expect(continueButton(tester).onPressed, isNotNull);
+    await capturePage(tester, 'visit_notice_mobile_en_confirmed');
+    await tester.tap(find.byKey(const ValueKey('visit-notice-acknowledge')));
+    await tester.pumpAndSettle();
+    expect(continueButton(tester).onPressed, isNull);
   });
 
   testWidgets(

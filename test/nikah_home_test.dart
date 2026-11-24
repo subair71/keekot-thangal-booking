@@ -9,6 +9,8 @@ import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:keekot_thangal/features/nikah/application/nikah_launch.dart';
 import 'package:keekot_thangal/features/nikah/application/nikah_providers.dart';
 import 'package:keekot_thangal/features/nikah/presentation/nikah_coming_soon.dart';
+import 'package:keekot_thangal/features/nikah/presentation/nikah_coming_soon_button.dart';
+
 import 'fixtures.dart';
 import 'nikah_test.dart' show FakeNikah;
 import 'widget_test.dart' show captureKey, capturePage;
@@ -92,7 +94,86 @@ void main() {
         await tester.pump();
       },
     );
+
+    testWidgets(
+      'homepage Nikah actions show coming soon at $width without login or backend calls',
+      (tester) async {
+        final repo = FakeNikah();
+        final container = await mount(
+          tester,
+          repo,
+          width: width,
+          comingSoon: true,
+        );
+        expect(tester.takeException(), isNull);
+        for (final action in [
+          'nikah-coming-soon',
+          'nikah-register',
+          'nikah-browse',
+        ]) {
+          final button = find.byKey(ValueKey(action));
+          await tester.ensureVisible(button);
+          await tester.pumpAndSettle();
+          await tester.tap(button);
+          await tester.pumpAndSettle();
+          expect(
+            find.byKey(const ValueKey('nikah-coming-soon-dialog')),
+            findsOneWidget,
+          );
+          expect(find.text(nikahComingSoonMessage), findsOneWidget);
+          expect(
+            container
+                .read(routerProvider)
+                .routeInformationProvider
+                .value
+                .uri
+                .path,
+            '/',
+          );
+          expect(repo.calls, isEmpty);
+          if (action == 'nikah-register') {
+            await capturePage(tester, 'nikah_coming_soon_${width.toInt()}');
+            await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+          } else {
+            await tester.tap(find.text('Got it'));
+          }
+          await tester.pumpAndSettle();
+          expect(find.byType(AlertDialog), findsNothing);
+        }
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+      },
+    );
   }
+
+  testWidgets(
+    'gold shimmer pauses between passes and respects reduced motion',
+    (tester) async {
+      Future<void> mountButton({required bool reduceMotion}) =>
+          tester.pumpWidget(
+            MaterialApp(
+              home: MediaQuery(
+                data: MediaQueryData(disableAnimations: reduceMotion),
+                child: const Center(child: NikahComingSoonButton()),
+              ),
+            ),
+          );
+
+      await mountButton(reduceMotion: false);
+      await tester.pump();
+      expect(tester.hasRunningAnimations, isTrue);
+      await tester.pump(const Duration(seconds: 2));
+      expect(tester.hasRunningAnimations, isFalse);
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.hasRunningAnimations, isTrue);
+
+      await mountButton(reduceMotion: true);
+      await tester.pump(const Duration(seconds: 4));
+      expect(tester.hasRunningAnimations, isFalse);
+      expect(find.text('Coming soon'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   for (final signedIn in [false, true]) {
     testWidgets(

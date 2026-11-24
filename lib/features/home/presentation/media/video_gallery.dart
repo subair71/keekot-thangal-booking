@@ -7,6 +7,7 @@ import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../app/theme/app_theme.dart';
@@ -28,6 +29,40 @@ Future<void> _openYouTube(BuildContext context, String url) async {
       ),
     );
   }
+}
+
+class VideoGalleryPage extends StatelessWidget {
+  const VideoGalleryPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => PageContainer(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            BackButton(
+              onPressed: () {
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go('/?section=videos');
+                }
+              },
+            ),
+            Expanded(
+              child: AppText(
+                'Videos',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        const VideoGallery(),
+      ],
+    ),
+  );
 }
 
 class VideoGallery extends StatelessWidget {

@@ -6,6 +6,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
 import '../application/nikah_launch.dart';
 import 'nikah_coming_soon.dart';
+import 'nikah_coming_soon_button.dart';
 
 class NikahHomeCard extends ConsumerWidget {
   const NikahHomeCard({super.key});
@@ -22,22 +23,24 @@ class NikahHomeCard extends ConsumerWidget {
     }
 
     final mobile = SanctuaryLayout.mobile(context);
-    final badge = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: HomeColors.primary,
-        borderRadius: BorderRadius.circular(9),
-      ),
-      child: AppText(
-        launched ? 'Nikah' : 'Coming soon',
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 12,
-          height: 1.4,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
+    final badge = launched
+        ? Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: HomeColors.primary,
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: const AppText(
+              'Nikah',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                height: 1.4,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          )
+        : const NikahComingSoonButton(key: ValueKey('nikah-coming-soon'));
     final register = DecoratedBox(
       decoration: BoxDecoration(
         gradient: const LinearGradient(

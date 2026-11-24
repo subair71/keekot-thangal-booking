@@ -361,7 +361,7 @@ void main() {
         router.go(location.toString());
         await tester.pumpAndSettle();
         Finder login = find.byKey(const ValueKey('navigation-login'));
-        if (publicHome && width == 375) {
+        if (width == 375) {
           expect(login, findsNothing);
           await tester.tap(
             find.byKey(const ValueKey('header-menu')).hitTestable(),

@@ -36,6 +36,8 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
   final scroll = ScrollController();
   final expandedHeader = GlobalKey();
   final collapse = ValueNotifier(0.0);
+  final heroVisible = ValueNotifier(true);
+  bool archiveReached = false;
   final anchors = {'heritage': GlobalKey(), 'videos': GlobalKey()};
   @override
   void initState() {
@@ -54,12 +56,15 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
   void dispose() {
     scroll.dispose();
     collapse.dispose();
+    heroVisible.dispose();
     super.dispose();
   }
 
   void updateHeader() {
     final height = expandedHeader.currentContext?.size?.height;
     if (!scroll.hasClients || height == null) return;
+    final heroHeight = anchors['heritage']?.currentContext?.size?.height;
+    if (heroHeight != null) heroVisible.value = scroll.offset < heroHeight;
     final threshold = (height - MediaQuery.paddingOf(context).top).clamp(
       24.0,
       height,
@@ -88,7 +93,7 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
 
   Widget header(bool compact) => ValueListenableBuilder<double>(
     valueListenable: collapse,
-    child: SanctuaryHeroHeader(
+    child: SanctuaryAppBar(
       key: compact ? const ValueKey('home-pinned-header') : expandedHeader,
       compact: compact,
     ),
@@ -144,7 +149,15 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              section('heritage', HomeWelcomeHero(header: header(false))),
+              section(
+                'heritage',
+                ValueListenableBuilder<bool>(
+                  valueListenable: heroVisible,
+                  child: HomeWelcomeHero(header: header(false)),
+                  builder: (_, visible, child) =>
+                      TickerMode(enabled: visible, child: child!),
+                ),
+              ),
               Stack(
                 children: [
                   const Positioned(
@@ -154,12 +167,7 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
                     child: IgnorePointer(child: HomeIvoryTransition()),
                   ),
                   Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      16,
-                      30,
-                      16,
-                      MediaQuery.paddingOf(context).bottom + 16,
-                    ),
+                    padding: const EdgeInsets.fromLTRB(16, 30, 16, 0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -168,7 +176,6 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
                         const HomeNoticeBanner(),
                         const _VisitSteps(),
                         const SizedBox(height: 24),
-                        section('videos', const SanctuaryVideoArchive()),
                       ],
                     ),
                   ),
@@ -176,6 +183,29 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
               ),
             ],
           ),
+        ),
+        SliverLayoutBuilder(
+          builder: (context, constraints) {
+            // Keep the anchor and card sizes available for deep links. Start
+            // thumbnail requests on the first approach and retain them on return.
+            if (constraints.remainingPaintExtent > 0) archiveReached = true;
+            return SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  0,
+                  16,
+                  MediaQuery.paddingOf(context).bottom + 16,
+                ),
+                child: section(
+                  'videos',
+                  archiveReached
+                      ? const SanctuaryVideoArchive()
+                      : const SanctuaryVideoArchive(loadThumbnails: false),
+                ),
+              ),
+            );
+          },
         ),
       ],
     );

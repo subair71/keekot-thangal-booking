@@ -12,7 +12,8 @@ import 'sanctuary_mobile_shell.dart';
 import 'sanctuary_navigation_drawer.dart';
 
 class AppShell extends ConsumerWidget {
-  const AppShell({super.key, required this.child});
+  const AppShell({super.key, required this.uri, required this.child});
+  final Uri uri;
   final Widget child;
   static const routes = ['/', '/book', '/my-bookings', '/information'];
   static const labels = [
@@ -29,7 +30,7 @@ class AppShell extends ConsumerWidget {
   ];
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final path = GoRouterState.of(context).uri.path;
+    final path = uri.path;
     final selected = path.startsWith('/book')
         ? 1
         : path.startsWith('/my-bookings') || path.startsWith('/pass')
@@ -41,9 +42,9 @@ class AppShell extends ConsumerWidget {
     final wide = MediaQuery.sizeOf(context).width > 1200 && textScale <= 1.15;
     final mobile = SanctuaryLayout.mobile(context);
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-    final section = GoRouterState.of(context).uri.queryParameters['section'];
+    final section = uri.queryParameters['section'];
     final home = path == '/' && section != 'guide' && section != 'remembrance';
-    const drawer = SanctuaryNavigationDrawer();
+    final drawer = SanctuaryNavigationDrawer(uri: uri);
     return Scaffold(
       backgroundColor: home
           ? HomeColors.page
@@ -186,8 +187,8 @@ class AppShell extends ConsumerWidget {
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    if (home) const HomeLanguageButton(),
-                                    const SanctuaryLoginButton(),
+                                    const HomeLanguageButton(),
+                                    SanctuaryLoginButton(path: path),
                                     const SanctuaryMenuButton(),
                                   ],
                                 ),
@@ -204,7 +205,7 @@ class AppShell extends ConsumerWidget {
       body: mobile
           ? Column(
               children: [
-                if (!home) SanctuaryMobileHeader(keyboardOpen: keyboardOpen),
+                if (!home) const SanctuaryAppBar(compact: true),
                 Expanded(child: RepaintBoundary(child: child)),
               ],
             )
@@ -212,7 +213,7 @@ class AppShell extends ConsumerWidget {
       bottomNavigationBar: keyboardOpen && mobile
           ? null
           : mobile
-          ? const SanctuaryMobileNavigation()
+          ? SanctuaryMobileNavigation(uri: uri)
           : wide
           ? null
           : NavigationBar(

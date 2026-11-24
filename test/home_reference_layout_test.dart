@@ -10,6 +10,7 @@ import 'package:keekot_thangal/app/router/app_router.dart';
 import 'package:keekot_thangal/core/config/app_config.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:keekot_thangal/core/widgets/sanctuary_mobile_shell.dart';
+import 'package:keekot_thangal/features/home/presentation/home_hero_foliage.dart';
 import 'package:keekot_thangal/features/home/presentation/home_welcome_hero.dart';
 import 'package:keekot_thangal/features/home/presentation/media/video_catalog.dart';
 import 'package:keekot_thangal/features/home/presentation/media/video_gallery.dart';
@@ -68,6 +69,76 @@ void main() {
       )..addFont(rootBundle.load(entry.value))).load();
     }
   });
+  testWidgets('mobile Home loads recording images on reaching the archive', (
+    tester,
+  ) async {
+    final container = await _mount(tester, 390);
+    final thumbnails = find.byWidgetPredicate((widget) {
+      if (widget is! Image) return false;
+      final provider = widget.image;
+      return provider is NetworkImage &&
+          Uri.parse(provider.url).host == 'i.ytimg.com';
+    }, skipOffstage: false);
+    expect(thumbnails, findsNothing);
+    container.read(routerProvider).go('/?section=videos');
+    await tester.pumpAndSettle();
+    expect(
+      thumbnails,
+      findsNWidgets(maqamVideos.where((v) => !v.isShort).length),
+    );
+    expect(
+      find.byKey(ValueKey('long-video-${maqamVideos.first.id}')).hitTestable(),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    container.dispose();
+  });
+
+  testWidgets('hero foliage loops behind the CTA and rests offscreen', (
+    tester,
+  ) async {
+    await _mount(tester, 390);
+    final foliage = find.byType(HomeHeroFoliage);
+    final transform = find.descendant(
+      of: foliage,
+      matching: find.byType(Transform),
+    );
+    Matrix4 position() => tester.widget<Transform>(transform).transform;
+    final button = find.byKey(const ValueKey('home-hero-booking'));
+    final heading = find.text('A peaceful place.\nA heartfelt visit.');
+    final buttonBounds = tester.getRect(button);
+    final headingBounds = tester.getRect(heading);
+    final start = position();
+    await tester.pump(const Duration(milliseconds: 800));
+    expect(position(), isNot(start));
+    expect(tester.getRect(button), buttonBounds);
+    expect(tester.getRect(heading), headingBounds);
+    expect(button.hitTestable(), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 6200));
+    expect(position(), start);
+
+    final scroll = tester
+        .widget<CustomScrollView>(
+          find.byKey(const PageStorageKey('sanctuary-mobile-scroll')),
+        )
+        .controller!;
+    scroll.jumpTo(tester.getSize(find.byType(HomeWelcomeHero)).height + 40);
+    await tester.pump();
+    final paused = position();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(position(), paused);
+    scroll.jumpTo(0);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(position(), isNot(paused));
+
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpAndSettle();
+    expect(foliage, findsNothing);
+    expect(button.hitTestable(), findsOneWidget);
+  });
   for (final width in [360.0, 390.0]) {
     for (final lang in ['en', 'ml']) {
       testWidgets(
@@ -86,7 +157,7 @@ void main() {
             expect(hero.width, width);
             expect(hero.top, closeTo(0, 1));
             expect(hero.height, greaterThanOrEqualTo(384));
-            expect(find.byType(SanctuaryMobileHeader), findsNothing);
+            expect(find.byType(SanctuaryAppBar), findsOneWidget);
             expect(
               hero.contains(
                 tester.getCenter(find.byKey(const ValueKey('header-menu'))),
@@ -107,7 +178,7 @@ void main() {
             final dock = find.byType(SanctuaryMobileNavigation);
             final dockRect = tester.getRect(dock);
             final expandedHeight = tester
-                .getSize(find.byType(SanctuaryHeroHeader))
+                .getSize(find.byType(SanctuaryAppBar))
                 .height;
             scroll.jumpTo(expandedHeight - 32);
             await tester.pumpAndSettle();
@@ -238,7 +309,7 @@ void main() {
       for (final offset in [0.0, 400.0]) {
         scroll.jumpTo(offset);
         await tester.pumpAndSettle();
-        final header = find.byType(SanctuaryHeroHeader);
+        final header = find.byType(SanctuaryAppBar);
         for (final icon in [
           Icons.confirmation_number_outlined,
           Icons.notifications_none,
@@ -314,7 +385,7 @@ void main() {
   ) async {
     final container = await _mount(tester, 360);
     expect(find.byType(SanctuaryMobileNavigation), findsNothing);
-    expect(find.byType(SanctuaryHeroHeader), findsNothing);
+    expect(find.byType(SanctuaryAppBar), findsNothing);
     final appBar = tester.widget<Scaffold>(find.byType(Scaffold).first).appBar!;
     for (final icon in [
       Icons.notifications_none,
@@ -338,7 +409,7 @@ void main() {
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets(
-    'mobile drawer contains the location card and its working actions',
+    'Contact us opens a separate page with directions, email, desk hours and the form',
     (tester) async {
       final container = await _mount(tester, 390);
       const channel = MethodChannel('plugins.flutter.io/url_launcher');
@@ -364,22 +435,10 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('header-menu')).hitTestable());
       await tester.pumpAndSettle();
 
-      final maps = drawerText('Open in Google Maps');
-      await revealNavigation(tester, maps);
-      expect(drawerText('SANCTUARY LOCATION'), findsOneWidget);
-      expect(drawerText('Keekkott Bungalow'), findsOneWidget);
-      await tester.tap(maps);
-      await tester.pumpAndSettle();
-      expect(Uri.parse(opened.single).scheme, 'https');
-
-      const email = 'keekkottbungalowonline@gmail.com';
-      await revealNavigation(tester, drawerText(email));
-      await tester.tap(drawerText(email));
-      await tester.pumpAndSettle();
-      expect(opened.last, 'mailto:$email');
-
       final contact = drawerText('Contact us');
       await revealNavigation(tester, contact);
+      expect(drawerText('SANCTUARY LOCATION'), findsNothing);
+      expect(drawerText('Open in Google Maps'), findsNothing);
       await tester.tap(contact);
       await tester.pumpAndSettle();
       expect(find.byType(Drawer), findsNothing);
@@ -387,6 +446,30 @@ void main() {
         container.read(routerProvider).routeInformationProvider.value.uri.path,
         '/contact',
       );
+      expect(find.text('SANCTUARY LOCATION'), findsOneWidget);
+      expect(find.text('Keekkott Bungalow'), findsOneWidget);
+      expect(
+        find.text('Chavakkad, Thrissur District, Kerala 680506, India.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Khadim Desk Assistance available daily 8:30 AM – 8:30 PM'),
+        findsOneWidget,
+      );
+      expect(find.text('Your message'), findsOneWidget);
+      final maps = find.text('Open in Google Maps');
+      await tester.ensureVisible(maps);
+      await tester.tap(maps);
+      await tester.pumpAndSettle();
+      expect(Uri.parse(opened.single).scheme, 'https');
+
+      const email = 'keekkottbungalowonline@gmail.com';
+      expect(find.text(email), findsOneWidget);
+      final openEmail = find.text('Open email app');
+      await tester.ensureVisible(openEmail);
+      await tester.tap(openEmail);
+      await tester.pumpAndSettle();
+      expect(opened.last, 'mailto:$email');
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       container.dispose();
