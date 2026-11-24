@@ -1,5 +1,11 @@
 /// Mobile Sanctuary Heritage editorial and interaction copy.
 const sanctuaryMalayalam = <String, String>{
+  'Phone booking required': 'ഫോണിലൂടെ മുൻകൂട്ടി ബുക്ക് ചെയ്യണം',
+  'Visit passes are only for visitors who have already booked by phone.':
+      'ഫോണിലൂടെ മുൻകൂട്ടി ബുക്ക് ചെയ്തവർക്ക് മാത്രമാണ് സന്ദർശന പാസ് ലഭിക്കുക.',
+  'Choose the time you plan to arrive.':
+      'നിങ്ങൾ എത്താൻ ഉദ്ദേശിക്കുന്ന സമയം തിരഞ്ഞെടുക്കുക.',
+  'Select visit time': 'സന്ദർശന സമയം തിരഞ്ഞെടുക്കുക',
   'Important Visit Notice': 'സന്ദർശകർക്കുള്ള പ്രധാന അറിയിപ്പ്',
   'Please select the time you intend to arrive for your visit.':
       'നിങ്ങൾ സന്ദർശനത്തിനായി എത്താൻ ഉദ്ദേശിക്കുന്ന സമയം തിരഞ്ഞെടുക്കുക.',
