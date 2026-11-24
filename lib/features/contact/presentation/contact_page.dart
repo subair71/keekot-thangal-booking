@@ -1,12 +1,12 @@
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/widgets/components.dart';
+import 'sanctuary_location_card.dart';
 
 class ContactPage extends ConsumerStatefulWidget {
   const ContactPage({super.key});
@@ -16,7 +16,6 @@ class ContactPage extends ConsumerStatefulWidget {
 }
 
 class _ContactPageState extends ConsumerState<ContactPage> {
-  static const mailbox = 'keekkottbungalowonline@gmail.com';
   final formKey = GlobalKey<FormState>();
   final name = TextEditingController();
   final email = TextEditingController();
@@ -123,6 +122,8 @@ class _ContactPageState extends ConsumerState<ContactPage> {
           eyebrow: 'KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM',
           subtitle: 'Have a question about your visit? Send us a message.',
         ),
+        const SanctuaryLocationCard(),
+        const SizedBox(height: 24),
         SurfaceCard(
           child: sent
               ? Column(
@@ -210,38 +211,6 @@ class _ContactPageState extends ConsumerState<ContactPage> {
                     ],
                   ),
                 ),
-        ),
-        const SizedBox(height: 24),
-        const AppText('You can also email us directly.'),
-        const SizedBox(height: 8),
-        const SelectableText(mailbox),
-        const SizedBox(height: 8),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            icon: const Icon(Icons.email_outlined),
-            label: const AppText('Open email app'),
-            onPressed: () async {
-              try {
-                final opened = await launchUrl(
-                  Uri(scheme: 'mailto', path: mailbox),
-                );
-                if (!opened && context.mounted) {
-                  showMessage(
-                    context,
-                    'Please copy the email address into your email app.',
-                  );
-                }
-              } catch (_) {
-                if (context.mounted) {
-                  showMessage(
-                    context,
-                    'Please copy the email address into your email app.',
-                  );
-                }
-              }
-            },
-          ),
         ),
       ],
     ),
