@@ -1,11 +1,14 @@
 import 'navigation_helpers.dart';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keekot_thangal/app/app.dart';
 import 'package:keekot_thangal/app/bootstrap/providers.dart';
 import 'package:keekot_thangal/app/router/app_router.dart';
+import 'package:keekot_thangal/core/config/app_config.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:keekot_thangal/features/booking/presentation/booking_page.dart';
 import 'package:keekot_thangal/features/home/presentation/home_booking_sheet.dart';
@@ -13,15 +16,35 @@ import 'package:keekot_thangal/features/home/presentation/mobile_quick_booking.d
 import 'package:keekot_thangal/features/home/presentation/quick_booking_card.dart';
 
 import 'fixtures.dart';
+import 'mobile_quick_booking_layout_test.dart' show IrregularMobileBookings;
 import 'quick_booking_test.dart' show HomeBookings;
 import 'widget_test.dart' show captureKey, capturePage;
 
+class _BookingSheetConfig extends AppConfig {
+  @override
+  String get environment => 'production';
+}
+
 void main() {
+  setUpAll(() async {
+    for (final entry in {
+      'Playfair Display': 'assets/fonts/PlayfairDisplay.ttf',
+      'Plus Jakarta Sans': 'assets/fonts/PlusJakartaSans.ttf',
+      'Noto Sans Malayalam': 'assets/fonts/NotoSansMalayalam.ttf',
+      'MaterialIcons': 'fonts/MaterialIcons-Regular.otf',
+    }.entries) {
+      await (FontLoader(
+        entry.key,
+      )..addFont(rootBundle.load(entry.value))).load();
+    }
+  });
+
   Future<ProviderContainer> mount(
     WidgetTester tester, {
     Size size = const Size(390, 844),
     double scale = 1,
     String language = 'en',
+    FakeBookings? bookings,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -31,8 +54,9 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final container = ProviderContainer(
       overrides: [
+        appConfigProvider.overrideWithValue(_BookingSheetConfig()),
         authRepositoryProvider.overrideWithValue(FakeAuth()),
-        bookingRepositoryProvider.overrideWithValue(HomeBookings()),
+        bookingRepositoryProvider.overrideWithValue(bookings ?? HomeBookings()),
       ],
     );
     await tester.pumpWidget(
@@ -161,7 +185,7 @@ void main() {
     await finish(tester, container);
   });
 
-  testWidgets('booking sheet scrolls with large Malayalam text', (
+  testWidgets('large Malayalam keeps booking controls immediately reachable', (
     tester,
   ) async {
     final container = await mount(
@@ -169,15 +193,85 @@ void main() {
       size: const Size(375, 667),
       scale: 1.8,
       language: 'ml',
+      bookings: IrregularMobileBookings(),
     );
     await open(tester);
-    expect(find.text(translateMalayalam('Select date')), findsOneWidget);
+    expect(find.byTooltip(translateMalayalam('Select date')), findsOneWidget);
     final proceed = find.byKey(const ValueKey('quick-continue'));
-    await tester.ensureVisible(proceed);
-    await tester.pumpAndSettle();
+    final footer = find.byKey(const ValueKey('mobile-booking-footer'));
     expect(proceed.hitTestable(), findsOneWidget);
+    expect(footer, findsOneWidget);
+    expect(tester.getRect(footer).bottom, lessThanOrEqualTo(667));
+    expect(tester.getRect(footer).top, greaterThan(0));
+    expect(
+      find.byTooltip(translateMalayalam('Add one visitor')).hitTestable(),
+      findsOneWidget,
+    );
+    final slots = IrregularMobileBookings().slotsFor(testConfig.dates().first);
+    Rect slotRect(int index) =>
+        tester.getRect(find.byKey(ValueKey('mobile-slot-${slots[index].id}')));
+    expect(slotRect(0).top, slotRect(1).top);
+    expect(slotRect(2).top, greaterThan(slotRect(0).top));
     expect(tester.takeException(), isNull);
+    await capturePage(tester, 'booking_sheet_demo_ml_375x667_large');
     await finish(tester, container);
+  });
+
+  testWidgets('iOS booking retains its native sheet and fixed controls', (
+    tester,
+  ) async {
+    final container = await mount(tester);
+    await open(tester);
+    final close = find.byKey(const ValueKey('home-booking-close'));
+    expect(
+      ModalRoute.of(tester.element(close)),
+      isA<CupertinoSheetRoute<String>>(),
+    );
+    expect(close.hitTestable(), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('quick-continue')).hitTestable(),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .getRect(find.byKey(const ValueKey('mobile-booking-footer')))
+          .bottom,
+      lessThanOrEqualTo(844),
+    );
+    expect(tester.takeException(), isNull);
+    await capturePage(tester, 'booking_sheet_demo_ios_390x844');
+    await finish(tester, container);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('short enlarged viewport keeps all booking controls reachable', (
+    tester,
+  ) async {
+    final container = await mount(
+      tester,
+      size: const Size(393, 420),
+      scale: 1.8,
+      language: 'ml',
+    );
+    try {
+      await open(tester);
+      expect(tester.takeException(), isNull);
+      final proceed = find.byKey(const ValueKey('quick-continue'));
+      await tester.ensureVisible(proceed);
+      await tester.pumpAndSettle();
+      expect(proceed.hitTestable(), findsOneWidget);
+      await capturePage(tester, 'booking_sheet_demo_ml_short_393x420');
+      final add = find.byTooltip(translateMalayalam('Add one visitor'));
+      await tester.ensureVisible(add);
+      await tester.pumpAndSettle();
+      expect(add.hitTestable(), findsOneWidget);
+      final date = find.byKey(const ValueKey('quick-date'));
+      await tester.ensureVisible(date);
+      await tester.pumpAndSettle();
+      expect(date.hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    } finally {
+      await finish(tester, container);
+    }
   });
 
   testWidgets('home booking section link opens the same sheet', (tester) async {

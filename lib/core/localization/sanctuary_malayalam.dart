@@ -48,6 +48,7 @@ const sanctuaryMalayalam = <String, String>{
   'Available Time Slots': 'ലഭ്യമായ സമയങ്ങൾ',
   'Mins': 'മിനിറ്റ്',
   '● Live': '● തത്സമയം',
+  'Live': 'തത്സമയം',
   'Visitors': 'സന്ദർശകർ',
   'Person (Individual)': 'വ്യക്തി',
   'Persons (Family)': 'പേർ (കുടുംബം)',
