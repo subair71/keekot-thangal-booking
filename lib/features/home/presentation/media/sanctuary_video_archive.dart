@@ -13,7 +13,9 @@ import 'youtube_player.dart';
 /// No sample walkthrough titles, durations or chapter timestamps are attached
 /// to unrelated recordings. Every player has a direct YouTube fallback link.
 class SanctuaryVideoArchive extends StatefulWidget {
-  const SanctuaryVideoArchive({super.key});
+  const SanctuaryVideoArchive({super.key, this.loadThumbnails = true});
+
+  final bool loadThumbnails;
 
   @override
   State<SanctuaryVideoArchive> createState() => _SanctuaryVideoArchiveState();
@@ -166,7 +168,12 @@ class _SanctuaryVideoArchiveState extends State<SanctuaryVideoArchive> {
                                   : Stack(
                                       fit: StackFit.expand,
                                       children: [
-                                        _YouTubeThumbnail(items[i]),
+                                        if (widget.loadThumbnails)
+                                          _YouTubeThumbnail(items[i])
+                                        else
+                                          const ColoredBox(
+                                            color: AppColors.forest,
+                                          ),
                                         Semantics(
                                           button: true,
                                           label:

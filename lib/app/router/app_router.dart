@@ -19,10 +19,14 @@ import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/components.dart';
 import '../../features/home/presentation/home_page.dart';
 import '../../features/contact/presentation/contact_page.dart';
-import '../../features/authentication/presentation/auth_page.dart';
-import '../../features/booking/presentation/booking_page.dart';
-import '../../features/booking/presentation/confirmation_page.dart';
-import '../../features/my_bookings/presentation/my_bookings_page.dart';
+import '../../features/authentication/presentation/auth_page.dart'
+    deferred as auth;
+import '../../features/booking/presentation/booking_page.dart'
+    deferred as booking;
+import '../../features/booking/presentation/confirmation_page.dart'
+    deferred as confirmation;
+import '../../features/my_bookings/presentation/my_bookings_page.dart'
+    deferred as bookings;
 import '../../features/notifications/presentation/notifications_page.dart';
 import '../../features/visitor_information/presentation/faq_page.dart';
 import '../../features/visitor_information/presentation/information_page.dart';
@@ -32,6 +36,10 @@ import '../../features/admin/presentation/khadim_page.dart' deferred as khadim;
 /// Widget tests run library I/O before entering their simulated frame clocks.
 @visibleForTesting
 Future<void> loadDeferredRouteLibraries() => Future.wait([
+  auth.loadLibrary(),
+  booking.loadLibrary(),
+  confirmation.loadLibrary(),
+  bookings.loadLibrary(),
   admin.loadLibrary(),
   khadim.loadLibrary(),
   assignments.loadLibrary(),
@@ -176,9 +184,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/khadim-login', redirect: (_, _) => '/khadim/login'),
           GoRoute(
             path: '/admin/login',
-            builder: (_, s) => AuthPage(
-              admin: true,
-              next: safeNext(s.uri.queryParameters['next'] ?? '/admin'),
+            builder: (_, s) => DeferredPage(
+              auth.loadLibrary,
+              () => auth.AuthPage(
+                admin: true,
+                next: safeNext(s.uri.queryParameters['next'] ?? '/admin'),
+              ),
             ),
           ),
           GoRoute(
@@ -212,31 +223,53 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/contact', builder: (_, _) => const ContactPage()),
           GoRoute(
             path: '/login',
-            builder: (_, s) =>
-                AuthPage(next: safeNext(s.uri.queryParameters['next'])),
+            builder: (_, s) => DeferredPage(
+              auth.loadLibrary,
+              () =>
+                  auth.AuthPage(next: safeNext(s.uri.queryParameters['next'])),
+            ),
           ),
-          GoRoute(path: '/book', builder: (_, _) => const BookingPage()),
+          GoRoute(
+            path: '/book',
+            builder: (_, _) =>
+                DeferredPage(booking.loadLibrary, () => booking.BookingPage()),
+          ),
           GoRoute(path: '/book/select-slot', redirect: (_, _) => '/book'),
           GoRoute(
             path: '/book/confirmation',
-            builder: (_, _) => const ConfirmationPage(),
+            builder: (_, _) => DeferredPage(
+              confirmation.loadLibrary,
+              () => confirmation.ConfirmationPage(),
+            ),
           ),
           GoRoute(
             path: '/book/success/:id',
-            builder: (_, s) =>
-                PassPage(id: s.pathParameters['id']!, success: true),
+            builder: (_, s) => DeferredPage(
+              bookings.loadLibrary,
+              () =>
+                  bookings.PassPage(id: s.pathParameters['id']!, success: true),
+            ),
           ),
           GoRoute(
             path: '/my-bookings',
-            builder: (_, _) => const MyBookingsPage(),
+            builder: (_, _) => DeferredPage(
+              bookings.loadLibrary,
+              () => bookings.MyBookingsPage(),
+            ),
           ),
           GoRoute(
             path: '/booking/:id',
-            builder: (_, s) => PassPage(id: s.pathParameters['id']!),
+            builder: (_, s) => DeferredPage(
+              bookings.loadLibrary,
+              () => bookings.PassPage(id: s.pathParameters['id']!),
+            ),
           ),
           GoRoute(
             path: '/pass/:id',
-            builder: (_, s) => PassPage(id: s.pathParameters['id']!),
+            builder: (_, s) => DeferredPage(
+              bookings.loadLibrary,
+              () => bookings.PassPage(id: s.pathParameters['id']!),
+            ),
           ),
           GoRoute(
             path: '/information',

@@ -37,6 +37,7 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
   final expandedHeader = GlobalKey();
   final collapse = ValueNotifier(0.0);
   final heroVisible = ValueNotifier(true);
+  bool archiveReached = false;
   final anchors = {'heritage': GlobalKey(), 'videos': GlobalKey()};
   @override
   void initState() {
@@ -166,12 +167,7 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
                     child: IgnorePointer(child: HomeIvoryTransition()),
                   ),
                   Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      16,
-                      30,
-                      16,
-                      MediaQuery.paddingOf(context).bottom + 16,
-                    ),
+                    padding: const EdgeInsets.fromLTRB(16, 30, 16, 0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -180,7 +176,6 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
                         const HomeNoticeBanner(),
                         const _VisitSteps(),
                         const SizedBox(height: 24),
-                        section('videos', const SanctuaryVideoArchive()),
                       ],
                     ),
                   ),
@@ -188,6 +183,29 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
               ),
             ],
           ),
+        ),
+        SliverLayoutBuilder(
+          builder: (context, constraints) {
+            // Keep the anchor and card sizes available for deep links. Start
+            // thumbnail requests on the first approach and retain them on return.
+            if (constraints.remainingPaintExtent > 0) archiveReached = true;
+            return SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  0,
+                  16,
+                  MediaQuery.paddingOf(context).bottom + 16,
+                ),
+                child: section(
+                  'videos',
+                  archiveReached
+                      ? const SanctuaryVideoArchive()
+                      : const SanctuaryVideoArchive(loadThumbnails: false),
+                ),
+              ),
+            );
+          },
         ),
       ],
     );

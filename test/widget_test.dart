@@ -150,7 +150,7 @@ void main() {
           'Sanctified Visual Archive',
           '3 Simple Steps to Visit',
         ]) {
-          await tester.ensureVisible(find.text(section));
+          await tester.ensureVisible(find.text(section, skipOffstage: false));
           await tester.pumpAndSettle();
           await capturePage(
             tester,
