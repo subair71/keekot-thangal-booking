@@ -4,6 +4,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
 import '../../booking/presentation/visit_notice_dialog.dart';
 import 'home_booking_sheet.dart';
+import 'home_hero_foliage.dart';
 
 class HomeWelcomeHero extends StatelessWidget {
   const HomeWelcomeHero({super.key, this.header});
@@ -31,6 +32,8 @@ class HomeWelcomeHero extends StatelessWidget {
               excludeFromSemantics: true,
             ),
           ),
+          if (mobile && !MediaQuery.disableAnimationsOf(context))
+            const Positioned.fill(child: HomeHeroFoliage()),
           Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(

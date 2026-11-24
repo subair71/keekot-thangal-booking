@@ -36,6 +36,7 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
   final scroll = ScrollController();
   final expandedHeader = GlobalKey();
   final collapse = ValueNotifier(0.0);
+  final heroVisible = ValueNotifier(true);
   final anchors = {'heritage': GlobalKey(), 'videos': GlobalKey()};
   @override
   void initState() {
@@ -54,12 +55,15 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
   void dispose() {
     scroll.dispose();
     collapse.dispose();
+    heroVisible.dispose();
     super.dispose();
   }
 
   void updateHeader() {
     final height = expandedHeader.currentContext?.size?.height;
     if (!scroll.hasClients || height == null) return;
+    final heroHeight = anchors['heritage']?.currentContext?.size?.height;
+    if (heroHeight != null) heroVisible.value = scroll.offset < heroHeight;
     final threshold = (height - MediaQuery.paddingOf(context).top).clamp(
       24.0,
       height,
@@ -144,7 +148,15 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              section('heritage', HomeWelcomeHero(header: header(false))),
+              section(
+                'heritage',
+                ValueListenableBuilder<bool>(
+                  valueListenable: heroVisible,
+                  child: HomeWelcomeHero(header: header(false)),
+                  builder: (_, visible, child) =>
+                      TickerMode(enabled: visible, child: child!),
+                ),
+              ),
               Stack(
                 children: [
                   const Positioned(

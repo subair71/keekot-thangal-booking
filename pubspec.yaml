@@ -42,6 +42,7 @@ flutter:
   assets:
     - assets/brand/location-map-background.svg
     - assets/brand/maqam-hero-compact.webp
+    - assets/brand/maqam-hero-foliage.webp
     - assets/brand/maqam-hero.webp
     - assets/brand/official-logo-256.webp
     - assets/brand/programme-annual-compact-en.webp
