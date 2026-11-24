@@ -59,7 +59,6 @@ class FirebaseAdminRepository implements AdminRepository {
         final snapshot = await source.db
             .collection('bookings')
             .where('visitorPhone', isEqualTo: visitorPhone)
-            .where('status', isEqualTo: 'completed')
             .get(const GetOptions(source: Source.server));
         return snapshot.docs
             .map((doc) => VisitorHistoryEntry.fromBooking(doc.id, doc.data()))

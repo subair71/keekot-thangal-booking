@@ -5,10 +5,10 @@ class VisitorHistoryEntry {
     required this.date,
     required this.startTime,
     required this.visitorName,
-    required this.role,
+    required this.status,
   });
 
-  final String id, date, startTime, visitorName, role;
+  final String id, date, startTime, visitorName, status;
 
   factory VisitorHistoryEntry.fromBooking(
     String id,
@@ -18,16 +18,18 @@ class VisitorHistoryEntry {
     date: data['visitDate'] as String,
     startTime: data['startTime'] as String,
     visitorName: data['visitorName'] as String,
-    role:
-        data['bookedByRole'] as String? ??
-        (data['bookingSource'] == 'self' ? 'visitor' : ''),
+    status: data['status'] as String? ?? '',
   );
 
-  String get bookedBy => switch (role) {
-    'visitor' => 'Booked by visitor',
-    'admin' => 'Booked by admin',
-    'khadim' => 'Booked by khadim',
-    _ => 'Booker not recorded',
+  String get statusLabel => switch (status) {
+    'booked' => 'Booked',
+    'confirmed' => 'Confirmed',
+    'cancelled' => 'Cancelled',
+    'completed' || 'visited' => 'Visited',
+    'noShow' => 'No-show',
+    'expired' => 'Expired',
+    '' => 'Status unavailable',
+    _ => status,
   };
 
   static int newestFirst(VisitorHistoryEntry a, VisitorHistoryEntry b) {

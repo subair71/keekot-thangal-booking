@@ -20,12 +20,12 @@ class _HistoryAdmin extends AuditAdmin {
   }
 }
 
-VisitorHistoryEntry visit(String id, String date, String time, String role) =>
+VisitorHistoryEntry visit(String id, String date, String time, String status) =>
     VisitorHistoryEntry.fromBooking(id, {
       'visitDate': date,
       'startTime': time,
       'visitorName': 'ആമിന',
-      'bookedByRole': role,
+      'status': status,
     });
 
 void main() {
@@ -33,25 +33,40 @@ void main() {
   setUpAll(loadDeferredRouteLibraries);
 
   final visits = [
-    visit('a', '2026-11-18', '10:30', 'visitor'),
-    visit('b', '2026-11-18', '09:15', 'khadim'),
-    visit('c', '2026-08-22', '11:00', 'admin'),
+    visit('a', '2026-11-18', '10:30', 'confirmed'),
+    visit('b', '2026-11-18', '09:15', 'cancelled'),
+    visit('c', '2026-08-22', '11:00', 'completed'),
   ];
 
   test(
-    'sorts visit dates and slots newest first and keeps the booking role',
+    'sorts visit dates and slots newest first and shows the recorded booking status',
     () {
       expect(
         visits.reversed.toList()..sort(VisitorHistoryEntry.newestFirst),
         visits,
       );
-      expect(visits.map((v) => v.bookedBy), [
-        'Booked by visitor',
-        'Booked by khadim',
-        'Booked by admin',
+      expect(visits.map((v) => v.statusLabel), [
+        'Confirmed',
+        'Cancelled',
+        'Visited',
       ]);
     },
   );
+
+  test('retains missed, expired and unrecognised booking states', () {
+    for (final entry in {
+      'noShow': 'No-show',
+      'expired': 'Expired',
+      'booked': 'Booked',
+      'pending': 'pending',
+      '': 'Status unavailable',
+    }.entries) {
+      expect(
+        visit('old', '2020-01-01', '09:00', entry.key).statusLabel,
+        entry.value,
+      );
+    }
+  });
 
   testWidgets(
     'only the latest submitted number can display or export its visits',
@@ -65,7 +80,7 @@ void main() {
       );
       final field = find.byType(TextFormField);
       final download = find.text('Download history PDF');
-      final search = find.text('Find visits');
+      final search = find.text('Find bookings');
       await tester.enterText(field, '123');
       await tester.tap(search);
       await tester.pump();
@@ -83,21 +98,20 @@ void main() {
       await tester.pumpAndSettle();
       first.complete([]);
       await tester.pumpAndSettle();
-      expect(find.text('3 visits'), findsOneWidget);
-      expect(find.text('Booked by khadim'), findsOneWidget);
+      expect(find.text('3 bookings'), findsOneWidget);
+      for (final status in ['Confirmed', 'Cancelled', 'Visited']) {
+        expect(find.text(status), findsOneWidget);
+      }
       expect(download, findsOneWidget);
       await tester.enterText(field, '98765 43211');
       await tester.pump();
       expect(download, findsNothing);
-      expect(find.text('3 visits'), findsNothing);
+      expect(find.text('3 bookings'), findsNothing);
       await tester.tap(search);
       await tester.pump();
       admin.requests['+919876543211']!.complete([]);
       await tester.pumpAndSettle();
-      expect(
-        find.text('No attended visits found for this number.'),
-        findsOneWidget,
-      );
+      expect(find.text('No bookings found for this number.'), findsOneWidget);
       expect(download, findsNothing);
       // Flutter announces validation errors to VoiceOver after a one-second delay.
       await tester.pump(const Duration(seconds: 1));
@@ -121,7 +135,7 @@ void main() {
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
     await auditApp(tester, '/admin/visitor-history', admin: admin);
     await tester.enterText(find.byType(TextFormField), '98765 43210');
-    await tester.tap(find.text('Find visits'));
+    await tester.tap(find.text('Find bookings'));
     await tester.pump();
     admin.requests.values.single.complete([
       const VisitorHistoryEntry(
@@ -129,7 +143,7 @@ void main() {
         date: '2026-11-18',
         startTime: '10:30',
         visitorName: 'Amina K.',
-        role: 'visitor',
+        status: 'confirmed',
       ),
     ]);
     await tester.pumpAndSettle();
