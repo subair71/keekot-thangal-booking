@@ -92,7 +92,7 @@ void main() {
   }
 
   Future<void> open(WidgetTester tester) async {
-    final button = find.byKey(const ValueKey('home-booking-open'));
+    final button = find.byKey(const ValueKey('home-hero-booking'));
     await tester.ensureVisible(button);
     await tester.pumpAndSettle();
     await tester.tap(button);
@@ -320,12 +320,8 @@ void main() {
     'rapid launcher and continue presses open only one booking sheet',
     (tester) async {
       await mount(tester);
-      final button = find.byKey(const ValueKey('home-booking-open'));
-      final launcher = tester
-          .widget<InkWell>(
-            find.descendant(of: button, matching: find.byType(InkWell)),
-          )
-          .onTap!;
+      final button = find.byKey(const ValueKey('home-hero-booking'));
+      final launcher = tester.widget<FilledButton>(button).onPressed!;
       launcher();
       launcher();
       await tester.pumpAndSettle();

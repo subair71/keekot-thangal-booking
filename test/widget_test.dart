@@ -158,8 +158,14 @@ void main() {
           );
           expect(tester.takeException(), isNull);
         }
-        await tester.ensureVisible(find.text('Open in Google Maps'));
+        final scroll = tester
+            .widget<CustomScrollView>(
+              find.byKey(const PageStorageKey('sanctuary-mobile-scroll')),
+            )
+            .controller!;
+        scroll.jumpTo(scroll.position.maxScrollExtent);
         await tester.pumpAndSettle();
+        expect(find.text('SANCTUARY LOCATION'), findsNothing);
         await capturePage(tester, 'home_footer_$width');
         await tester.tap(find.text('Book Slot'));
         await tester.pumpAndSettle();

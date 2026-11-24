@@ -2,15 +2,12 @@ import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 
 import 'home_welcome_hero.dart';
 import 'home_ivory_transition.dart';
-import '../../../core/widgets/booking_share_button.dart';
 import '../../../core/widgets/sanctuary_mobile_shell.dart';
 import '../../nikah/presentation/nikah_widgets.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderProxySliver;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
@@ -20,6 +17,7 @@ import '../data/sanctuary_content.dart';
 import 'home_booking_sheet.dart';
 import 'home_notice_banner.dart';
 import 'media/sanctuary_video_archive.dart';
+import 'sanctuary_heading.dart';
 
 const _small = TextStyle(fontSize: 12, height: 1.55);
 const _body = TextStyle(fontSize: 14, height: 1.6);
@@ -147,32 +145,34 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               section('heritage', HomeWelcomeHero(header: header(false))),
-              const HomeIvoryTransition(),
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  0,
-                  16,
-                  MediaQuery.paddingOf(context).bottom + 16,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const NikahHomeCard(),
-                    const SizedBox(height: 18),
-                    const _QuickActions(),
-                    const SizedBox(height: 18),
-                    const HomeNoticeBanner(),
-                    const SizedBox(height: 8),
-                    const SanctuaryGateStatus(),
-                    const SizedBox(height: 24),
-                    const _VisitSteps(),
-                    const SizedBox(height: 24),
-                    section('videos', const SanctuaryVideoArchive()),
-                    const SizedBox(height: 24),
-                    const _Location(),
-                  ],
-                ),
+              Stack(
+                children: [
+                  const Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: IgnorePointer(child: HomeIvoryTransition()),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      30,
+                      16,
+                      MediaQuery.paddingOf(context).bottom + 16,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const NikahHomeCard(),
+                        const SizedBox(height: 18),
+                        const HomeNoticeBanner(),
+                        const _VisitSteps(),
+                        const SizedBox(height: 24),
+                        section('videos', const SanctuaryVideoArchive()),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -223,192 +223,6 @@ class _RenderPinnedOverlay extends RenderProxySliver {
       visible: visible > 0,
     );
   }
-}
-
-class _QuickActions extends ConsumerWidget {
-  const _QuickActions();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final maps = _locationUri(
-      ref.watch(configurationProvider).asData?.value.locationUrl,
-    );
-    final tiles = [
-      _ActionTile(
-        key: const ValueKey('home-booking-open'),
-        title: 'Reserve a Visit Slot',
-        subtitle: 'Plan your visit',
-        icon: Icons.calendar_month_outlined,
-        background: HomeColors.selected,
-        foreground: HomeColors.primary,
-        onTap: () => showHomeBookingSheet(context),
-      ),
-      _ActionTile(
-        title: 'Keep your pass ready',
-        subtitle: 'My Bookings',
-        icon: Icons.menu_book_outlined,
-        background: HomeColors.selected,
-        onTap: () => context.go('/my-bookings'),
-      ),
-      _ActionTile(
-        key: const ValueKey('home-get-directions'),
-        title: 'Get directions',
-        subtitle: 'Chavakkad, Kerala',
-        icon: Icons.near_me_outlined,
-        background: HomeColors.ivory,
-        onTap: () => _openLocationLink(context, maps),
-      ),
-      BookingShareButton(
-        builder: (onShare) => _ActionTile(
-          title: 'Share booking link',
-          icon: Icons.share_outlined,
-          background: HomeColors.page,
-          onTap: onShare,
-        ),
-      ),
-    ];
-    return LayoutBuilder(
-      builder: (context, c) {
-        final single =
-            c.maxWidth < 280 || MediaQuery.textScalerOf(context).scale(14) > 23;
-        if (single) {
-          return Column(
-            spacing: 8,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: tiles,
-          );
-        }
-        return Table(
-          defaultVerticalAlignment: TableCellVerticalAlignment.intrinsicHeight,
-          columnWidths: const {1: FixedColumnWidth(8)},
-          children: [
-            TableRow(children: [tiles[0], const SizedBox.shrink(), tiles[1]]),
-            const TableRow(
-              children: [
-                SizedBox(height: 8),
-                SizedBox.shrink(),
-                SizedBox.shrink(),
-              ],
-            ),
-            TableRow(children: [tiles[2], const SizedBox.shrink(), tiles[3]]),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _ActionTile extends StatelessWidget {
-  const _ActionTile({
-    super.key,
-    required this.title,
-    this.subtitle,
-    required this.icon,
-    required this.background,
-    this.foreground = HomeColors.primary,
-    required this.onTap,
-  });
-  final String title;
-  final String? subtitle;
-  final IconData icon;
-  final Color background, foreground;
-  final VoidCallback? onTap;
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: HomeColors.card(),
-    child: Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(24),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: background,
-                foregroundColor: foreground,
-                child: Icon(icon, size: 22),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: AppText(
-                  subtitle ?? title,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    height: 1.4,
-                    fontWeight: FontWeight.w600,
-                    color: HomeColors.primary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-class SanctuaryHeading extends StatelessWidget {
-  const SanctuaryHeading(
-    this.eyebrow,
-    this.title,
-    this.subtitle, {
-    super.key,
-    this.dark = false,
-    this.center = false,
-    this.showSubtitleInEnglish = false,
-  });
-  final String eyebrow, title, subtitle;
-  final bool dark, center, showSubtitleInEnglish;
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: center
-        ? CrossAxisAlignment.center
-        : CrossAxisAlignment.start,
-    children: [
-      AppText(
-        eyebrow,
-        textAlign: center ? TextAlign.center : null,
-        style: TextStyle(
-          fontSize: 10,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 1.4,
-          color: dark ? AppColors.mintStrong : AppColors.secondary,
-        ),
-      ),
-      const SizedBox(height: 4),
-      Semantics(
-        header: true,
-        child: AppText(
-          title,
-          textAlign: center ? TextAlign.center : null,
-          style: TextStyle(
-            fontFamily: 'Playfair Display',
-            fontSize: 26,
-            height: 1.3,
-            color: dark ? AppColors.ivory : AppColors.primary,
-          ),
-        ),
-      ),
-      if (subtitle.isNotEmpty &&
-          (showSubtitleInEnglish || AppLanguage.of(context) == 'ml'))
-        AppText(
-          subtitle,
-          textAlign: center ? TextAlign.center : null,
-          style: TextStyle(
-            fontFamily: AppLanguage.of(context) == 'ml'
-                ? 'Noto Sans Malayalam'
-                : 'Plus Jakarta Sans',
-            fontSize: 12,
-            height: 1.65,
-            color: dark ? AppColors.mintStrong : AppColors.muted,
-          ),
-        ),
-    ],
-  );
 }
 
 class _VisitSteps extends ConsumerStatefulWidget {
@@ -675,123 +489,6 @@ class VisitingEtiquetteGrid extends StatelessWidget {
           },
         ),
       ],
-    );
-  }
-}
-
-Uri _locationUri(String? url) {
-  final configured = Uri.tryParse(url ?? '');
-  return configured != null && ['https', 'http'].contains(configured.scheme)
-      ? configured
-      : Uri.parse('https://maps.app.goo.gl/EeBuXUcd7LHgeig17?g_st=ic');
-}
-
-Future<void> _openLocationLink(BuildContext context, Uri uri) async {
-  try {
-    if (!await launchUrl(uri, mode: LaunchMode.externalApplication) &&
-        context.mounted) {
-      showMessage(context, 'Unable to open this link. Please try again.');
-    }
-  } catch (_) {
-    if (context.mounted) {
-      showMessage(context, 'Unable to open this link. Please try again.');
-    }
-  }
-}
-
-class _Location extends ConsumerWidget {
-  const _Location();
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final location = _locationUri(
-      ref.watch(configurationProvider).asData?.value.locationUrl,
-    );
-    final content = ref.watch(sanctuaryContentProvider);
-    return DecoratedBox(
-      decoration: HomeColors.card(),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: Image.asset(
-                    'assets/brand/stitch/map.jpg',
-                    width: 48,
-                    height: 48,
-                    fit: BoxFit.cover,
-                    excludeFromSemantics: true,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SanctuaryHeading(
-                        'SANCTUARY LOCATION',
-                        'Keekkott Bungalow',
-                        '',
-                      ),
-                      AppText(
-                        'Chavakkad, Thrissur District, Kerala 680506, India.',
-                        style: _small,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: () => _openLocationLink(context, location),
-                icon: const Icon(Icons.near_me_outlined, size: 18),
-                label: const AppText('Open in Google Maps'),
-              ),
-            ),
-            const SizedBox(height: 14),
-            TextButton(
-              onPressed: () => _openLocationLink(
-                context,
-                Uri(scheme: 'mailto', path: content.email),
-              ),
-              style: TextButton.styleFrom(
-                padding: EdgeInsets.zero,
-                alignment: Alignment.centerLeft,
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.mail_outline, size: 18),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(content.email, style: _small)),
-                ],
-              ),
-            ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(
-                  Icons.support_agent,
-                  size: 18,
-                  color: AppColors.secondary,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: AppText(content.assistanceHours, style: _small),
-                ),
-              ],
-            ),
-            TextButton(
-              onPressed: () => context.go('/contact'),
-              child: const AppText('Contact us'),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

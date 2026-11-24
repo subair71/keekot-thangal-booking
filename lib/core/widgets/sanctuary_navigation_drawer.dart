@@ -2,6 +2,7 @@ import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 
 import '../../features/booking/presentation/visit_notice_dialog.dart';
 import '../../features/home/presentation/home_booking_sheet.dart';
+import '../../features/home/presentation/sanctuary_location_card.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -110,7 +111,8 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
             '/notifications',
             badge: unread > 0 ? _NavigationBadge('$unread', dark: true) : null,
           ),
-          link('Contact us', const Icon(Icons.mail_outline), '/contact'),
+          if (!mobile)
+            link('Contact us', const Icon(Icons.mail_outline), '/contact'),
           if (user == null) ...[
             loginLink('Visitor login', Icons.login, '/login'),
             // Staff login links belong only to their dedicated entry pages.
@@ -200,6 +202,17 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
           },
         ),
       ],
+      if (mobile)
+        Padding(
+          padding: const EdgeInsets.only(top: 16),
+          child: SanctuaryLocationCard(
+            onContact: () {
+              final router = GoRouter.of(context);
+              Navigator.of(context).pop();
+              router.go('/contact');
+            },
+          ),
+        ),
     ];
 
     return Drawer(
