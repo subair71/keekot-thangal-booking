@@ -59,10 +59,11 @@ final nikahQueryProvider = StreamProvider.autoDispose.family<NikahMap, String>((
       loading = false;
       if (!disposed) {
         timer?.cancel();
-        timer = Timer(
-          Duration(seconds: request['operation'] == 'photo' ? 45 : 15),
-          refresh,
-        );
+        timer = Timer(switch (request['operation']) {
+          'photo' => const Duration(seconds: 45),
+          'dashboard' => const Duration(minutes: 1),
+          _ => const Duration(seconds: 15),
+        }, refresh);
       }
     }
   }

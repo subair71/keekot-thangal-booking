@@ -12,6 +12,7 @@ import 'package:keekot_thangal/features/authentication/domain/auth_repository.da
 import 'package:keekot_thangal/features/nikah/application/nikah_providers.dart';
 import 'package:keekot_thangal/features/nikah/data/nikah_repository.dart';
 import 'package:keekot_thangal/features/nikah/domain/nikah_models.dart';
+import 'package:keekot_thangal/features/nikah/presentation/nikah_dashboard.dart';
 import 'package:keekot_thangal/features/nikah/presentation/nikah_editor_page.dart';
 import 'package:keekot_thangal/features/nikah/presentation/nikah_pages.dart';
 import 'package:keekot_thangal/features/nikah/presentation/nikah_widgets.dart';
@@ -50,10 +51,31 @@ final sampleNikah = <String, dynamic>{
 class FakeNikah implements NikahRepository {
   final calls = <String>[];
   NikahMap? profile = sampleNikah;
-  bool failSave = false, revoked = false;
+  bool failSave = false, revoked = false, failCounts = false;
+  int pending = 3;
   @override
   Future<NikahMap> call(String operation, [NikahMap values = const {}]) async {
     calls.add(operation);
+    if (operation == 'dashboard') {
+      if (failCounts) throw Exception('offline');
+      return {
+        'counts': {
+          'pending': pending,
+          'approved': 24,
+          'draft': 5,
+          'rejected': 2,
+          'suspended': 1,
+        },
+      };
+    }
+    if (operation == 'queue') {
+      return {
+        'items': [
+          {'profileId': 'NK-DEMO01', 'displayName': values['status']},
+        ],
+        'nextCursor': values['cursor'] == null ? 'NK-DEMO01' : null,
+      };
+    }
     if (operation == 'mine' || operation == 'review') {
       return {'profile': profile};
     }
@@ -162,6 +184,131 @@ void main() {
     await tester.pumpAndSettle();
     return ProviderScope.containerOf(tester.element(find.byType(Scaffold)));
   }
+
+  testWidgets('dashboard counts, queues, pagination and review return path', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final repo = FakeNikah();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: captureKey,
+        child: ProviderScope(
+          overrides: [
+            nikahLaunchedProvider.overrideWithValue(true),
+            authRepositoryProvider.overrideWithValue(
+              FakeAuth(user: const AppUser('admin', '', admin: true)),
+            ),
+            bookingRepositoryProvider.overrideWithValue(FakeBookings()),
+            nikahRepositoryProvider.overrideWithValue(repo),
+          ],
+          child: const KeekotApp(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(KeekotApp)),
+    );
+    final router = container.read(routerProvider);
+    Future<void> openDashboard() async {
+      router.go('/admin/nikah');
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tap(String label) async {
+      final target = find.text(label).last;
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    await openDashboard();
+    expect(find.text('24'), findsOneWidget);
+    expect(repo.calls, isNot(contains('queue')));
+    await capturePage(tester, 'nikah_dashboard_393');
+    for (final (label, queue) in [
+      ('Review', 'pending'),
+      ('Draft', 'draft'),
+      ('Approved', 'approved'),
+      ('Rejected', 'rejected'),
+      ('Suspended', 'suspended'),
+      ('Reports', 'reports'),
+    ]) {
+      await tap(label);
+      expect(router.routeInformationProvider.value.uri.queryParameters, {
+        'queue': queue,
+      });
+      if (queue == 'approved') {
+        await tap('Next page');
+        await tap('Review profile');
+        await tap('Back to queue');
+        expect(router.routeInformationProvider.value.uri.queryParameters, {
+          'queue': 'approved',
+          'cursor': 'NK-DEMO01',
+        });
+        await tap('First page');
+        expect(router.routeInformationProvider.value.uri.queryParameters, {
+          'queue': 'approved',
+        });
+      }
+      await openDashboard();
+    }
+    for (final (label, path) in [
+      ('Create a profile for a visitor', '/admin/nikah/new'),
+      for (final shortcut in nikahProfileShortcuts) (shortcut.$1, shortcut.$2),
+    ]) {
+      await tap(label);
+      expect(router.routeInformationProvider.value.uri.path, path);
+      await openDashboard();
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+
+  testWidgets(
+    'zero and unavailable dashboard counts stay distinct in Malayalam',
+    (tester) async {
+      final repo = FakeNikah()..pending = 0;
+      final container = await mount(
+        tester,
+        const NikahDashboard(),
+        repo,
+        size: const Size(320, 700),
+        language: 'ml',
+      );
+      expect(
+        find.text(translateMalayalam('No profiles awaiting review')),
+        findsOneWidget,
+      );
+      expect(find.text(translateMalayalam('Review')), findsNothing);
+      repo.failCounts = true;
+      container.invalidate(nikahQueryProvider(nikahQuery('dashboard')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(translateMalayalam('Profile counts unavailable')),
+        findsOneWidget,
+      );
+      expect(
+        find.text(translateMalayalam('No profiles awaiting review')),
+        findsNothing,
+      );
+      repo.failCounts = false;
+      await tester.tap(find.text(translateMalayalam('Retry')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(translateMalayalam('No profiles awaiting review')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    },
+  );
 
   test('adult and field validation rejects invalid birthdays and contacts', () {
     expect(nikahAge('2008-11-16', DateTime.utc(2026, 11, 16)), 18);

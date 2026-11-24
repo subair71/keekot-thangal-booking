@@ -195,6 +195,22 @@ export class NikahService {
     return {items: items.map(({score: _score, ...item}) => item), nextCursor: scanned === snapshot.size && snapshot.size < scanLimit ? null : cursor,
       scanned, sortScope: 'page'};
   }
+  async dashboard(a: Actor) {
+    this.admin(a);
+    const profiles = this.db.collection('nikahProfiles');
+    return this.db.runTransaction(async tx => {
+      const entries = await Promise.all(statuses.map(async status => {
+        const snapshot = await tx.get(profiles.where('status', '==', status).count());
+        return [status, snapshot.data().count] as const;
+      }));
+      const counts = Object.fromEntries(entries);
+      // activity(delete) stores tombstones as drafts. Subtract them at the
+      // same read time, keeping earlier profiles without a deleted flag.
+      const deleted = await tx.get(profiles.where('deleted', '==', true).count());
+      counts.draft -= deleted.data().count;
+      return {counts};
+    }, {readOnly: true});
+  }
   async adminQueue(a: Actor, data: Json) {
     this.admin(a); const status = data.status || 'pending';
     if (!statuses.includes(status)) fail('Choose a profile status.');
@@ -340,6 +356,7 @@ export class NikahService {
       case 'photo': return this.detail(a, identifier(data.profileId), true);
       case 'detail': return this.detail(a, identifier(data.profileId));
       case 'browse': return this.browse(a, data);
+      case 'dashboard': return this.dashboard(a);
       case 'queue': return this.adminQueue(a, data);
       case 'requestContact': return this.requestContact(a, identifier(data.profileId));
       case 'respond': return this.respond(a, data);
