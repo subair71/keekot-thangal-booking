@@ -351,7 +351,7 @@ const _timeStyle = TextStyle(
   fontWeight: FontWeight.w600,
 );
 
-class _SlotGrid extends StatelessWidget {
+class _SlotGrid extends StatefulWidget {
   const _SlotGrid({
     required this.scrollable,
     required this.day,
@@ -369,42 +369,79 @@ class _SlotGrid extends StatelessWidget {
   final ValueChanged<VisitSlot> onSelected;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final scaler = MediaQuery.textScalerOf(context);
-      // Measure actual labels at the user's text size; never scale times down.
-      final painter = TextPainter(
-        textDirection: TextDirection.ltr,
-        textScaler: scaler,
-      );
-      var labelWidth = 0.0;
-      var labelHeight = 0.0;
-      for (final slot in slots) {
-        painter.text = TextSpan(
+  State<_SlotGrid> createState() => _SlotGridState();
+}
+
+class _SlotGridState extends State<_SlotGrid> {
+  // Keep only text dimensions. Capacity, selection and eligibility are live.
+  final _labelSizes = <String, Size>{};
+  TextScaler? _scaler;
+
+  @override
+  void initState() {
+    super.initState();
+    PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
+  }
+
+  void _fontsChanged() => setState(_labelSizes.clear);
+
+  @override
+  void dispose() {
+    PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
+    super.dispose();
+  }
+
+  Size _largestLabel(TextScaler scaler) {
+    if (_scaler != scaler) {
+      _labelSizes.clear();
+      _scaler = scaler;
+    }
+    TextPainter? painter;
+    double width = 0, height = 0;
+    for (final slot in widget.slots) {
+      var size = _labelSizes[slot.startTime];
+      if (size == null) {
+        final measure = painter ??= TextPainter(
+          textDirection: TextDirection.ltr,
+          textScaler: scaler,
+        );
+        measure.text = TextSpan(
           text: VisitClock.timeLabel(slot.startTime),
           style: _timeStyle,
         );
-        painter.layout();
-        labelWidth = math.max(labelWidth, painter.width);
-        labelHeight = math.max(labelHeight, painter.height);
+        measure.layout();
+        size = _labelSizes[slot.startTime] = measure.size;
       }
-      painter.dispose();
-      final minimumWidth = labelWidth + 36;
+      width = math.max(width, size.width);
+      height = math.max(height, size.height);
+    }
+    painter?.dispose();
+    return Size(width, height);
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final scaler = MediaQuery.textScalerOf(context);
+      final label = _largestLabel(scaler);
+      final minimumWidth = label.width + 36;
       var columns =
           scaler.scale(14) <= 17.5 &&
               constraints.maxWidth >= minimumWidth * 3 + 16
           ? 3
           : 2;
       if (constraints.maxWidth < minimumWidth * 2 + 8) columns = 1;
-      final rowHeight = math.max(44.0, labelHeight + 20);
+      final rowHeight = math.max(44.0, label.height + 20);
 
       return CustomScrollView(
-        key: ValueKey('mobile-slots-$day'),
-        primary: scrollable,
-        shrinkWrap: !scrollable,
-        physics: scrollable ? null : const NeverScrollableScrollPhysics(),
+        key: ValueKey('mobile-slots-${widget.day}'),
+        primary: widget.scrollable,
+        shrinkWrap: !widget.scrollable,
+        physics: widget.scrollable
+            ? null
+            : const NeverScrollableScrollPhysics(),
         slivers: [
-          if (invalidSelection)
+          if (widget.invalidSelection)
             SliverPadding(
               padding: const EdgeInsets.only(bottom: 10),
               sliver: SliverToBoxAdapter(
@@ -417,7 +454,7 @@ class _SlotGrid extends StatelessWidget {
                 ),
               ),
             ),
-          if (closed || slots.isEmpty)
+          if (widget.closed || widget.slots.isEmpty)
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
@@ -425,13 +462,13 @@ class _SlotGrid extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AppText(
-                      closed
+                      widget.closed
                           ? 'No visits on this date'
                           : 'Choose another date to find an available time.',
                     ),
-                    if (closed && reason.isNotEmpty) ...[
+                    if (widget.closed && widget.reason.isNotEmpty) ...[
                       const SizedBox(height: 8),
-                      AppText(reason),
+                      AppText(widget.reason),
                     ],
                   ],
                 ),
@@ -447,11 +484,11 @@ class _SlotGrid extends StatelessWidget {
                   mainAxisSpacing: 6,
                   mainAxisExtent: rowHeight,
                 ),
-                itemCount: slots.length,
+                itemCount: widget.slots.length,
                 itemBuilder: (context, index) => _Slot(
-                  slot: slots[index],
-                  selected: selected?.id == slots[index].id,
-                  onTap: () => onSelected(slots[index]),
+                  slot: widget.slots[index],
+                  selected: widget.selected?.id == widget.slots[index].id,
+                  onTap: () => widget.onSelected(widget.slots[index]),
                 ),
               ),
             ),

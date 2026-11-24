@@ -69,6 +69,31 @@ void main() {
       )..addFont(rootBundle.load(entry.value))).load();
     }
   });
+  testWidgets('mobile Home loads recording images on reaching the archive', (
+    tester,
+  ) async {
+    final container = await _mount(tester, 390);
+    final thumbnails = find.byWidgetPredicate((widget) {
+      if (widget is! Image) return false;
+      final provider = widget.image;
+      return provider is NetworkImage &&
+          Uri.parse(provider.url).host == 'i.ytimg.com';
+    }, skipOffstage: false);
+    expect(thumbnails, findsNothing);
+    container.read(routerProvider).go('/?section=videos');
+    await tester.pumpAndSettle();
+    expect(
+      thumbnails,
+      findsNWidgets(maqamVideos.where((v) => !v.isShort).length),
+    );
+    expect(
+      find.byKey(ValueKey('long-video-${maqamVideos.first.id}')).hitTestable(),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    container.dispose();
+  });
+
   testWidgets('hero foliage loops behind the CTA and rests offscreen', (
     tester,
   ) async {
