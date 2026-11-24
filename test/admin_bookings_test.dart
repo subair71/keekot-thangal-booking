@@ -70,6 +70,20 @@ class RecordingAdmin extends AuditAdmin {
   }
 }
 
+class RefreshableOverview extends AuditAdmin {
+  int bookingsToday = 31;
+
+  @override
+  Future<Map<String, int>> dashboard() async => {
+    'bookingsToday': bookingsToday,
+    'visitorsToday': 11,
+    'upcoming': 10,
+    'availableSlots': 0,
+    'fullSlots': 10,
+    'cancelled': 0,
+  };
+}
+
 class RecordingBookings extends FakeBookings {
   final cancellations = <(String, String)>[];
   @override
@@ -192,6 +206,49 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('mobile overview precedes shortcuts and refreshes its counts', (
+    tester,
+  ) async {
+    final admin = RefreshableOverview();
+    await auditApp(tester, '/admin', width: 393, admin: admin);
+    tester.view.physicalSize = const Size(393, 852);
+    await tester.pumpAndSettle();
+    final overview = find.text('Bookings today');
+    final nikah = find.byKey(const ValueKey('admin-destination-nikah'));
+    final bookings = find.byKey(const ValueKey('admin-destination-bookings'));
+    expect(
+      tester.getTopLeft(overview).dy,
+      lessThan(tester.getTopLeft(nikah).dy),
+    );
+    expect(
+      tester.getSize(nikah).width,
+      greaterThan(tester.getSize(bookings).width * 2),
+    );
+    expect(find.text('31'), findsOneWidget);
+    await capturePage(tester, 'admin_dashboard_phone');
+    admin.bookingsToday = 42;
+    await tester.tap(find.byTooltip('Refresh overview'));
+    await tester.pumpAndSettle();
+    expect(find.text('42'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('mobile dashboard reflows Malayalam shortcuts at large text', (
+    tester,
+  ) async {
+    await auditApp(tester, '/admin', width: 320, language: 'ml', scale: 1.6);
+    final bookings = find.byKey(const ValueKey('admin-destination-bookings'));
+    final slots = find.byKey(const ValueKey('admin-destination-slots'));
+    expect(tester.getTopLeft(bookings).dx, tester.getTopLeft(slots).dx);
+    expect(
+      tester.getTopLeft(slots).dy,
+      greaterThan(tester.getTopLeft(bookings).dy),
+    );
+    await tester.ensureVisible(slots);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
   testWidgets(
     'dashboard links use existing routes and drawer returns to dashboard',
     (tester) async {
@@ -209,6 +266,7 @@ void main() {
       await tester.pumpAndSettle();
 
       for (final destination in [
+        'nikah',
         'bookings',
         'slots',
         'gate',

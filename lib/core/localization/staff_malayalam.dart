@@ -105,6 +105,7 @@ const staffMalayalam = <String, String>{
       'സന്ദർശകന് ബുക്കിംഗ് അറിയിപ്പ് ലഭിക്കും.',
   'Visitor entry': 'സന്ദർശക പ്രവേശനം',
   'Scan and confirm visit': 'സ്കാൻ ചെയ്ത് സന്ദർശനം സ്ഥിരീകരിക്കുക',
+  'Scan pass': 'പാസ് സ്കാൻ',
   'Scan visitor pass': 'സന്ദർശക പാസ് സ്കാൻ ചെയ്യുക',
   'Scan and confirm visitor passes': 'പാസുകൾ സ്കാൻ ചെയ്ത് സ്ഥിരീകരിക്കുക',
   'Scan the QR code on the visitor pass. A valid pass automatically confirms attendance during the allowed arrival and visit time.':

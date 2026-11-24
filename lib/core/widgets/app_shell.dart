@@ -49,7 +49,7 @@ class AppShell extends ConsumerWidget {
       backgroundColor: home
           ? HomeColors.page
           : mobile
-          ? AppColors.canvas
+          ? (path == '/admin' ? HomeColors.ivory : AppColors.canvas)
           : null,
       extendBody: mobile && home,
       drawerScrimColor: AppColors.forest.withValues(alpha: .46),

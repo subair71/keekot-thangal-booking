@@ -60,7 +60,13 @@ class _LocalizedFormState extends State<LocalizedForm> {
 }
 
 class PageContainer extends StatelessWidget {
-  const PageContainer({super.key, required this.child, this.width = 1280});
+  const PageContainer({
+    super.key,
+    required this.child,
+    this.width = 1280,
+    this.padding,
+  });
+  final EdgeInsetsGeometry? padding;
   final Widget child;
   final double width;
   @override
@@ -74,12 +80,14 @@ class PageContainer extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: width),
           child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: SanctuaryLayout.mobile(context)
-                  ? SanctuaryLayout.pageMargin
-                  : 32,
-              vertical: MediaQuery.sizeOf(context).width < 600 ? 20 : 36,
-            ),
+            padding:
+                padding ??
+                EdgeInsets.symmetric(
+                  horizontal: SanctuaryLayout.mobile(context)
+                      ? SanctuaryLayout.pageMargin
+                      : 32,
+                  vertical: MediaQuery.sizeOf(context).width < 600 ? 20 : 36,
+                ),
             child: child,
           ),
         ),
