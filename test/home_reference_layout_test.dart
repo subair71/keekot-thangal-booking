@@ -10,6 +10,7 @@ import 'package:keekot_thangal/app/router/app_router.dart';
 import 'package:keekot_thangal/core/config/app_config.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:keekot_thangal/core/widgets/sanctuary_mobile_shell.dart';
+import 'package:keekot_thangal/features/home/presentation/home_hero_foliage.dart';
 import 'package:keekot_thangal/features/home/presentation/home_welcome_hero.dart';
 import 'package:keekot_thangal/features/home/presentation/media/video_catalog.dart';
 import 'package:keekot_thangal/features/home/presentation/media/video_gallery.dart';
@@ -67,6 +68,51 @@ void main() {
         entry.key,
       )..addFont(rootBundle.load(entry.value))).load();
     }
+  });
+  testWidgets('hero foliage loops behind the CTA and rests offscreen', (
+    tester,
+  ) async {
+    await _mount(tester, 390);
+    final foliage = find.byType(HomeHeroFoliage);
+    final transform = find.descendant(
+      of: foliage,
+      matching: find.byType(Transform),
+    );
+    Matrix4 position() => tester.widget<Transform>(transform).transform;
+    final button = find.byKey(const ValueKey('home-hero-booking'));
+    final heading = find.text('A peaceful place.\nA heartfelt visit.');
+    final buttonBounds = tester.getRect(button);
+    final headingBounds = tester.getRect(heading);
+    final start = position();
+    await tester.pump(const Duration(milliseconds: 800));
+    expect(position(), isNot(start));
+    expect(tester.getRect(button), buttonBounds);
+    expect(tester.getRect(heading), headingBounds);
+    expect(button.hitTestable(), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 6200));
+    expect(position(), start);
+
+    final scroll = tester
+        .widget<CustomScrollView>(
+          find.byKey(const PageStorageKey('sanctuary-mobile-scroll')),
+        )
+        .controller!;
+    scroll.jumpTo(tester.getSize(find.byType(HomeWelcomeHero)).height + 40);
+    await tester.pump();
+    final paused = position();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(position(), paused);
+    scroll.jumpTo(0);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(position(), isNot(paused));
+
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpAndSettle();
+    expect(foliage, findsNothing);
+    expect(button.hitTestable(), findsOneWidget);
   });
   for (final width in [360.0, 390.0]) {
     for (final lang in ['en', 'ml']) {
