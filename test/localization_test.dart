@@ -139,7 +139,11 @@ void main() {
       await tester.pumpAndSettle();
       final remove = find.widgetWithIcon(IconButton, Icons.remove);
       expect(tester.widget<IconButton>(remove).onPressed, isNotNull);
-      AppLanguage.select(tester.element(bookingView), 'en');
+      if (mobile) {
+        AppLanguage.select(tester.element(bookingView), 'en');
+      } else {
+        await tester.tap(find.byKey(const ValueKey('home-language-button')));
+      }
       await tester.pumpAndSettle();
       expect(tester.state(bookingForm), same(state));
       expect(

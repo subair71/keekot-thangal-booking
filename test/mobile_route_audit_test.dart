@@ -24,6 +24,7 @@ import 'package:keekot_thangal/features/booking/presentation/confirmation_page.d
 import 'package:keekot_thangal/features/home/presentation/media/video_gallery.dart';
 import 'package:keekot_thangal/features/notifications/domain/notification_repository.dart';
 import 'package:keekot_thangal/core/widgets/components.dart';
+import 'package:keekot_thangal/core/widgets/sanctuary_mobile_shell.dart';
 
 import 'assignment_preview_test.dart' show DemoAssignments;
 import 'fixtures.dart';
@@ -249,6 +250,9 @@ void main() {
     '/pass/sample',
     '/information',
     '/contact',
+    '/faq',
+    '/videos',
+    '/nikah/coming-soon',
     '/notifications',
     '/admin',
     '/admin/bookings',
@@ -281,6 +285,17 @@ void main() {
           language: spec.$2,
           scale: spec.$3,
         );
+        final bar = find.byType(SanctuaryAppBar);
+        expect(bar, findsOneWidget);
+        expect(tester.widget<SanctuaryAppBar>(bar).compact, route != '/');
+        for (final key in ['header-menu', 'home-language-button']) {
+          expect(
+            find
+                .descendant(of: bar, matching: find.byKey(ValueKey(key)))
+                .hitTestable(),
+            findsOneWidget,
+          );
+        }
         expect(tester.takeException(), isNull);
         if (spec.$1 == 375 || spec.$1 == 430) {
           await capturePage(
@@ -330,8 +345,9 @@ void main() {
       find.byType(TextFormField).at(1),
       'DEMO Address, Kerala',
     );
-    lang.value = 'ml';
+    await tester.tap(find.byKey(const ValueKey('home-language-button')));
     await tester.pumpAndSettle();
+    expect(lang.value, 'ml');
     expect(find.text('DEMO Visitor'), findsOneWidget);
     container.read(routerProvider).go('/contact');
     await tester.pumpAndSettle();
