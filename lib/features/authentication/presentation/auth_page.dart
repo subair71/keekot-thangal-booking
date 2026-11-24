@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 
 import 'dart:async';
@@ -24,10 +25,12 @@ class _AuthPageState extends ConsumerState<AuthPage> {
   final phone = TextEditingController(text: '+91 '),
       code = TextEditingController();
   final username = TextEditingController(), password = TextEditingController();
-  bool hidePassword = true;
-  bool sent = false, busy = false, consent = false;
-  String? error;
-  int seconds = 0;
+  final _hidePasswordProvider = screenValue<bool>(true);
+  final _sentProvider = screenValue<bool>(false);
+  final _busyProvider = screenValue<bool>(false);
+  final _consentProvider = screenValue<bool>(false);
+  final _errorProvider = screenValue<String?>(null);
+  final _secondsProvider = screenValue<int>(0);
   Timer? timer;
   @override
   void dispose() {
@@ -40,15 +43,17 @@ class _AuthPageState extends ConsumerState<AuthPage> {
   }
 
   Future<void> submit() async {
-    if (busy) return;
-    if (!widget.admin && !consent) {
-      setState(() => error = 'Please agree to receive the verification SMS.');
+    if (ref.read(_busyProvider)) return;
+    if (!widget.admin && !ref.read(_consentProvider)) {
+      ref
+          .read(_errorProvider.notifier)
+          .set('Please agree to receive the verification SMS.');
       return;
     }
-    setState(() {
-      busy = true;
-      error = null;
-    });
+
+    ref.read(_busyProvider.notifier).set(true);
+    ref.read(_errorProvider.notifier).set(null);
+
     try {
       if (widget.admin) {
         final result = await ref.read(firebaseBookingProvider).call(
@@ -62,31 +67,39 @@ class _AuthPageState extends ConsumerState<AuthPage> {
         return;
       }
       final auth = ref.read(authRepositoryProvider);
-      if (!sent) {
+      if (!ref.read(_sentProvider)) {
         await auth.sendCode(phone.text.replaceAll(RegExp(r'\s'), ''));
         if (!mounted) return;
-        setState(() {
-          sent = true;
-          seconds = 60;
-        });
+
+        ref.read(_sentProvider.notifier).set(true);
+        ref.read(_secondsProvider.notifier).set(60);
+
         timer?.cancel();
         timer = Timer.periodic(const Duration(seconds: 1), (t) {
           if (!mounted) return;
-          setState(() => seconds--);
-          if (seconds <= 0) t.cancel();
+          ref
+              .read(_secondsProvider.notifier)
+              .set(ref.read(_secondsProvider) - 1);
+          if (ref.read(_secondsProvider) <= 0) t.cancel();
         });
       } else {
         await auth.verifyCode(code.text.trim());
       }
     } catch (e) {
-      if (mounted) setState(() => error = failureMessage(e));
+      if (mounted) ref.read(_errorProvider.notifier).set(failureMessage(e));
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) ref.read(_busyProvider.notifier).set(false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final hidePassword = ref.watch(_hidePasswordProvider);
+    final sent = ref.watch(_sentProvider);
+    final busy = ref.watch(_busyProvider);
+    final consent = ref.watch(_consentProvider);
+    final error = ref.watch(_errorProvider);
+
     return PageContainer(
       width: 560,
       child: Column(
@@ -147,8 +160,9 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                           tooltip: hidePassword
                               ? tr(context, 'Show password')
                               : tr(context, 'Hide password'),
-                          onPressed: () =>
-                              setState(() => hidePassword = !hidePassword),
+                          onPressed: () => ref
+                              .read(_hidePasswordProvider.notifier)
+                              .set(!hidePassword),
                           icon: Icon(
                             hidePassword
                                 ? Icons.visibility
@@ -179,7 +193,9 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                         controlAffinity: ListTileControlAffinity.leading,
                         onChanged: busy
                             ? null
-                            : (v) => setState(() => consent = v ?? false),
+                            : (v) => ref
+                                  .read(_consentProvider.notifier)
+                                  .set(v ?? false),
                         title: const AppText(
                           'Send me a verification SMS',
                           style: TextStyle(fontSize: 15),
@@ -223,7 +239,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                     Semantics(
                       liveRegion: true,
                       child: AppText(
-                        error!,
+                        error,
                         style: const TextStyle(color: AppColors.error),
                       ),
                     ),
@@ -251,20 +267,23 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                           ),
                   ),
                   if (sent)
-                    TextButton(
-                      onPressed: seconds > 0 || busy
-                          ? null
-                          : () {
-                              setState(() {
-                                sent = false;
-                                code.clear();
-                              });
-                            },
-                      child: AppText(
-                        seconds > 0
-                            ? 'Request a new code in ${seconds}s'
-                            : 'Change number or send a new code',
-                      ),
+                    Consumer(
+                      builder: (context, ref, _) {
+                        final seconds = ref.watch(_secondsProvider);
+                        return TextButton(
+                          onPressed: seconds > 0 || busy
+                              ? null
+                              : () {
+                                  ref.read(_sentProvider.notifier).set(false);
+                                  code.clear();
+                                },
+                          child: AppText(
+                            seconds > 0
+                                ? 'Request a new code in ${seconds}s'
+                                : 'Change number or send a new code',
+                          ),
+                        );
+                      },
                     ),
                 ],
               ),

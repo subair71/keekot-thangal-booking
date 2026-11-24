@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,7 +21,7 @@ class PassCard extends ConsumerStatefulWidget {
 }
 
 class _PassCardState extends ConsumerState<PassCard> {
-  bool busy = false;
+  final _busyProvider = screenValue<bool>(false);
   Future<void> cancel() async {
     final yes = await confirmDialog(
       context,
@@ -29,7 +30,7 @@ class _PassCardState extends ConsumerState<PassCard> {
       confirmLabel: 'Cancel visit',
     );
     if (!yes || !mounted) return;
-    setState(() => busy = true);
+    ref.read(_busyProvider.notifier).set(true);
     try {
       await ref
           .read(bookingRepositoryProvider)
@@ -41,12 +42,14 @@ class _PassCardState extends ConsumerState<PassCard> {
     } catch (e) {
       if (mounted) showMessage(context, failureMessage(e));
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) ref.read(_busyProvider.notifier).set(false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final busy = ref.watch(_busyProvider);
+
     final b = widget.booking;
     return SurfaceCard(
       color: AppColors.ivory,
@@ -159,7 +162,7 @@ class _PassCardState extends ConsumerState<PassCard> {
               onPressed: busy
                   ? null
                   : () async {
-                      setState(() => busy = true);
+                      ref.read(_busyProvider.notifier).set(true);
                       try {
                         await pass_download.loadLibrary();
                         await pass_download.PassDownload.download(b);
@@ -168,7 +171,9 @@ class _PassCardState extends ConsumerState<PassCard> {
                           showMessage(context, failureMessage(e));
                         }
                       } finally {
-                        if (mounted) setState(() => busy = false);
+                        if (mounted) {
+                          ref.read(_busyProvider.notifier).set(false);
+                        }
                       }
                     },
               icon: const Icon(Icons.download_outlined),

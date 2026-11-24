@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 
 import '../../../core/localization/app_language.dart';
@@ -248,16 +249,20 @@ class AdminBookings extends ConsumerStatefulWidget {
 }
 
 class _AdminBookingsState extends ConsumerState<AdminBookings> {
-  String day = VisitClock.today(), search = '', statusFilter = 'all';
-  bool busy = false;
+  final _dayProvider = screenValue<String>(VisitClock.today());
+  final _searchProvider = screenValue<String>('');
+  final _statusFilterProvider = screenValue<String>('all');
+  final _busyProvider = screenValue<bool>(false);
 
   void changeDay(int offset) {
-    final date = DateTime.parse(day).add(Duration(days: offset));
-    setState(() => day = VisitClock.dayKey(date));
+    final date = DateTime.parse(
+      ref.read(_dayProvider),
+    ).add(Duration(days: offset));
+    ref.read(_dayProvider.notifier).set(VisitClock.dayKey(date));
   }
 
   Future<void> updateBooking(VisitBooking booking, String action) async {
-    if (busy) return;
+    if (ref.read(_busyProvider)) return;
     if (action == 'cancelled' &&
         !await confirmDialog(
           context,
@@ -267,8 +272,8 @@ class _AdminBookingsState extends ConsumerState<AdminBookings> {
         )) {
       return;
     }
-    if (!mounted || busy) return;
-    setState(() => busy = true);
+    if (!mounted || ref.read(_busyProvider)) return;
+    ref.read(_busyProvider.notifier).set(true);
     try {
       if (action == 'cancelled') {
         await ref
@@ -285,12 +290,17 @@ class _AdminBookingsState extends ConsumerState<AdminBookings> {
     } catch (e) {
       if (mounted) showMessage(context, failureMessage(e));
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) ref.read(_busyProvider.notifier).set(false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final day = ref.watch(_dayProvider);
+    final search = ref.watch(_searchProvider);
+    final statusFilter = ref.watch(_statusFilterProvider);
+    final busy = ref.watch(_busyProvider);
+
     final value = ref.watch(adminBookingsProvider(day));
     Widget status() => SliverToBoxAdapter(
       child: AsyncPanel<List<VisitBooking>>(
@@ -333,7 +343,9 @@ class _AdminBookingsState extends ConsumerState<AdminBookings> {
                           lastDate: DateTime(2100),
                         );
                         if (picked != null && mounted) {
-                          setState(() => day = VisitClock.dayKey(picked));
+                          ref
+                              .read(_dayProvider.notifier)
+                              .set(VisitClock.dayKey(picked));
                         }
                       },
                       icon: const Icon(Icons.calendar_month_outlined, size: 18),
@@ -357,8 +369,9 @@ class _AdminBookingsState extends ConsumerState<AdminBookings> {
               const SizedBox(height: 12),
               TextField(
                 key: const ValueKey('booking-search'),
-                onChanged: (v) =>
-                    setState(() => search = v.toLowerCase().trim()),
+                onChanged: (v) => ref
+                    .read(_searchProvider.notifier)
+                    .set(v.toLowerCase().trim()),
                 decoration: InputDecoration(
                   hintText: tr(context, 'Search name, phone or reference'),
                   hintStyle: const TextStyle(fontSize: 12),
@@ -389,7 +402,8 @@ class _AdminBookingsState extends ConsumerState<AdminBookings> {
                       selected: statusFilter == item.$1,
                       showCheckmark: false,
                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                      onSelected: (_) => setState(() => statusFilter = item.$1),
+                      onSelected: (_) =>
+                          ref.read(_statusFilterProvider.notifier).set(item.$1),
                     ),
                 ],
               ),
@@ -461,9 +475,9 @@ class GateValidation extends ConsumerStatefulWidget {
 
 class _GateValidationState extends ConsumerState<GateValidation> {
   final token = TextEditingController();
-  Map<String, dynamic>? result;
-  bool busy = false;
-  String? error;
+  final _resultProvider = screenValue<Map<String, dynamic>?>(null);
+  final _busyProvider = screenValue<bool>(false);
+  final _errorProvider = screenValue<String?>(null);
   @override
   void dispose() {
     token.dispose();
@@ -482,127 +496,133 @@ class _GateValidationState extends ConsumerState<GateValidation> {
   }
 
   Future<void> validate(bool checkIn) async {
-    if (busy) return;
+    if (ref.read(_busyProvider)) return;
     final scanned = token.text.trim();
     if (!RegExp(r'^[A-Za-z0-9_-]{43}$').hasMatch(scanned)) {
-      setState(() {
-        result = null;
-        error = 'This is not a valid visitor pass QR code.';
-      });
+      ref.read(_resultProvider.notifier).set(null);
+      ref
+          .read(_errorProvider.notifier)
+          .set('This is not a valid visitor pass QR code.');
+
       return;
     }
-    setState(() {
-      result = null;
-      busy = true;
-      error = null;
-    });
+
+    ref.read(_resultProvider.notifier).set(null);
+    ref.read(_busyProvider.notifier).set(true);
+    ref.read(_errorProvider.notifier).set(null);
+
     try {
       final response = await ref
           .read(adminRepositoryProvider)
           .validatePass(scanned, checkIn);
       if (mounted) {
-        setState(() => result = response);
+        ref.read(_resultProvider.notifier).set(response);
         if (response['valid'] == true && response['status'] == 'completed') {
           ref.invalidate(adminDashboardProvider);
         }
       }
     } catch (e) {
-      if (mounted) setState(() => error = failureMessage(e));
+      if (mounted) ref.read(_errorProvider.notifier).set(failureMessage(e));
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) ref.read(_busyProvider.notifier).set(false);
     }
   }
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.topLeft,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 680),
-      child: SurfaceCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AppText(
-              'Scan and confirm visit',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-            const SizedBox(height: 16),
-            const AppText(
-              'Scan the QR code on the visitor pass. A valid pass automatically confirms attendance during the allowed arrival and visit time.',
-            ),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: busy ? null : scanPass,
-              icon: const Icon(Icons.qr_code_scanner),
-              label: const AppText('Scan visitor pass'),
-            ),
-            const SizedBox(height: 20),
-            TextField(
-              enabled: !busy,
-              controller: token,
-              onChanged: (_) => setState(() => result = null),
-              onSubmitted: (_) => busy ? null : validate(true),
-              decoration: InputDecoration(
-                label: AppText('Or paste the pass QR token'),
-                prefixIcon: Icon(Icons.qr_code_scanner),
+  Widget build(BuildContext context) {
+    final result = ref.watch(_resultProvider);
+    final busy = ref.watch(_busyProvider);
+    final error = ref.watch(_errorProvider);
+    return Align(
+      alignment: Alignment.topLeft,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 680),
+        child: SurfaceCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppText(
+                'Scan and confirm visit',
+                style: Theme.of(context).textTheme.headlineMedium,
               ),
-            ),
-            const SizedBox(height: 20),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                OutlinedButton(
-                  onPressed: busy ? null : () => validate(false),
-                  child: const AppText('Check pass'),
-                ),
-                FilledButton(
-                  onPressed: busy || result?['status'] == 'completed'
-                      ? null
-                      : () => validate(true),
-                  child: const AppText('Verify and confirm visit'),
-                ),
-              ],
-            ),
-            if (busy)
-              const Padding(
-                padding: EdgeInsets.only(top: 20),
-                child: LinearProgressIndicator(),
+              const SizedBox(height: 16),
+              const AppText(
+                'Scan the QR code on the visitor pass. A valid pass automatically confirms attendance during the allowed arrival and visit time.',
               ),
-            if (error != null) ...[
-              const SizedBox(height: 20),
-              AppText(error!, style: const TextStyle(color: AppColors.error)),
-            ],
-            if (result != null) ...[
               const SizedBox(height: 24),
-              StatusBadge(
-                result!['valid'] == true
-                    ? (result!['status'] == 'completed'
-                          ? 'Visit confirmed'
-                          : 'Valid for entry')
-                    : 'Not valid for entry',
-                danger: result!['valid'] != true,
+              FilledButton.icon(
+                onPressed: busy ? null : scanPass,
+                icon: const Icon(Icons.qr_code_scanner),
+                label: const AppText('Scan visitor pass'),
               ),
-              const SizedBox(height: 12),
-              if (result!['valid'] != true)
-                AppText(switch (result!['reason'] ?? result!['status']) {
-                  'already_used' || 'completed' =>
-                    'This pass has already been used. Do not admit again.',
-                  'cancelled' => 'This booking has been cancelled.',
-                  'too_early' =>
-                    'This pass is not yet valid. Check the scheduled visit time.',
-                  'expired' => 'The visit time for this pass has expired.',
-                  _ =>
-                    'This pass is not valid for entry. Check the booking and visit time.',
-                }),
-              if (result!['bookingReference'] != null)
-                AppText(
-                  "${result!['bookingReference']}\n${result!['visitDate']} · ${result!['timeSlot']}\n${tr(context, '${result!['visitorCount']} visitors')} · ${tr(context, '${result!['status']}')}",
+              const SizedBox(height: 20),
+              TextField(
+                enabled: !busy,
+                controller: token,
+                onChanged: (_) => ref.read(_resultProvider.notifier).set(null),
+                onSubmitted: (_) => busy ? null : validate(true),
+                decoration: InputDecoration(
+                  label: AppText('Or paste the pass QR token'),
+                  prefixIcon: Icon(Icons.qr_code_scanner),
                 ),
+              ),
+              const SizedBox(height: 20),
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  OutlinedButton(
+                    onPressed: busy ? null : () => validate(false),
+                    child: const AppText('Check pass'),
+                  ),
+                  FilledButton(
+                    onPressed: busy || result?['status'] == 'completed'
+                        ? null
+                        : () => validate(true),
+                    child: const AppText('Verify and confirm visit'),
+                  ),
+                ],
+              ),
+              if (busy)
+                const Padding(
+                  padding: EdgeInsets.only(top: 20),
+                  child: LinearProgressIndicator(),
+                ),
+              if (error != null) ...[
+                const SizedBox(height: 20),
+                AppText(error, style: const TextStyle(color: AppColors.error)),
+              ],
+              if (result != null) ...[
+                const SizedBox(height: 24),
+                StatusBadge(
+                  result['valid'] == true
+                      ? (result['status'] == 'completed'
+                            ? 'Visit confirmed'
+                            : 'Valid for entry')
+                      : 'Not valid for entry',
+                  danger: result['valid'] != true,
+                ),
+                const SizedBox(height: 12),
+                if (result['valid'] != true)
+                  AppText(switch (result['reason'] ?? result['status']) {
+                    'already_used' || 'completed' =>
+                      'This pass has already been used. Do not admit again.',
+                    'cancelled' => 'This booking has been cancelled.',
+                    'too_early' =>
+                      'This pass is not yet valid. Check the scheduled visit time.',
+                    'expired' => 'The visit time for this pass has expired.',
+                    _ =>
+                      'This pass is not valid for entry. Check the booking and visit time.',
+                  }),
+                if (result['bookingReference'] != null)
+                  AppText(
+                    "${result['bookingReference']}\n${result['visitDate']} · ${result['timeSlot']}\n${tr(context, '${result['visitorCount']} visitors')} · ${tr(context, '${result['status']}')}",
+                  ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

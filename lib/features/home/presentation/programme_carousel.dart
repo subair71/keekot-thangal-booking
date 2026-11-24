@@ -139,6 +139,13 @@ class _ProgrammeCarouselState extends State<ProgrammeCarousel> {
                                 aspectRatio: 16 / 9,
                                 child: Image.asset(
                                   banner.asset,
+                                  cacheWidth:
+                                      (width *
+                                              MediaQuery.devicePixelRatioOf(
+                                                context,
+                                              ))
+                                          .ceil()
+                                          .clamp(1, 1672),
                                   fit: BoxFit.contain,
                                   semanticLabel: banner.label,
                                 ),

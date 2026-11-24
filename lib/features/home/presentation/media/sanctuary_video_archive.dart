@@ -1,3 +1,5 @@
+import 'package:keekot_thangal/core/state/screen_value.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -13,20 +15,21 @@ import 'youtube_player.dart';
 /// Uses the same curated long-form catalogue as the existing video gallery.
 /// No sample walkthrough titles, durations or chapter timestamps are attached
 /// to unrelated recordings. Every player has a direct YouTube fallback link.
-class SanctuaryVideoArchive extends StatefulWidget {
+class SanctuaryVideoArchive extends ConsumerStatefulWidget {
   const SanctuaryVideoArchive({super.key, this.loadThumbnails = true});
 
   final bool loadThumbnails;
 
   @override
-  State<SanctuaryVideoArchive> createState() => _SanctuaryVideoArchiveState();
+  ConsumerState<SanctuaryVideoArchive> createState() =>
+      _SanctuaryVideoArchiveState();
 }
 
-class _SanctuaryVideoArchiveState extends State<SanctuaryVideoArchive> {
+class _SanctuaryVideoArchiveState extends ConsumerState<SanctuaryVideoArchive> {
   final videos = maqamVideos.where((video) => !video.isShort).toList();
-  int selected = 0;
-  bool playing = false;
-  bool shorts = false;
+  final _selectedProvider = screenValue<int>(0);
+  final _playingProvider = screenValue<bool>(false);
+  final _shortsProvider = screenValue<bool>(false);
   final shortVideos = maqamVideos.where((v) => v.isShort).toList();
 
   String title(BuildContext context, MaqamVideo video) =>
@@ -50,6 +53,10 @@ class _SanctuaryVideoArchiveState extends State<SanctuaryVideoArchive> {
 
   @override
   Widget build(BuildContext context) {
+    final selected = ref.watch(_selectedProvider);
+    final playing = ref.watch(_playingProvider);
+    final shorts = ref.watch(_shortsProvider);
+
     if (videos.isEmpty) {
       return const EmptyState(title: 'No recordings available yet.');
     }
@@ -85,10 +92,10 @@ class _SanctuaryVideoArchiveState extends State<SanctuaryVideoArchive> {
           children: [
             MaqamSegments<bool>(
               value: shorts,
-              onChanged: (value) => setState(() {
-                shorts = value;
-                playing = false;
-              }),
+              onChanged: (value) {
+                ref.read(_shortsProvider.notifier).set(value);
+                ref.read(_playingProvider.notifier).set(false);
+              },
               children: {
                 for (final entry in const [(false, 'Videos'), (true, 'Shorts')])
                   entry.$1: AppText(
@@ -176,10 +183,18 @@ class _SanctuaryVideoArchiveState extends State<SanctuaryVideoArchive> {
                                             key: ValueKey(
                                               'long-video-${items[i].id}',
                                             ),
-                                            onTap: () => setState(() {
-                                              selected = i;
-                                              playing = true;
-                                            }),
+                                            onTap: () {
+                                              ref
+                                                  .read(
+                                                    _selectedProvider.notifier,
+                                                  )
+                                                  .set(i);
+                                              ref
+                                                  .read(
+                                                    _playingProvider.notifier,
+                                                  )
+                                                  .set(true);
+                                            },
                                             child: Center(
                                               child: IgnorePointer(
                                                 child: CircleAvatar(

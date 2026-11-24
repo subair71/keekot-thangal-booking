@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -79,63 +80,68 @@ class NotificationOptIn extends ConsumerStatefulWidget {
 }
 
 class _NotificationOptInState extends ConsumerState<NotificationOptIn> {
-  bool busy = false, enabled = false;
+  final _busyProvider = screenValue<bool>(false);
+  final _enabledProvider = screenValue<bool>(false);
   @override
-  Widget build(BuildContext context) => SurfaceCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppText(
-          enabled
-              ? 'Booking notifications enabled'
-              : 'Get your booking confirmation',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: 10),
-        const AppText(
-          'Enable notifications before confirming your booking to receive an alert on this device. Updates also appear in Notifications.',
-        ),
-        const SizedBox(height: 8),
-        const AppText(
-          'On iPhone, add this app to your Home Screen and open it there to enable notifications.',
-        ),
-        const SizedBox(height: 16),
-        OutlinedButton.icon(
-          onPressed: busy || enabled
-              ? null
-              : () async {
-                  setState(() => busy = true);
-                  try {
-                    final ok = await ref
-                        .read(notificationRepositoryProvider)
-                        .enable();
-                    if (mounted) {
-                      setState(() => enabled = ok);
-                      if (!ok && context.mounted) {
-                        showMessage(
-                          context,
-                          'You can enable notifications later in your browser settings.',
-                        );
-                      }
-                    }
-                  } catch (e) {
-                    if (context.mounted) {
-                      showMessage(context, failureMessage(e));
-                    }
-                  } finally {
-                    if (mounted) setState(() => busy = false);
-                  }
-                },
-          icon: const Icon(Icons.notifications_active_outlined),
-          label: AppText(
-            busy
-                ? 'Enabling…'
-                : enabled
-                ? 'Enabled'
-                : 'Enable notifications',
+  Widget build(BuildContext context) {
+    final busy = ref.watch(_busyProvider);
+    final enabled = ref.watch(_enabledProvider);
+    return SurfaceCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppText(
+            enabled
+                ? 'Booking notifications enabled'
+                : 'Get your booking confirmation',
+            style: Theme.of(context).textTheme.titleLarge,
           ),
-        ),
-      ],
-    ),
-  );
+          const SizedBox(height: 10),
+          const AppText(
+            'Enable notifications before confirming your booking to receive an alert on this device. Updates also appear in Notifications.',
+          ),
+          const SizedBox(height: 8),
+          const AppText(
+            'On iPhone, add this app to your Home Screen and open it there to enable notifications.',
+          ),
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            onPressed: busy || enabled
+                ? null
+                : () async {
+                    ref.read(_busyProvider.notifier).set(true);
+                    try {
+                      final ok = await ref
+                          .read(notificationRepositoryProvider)
+                          .enable();
+                      if (mounted) {
+                        ref.read(_enabledProvider.notifier).set(ok);
+                        if (!ok && context.mounted) {
+                          showMessage(
+                            context,
+                            'You can enable notifications later in your browser settings.',
+                          );
+                        }
+                      }
+                    } catch (e) {
+                      if (context.mounted) {
+                        showMessage(context, failureMessage(e));
+                      }
+                    } finally {
+                      if (mounted) ref.read(_busyProvider.notifier).set(false);
+                    }
+                  },
+            icon: const Icon(Icons.notifications_active_outlined),
+            label: AppText(
+              busy
+                  ? 'Enabling…'
+                  : enabled
+                  ? 'Enabled'
+                  : 'Enable notifications',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

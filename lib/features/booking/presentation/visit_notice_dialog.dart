@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'dart:async';
 import 'dart:ui' show ImageFilter;
 
@@ -120,36 +121,19 @@ class VisitNoticeDialog extends ConsumerStatefulWidget {
 }
 
 class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
-  bool acknowledged = false;
+  final _acknowledgedProvider = screenValue<bool>(false);
   bool closing = false;
-  Timer? expiry;
-
-  @override
-  void dispose() {
-    expiry?.cancel();
-    super.dispose();
-  }
-
   void close(bool accepted) {
-    if (closing || (accepted && !acknowledged)) return;
+    if (closing || (accepted && !ref.read(_acknowledgedProvider))) return;
     closing = true;
     Navigator.of(context).pop(accepted);
   }
 
   @override
   Widget build(BuildContext context) {
-    final notice = ref.watch(configurationProvider).asData?.value.homeNotice;
-    final now = ref.read(homeNoticeClockProvider)();
-    final visible = notice?.visibleAt(now) == true;
-    expiry?.cancel();
-    if (visible) {
-      expiry = Timer(
-        Duration(milliseconds: notice!.expiresAt - now.millisecondsSinceEpoch),
-        () {
-          if (mounted) setState(() {});
-        },
-      );
-    }
+    final acknowledged = ref.watch(_acknowledgedProvider);
+
+    final notice = ref.watch(activeHomeNoticeProvider);
     const bodyStyle = TextStyle(
       fontSize: 16,
       height: 1.45,
@@ -246,10 +230,10 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                   style: bodyStyle,
                 ),
               ),
-              if (visible) ...[
+              if (notice != null) ...[
                 const SizedBox(height: 16),
                 AppText(
-                  VisitClock.dayLabel(notice!.visitDate),
+                  VisitClock.dayLabel(notice.visitDate),
                   style: bodyStyle.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 4),
@@ -267,7 +251,9 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                 value: acknowledged,
                 onChanged: closing
                     ? null
-                    : (value) => setState(() => acknowledged = value ?? false),
+                    : (value) => ref
+                          .read(_acknowledgedProvider.notifier)
+                          .set(value ?? false),
                 controlAffinity: ListTileControlAffinity.leading,
                 contentPadding: EdgeInsets.zero,
                 activeColor: HomeColors.emerald,

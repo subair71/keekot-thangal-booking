@@ -351,7 +351,15 @@ const _timeStyle = TextStyle(
   fontWeight: FontWeight.w600,
 );
 
-class _SlotGrid extends StatefulWidget {
+final _slotLabelSizes = Provider.autoDispose
+    .family<Map<String, Size>, TextScaler>((ref, scaler) {
+      final fonts = PaintingBinding.instance.systemFonts;
+      fonts.addListener(ref.invalidateSelf);
+      ref.onDispose(() => fonts.removeListener(ref.invalidateSelf));
+      return {};
+    });
+
+class _SlotGrid extends ConsumerWidget {
   const _SlotGrid({
     required this.scrollable,
     required this.day,
@@ -368,38 +376,11 @@ class _SlotGrid extends StatefulWidget {
   final bool invalidSelection, closed, scrollable;
   final ValueChanged<VisitSlot> onSelected;
 
-  @override
-  State<_SlotGrid> createState() => _SlotGridState();
-}
-
-class _SlotGridState extends State<_SlotGrid> {
-  // Keep only text dimensions. Capacity, selection and eligibility are live.
-  final _labelSizes = <String, Size>{};
-  TextScaler? _scaler;
-
-  @override
-  void initState() {
-    super.initState();
-    PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
-  }
-
-  void _fontsChanged() => setState(_labelSizes.clear);
-
-  @override
-  void dispose() {
-    PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
-    super.dispose();
-  }
-
-  Size _largestLabel(TextScaler scaler) {
-    if (_scaler != scaler) {
-      _labelSizes.clear();
-      _scaler = scaler;
-    }
+  Size _largestLabel(TextScaler scaler, Map<String, Size> sizes) {
     TextPainter? painter;
     double width = 0, height = 0;
-    for (final slot in widget.slots) {
-      var size = _labelSizes[slot.startTime];
+    for (final slot in slots) {
+      var size = sizes[slot.startTime];
       if (size == null) {
         final measure = painter ??= TextPainter(
           textDirection: TextDirection.ltr,
@@ -410,7 +391,7 @@ class _SlotGridState extends State<_SlotGrid> {
           style: _timeStyle,
         );
         measure.layout();
-        size = _labelSizes[slot.startTime] = measure.size;
+        size = sizes[slot.startTime] = measure.size;
       }
       width = math.max(width, size.width);
       height = math.max(height, size.height);
@@ -420,10 +401,10 @@ class _SlotGridState extends State<_SlotGrid> {
   }
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
+  Widget build(BuildContext context, WidgetRef ref) => LayoutBuilder(
     builder: (context, constraints) {
       final scaler = MediaQuery.textScalerOf(context);
-      final label = _largestLabel(scaler);
+      final label = _largestLabel(scaler, ref.watch(_slotLabelSizes(scaler)));
       final minimumWidth = label.width + 36;
       var columns =
           scaler.scale(14) <= 17.5 &&
@@ -434,14 +415,12 @@ class _SlotGridState extends State<_SlotGrid> {
       final rowHeight = math.max(44.0, label.height + 20);
 
       return CustomScrollView(
-        key: ValueKey('mobile-slots-${widget.day}'),
-        primary: widget.scrollable,
-        shrinkWrap: !widget.scrollable,
-        physics: widget.scrollable
-            ? null
-            : const NeverScrollableScrollPhysics(),
+        key: ValueKey('mobile-slots-$day'),
+        primary: scrollable,
+        shrinkWrap: !scrollable,
+        physics: scrollable ? null : const NeverScrollableScrollPhysics(),
         slivers: [
-          if (widget.invalidSelection)
+          if (invalidSelection)
             SliverPadding(
               padding: const EdgeInsets.only(bottom: 10),
               sliver: SliverToBoxAdapter(
@@ -454,7 +433,7 @@ class _SlotGridState extends State<_SlotGrid> {
                 ),
               ),
             ),
-          if (widget.closed || widget.slots.isEmpty)
+          if (closed || slots.isEmpty)
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
@@ -462,13 +441,13 @@ class _SlotGridState extends State<_SlotGrid> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AppText(
-                      widget.closed
+                      closed
                           ? 'No visits on this date'
                           : 'Choose another date to find an available time.',
                     ),
-                    if (widget.closed && widget.reason.isNotEmpty) ...[
+                    if (closed && reason.isNotEmpty) ...[
                       const SizedBox(height: 8),
-                      AppText(widget.reason),
+                      AppText(reason),
                     ],
                   ],
                 ),
@@ -484,11 +463,11 @@ class _SlotGridState extends State<_SlotGrid> {
                   mainAxisSpacing: 6,
                   mainAxisExtent: rowHeight,
                 ),
-                itemCount: widget.slots.length,
+                itemCount: slots.length,
                 itemBuilder: (context, index) => _Slot(
-                  slot: widget.slots[index],
-                  selected: widget.selected?.id == widget.slots[index].id,
-                  onTap: () => widget.onSelected(widget.slots[index]),
+                  slot: slots[index],
+                  selected: selected?.id == slots[index].id,
+                  onTap: () => onSelected(slots[index]),
                 ),
               ),
             ),

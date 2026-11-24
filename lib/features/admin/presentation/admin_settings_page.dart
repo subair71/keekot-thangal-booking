@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/core/state/screen_value.dart';
 import '../../../core/localization/app_language.dart';
 import 'admin_date_hours.dart';
 
@@ -17,11 +18,11 @@ class AdminSettings extends ConsumerStatefulWidget {
 
 class _AdminSettingsState extends ConsumerState<AdminSettings> {
   final form = GlobalKey<FormState>();
-  bool loaded = false,
-      busy = false,
-      enabled = false,
-      sameDay = true,
-      reminders = true;
+  bool loaded = false;
+  final _busyProvider = screenValue<bool>(false);
+  final _enabledOverrideProvider = screenValue<bool?>(null);
+  final _sameDayOverrideProvider = screenValue<bool?>(null);
+  final _remindersOverrideProvider = screenValue<bool?>(null);
   final fields = <String, TextEditingController>{};
   static const definitions = {
     'openingTime': ('Default opening time', '7:00 AM'),
@@ -53,13 +54,23 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
 
   Future<void> save() async {
     if (!form.currentState!.validate()) return;
-    setState(() => busy = true);
+    ref.read(_busyProvider.notifier).set(true);
     try {
+      final config = ref.read(configurationProvider).asData?.value;
       final settings = <String, dynamic>{
         'timezone': 'Asia/Kolkata',
-        'bookingEnabled': enabled,
-        'allowSameDayBooking': sameDay,
-        'reminderEnabled': reminders,
+        'bookingEnabled':
+            ref.read(_enabledOverrideProvider) ??
+            config?.bookingEnabled ??
+            false,
+        'allowSameDayBooking':
+            ref.read(_sameDayOverrideProvider) ??
+            config?.allowSameDayBooking ??
+            true,
+        'reminderEnabled':
+            ref.read(_remindersOverrideProvider) ??
+            config?.reminderEnabled ??
+            true,
       };
       for (final e in fields.entries) {
         if (e.key == 'openingTime' || e.key == 'closingTime') {
@@ -82,12 +93,17 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
     } catch (e) {
       if (mounted) showMessage(context, failureMessage(e));
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) ref.read(_busyProvider.notifier).set(false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final busy = ref.watch(_busyProvider);
+    final enabledOverride = ref.watch(_enabledOverrideProvider);
+    final sameDayOverride = ref.watch(_sameDayOverrideProvider);
+    final remindersOverride = ref.watch(_remindersOverrideProvider);
+
     final config = ref.watch(configurationProvider).asData?.value;
     if (!loaded && config != null) {
       loaded = true;
@@ -97,9 +113,6 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
             ? VisitClock.timeLabel('${data[e.key]}')
             : '${data[e.key]}';
       }
-      enabled = config.bookingEnabled;
-      sameDay = config.allowSameDayBooking;
-      reminders = config.reminderEnabled;
     }
     final user = ref.watch(authProvider).asData?.value;
     return Column(
@@ -205,14 +218,16 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
                 SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
                   title: const AppText('Open bookings to visitors'),
-                  value: enabled,
-                  onChanged: (v) => setState(() => enabled = v),
+                  value: enabledOverride ?? config?.bookingEnabled ?? false,
+                  onChanged: (v) =>
+                      ref.read(_enabledOverrideProvider.notifier).set(v),
                 ),
                 SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
                   title: const AppText('Allow same-day booking'),
-                  value: sameDay,
-                  onChanged: (v) => setState(() => sameDay = v),
+                  value: sameDayOverride ?? config?.allowSameDayBooking ?? true,
+                  onChanged: (v) =>
+                      ref.read(_sameDayOverrideProvider.notifier).set(v),
                 ),
                 SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
@@ -220,8 +235,9 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
                   subtitle: const AppText(
                     'Lead time changes apply to new bookings.',
                   ),
-                  value: reminders,
-                  onChanged: (v) => setState(() => reminders = v),
+                  value: remindersOverride ?? config?.reminderEnabled ?? true,
+                  onChanged: (v) =>
+                      ref.read(_remindersOverrideProvider.notifier).set(v),
                 ),
                 const SizedBox(height: 20),
                 FilledButton(

@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,9 +14,11 @@ class FaqPage extends ConsumerStatefulWidget {
 }
 
 class _FaqPageState extends ConsumerState<FaqPage> {
-  int? expanded;
+  final _expandedProvider = screenValue<int?>(null);
   @override
   Widget build(BuildContext context) {
+    final expanded = ref.watch(_expandedProvider);
+
     final minutes = ref
         .watch(configurationProvider)
         .asData
@@ -91,8 +94,9 @@ class _FaqPageState extends ConsumerState<FaqPage> {
                       button: true,
                       expanded: expanded == i,
                       child: InkWell(
-                        onTap: () =>
-                            setState(() => expanded = expanded == i ? null : i),
+                        onTap: () => ref
+                            .read(_expandedProvider.notifier)
+                            .set(expanded == i ? null : i),
                         child: Padding(
                           padding: const EdgeInsets.all(14),
                           child: Row(
