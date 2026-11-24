@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 import 'package:flutter/material.dart';
 
@@ -33,11 +34,16 @@ class QuickBookingCard extends ConsumerStatefulWidget {
 }
 
 class _QuickBookingCardState extends ConsumerState<QuickBookingCard> {
-  String? date, slotId;
-  int visitors = 1;
+  final _dateProvider = screenValue<String?>(null);
+  final _slotIdProvider = screenValue<String?>(null);
+  final _visitorsProvider = screenValue<int>(1);
 
   @override
   Widget build(BuildContext context) {
+    final date = ref.watch(_dateProvider);
+    final slotId = ref.watch(_slotIdProvider);
+    final visitors = ref.watch(_visitorsProvider);
+
     final config = widget.config;
     if (widget.mobileDesign) {
       return MobileQuickBooking(config: config, onContinue: widget.onContinue);
@@ -125,10 +131,10 @@ class _QuickBookingCardState extends ConsumerState<QuickBookingCard> {
                             open.contains(VisitClock.dayKey(d)),
                       );
                       if (picked != null && mounted) {
-                        setState(() {
-                          date = VisitClock.dayKey(picked);
-                          slotId = null;
-                        });
+                        ref
+                            .read(_dateProvider.notifier)
+                            .set(VisitClock.dayKey(picked));
+                        ref.read(_slotIdProvider.notifier).set(null);
                       }
                     },
                     icon: const Icon(Icons.calendar_today_outlined, size: 18),
@@ -170,7 +176,9 @@ class _QuickBookingCardState extends ConsumerState<QuickBookingCard> {
                         tooltip: tr(context, 'Remove one visitor'),
                         onPressed: count <= 1
                             ? null
-                            : () => setState(() => visitors = count - 1),
+                            : () => ref
+                                  .read(_visitorsProvider.notifier)
+                                  .set(count - 1),
                         icon: const Icon(Icons.remove),
                       ),
                       Expanded(
@@ -187,7 +195,9 @@ class _QuickBookingCardState extends ConsumerState<QuickBookingCard> {
                         tooltip: tr(context, 'Add one visitor'),
                         onPressed: count >= config.maxVisitorsPerBooking
                             ? null
-                            : () => setState(() => visitors = count + 1),
+                            : () => ref
+                                  .read(_visitorsProvider.notifier)
+                                  .set(count + 1),
                         icon: const Icon(Icons.add),
                       ),
                     ],
@@ -262,9 +272,11 @@ class _QuickBookingCardState extends ConsumerState<QuickBookingCard> {
                                                 visitors: count,
                                                 selected:
                                                     selected?.id == slot.id,
-                                                onTap: () => setState(
-                                                  () => slotId = slot.id,
-                                                ),
+                                                onTap: () => ref
+                                                    .read(
+                                                      _slotIdProvider.notifier,
+                                                    )
+                                                    .set(slot.id),
                                               ),
                                             ),
                                         ],

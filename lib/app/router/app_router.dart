@@ -19,7 +19,8 @@ import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/components.dart';
 import '../../features/home/presentation/home_page.dart';
 import '../../features/home/presentation/media/video_gallery.dart';
-import '../../features/contact/presentation/contact_page.dart';
+import '../../features/contact/presentation/contact_page.dart'
+    deferred as contact;
 import '../../features/authentication/presentation/auth_page.dart'
     deferred as auth;
 import '../../features/booking/presentation/booking_page.dart'
@@ -28,8 +29,10 @@ import '../../features/booking/presentation/confirmation_page.dart'
     deferred as confirmation;
 import '../../features/my_bookings/presentation/my_bookings_page.dart'
     deferred as bookings;
-import '../../features/notifications/presentation/notifications_page.dart';
-import '../../features/visitor_information/presentation/faq_page.dart';
+import '../../features/notifications/presentation/notifications_page.dart'
+    deferred as notifications;
+import '../../features/visitor_information/presentation/faq_page.dart'
+    deferred as faq;
 import '../../features/visitor_information/presentation/information_page.dart';
 import '../../features/admin/presentation/admin_page.dart' deferred as admin;
 import '../../features/admin/presentation/khadim_page.dart' deferred as khadim;
@@ -37,6 +40,9 @@ import '../../features/admin/presentation/khadim_page.dart' deferred as khadim;
 /// Widget tests run library I/O before entering their simulated frame clocks.
 @visibleForTesting
 Future<void> loadDeferredRouteLibraries() => Future.wait([
+  contact.loadLibrary(),
+  faq.loadLibrary(),
+  notifications.loadLibrary(),
   auth.loadLibrary(),
   booking.loadLibrary(),
   confirmation.loadLibrary(),
@@ -164,7 +170,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 HomePage(section: state.uri.queryParameters['section']),
           ),
           GoRoute(path: '/videos', builder: (_, _) => const VideoGalleryPage()),
-          GoRoute(path: '/faq', builder: (_, _) => const FaqPage()),
+          GoRoute(
+            path: '/faq',
+            builder: (_, _) =>
+                DeferredPage(faq.loadLibrary, () => faq.FaqPage()),
+          ),
           GoRoute(
             path: '/khadim/login',
             builder: (_, _) => DeferredPage(
@@ -223,7 +233,11 @@ final routerProvider = Provider<GoRouter>((ref) {
               () => assignments.AvailabilityPage(staff: true),
             ),
           ),
-          GoRoute(path: '/contact', builder: (_, _) => const ContactPage()),
+          GoRoute(
+            path: '/contact',
+            builder: (_, _) =>
+                DeferredPage(contact.loadLibrary, () => contact.ContactPage()),
+          ),
           GoRoute(
             path: '/login',
             builder: (_, s) => DeferredPage(
@@ -280,7 +294,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/notifications',
-            builder: (_, _) => const NotificationsPage(),
+            builder: (_, _) => DeferredPage(
+              notifications.loadLibrary,
+              () => notifications.NotificationsPage(),
+            ),
           ),
           GoRoute(
             path: '/nikah/coming-soon',

@@ -1,45 +1,67 @@
 import 'nikah_malayalam.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'malayalam.dart';
 import 'sanctuary_malayalam.dart';
 import 'staff_malayalam.dart';
 import 'language_storage.dart';
 
-class LanguageRoot extends StatefulWidget {
-  const LanguageRoot({super.key, required this.child});
-  final Widget child;
+final _languageProvider = NotifierProvider<_LanguageController, String>(
+  _LanguageController.new,
+);
+
+class _LanguageController extends Notifier<String> {
   @override
-  State<LanguageRoot> createState() => _LanguageRootState();
+  String build() => readLanguage() == 'ml' ? 'ml' : 'en';
+
+  void select(String language) {
+    saveLanguage(language);
+    state = language;
+  }
 }
 
-class _LanguageRootState extends State<LanguageRoot> {
-  late final language = ValueNotifier<String>(
-    readLanguage() == 'ml' ? 'ml' : 'en',
-  );
-  @override
-  void dispose() {
-    language.dispose();
-    super.dispose();
-  }
+class LanguageRoot extends ConsumerWidget {
+  const LanguageRoot({super.key, required this.child});
+  final Widget child;
 
   @override
-  Widget build(BuildContext context) =>
-      AppLanguage(notifier: language, child: widget.child);
+  Widget build(BuildContext context, WidgetRef ref) => AppLanguage._(
+    language: ref.watch(_languageProvider),
+    onSelect: ref.read(_languageProvider.notifier).select,
+    child: child,
+  );
 }
 
 class AppLanguage extends InheritedNotifier<ValueNotifier<String>> {
-  const AppLanguage({super.key, required super.notifier, required super.child});
-  static String of(BuildContext context) =>
-      context
-          .dependOnInheritedWidgetOfExactType<AppLanguage>()
-          ?.notifier
-          ?.value ??
-      'en';
+  const AppLanguage({super.key, required super.notifier, required super.child})
+    : language = null,
+      onSelect = null;
+  const AppLanguage._({
+    required this.language,
+    required this.onSelect,
+    required super.child,
+  });
+  final String? language;
+  final ValueChanged<String>? onSelect;
+
+  @override
+  bool updateShouldNotify(AppLanguage oldWidget) =>
+      language != oldWidget.language || super.updateShouldNotify(oldWidget);
+
+  static String of(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<AppLanguage>();
+    return scope?.language ?? scope?.notifier?.value ?? 'en';
+  }
+
   static void select(BuildContext context, String value) {
-    context.getInheritedWidgetOfExactType<AppLanguage>()?.notifier?.value =
-        value;
+    final scope = context.getInheritedWidgetOfExactType<AppLanguage>();
+    if (scope?.onSelect case final select?) {
+      select(value);
+      return;
+    }
+    scope?.notifier?.value = value;
     saveLanguage(value);
   }
 }

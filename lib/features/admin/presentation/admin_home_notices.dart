@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,13 +50,16 @@ class AdminHomeNotices extends ConsumerWidget {
     return AsyncPanel(
       value: ref.watch(configurationProvider),
       onRetry: () => ref.invalidate(configurationProvider),
-      builder: (config) => _HomeNoticeEditor(notice: config.homeNotice),
+      builder: (config) => _HomeNoticeEditor(
+        key: ValueKey(config.homeNotice?.identity),
+        notice: config.homeNotice,
+      ),
     );
   }
 }
 
 class _HomeNoticeEditor extends ConsumerStatefulWidget {
-  const _HomeNoticeEditor({required this.notice});
+  const _HomeNoticeEditor({super.key, required this.notice});
   final HomeNotice? notice;
 
   @override
@@ -65,23 +69,15 @@ class _HomeNoticeEditor extends ConsumerStatefulWidget {
 class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
   final form = GlobalKey<FormState>();
   late final TextEditingController reason;
-  late String day;
-  bool busy = false;
+  late final _dayProvider = screenValue<String>(
+    widget.notice?.visitDate ?? VisitClock.today(),
+  );
+  final _busyProvider = screenValue<bool>(false);
 
   @override
   void initState() {
     super.initState();
     reason = TextEditingController(text: widget.notice?.reason ?? '');
-    day = widget.notice?.visitDate ?? VisitClock.today();
-  }
-
-  @override
-  void didUpdateWidget(covariant _HomeNoticeEditor oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.notice?.identity != widget.notice?.identity) {
-      reason.text = widget.notice?.reason ?? '';
-      day = widget.notice?.visitDate ?? VisitClock.today();
-    }
   }
 
   @override
@@ -93,7 +89,7 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
   Future<void> chooseDate() async {
     final today = DateTime.parse(VisitClock.today());
     final last = today.add(const Duration(days: 365));
-    final selected = DateTime.parse(day);
+    final selected = DateTime.parse(ref.read(_dayProvider));
     final picked = await pickMaqamDate(
       context: context,
       firstDate: today,
@@ -105,23 +101,27 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
           : selected,
     );
     if (picked != null && mounted) {
-      setState(() => day = VisitClock.dayKey(picked));
+      ref.read(_dayProvider.notifier).set(VisitClock.dayKey(picked));
     }
   }
 
   Future<void> save(bool publish) async {
-    if (busy) return;
+    if (ref.read(_busyProvider)) return;
     if (publish && !form.currentState!.validate()) return;
-    if (publish && day.compareTo(VisitClock.today()) < 0) {
+    if (publish && ref.read(_dayProvider).compareTo(VisitClock.today()) < 0) {
       showMessage(context, 'Choose today or a future visit date.');
       return;
     }
-    setState(() => busy = true);
+    ref.read(_busyProvider.notifier).set(true);
     try {
       final repository = ref.read(adminRepositoryProvider);
       if (publish) {
         await repository.publishHomeNotice(
-          HomeNotice(visitDate: day, reason: reason.text.trim(), active: true),
+          HomeNotice(
+            visitDate: ref.read(_dayProvider),
+            reason: reason.text.trim(),
+            active: true,
+          ),
         );
       } else {
         await repository.hideHomeNotice();
@@ -135,12 +135,15 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
     } catch (error) {
       if (mounted) showMessage(context, failureMessage(error));
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) ref.read(_busyProvider.notifier).set(false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final day = ref.watch(_dayProvider);
+    final busy = ref.watch(_busyProvider);
+
     final current = widget.notice;
     final visible =
         current?.visibleAt(ref.read(homeNoticeClockProvider)()) == true;
@@ -194,7 +197,6 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
               enabled: !busy,
               maxLines: 4,
               maxLength: 500,
-              onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 label: AppText('Reason / notice for visitors'),
                 alignLabelWithHint: true,
@@ -207,22 +209,30 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
             const AppText(
               'Visible immediately after publishing, until the end of the affected date in India time. You can hide it earlier.',
             ),
-            if (reason.text.trim().isNotEmpty) ...[
-              const SizedBox(height: 24),
-              AppText(
-                'Banner preview',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 12),
-              HomeNoticeCard(
-                notice: HomeNotice(
-                  visitDate: day,
-                  reason: reason.text.trim(),
-                  active: true,
-                ),
-                animate: false,
-              ),
-            ],
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: reason,
+              builder: (context, value, _) => value.text.trim().isEmpty
+                  ? const SizedBox.shrink()
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SizedBox(height: 24),
+                        AppText(
+                          'Banner preview',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 12),
+                        HomeNoticeCard(
+                          notice: HomeNotice(
+                            visitDate: day,
+                            reason: value.text.trim(),
+                            active: true,
+                          ),
+                          animate: false,
+                        ),
+                      ],
+                    ),
+            ),
             const SizedBox(height: 24),
             Wrap(
               spacing: 12,

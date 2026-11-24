@@ -15,48 +15,30 @@ final homeNoticeClockProvider = Provider<DateTime Function()>(
   (ref) => DateTime.now,
 );
 
-class HomeNoticeBanner extends ConsumerStatefulWidget {
+/// Both the Home banner and booking notice use the same expiry and resume clock.
+final activeHomeNoticeProvider = Provider.autoDispose<HomeNotice?>((ref) {
+  final notice = ref.watch(
+    configurationProvider.select((c) => c.asData?.value.homeNotice),
+  );
+  final now = ref.watch(homeNoticeClockProvider)();
+  if (notice == null || !notice.visibleAt(now)) return null;
+  final expiry = Timer(
+    Duration(milliseconds: notice.expiresAt - now.millisecondsSinceEpoch),
+    ref.invalidateSelf,
+  );
+  final lifecycle = AppLifecycleListener(onResume: ref.invalidateSelf);
+  ref.onDispose(expiry.cancel);
+  ref.onDispose(lifecycle.dispose);
+  return notice;
+});
+
+class HomeNoticeBanner extends ConsumerWidget {
   const HomeNoticeBanner({super.key});
 
   @override
-  ConsumerState<HomeNoticeBanner> createState() => _HomeNoticeBannerState();
-}
-
-class _HomeNoticeBannerState extends ConsumerState<HomeNoticeBanner> {
-  Timer? expiry;
-  late final AppLifecycleListener lifecycle;
-
-  @override
-  void initState() {
-    super.initState();
-    lifecycle = AppLifecycleListener(
-      onResume: () {
-        if (mounted) setState(() {});
-      },
-    );
-  }
-
-  @override
-  void dispose() {
-    expiry?.cancel();
-    lifecycle.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final notice = ref.watch(configurationProvider).asData?.value.homeNotice;
-    final now = ref.read(homeNoticeClockProvider)();
-    expiry?.cancel();
-    if (notice == null || !notice.visibleAt(now)) {
-      return const SizedBox.shrink();
-    }
-    expiry = Timer(
-      Duration(milliseconds: notice.expiresAt - now.millisecondsSinceEpoch),
-      () {
-        if (mounted) setState(() {});
-      },
-    );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notice = ref.watch(activeHomeNoticeProvider);
+    if (notice == null) return const SizedBox.shrink();
     return Padding(
       key: const ValueKey('home-notice-banner'),
       padding: const EdgeInsets.only(bottom: 12),

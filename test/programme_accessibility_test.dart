@@ -3,6 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:keekot_thangal/features/home/presentation/programme_carousel.dart';
 
+String assetName(Image image) {
+  final resized = image.image as ResizeImage;
+  expect(resized.width, inInclusiveRange(1, 1672));
+  return (resized.imageProvider as AssetImage).assetName;
+}
+
 void main() {
   for (final viewportWidth in [360.0, 1280.0, 1920.0]) {
     testWidgets('banner proportions at width $viewportWidth', (tester) async {
@@ -47,15 +53,12 @@ void main() {
       expect(find.byType(TextButton), findsNothing);
       expect(first.width / first.height, closeTo(16 / 9, 0.01));
       final image = tester.widget<Image>(images.first);
-      expect(
-        (image.image as AssetImage).assetName,
-        'assets/brand/programme-dhikr-compact-en.webp',
-      );
+      expect(assetName(image), 'assets/brand/programme-dhikr-compact-en.webp');
       expect(image.semanticLabel, contains('Thursday'));
       expect(image.fit, BoxFit.contain);
 
       for (final item in tester.widgetList<Image>(images)) {
-        expect((item.image as AssetImage).assetName, endsWith('-en.webp'));
+        expect(assetName(item), endsWith('-en.webp'));
       }
 
       language.value = 'ml';
@@ -66,7 +69,7 @@ void main() {
       );
 
       for (final item in tester.widgetList<Image>(images)) {
-        final asset = (item.image as AssetImage).assetName;
+        final asset = assetName(item);
         expect(asset, isNot(endsWith('-en.webp')));
       }
 

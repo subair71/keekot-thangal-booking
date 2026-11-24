@@ -1,3 +1,5 @@
+import 'package:keekot_thangal/core/state/screen_value.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,21 +9,21 @@ import '../localization/app_language.dart';
 import '../services/sharing/booking_share.dart';
 import 'components.dart';
 
-class BookingShareButton extends StatefulWidget {
+class BookingShareButton extends ConsumerStatefulWidget {
   const BookingShareButton({super.key, this.compact = false, this.builder});
   final bool compact;
   final Widget Function(VoidCallback? onShare)? builder;
 
   @override
-  State<BookingShareButton> createState() => _BookingShareButtonState();
+  ConsumerState<BookingShareButton> createState() => _BookingShareButtonState();
 }
 
-class _BookingShareButtonState extends State<BookingShareButton> {
-  bool busy = false;
+class _BookingShareButtonState extends ConsumerState<BookingShareButton> {
+  final _busyProvider = screenValue<bool>(false);
 
   Future<void> share() async {
-    if (busy) return;
-    setState(() => busy = true);
+    if (ref.read(_busyProvider)) return;
+    ref.read(_busyProvider.notifier).set(true);
     try {
       final handled = await shareBookingMessage(bookingShareMessage);
       if (handled || !mounted) return;
@@ -92,22 +94,24 @@ class _BookingShareButtonState extends State<BookingShareButton> {
         ),
       );
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) ref.read(_busyProvider.notifier).set(false);
     }
   }
 
   @override
-  Widget build(BuildContext context) =>
-      widget.builder?.call(busy ? null : share) ??
-      (widget.compact
-          ? IconButton(
-              tooltip: tr(context, 'Share booking link'),
-              onPressed: busy ? null : share,
-              icon: const Icon(Icons.share_outlined),
-            )
-          : OutlinedButton.icon(
-              onPressed: busy ? null : share,
-              icon: const Icon(Icons.share_outlined),
-              label: const AppText('Share booking link'),
-            ));
+  Widget build(BuildContext context) {
+    final busy = ref.watch(_busyProvider);
+    return widget.builder?.call(busy ? null : share) ??
+        (widget.compact
+            ? IconButton(
+                tooltip: tr(context, 'Share booking link'),
+                onPressed: busy ? null : share,
+                icon: const Icon(Icons.share_outlined),
+              )
+            : OutlinedButton.icon(
+                onPressed: busy ? null : share,
+                icon: const Icon(Icons.share_outlined),
+                label: const AppText('Share booking link'),
+              ));
+  }
 }

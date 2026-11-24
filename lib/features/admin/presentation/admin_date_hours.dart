@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 
 import '../../../core/localization/app_language.dart';
@@ -19,36 +20,39 @@ class AdminDateHours extends ConsumerStatefulWidget {
 }
 
 class _AdminDateHoursState extends ConsumerState<AdminDateHours> {
-  String day = VisitClock.today();
-  TimeOfDay start = const TimeOfDay(hour: 8, minute: 0);
-  TimeOfDay end = const TimeOfDay(hour: 17, minute: 0);
-  bool busy = false;
-  String? message;
-  @override
-  void initState() {
-    super.initState();
-    loadHours();
-  }
+  final _dayProvider = screenValue<String>(VisitClock.today());
+  final _openingOverrideProvider =
+      screenValue<({String hours, TimeOfDay time})?>(null);
+  final _closingOverrideProvider =
+      screenValue<({String hours, TimeOfDay time})?>(null);
+  TimeOfDay get start => effectiveTime(true);
+  TimeOfDay get end => effectiveTime(false);
 
-  @override
-  void didUpdateWidget(covariant AdminDateHours oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.config.hoursForDate(day) != widget.config.hoursForDate(day)) {
-      loadHours();
+  TimeOfDay effectiveTime(bool opening) {
+    final day = ref.read(_dayProvider);
+    final edit = ref.read(
+      opening ? _openingOverrideProvider : _closingOverrideProvider,
+    );
+    if (edit != null && edit.hours == widget.config.hoursForDate(day)) {
+      return edit.time;
     }
+    return savedTime(opening);
   }
 
-  void loadHours() {
-    final saved = widget.config.dateHours[day] as Map?;
+  final _busyProvider = screenValue<bool>(false);
+  final _messageProvider = screenValue<String?>(null);
+  TimeOfDay savedTime(bool opening) {
+    final saved = widget.config.dateHours[ref.read(_dayProvider)] as Map?;
     TimeOfDay parse(String value) {
       final parts = value.split(':');
       return TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1]));
     }
 
-    start = parse(
-      saved?['openingTime'] as String? ?? widget.config.openingTime,
+    return parse(
+      opening
+          ? (saved?['openingTime'] as String? ?? widget.config.openingTime)
+          : (saved?['closingTime'] as String? ?? widget.config.closingTime),
     );
-    end = parse(saved?['closingTime'] as String? ?? widget.config.closingTime);
   }
 
   String value(TimeOfDay t) =>
@@ -59,13 +63,13 @@ class _AdminDateHoursState extends ConsumerState<AdminDateHours> {
       initialTime: opening ? start : end,
     );
     if (picked != null && mounted) {
-      setState(() {
-        if (opening) {
-          start = picked;
-        } else {
-          end = picked;
-        }
-      });
+      final provider = opening
+          ? _openingOverrideProvider
+          : _closingOverrideProvider;
+      ref.read(provider.notifier).set((
+        hours: widget.config.hoursForDate(ref.read(_dayProvider)),
+        time: picked,
+      ));
     }
   }
 
@@ -74,16 +78,18 @@ class _AdminDateHoursState extends ConsumerState<AdminDateHours> {
         end.hour * 60 + end.minute - start.hour * 60 - start.minute;
     if (!reset &&
         (duration <= 0 || duration % widget.config.slotDurationMinutes != 0)) {
-      setState(
-        () => message =
+      ref
+          .read(_messageProvider.notifier)
+          .set(
             'End time must be after start time and hours must contain complete ${widget.config.slotDurationMinutes}-minute slots.',
-      );
+          );
       return;
     }
-    setState(() {
-      busy = true;
-      message = null;
-    });
+
+    ref.read(_busyProvider.notifier).set(true);
+    ref.read(_messageProvider.notifier).set(null);
+
+    final day = ref.read(_dayProvider);
     try {
       await ref.read(adminRepositoryProvider).setDateHours({
         'visitDate': day,
@@ -91,25 +97,34 @@ class _AdminDateHoursState extends ConsumerState<AdminDateHours> {
         'closingTime': value(end),
         'reset': reset,
       });
+      if (!mounted) return;
       ref.invalidate(availabilityProvider(day));
       ref.invalidate(configurationProvider);
       ref.invalidate(adminDashboardProvider);
       if (mounted) {
-        setState(
-          () => message = reset
-              ? 'Default hours restored for ${VisitClock.dayLabel(day)}.'
-              : 'Hours saved for ${VisitClock.dayLabel(day)}.',
-        );
+        ref
+            .read(_messageProvider.notifier)
+            .set(
+              reset
+                  ? 'Default hours restored for ${VisitClock.dayLabel(day)}.'
+                  : 'Hours saved for ${VisitClock.dayLabel(day)}.',
+            );
       }
     } catch (e) {
-      if (mounted) setState(() => message = failureMessage(e));
+      if (mounted) ref.read(_messageProvider.notifier).set(failureMessage(e));
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) ref.read(_busyProvider.notifier).set(false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final day = ref.watch(_dayProvider);
+    ref.watch(_openingOverrideProvider);
+    ref.watch(_closingOverrideProvider);
+    final busy = ref.watch(_busyProvider);
+    final message = ref.watch(_messageProvider);
+
     final hours = widget.config.dateHours[day] as Map?;
     final minutes =
         (end.hour * 60 + end.minute) - (start.hour * 60 + start.minute);
@@ -142,11 +157,12 @@ class _AdminDateHoursState extends ConsumerState<AdminDateHours> {
                       lastDate: today.add(const Duration(days: 30)),
                     );
                     if (picked != null && mounted) {
-                      setState(() {
-                        day = VisitClock.dayKey(picked);
-                        message = null;
-                        loadHours();
-                      });
+                      ref
+                          .read(_dayProvider.notifier)
+                          .set(VisitClock.dayKey(picked));
+                      ref.read(_messageProvider.notifier).set(null);
+                      ref.read(_openingOverrideProvider.notifier).set(null);
+                      ref.read(_closingOverrideProvider.notifier).set(null);
                     }
                   },
           ),
@@ -191,7 +207,7 @@ class _AdminDateHoursState extends ConsumerState<AdminDateHours> {
           ),
           if (message != null) ...[
             const SizedBox(height: 12),
-            Semantics(liveRegion: true, child: AppText(message!)),
+            Semantics(liveRegion: true, child: AppText(message)),
           ],
         ],
       ),

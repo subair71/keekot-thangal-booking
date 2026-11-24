@@ -24,6 +24,7 @@
   </script>
   <base href="$FLUTTER_BASE_HREF">
   <meta charset="UTF-8">
+  <link rel="preload" href="flutter_bootstrap.js" as="script">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#064E3B">
   <meta name="description" content="Book your visit to Keekkott Sayyid Attakoya Thangal Maqam in Chavakkad, Kerala. Check available dates, visiting times and visitor guidance.">
@@ -55,16 +56,15 @@
       display:grid;place-items:center;box-sizing:border-box;padding:24px;
       text-align:center;color:#FFFDF3;
       font:500 16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-      background:linear-gradient(120deg,#04382F 0%,#0D624A 25%,#27856B 50%,#225E47 75%,#053A32 100%);
-      background-size:240% 240%;
-      animation:splash-gradient 8s ease-in-out infinite alternate;
+      background:#074637;transition:opacity 160ms ease-out;
     }
+    #loading.is-ready{opacity:0;pointer-events:none}
     #loading::before{
-      content:"";position:absolute;inset:-35%;z-index:-1;pointer-events:none;
+      content:"";position:absolute;inset:-15%;z-index:-1;pointer-events:none;
       background:
-        radial-gradient(circle at 25% 30%,rgba(224,198,131,.20),transparent 37%),
-        radial-gradient(circle at 75% 65%,rgba(173,230,191,.24),transparent 43%);
-      animation:splash-glow 9s ease-in-out infinite alternate;
+        radial-gradient(ellipse at 76% 30%,rgba(216,183,106,.34),transparent 36%),
+        linear-gradient(115deg,#04382F 8%,#10674F 45%,#29856A 65%,#064536 96%);
+      animation:splash-gradient 5s ease-in-out infinite alternate;
     }
     #loading .splash-content{
       display:flex;flex-direction:column;align-items:center;gap:18px;max-width:360px;
@@ -75,17 +75,14 @@
     }
     #loading p{margin:0;text-shadow:0 1px 12px rgba(0,28,20,.24)}
     @keyframes splash-gradient{
-      from{background-position:0% 50%}
-      to{background-position:100% 50%}
-    }
-    @keyframes splash-glow{
-      from{transform:translate3d(-5%,-3%,0) scale(1)}
-      to{transform:translate3d(5%,4%,0) scale(1.1)}
+      from{transform:translate3d(-8%,-3%,0)}
+      to{transform:translate3d(8%,3%,0)}
     }
     @media (prefers-reduced-motion:reduce){
-      #loading,#loading::before{animation:none}
+      #loading{transition:none}
+      #loading::before{animation:none}
     }
-  </style>
+    </style>
 </head>
 <body>
   <div id="loading" role="status" aria-live="polite">

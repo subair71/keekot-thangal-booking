@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 
 import 'dart:async';
@@ -23,14 +24,15 @@ class AssignmentPage extends ConsumerStatefulWidget {
 }
 
 class _AssignmentPageState extends ConsumerState<AssignmentPage> {
-  String day = VisitClock.today(),
-      search = '',
-      status = 'All',
-      khadim = 'All',
-      time = '';
-  bool upcoming = false, busy = false;
+  final _dayProvider = screenValue<String>(VisitClock.today());
+  final _searchProvider = screenValue<String>('');
+  final _statusProvider = screenValue<String>('All');
+  final _khadimProvider = screenValue<String>('All');
+  final _timeProvider = screenValue<String>('');
+  final _upcomingProvider = screenValue<bool>(false);
+  final _busyProvider = screenValue<bool>(false);
   Future<void> transition(Record b, String status) async {
-    setState(() => busy = true);
+    ref.read(_busyProvider.notifier).set(true);
     try {
       await ref.read(assignmentsRepositoryProvider).call('khadimVisitStatus', {
         'bookingId': b['id'],
@@ -39,12 +41,20 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
     } catch (e) {
       if (mounted) showMessage(context, failureMessage(e));
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) ref.read(_busyProvider.notifier).set(false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final day = ref.watch(_dayProvider);
+    final search = ref.watch(_searchProvider);
+    final status = ref.watch(_statusProvider);
+    final khadim = ref.watch(_khadimProvider);
+    final time = ref.watch(_timeProvider);
+    final upcoming = ref.watch(_upcomingProvider);
+    final busy = ref.watch(_busyProvider);
+
     final uid = widget.staff ? ref.watch(authProvider).asData?.value?.id : null;
     return PageContainer(
       child: Column(
@@ -75,12 +85,14 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                 ChoiceChip(
                   label: const AppText('Today'),
                   selected: !upcoming,
-                  onSelected: (_) => setState(() => upcoming = false),
+                  onSelected: (_) =>
+                      ref.read(_upcomingProvider.notifier).set(false),
                 ),
                 ChoiceChip(
                   label: const AppText('Upcoming'),
                   selected: upcoming,
-                  onSelected: (_) => setState(() => upcoming = true),
+                  onSelected: (_) =>
+                      ref.read(_upcomingProvider.notifier).set(true),
                 ),
               ],
             ],
@@ -91,7 +103,7 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
               child: Column(
                 children: [
                   TextField(
-                    onChanged: (v) => setState(() => search = v),
+                    onChanged: (v) => ref.read(_searchProvider.notifier).set(v),
                     decoration: InputDecoration(
                       prefixIcon: const Icon(Icons.search),
                       label: AppText('Search visitor or booking'),
@@ -111,7 +123,9 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                             lastDate: DateTime(2100),
                           );
                           if (d != null) {
-                            setState(() => day = VisitClock.dayKey(d));
+                            ref
+                                .read(_dayProvider.notifier)
+                                .set(VisitClock.dayKey(d));
                           }
                         },
                         icon: const Icon(Icons.calendar_today_outlined),
@@ -143,13 +157,15 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                                 ),
                               ),
                           ],
-                          onChanged: (s) => setState(() => status = s!),
+                          onChanged: (s) =>
+                              ref.read(_statusProvider.notifier).set(s!),
                         ),
                       ),
                       SizedBox(
                         width: 180,
                         child: TextField(
-                          onChanged: (v) => setState(() => time = v),
+                          onChanged: (v) =>
+                              ref.read(_timeProvider.notifier).set(v),
                           decoration: InputDecoration(
                             label: AppText('Time (HH:mm)'),
                           ),
@@ -176,7 +192,8 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                                   child: Text(k['name'] as String),
                                 ),
                             ],
-                            onChanged: (s) => setState(() => khadim = s!),
+                            onChanged: (s) =>
+                                ref.read(_khadimProvider.notifier).set(s!),
                           ),
                         ),
                       ),
@@ -386,9 +403,10 @@ class AssignDialog extends ConsumerStatefulWidget {
 
 class _AssignDialogState extends ConsumerState<AssignDialog> {
   final reason = TextEditingController();
-  List<Record>? candidates;
-  String? selected, error;
-  bool busy = false;
+  final _candidatesProvider = screenValue<List<Record>?>(null);
+  final _selectedProvider = screenValue<String?>(null);
+  final _errorProvider = screenValue<String?>(null);
+  final _busyProvider = screenValue<bool>(false);
   @override
   void initState() {
     super.initState();
@@ -408,40 +426,46 @@ class _AssignDialogState extends ConsumerState<AssignDialog> {
         {'bookingId': widget.booking['id']},
       );
       if (mounted) {
-        setState(
-          () => candidates = (result['candidates'] as List)
-              .map((x) => Map<String, dynamic>.from(x as Map))
-              .toList(),
-        );
+        ref
+            .read(_candidatesProvider.notifier)
+            .set(
+              (result['candidates'] as List)
+                  .map((x) => Map<String, dynamic>.from(x as Map))
+                  .toList(),
+            );
       }
     } catch (e) {
-      if (mounted) setState(() => error = failureMessage(e));
+      if (mounted) ref.read(_errorProvider.notifier).set(failureMessage(e));
     }
   }
 
   Future<void> save({bool remove = false}) async {
-    setState(() {
-      busy = true;
-      error = null;
-    });
+    ref.read(_busyProvider.notifier).set(true);
+    ref.read(_errorProvider.notifier).set(null);
+
     try {
       await ref.read(assignmentsRepositoryProvider).call('adminAssignKhadim', {
         'bookingId': widget.booking['id'],
-        'khadimId': remove ? null : selected,
+        'khadimId': remove ? null : ref.read(_selectedProvider),
         'reason': reason.text,
         'revision': (widget.booking['assignment'] as Map?)?['revision'] ?? 0,
       });
       if (mounted) Navigator.pop(context);
     } catch (e) {
-      if (mounted) setState(() => error = failureMessage(e));
+      if (mounted) ref.read(_errorProvider.notifier).set(failureMessage(e));
       await load();
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) ref.read(_busyProvider.notifier).set(false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final candidates = ref.watch(_candidatesProvider);
+    final selected = ref.watch(_selectedProvider);
+    final error = ref.watch(_errorProvider);
+    final busy = ref.watch(_busyProvider);
+
     ref.listen(assignmentSchedulesProvider(null), (previous, next) {
       if (previous != null && next.hasValue) load();
     });
@@ -471,7 +495,7 @@ class _AssignDialogState extends ConsumerState<AssignDialog> {
               if (candidates == null && error == null)
                 const Center(child: CircularProgressIndicator.adaptive()),
               if (candidates != null &&
-                  !candidates!.any((c) => c['eligible'] == true))
+                  !candidates.any((c) => c['eligible'] == true))
                 const AppText('No khadim available for this time'),
               for (final c in candidates ?? <Record>[])
                 Padding(
@@ -479,7 +503,9 @@ class _AssignDialogState extends ConsumerState<AssignDialog> {
                   child: OutlinedButton(
                     onPressed: busy || c['eligible'] != true
                         ? null
-                        : () => setState(() => selected = c['uid'] as String),
+                        : () => ref
+                              .read(_selectedProvider.notifier)
+                              .set(c['uid'] as String),
                     style: OutlinedButton.styleFrom(
                       disabledForegroundColor: AppColors.muted,
                       backgroundColor: selected == c['uid']
@@ -530,7 +556,7 @@ class _AssignDialogState extends ConsumerState<AssignDialog> {
                 Semantics(
                   liveRegion: true,
                   child: AppText(
-                    error!,
+                    error,
                     style: const TextStyle(color: AppColors.error),
                   ),
                 ),
@@ -557,6 +583,16 @@ class _AssignDialogState extends ConsumerState<AssignDialog> {
   }
 }
 
+final _availabilityMinute = Provider.autoDispose<int>((ref) {
+  final now = DateTime.now();
+  final next = DateTime.fromMillisecondsSinceEpoch(
+    (now.millisecondsSinceEpoch ~/ 60000 + 1) * 60000,
+  );
+  final timer = Timer(next.difference(now), ref.invalidateSelf);
+  ref.onDispose(timer.cancel);
+  return now.millisecondsSinceEpoch;
+});
+
 class AvailabilityPage extends ConsumerStatefulWidget {
   const AvailabilityPage({super.key, this.staff = false});
   final bool staff;
@@ -565,25 +601,18 @@ class AvailabilityPage extends ConsumerStatefulWidget {
 }
 
 class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
-  Timer? clock;
-  @override
-  void initState() {
-    super.initState();
-    clock = Timer.periodic(const Duration(minutes: 1), (_) {
-      if (mounted) setState(() {});
-    });
-  }
-
-  String day = VisitClock.today(), uid = '';
-  bool available = true, busy = false, acknowledge = false;
-  String? error;
+  final _dayProvider = screenValue<String>(VisitClock.today());
+  final _uidProvider = screenValue<String>('');
+  final _availableProvider = screenValue<bool>(true);
+  final _busyProvider = screenValue<bool>(false);
+  final _acknowledgeProvider = screenValue<bool>(false);
+  final _errorProvider = screenValue<String?>(null);
   final hours = TextEditingController(text: '07:00-19:00'),
       breaks = TextEditingController(),
       unavailable = TextEditingController(),
       capacity = TextEditingController(text: '1');
   @override
   void dispose() {
-    clock?.cancel();
     for (final c in [hours, breaks, unavailable, capacity]) {
       c.dispose();
     }
@@ -598,33 +627,30 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
           return {'start': pair[0].trim(), 'end': pair[1].trim()};
         }).toList();
   void edit(Record s) {
-    setState(() {
-      uid = '${s['khadimId']}';
-      day = '${s['visitDate']}';
-      available = s['available'] == true;
-      capacity.text = '${s['capacity']}';
-      String format(dynamic x) =>
-          (x as List? ?? []).map((w) => '${w['start']}-${w['end']}').join(', ');
-      hours.text = format(s['hours']);
-      breaks.text = format(s['breaks']);
-      unavailable.text = format(s['unavailable']);
-    });
+    ref.read(_uidProvider.notifier).set('${s['khadimId']}');
+    ref.read(_dayProvider.notifier).set('${s['visitDate']}');
+    ref.read(_availableProvider.notifier).set(s['available'] == true);
+    capacity.text = '${s['capacity']}';
+    String format(dynamic x) =>
+        (x as List? ?? []).map((w) => '${w['start']}-${w['end']}').join(', ');
+    hours.text = format(s['hours']);
+    breaks.text = format(s['breaks']);
+    unavailable.text = format(s['unavailable']);
   }
 
   Future<void> save() async {
-    setState(() {
-      busy = true;
-      error = null;
-    });
+    ref.read(_busyProvider.notifier).set(true);
+    ref.read(_errorProvider.notifier).set(null);
+
     try {
       final self = ref.read(authProvider).asData?.value?.id;
       final result = await ref.read(assignmentsRepositoryProvider).call(
         widget.staff ? 'khadimSetAvailability' : 'adminSaveKhadimSchedule',
         {
-          'khadimId': widget.staff ? self : uid,
-          'visitDate': day,
-          'available': available,
-          'acknowledgeConflicts': acknowledge,
+          'khadimId': widget.staff ? self : ref.read(_uidProvider),
+          'visitDate': ref.read(_dayProvider),
+          'available': ref.read(_availableProvider),
+          'acknowledgeConflicts': ref.read(_acknowledgeProvider),
           if (!widget.staff) ...{
             'hours': ranges(hours.text),
             'breaks': ranges(breaks.text),
@@ -640,17 +666,24 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
               ? 'Availability saved'
               : 'Saved. Affected bookings need admin review.',
         );
-        setState(() => acknowledge = false);
+        ref.read(_acknowledgeProvider.notifier).set(false);
       }
     } catch (e) {
-      if (mounted) setState(() => error = failureMessage(e));
+      if (mounted) ref.read(_errorProvider.notifier).set(failureMessage(e));
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) ref.read(_busyProvider.notifier).set(false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final day = ref.watch(_dayProvider);
+    final uid = ref.watch(_uidProvider);
+    final available = ref.watch(_availableProvider);
+    final busy = ref.watch(_busyProvider);
+    final acknowledge = ref.watch(_acknowledgeProvider);
+    final error = ref.watch(_errorProvider);
+
     final staffNames = widget.staff
         ? <String, String>{}
         : {
@@ -712,7 +745,9 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
                             child: Text('${k['name']}'),
                           ),
                       ],
-                      onChanged: busy ? null : (v) => setState(() => uid = v!),
+                      onChanged: busy
+                          ? null
+                          : (v) => ref.read(_uidProvider.notifier).set(v!),
                     ),
                   ),
                 const SizedBox(height: 16),
@@ -727,7 +762,9 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
                             lastDate: DateTime(2100),
                           );
                           if (d != null) {
-                            setState(() => day = VisitClock.dayKey(d));
+                            ref
+                                .read(_dayProvider.notifier)
+                                .set(VisitClock.dayKey(d));
                           }
                         },
                   icon: const Icon(Icons.calendar_month),
@@ -762,7 +799,9 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
                     'This does not extend your permitted schedule.',
                   ),
                   value: available,
-                  onChanged: busy ? null : (v) => setState(() => available = v),
+                  onChanged: busy
+                      ? null
+                      : (v) => ref.read(_availableProvider.notifier).set(v),
                 ),
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
@@ -773,13 +812,13 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
                   value: acknowledge,
                   onChanged: busy
                       ? null
-                      : (v) => setState(() => acknowledge = v!),
+                      : (v) => ref.read(_acknowledgeProvider.notifier).set(v!),
                 ),
                 if (error != null)
                   Semantics(
                     liveRegion: true,
                     child: Text(
-                      error!,
+                      error,
                       style: const TextStyle(color: AppColors.error),
                     ),
                   ),
@@ -815,9 +854,11 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
                           Text(
                             '${staffNames[s['khadimId']] ?? tr(context, 'Your schedule')} · ${s['visitDate']}',
                           ),
-                          StatusBadge(
-                            '${tr(context, 'Available now')}: ${tr(context, availabilityNow(s, liveBookings))}',
-                            neutral: true,
+                          Consumer(
+                            builder: (context, ref, _) => StatusBadge(
+                              '${tr(context, 'Available now')}: ${tr(context, availabilityNow(s, liveBookings, clock: ref.watch(_availabilityMinute)))}',
+                              neutral: true,
+                            ),
                           ),
                           const SizedBox(height: 8),
                           AppText(

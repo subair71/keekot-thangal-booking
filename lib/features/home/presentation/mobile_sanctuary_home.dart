@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 
 import 'home_welcome_hero.dart';
@@ -262,9 +263,11 @@ class _VisitSteps extends ConsumerStatefulWidget {
 }
 
 class _VisitStepsState extends ConsumerState<_VisitSteps> {
-  int selected = 0;
+  final _selectedProvider = screenValue<int>(0);
   @override
   Widget build(BuildContext context) {
+    final selected = ref.watch(_selectedProvider);
+
     final duration = ref
         .watch(configurationProvider)
         .asData
@@ -305,7 +308,8 @@ class _VisitStepsState extends ConsumerState<_VisitSteps> {
             const SizedBox(height: 16),
             MaqamSegments<int>(
               value: selected,
-              onChanged: (value) => setState(() => selected = value),
+              onChanged: (value) =>
+                  ref.read(_selectedProvider.notifier).set(value),
               children: {
                 for (var i = 0; i < steps.length; i++)
                   i: AppText(

@@ -1,3 +1,4 @@
+import '../startup/splash_handoff.dart';
 import '../../features/booking/presentation/visit_notice_dialog.dart';
 
 import 'package:keekot_thangal/core/localization/app_language.dart';
@@ -30,6 +31,7 @@ class AppShell extends ConsumerWidget {
   ];
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    revealStartupSurface();
     final path = uri.path;
     final selected = path.startsWith('/book')
         ? 1

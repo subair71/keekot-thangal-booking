@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,11 +32,13 @@ void main() {
         );
         addTearDown(router.dispose);
         await tester.pumpWidget(
-          AppLanguage(
-            notifier: locale,
-            child: MaterialApp.router(
-              theme: buildTheme(),
-              routerConfig: router,
+          ProviderScope(
+            child: AppLanguage(
+              notifier: locale,
+              child: MaterialApp.router(
+                theme: buildTheme(),
+                routerConfig: router,
+              ),
             ),
           ),
         );
@@ -94,13 +97,15 @@ void main() {
         ),
       );
       await tester.pumpWidget(
-        MaterialApp(
-          theme: buildTheme(),
-          home: const Scaffold(
-            body: SingleChildScrollView(
-              child: Padding(
-                padding: EdgeInsets.all(20),
-                child: SanctuaryVideoArchive(),
+        ProviderScope(
+          child: MaterialApp(
+            theme: buildTheme(),
+            home: const Scaffold(
+              body: SingleChildScrollView(
+                child: Padding(
+                  padding: EdgeInsets.all(20),
+                  child: SanctuaryVideoArchive(),
+                ),
               ),
             ),
           ),
@@ -148,10 +153,12 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      MaterialApp(
-        theme: buildTheme(),
-        home: const Scaffold(
-          body: SingleChildScrollView(child: SanctuaryVideoArchive()),
+      ProviderScope(
+        child: MaterialApp(
+          theme: buildTheme(),
+          home: const Scaffold(
+            body: SingleChildScrollView(child: SanctuaryVideoArchive()),
+          ),
         ),
       ),
     );

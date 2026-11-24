@@ -96,6 +96,7 @@ final availabilityProvider = StreamProvider.autoDispose
       }
 
       ref.onCancel(() {
+        if (disposed) return;
         observed = false;
         expiryTimer?.cancel();
         expiryTimer = Timer(const Duration(seconds: 30), cache.close);
@@ -143,7 +144,7 @@ final publicPassProvider = StreamProvider.autoDispose
           .snapshots()
           .map((doc) => doc.exists ? VisitBooking.fromMap(doc.data()!) : null);
     });
-final noticesProvider = StreamProvider<List<VisitNotice>>((ref) {
+final noticesProvider = StreamProvider.autoDispose<List<VisitNotice>>((ref) {
   final user = ref.watch(authProvider).asData?.value;
   return user == null
       ? Stream.value([])
