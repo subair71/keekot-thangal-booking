@@ -18,6 +18,7 @@ import 'deferred_page.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/components.dart';
 import '../../features/home/presentation/home_page.dart';
+import '../../features/home/presentation/media/video_gallery.dart';
 import '../../features/contact/presentation/contact_page.dart';
 import '../../features/authentication/presentation/auth_page.dart'
     deferred as auth;
@@ -150,7 +151,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       ShellRoute(
-        builder: (context, state, child) => AppShell(child: child),
+        builder: (context, state, child) =>
+            AppShell(uri: state.uri, child: child),
         routes: [
           GoRoute(
             path: '/',
@@ -161,6 +163,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (_, state) =>
                 HomePage(section: state.uri.queryParameters['section']),
           ),
+          GoRoute(path: '/videos', builder: (_, _) => const VideoGalleryPage()),
           GoRoute(path: '/faq', builder: (_, _) => const FaqPage()),
           GoRoute(
             path: '/khadim/login',
@@ -388,11 +391,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
     ],
-    errorBuilder: (context, _) => Scaffold(
-      appBar: AppBar(title: const AppText('Page not found')),
-      body: PageContainer(
+    errorBuilder: (context, state) => AppShell(
+      uri: state.uri,
+      child: PageContainer(
         child: EmptyState(
-          title: 'This page could not be found',
+          title: 'Page not found',
+          detail: 'This page could not be found',
           action: FilledButton(
             onPressed: () => context.go('/'),
             child: const AppText('Return home'),

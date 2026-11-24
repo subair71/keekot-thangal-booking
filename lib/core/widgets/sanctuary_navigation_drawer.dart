@@ -12,18 +12,19 @@ import 'package:go_router/go_router.dart';
 import '../../app/bootstrap/providers.dart';
 import '../../app/theme/app_theme.dart';
 import '../localization/app_language.dart';
+import '../utils/visit_clock.dart';
 import 'components.dart';
 
 /// Full-screen navigation, using the shell's animated drawer lifecycle.
 /// Closing removes only the menu and preserves the mounted page beneath it.
 class SanctuaryNavigationDrawer extends ConsumerWidget {
-  const SanctuaryNavigationDrawer({super.key});
+  const SanctuaryNavigationDrawer({super.key, required this.uri});
+  final Uri uri;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mobile = SanctuaryLayout.mobile(context);
     final user = ref.watch(authProvider).asData?.value;
-    final uri = GoRouterState.of(context).uri;
     final bookings = ref.watch(myBookingsProvider).asData?.value;
     final notices = ref.watch(noticesProvider).asData?.value;
     final activePass = bookings?.any((booking) => booking.upcoming) ?? false;
@@ -69,6 +70,7 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
         link(label, Icon(icon), uri.path == route ? uri.toString() : route);
 
     final entries = <Widget>[
+      if (mobile) const _SanctuaryGateStatus(),
       _NavigationCard(
         children: [
           link(
@@ -256,17 +258,81 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
   }
 }
 
+class _SanctuaryGateStatus extends ConsumerWidget {
+  const _SanctuaryGateStatus();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final config = ref.watch(configurationProvider);
+    final day = VisitClock.today();
+    final availability = ref.watch(availabilityProvider(day));
+    final c = config.asData?.value;
+    final a = availability.asData?.value;
+    String label = 'Checking visiting hours…';
+    if (config.hasError || availability.hasError) {
+      label = 'Visiting hours unavailable';
+    } else if (c != null && a != null) {
+      // Use server time to avoid an incorrect gate status from the device clock.
+      final custom = c.dateHours[day] as Map?;
+      final open = VisitClock.epoch(
+        day,
+        custom?['openingTime'] as String? ?? c.openingTime,
+      );
+      final close = VisitClock.epoch(
+        day,
+        custom?['closingTime'] as String? ?? c.closingTime,
+      );
+      final inHours = !a.closed && a.serverNow >= open && a.serverNow < close;
+      label =
+          '${tr(context, a.closed
+              ? 'No visits today'
+              : inHours
+              ? 'Within visiting hours'
+              : 'Outside visiting hours')} · ${c.hoursForDate(day)}';
+    }
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+      decoration: const BoxDecoration(
+        color: AppColors.ivory,
+        border: Border(top: BorderSide(color: AppColors.outline)),
+      ),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        spacing: 8,
+        runSpacing: 2,
+        children: [
+          AppText(
+            label,
+            style: const TextStyle(
+              fontSize: 10,
+              height: 1.4,
+              color: AppColors.muted,
+            ),
+          ),
+          const AppText(
+            'Free entry',
+            style: TextStyle(
+              fontSize: 9,
+              height: 1.6,
+              color: AppColors.secondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Shows staff entry points only within their dedicated login routes.
 class SanctuaryLoginButton extends ConsumerWidget {
-  const SanctuaryLoginButton({super.key, this.overlay = false});
-  final bool overlay;
+  const SanctuaryLoginButton({super.key, required this.path});
+  final String path;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (ref.watch(authProvider).asData?.value != null) {
       return const SizedBox.shrink();
     }
-    final path = overlay ? '/' : GoRouterState.of(context).uri.path;
     final route = path == '/admin/login' || path == '/khadim/login'
         ? path
         : '/login';
@@ -284,14 +350,8 @@ class SanctuaryLoginButton extends ConsumerWidget {
       style: TextButton.styleFrom(
         minimumSize: const Size(44, 44),
         maximumSize: Size(maxWidth, double.infinity),
-        foregroundColor: overlay ? HomeColors.ivory : AppColors.emerald,
+        foregroundColor: AppColors.emerald,
         padding: const EdgeInsets.symmetric(horizontal: 8),
-        backgroundColor: overlay
-            ? HomeColors.emerald.withValues(alpha: .65)
-            : null,
-        shape: overlay
-            ? const StadiumBorder(side: BorderSide(color: Colors.white38))
-            : null,
       ),
       child: AppText(
         label,
@@ -319,7 +379,7 @@ class SanctuaryMenuButton extends StatelessWidget {
         backgroundColor: overlay
             ? HomeColors.emerald.withValues(alpha: .65)
             : SanctuaryNavigationColors.container,
-        foregroundColor: overlay ? HomeColors.ivory : AppColors.emerald,
+        foregroundColor: AppColors.emerald,
         side: BorderSide(
           color: overlay ? Colors.white38 : SanctuaryNavigationColors.border,
         ),

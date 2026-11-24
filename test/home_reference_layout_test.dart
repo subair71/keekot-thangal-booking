@@ -157,7 +157,7 @@ void main() {
             expect(hero.width, width);
             expect(hero.top, closeTo(0, 1));
             expect(hero.height, greaterThanOrEqualTo(384));
-            expect(find.byType(SanctuaryMobileHeader), findsNothing);
+            expect(find.byType(SanctuaryAppBar), findsOneWidget);
             expect(
               hero.contains(
                 tester.getCenter(find.byKey(const ValueKey('header-menu'))),
@@ -178,7 +178,7 @@ void main() {
             final dock = find.byType(SanctuaryMobileNavigation);
             final dockRect = tester.getRect(dock);
             final expandedHeight = tester
-                .getSize(find.byType(SanctuaryHeroHeader))
+                .getSize(find.byType(SanctuaryAppBar))
                 .height;
             scroll.jumpTo(expandedHeight - 32);
             await tester.pumpAndSettle();
@@ -309,7 +309,7 @@ void main() {
       for (final offset in [0.0, 400.0]) {
         scroll.jumpTo(offset);
         await tester.pumpAndSettle();
-        final header = find.byType(SanctuaryHeroHeader);
+        final header = find.byType(SanctuaryAppBar);
         for (final icon in [
           Icons.confirmation_number_outlined,
           Icons.notifications_none,
@@ -385,7 +385,7 @@ void main() {
   ) async {
     final container = await _mount(tester, 360);
     expect(find.byType(SanctuaryMobileNavigation), findsNothing);
-    expect(find.byType(SanctuaryHeroHeader), findsNothing);
+    expect(find.byType(SanctuaryAppBar), findsNothing);
     final appBar = tester.widget<Scaffold>(find.byType(Scaffold).first).appBar!;
     for (final icon in [
       Icons.notifications_none,

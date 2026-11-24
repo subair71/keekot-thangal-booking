@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:keekot_thangal/app/theme/app_theme.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:keekot_thangal/features/home/presentation/media/sanctuary_video_archive.dart';
@@ -14,14 +15,27 @@ void main() {
       (tester) async {
         final locale = ValueNotifier(language);
         addTearDown(locale.dispose);
+        final router = GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (_, _) => const Scaffold(
+                body: SingleChildScrollView(child: SanctuaryVideoArchive()),
+              ),
+            ),
+            GoRoute(
+              path: '/videos',
+              builder: (_, _) => const Scaffold(body: VideoGalleryPage()),
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
         await tester.pumpWidget(
           AppLanguage(
             notifier: locale,
-            child: MaterialApp(
+            child: MaterialApp.router(
               theme: buildTheme(),
-              home: const Scaffold(
-                body: SingleChildScrollView(child: SanctuaryVideoArchive()),
-              ),
+              routerConfig: router,
             ),
           ),
         );

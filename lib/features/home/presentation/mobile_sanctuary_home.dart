@@ -93,7 +93,7 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
 
   Widget header(bool compact) => ValueListenableBuilder<double>(
     valueListenable: collapse,
-    child: SanctuaryHeroHeader(
+    child: SanctuaryAppBar(
       key: compact ? const ValueKey('home-pinned-header') : expandedHeader,
       compact: compact,
     ),
