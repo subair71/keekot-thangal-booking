@@ -8,6 +8,7 @@ import 'package:keekot_thangal/app/router/app_router.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:keekot_thangal/features/nikah/application/nikah_providers.dart';
 import 'package:keekot_thangal/features/nikah/presentation/nikah_coming_soon.dart';
+import 'package:keekot_thangal/features/nikah/presentation/nikah_coming_soon_button.dart';
 import 'fixtures.dart';
 import 'nikah_test.dart' show FakeNikah;
 import 'widget_test.dart' show captureKey, capturePage;
@@ -65,7 +66,11 @@ void main() {
         final container = await mount(tester, repo, width: width);
         expect(tester.takeException(), isNull);
         await capturePage(tester, 'nikah_home_${width.toInt()}');
-        for (final action in ['nikah-register', 'nikah-browse']) {
+        for (final action in [
+          'nikah-coming-soon',
+          'nikah-register',
+          'nikah-browse',
+        ]) {
           final button = find.byKey(ValueKey(action));
           await tester.ensureVisible(button);
           await tester.pumpAndSettle();
@@ -100,6 +105,35 @@ void main() {
       },
     );
   }
+
+  testWidgets(
+    'gold shimmer pauses between passes and respects reduced motion',
+    (tester) async {
+      Future<void> mountButton({required bool reduceMotion}) =>
+          tester.pumpWidget(
+            MaterialApp(
+              home: MediaQuery(
+                data: MediaQueryData(disableAnimations: reduceMotion),
+                child: const Center(child: NikahComingSoonButton()),
+              ),
+            ),
+          );
+
+      await mountButton(reduceMotion: false);
+      await tester.pump();
+      expect(tester.hasRunningAnimations, isTrue);
+      await tester.pump(const Duration(seconds: 2));
+      expect(tester.hasRunningAnimations, isFalse);
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.hasRunningAnimations, isTrue);
+
+      await mountButton(reduceMotion: true);
+      await tester.pump(const Duration(seconds: 4));
+      expect(tester.hasRunningAnimations, isFalse);
+      expect(find.text('Coming soon'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   for (final signedIn in [false, true]) {
     testWidgets(
