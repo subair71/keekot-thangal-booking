@@ -52,7 +52,7 @@ class AdminPage extends ConsumerWidget {
           ('dashboard', 'Overview'),
           ('bookings', 'Bookings'),
           ('slots', 'Slots & closures'),
-          if (user?.admin == true) ('notices', 'Important visit notice'),
+          if (user?.admin == true) ('notices', 'Visit notice'),
           ('settings', 'Settings'),
           ('gate', 'Scan visitor pass'),
           if (user?.admin == true) ...[
@@ -79,7 +79,7 @@ class AdminPage extends ConsumerWidget {
       PageHeading(switch (section) {
         'dashboard' => 'Dashboard',
         'slots' => 'Slots & closures',
-        'notices' => 'Important visit notice',
+        'notices' => 'Visit notice',
         'settings' => 'Settings',
         'gate' => 'Visitor entry',
         _ => 'Administration',
@@ -110,7 +110,7 @@ class AdminPage extends ConsumerWidget {
                 title: AppText(switch (section) {
                   'bookings' => 'Bookings',
                   'slots' => 'Slots & closures',
-                  'notices' => 'Important visit notice',
+                  'notices' => 'Visit notice',
                   'settings' => 'Settings',
                   'gate' => 'Scan visitor pass',
                   _ => 'Overview',

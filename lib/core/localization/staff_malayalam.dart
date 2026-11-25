@@ -27,6 +27,8 @@ const staffMalayalam = <String, String>{
   'Previous day': 'മുൻ ദിവസം',
   'Export': 'കയറ്റുമതി',
   'Home notices': 'ഹോം അറിയിപ്പുകൾ',
+  'Visit notice': 'സന്ദർശന അറിയിപ്പ്',
+  'Edit visit notice': 'സന്ദർശന അറിയിപ്പ് തിരുത്തുക',
   'Important visit notice': 'പ്രധാന സന്ദർശന അറിയിപ്പ്',
   'Edit important visit notice': 'പ്രധാന സന്ദർശന അറിയിപ്പ് തിരുത്തുക',
   'Edit notice': 'അറിയിപ്പ് തിരുത്തുക',

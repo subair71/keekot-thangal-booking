@@ -24,7 +24,7 @@ class AdminDashboardNavigation extends ConsumerWidget {
       ('bookings', 'Bookings', Icons.calendar_month_outlined),
       ('slots', 'Slots & closures', Icons.event_busy_outlined),
       ('gate', 'Scan visitor pass', Icons.qr_code_scanner),
-      ('notices', 'Important visit notice', Icons.campaign_outlined),
+      ('notices', 'Visit notice', Icons.campaign_outlined),
       ('khadims', 'Khadim accounts', Icons.group_outlined),
       if (mobile) settings,
       ('assignments', 'Khadim Assignments', Icons.assignment_ind_outlined),
