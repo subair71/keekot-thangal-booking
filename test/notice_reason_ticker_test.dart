@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keekot_thangal/app/theme/app_theme.dart';
 import 'package:keekot_thangal/app/bootstrap/providers.dart';
+import 'package:keekot_thangal/core/localization/app_language.dart';
+import 'package:keekot_thangal/features/authentication/domain/auth_repository.dart';
 import 'package:keekot_thangal/features/home/presentation/home_notice_banner.dart';
 import 'package:keekot_thangal/features/home/presentation/notice_reason_ticker.dart';
 import 'package:keekot_thangal/features/notifications/domain/home_notice.dart';
@@ -43,22 +45,29 @@ Widget noticeCardApp({
   bool reduceMotion = false,
   bool animate = true,
   bool tickerEnabled = true,
+  double width = 343,
+  double textScale = 1,
+  String text = reason,
+  AppUser? user,
 }) => ProviderScope(
-  overrides: [authRepositoryProvider.overrideWithValue(FakeAuth(user: null))],
+  overrides: [authRepositoryProvider.overrideWithValue(FakeAuth(user: user))],
   child: MaterialApp(
     theme: buildTheme(),
     home: Scaffold(
       body: MediaQuery(
-        data: MediaQueryData(disableAnimations: reduceMotion),
+        data: MediaQueryData(
+          disableAnimations: reduceMotion,
+          textScaler: TextScaler.linear(textScale),
+        ),
         child: TickerMode(
           enabled: tickerEnabled,
           child: Center(
             child: SizedBox(
-              width: 343,
+              width: width,
               child: HomeNoticeCard(
-                notice: const HomeNotice(
+                notice: HomeNotice(
                   visitDate: '2026-11-10',
-                  reason: reason,
+                  reason: text,
                   active: true,
                 ),
                 animate: animate,
@@ -147,38 +156,83 @@ void main() {
     },
   );
 
-  testWidgets('long notices use a compact card on a phone', (tester) async {
-    final notice = HomeNotice(
-      visitDate: '2026-11-05',
-      reason: List.filled(8, reason).join(' '),
-      active: true,
-    );
+  const admin = AppUser('admin', '+919999999999', admin: true);
+  const malayalamReason = 'ഫോണിലൂടെ സന്ദർശനം ബുക്ക് ചെയ്യാം.';
+
+  testWidgets('mobile admin notice fits one ticker line in about 76 pixels', (
+    tester,
+  ) async {
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          authRepositoryProvider.overrideWithValue(FakeAuth(user: null)),
-        ],
-        child: MaterialApp(
-          theme: buildTheme(),
-          home: Scaffold(
-            body: Center(
-              child: SizedBox(
-                width: 343,
-                child: HomeNoticeCard(notice: notice),
-              ),
-            ),
-          ),
-        ),
+      noticeCardApp(
+        width: 361,
+        user: admin,
+        text: List.filled(8, malayalamReason).join(' '),
       ),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(tester.getSize(find.byType(HomeNoticeCard)).height, lessThan(100));
+    final card = find.byType(HomeNoticeCard);
+    expect(tester.getSize(card).height, inInclusiveRange(72, 82));
+    final style = tester
+        .widget<NoticeReasonTicker>(find.byType(NoticeReasonTicker))
+        .style;
+    expect(style.fontSize, 16);
+    expect(style.height! * style.fontSize!, 22);
+    expect(style.fontWeight, FontWeight.w500);
+    final title = tester.getRect(find.text('Important visit notice'));
+    final edit = tester.getRect(
+      find.byKey(const ValueKey('home-notice-edit-button')),
+    );
+    expect(title.right, lessThan(edit.left));
+    expect(title.top, lessThan(edit.bottom));
+    expect(find.byKey(const ValueKey('notice-reason-motion')), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('notice background pulses while text stays opaque and bold', (
+  testWidgets('large Malayalam text expands the card and keeps Edit visible', (
+    tester,
+  ) async {
+    final language = ValueNotifier('ml');
+    addTearDown(language.dispose);
+    await tester.pumpWidget(
+      AppLanguage(
+        notifier: language,
+        child: noticeCardApp(
+          width: 288,
+          textScale: 2,
+          text: malayalamReason,
+          reduceMotion: true,
+          user: admin,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final card = tester.getRect(find.byType(HomeNoticeCard));
+    final edit = find.byKey(const ValueKey('home-notice-edit-button'));
+    expect(card.height, greaterThan(82));
+    expect(edit.hitTestable(), findsOneWidget);
+    expect(
+      tester.getRect(edit).bottom,
+      lessThanOrEqualTo(tester.getRect(find.text(malayalamReason)).top),
+    );
+    expect(tester.widget<Text>(find.text(malayalamReason)).maxLines, isNull);
+    expect(noticeBackground(tester), const Color(0xFFFFDB57));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('wide cards retain the large announcement style', (tester) async {
+    await tester.pumpWidget(noticeCardApp(width: 740));
+    final style = tester
+        .widget<NoticeReasonTicker>(find.byType(NoticeReasonTicker))
+        .style;
+    expect(style.fontSize, 48);
+    expect(style.fontWeight, FontWeight.w700);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('notice background pulses while text stays opaque', (
     tester,
   ) async {
     await tester.pumpWidget(noticeCardApp());
@@ -189,10 +243,6 @@ void main() {
     expect(noticeBackground(tester), isNot(bright));
     await tester.pump(const Duration(milliseconds: 1200));
     expect(noticeBackground(tester), bright);
-    expect(
-      tester.widget<Text>(find.text(reason)).style!.fontWeight,
-      FontWeight.w700,
-    );
     final entrance = find.ancestor(
       of: find.byKey(const ValueKey('home-notice-highlight')),
       matching: find.byType(Opacity),
