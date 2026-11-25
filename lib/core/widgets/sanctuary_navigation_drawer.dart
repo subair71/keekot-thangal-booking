@@ -364,11 +364,11 @@ class SanctuaryMenuButton extends StatelessWidget {
         padding: EdgeInsets.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         backgroundColor: overlay
-            ? HomeColors.emerald.withValues(alpha: .65)
+            ? HomeColors.ivory
             : SanctuaryNavigationColors.container,
         foregroundColor: AppColors.emerald,
         side: BorderSide(
-          color: overlay ? Colors.white38 : SanctuaryNavigationColors.border,
+          color: overlay ? HomeColors.gold : SanctuaryNavigationColors.border,
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
@@ -381,7 +381,7 @@ class SanctuaryMenuButton extends StatelessWidget {
           scaffold.openEndDrawer();
         }
       },
-      icon: const Icon(Icons.menu, size: 20),
+      icon: Icon(Icons.menu, size: overlay ? 24 : 20),
     ),
   );
 }
