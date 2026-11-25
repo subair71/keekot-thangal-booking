@@ -244,7 +244,8 @@ void main() {
       final router = container.read(routerProvider);
       router.go('/admin');
       await tester.pumpAndSettle();
-      await tapNoticeAction(tester, 'admin-destination-notices');
+      await tapNoticeAction(tester, 'header-menu');
+      await tapNoticeAction(tester, 'navigation-route-/admin/notices');
       await tapNoticeAction(tester, 'home-notice-publish');
       expect(
         find.text('Enter the reason visitors should see.'),

@@ -237,6 +237,25 @@ class _BookingLayout extends StatelessWidget {
       );
       final scrollAll = constraints.maxHeight < minimumHeight;
       final body = bodyBuilder(!scrollAll);
+      if (scrollAll &&
+          constraints.maxHeight >=
+              MediaQuery.textScalerOf(context).scale(14) * 8) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                key: const ValueKey('home-booking-scroll'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [header, body],
+                ),
+              ),
+            ),
+            footer,
+          ],
+        );
+      }
       final content = Column(
         mainAxisSize: scrollAll ? MainAxisSize.min : MainAxisSize.max,
         crossAxisAlignment: CrossAxisAlignment.stretch,

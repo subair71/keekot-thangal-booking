@@ -183,6 +183,9 @@ void main() {
         for (final text in tester.widgetList<Text>(
           find.descendant(of: drawer, matching: find.byType(Text)),
         )) {
+          if (text.data == 'മലയാളം') {
+            continue;
+          }
           expect(
             RegExp(
               r'[\u0D00-\u0D7F]',

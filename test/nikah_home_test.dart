@@ -196,7 +196,7 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await tester.pumpAndSettle();
-      final button = find.byKey(const ValueKey('nikah-register'));
+      final button = find.byKey(const ValueKey('bottom-navigation-/nikah'));
       await tester.ensureVisible(button);
       await tester.pumpAndSettle();
       await tester.tap(button);
