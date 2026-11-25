@@ -106,8 +106,10 @@ class NikahFrame extends StatelessWidget {
         if (!insetHeading || !SanctuaryLayout.mobile(context))
           const SizedBox(height: 20),
         ...children,
-        const SizedBox(height: 24),
-        const AppText(nikahApprovalNotice),
+        if (!SanctuaryLayout.mobile(context)) ...[
+          const SizedBox(height: 24),
+          const AppText(nikahApprovalNotice),
+        ],
       ],
     ),
   );
@@ -281,6 +283,20 @@ class _NikahDecision extends ConsumerWidget {
       'guardianPhone',
     ].where((key) => values[key] == true).toList();
     return MaqamAlertDialog(
+      pageTitle: share
+          ? 'Share selected details'
+          : reason
+          ? (title == 'Report this profile' ? 'Report profile' : title)
+          : null,
+      pageEyebrow: share
+          ? 'Contact request'
+          : title == 'Resolve report'
+          ? 'Nikah moderation'
+          : 'Profile safety',
+      pageBrand: title == 'Resolve report'
+          ? 'Nikah administration'
+          : 'Keekkott Maqam',
+      pageAccent: const Color(0xff714754),
       title: AppText(title),
       content: SizedBox(
         width: 420,
@@ -329,7 +345,17 @@ class _NikahDecision extends ConsumerWidget {
                   'fields': fields,
                   'confirm': true,
                 }),
-          child: const AppText('Confirm'),
+          child: AppText(
+            !SanctuaryLayout.mobile(context)
+                ? 'Confirm'
+                : share
+                ? 'Accept and share'
+                : title == 'Resolve report'
+                ? 'Resolve report'
+                : title == 'Report this profile'
+                ? 'Send report'
+                : 'Confirm',
+          ),
         ),
       ],
     );

@@ -75,7 +75,28 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
                   : (v) => controller.ownerConsent(v == true),
             ),
           ],
-          LinearProgressIndicator(value: (state.step + 1) / nikahSteps.length),
+          if (mobile)
+            Row(
+              children: [
+                for (var i = 0; i < nikahSteps.length; i++)
+                  Expanded(
+                    child: Container(
+                      height: 5,
+                      margin: const EdgeInsets.only(right: 4),
+                      decoration: BoxDecoration(
+                        color: i <= state.step
+                            ? const Color(0xff714754)
+                            : const Color(0xffe6dce0),
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                    ),
+                  ),
+              ],
+            )
+          else
+            LinearProgressIndicator(
+              value: (state.step + 1) / nikahSteps.length,
+            ),
           const SizedBox(height: 16),
           if (!SanctuaryLayout.mobile(context) || widget.adminCreate)
             AppText(
@@ -88,24 +109,42 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
               LayoutBuilder(
                 builder: (context, c) {
                   final compact =
-                      state.step == 1 &&
-                      c.maxWidth >= 300 &&
+                      c.maxWidth >= 280 &&
                       MediaQuery.textScalerOf(context).scale(14) < 18;
                   return Wrap(
                     spacing: 10,
                     runSpacing: 12,
                     children: [
-                      for (final key in nikahStepFields[state.step])
+                      for (final key in nikahStepFields[state.step].where(
+                        (k) => !['height', 'familyIntroduction'].contains(k),
+                      ))
                         SizedBox(
                           width:
                               compact &&
-                                  ![
-                                    'introduction',
-                                    'familyIntroduction',
+                                  [
+                                    'country',
+                                    'state',
+                                    'district',
+                                    'town',
+                                    'education',
+                                    'occupation',
+                                    'gender',
+                                    'partnerType',
                                   ].contains(key)
                               ? (c.maxWidth - 10) / 2
                               : c.maxWidth,
                           child: _field(context, state, controller, key),
+                        ),
+                      if (state.step == 1)
+                        ExpansionTile(
+                          title: const AppText('Optional details'),
+                          children: [
+                            for (final key in ['height', 'familyIntroduction'])
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: _field(context, state, controller, key),
+                              ),
+                          ],
                         ),
                     ],
                   );
@@ -145,17 +184,20 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
               'age': nikahAge(state.field('dob')),
             }, preview: true),
             const SizedBox(height: 16),
-            for (final key in [
-              'country',
-              'state',
-              'town',
-              'gender',
-              'partnerType',
-              'maritalStatus',
-              'height',
-              'introduction',
-              'familyIntroduction',
-            ])
+            for (final key
+                in mobile
+                    ? ['occupation', 'education', 'town']
+                    : [
+                        'country',
+                        'state',
+                        'town',
+                        'gender',
+                        'partnerType',
+                        'maritalStatus',
+                        'height',
+                        'introduction',
+                        'familyIntroduction',
+                      ])
               if (state.field(key).isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),

@@ -115,6 +115,16 @@ Finder drawerText(String text) =>
 
 Future<void> revealNavigation(WidgetTester tester, Finder target) async {
   if (target.evaluate().isEmpty) {
+    final scroll = find
+        .descendant(
+          of: find.byKey(const ValueKey('navigation-links')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    tester.state<ScrollableState>(scroll).position.jumpTo(0);
+    await tester.pumpAndSettle();
+  }
+  if (target.evaluate().isEmpty) {
     await tester.scrollUntilVisible(
       target,
       300,
@@ -175,10 +185,18 @@ void main() {
       final passBadge = drawerText(
         spec.$2 == 'ml' ? translateMalayalam('Active pass') : 'Active pass',
       );
-      await revealNavigation(tester, passBadge);
-      expect(passBadge, findsOneWidget);
-      await revealNavigation(tester, drawerText('1'));
-      expect(drawerText('1'), findsOneWidget);
+      if (spec.$1 >= 768) {
+        await revealNavigation(tester, passBadge);
+        expect(passBadge, findsOneWidget);
+        await revealNavigation(tester, drawerText('1'));
+        expect(drawerText('1'), findsOneWidget);
+      } else {
+        final pass = find.byKey(
+          const ValueKey('navigation-route-/my-bookings'),
+        );
+        await revealNavigation(tester, pass);
+        expect(pass, findsOneWidget);
+      }
       if (spec.$2 == 'en') {
         for (final text in tester.widgetList<Text>(
           find.descendant(of: drawer, matching: find.byType(Text)),
@@ -236,8 +254,13 @@ void main() {
     final uri = GoRouter.of(
       tester.element(find.byType(SanctuaryNavigationDrawer)),
     );
-    await revealNavigation(tester, find.widgetWithText(ListTile, 'My Pass'));
-    await tester.tap(find.widgetWithText(ListTile, 'My Pass'));
+    await revealNavigation(
+      tester,
+      find.byKey(const ValueKey('navigation-route-/my-bookings')),
+    );
+    await tester.tap(
+      find.byKey(const ValueKey('navigation-route-/my-bookings')),
+    );
     await tester.pumpAndSettle();
     expect(uri.routeInformationProvider.value.uri.path, '/my-bookings');
     expect(find.byType(Drawer), findsNothing);
@@ -265,29 +288,30 @@ void main() {
         await openNavigation(tester, user: user, active: false, height: 640);
         expect(find.text('Active pass'), findsNothing);
         expect(drawerText('1'), findsNothing);
-        final adminLink = find.widgetWithText(
-          ListTile,
-          user?.admin == true
-              ? 'Dashboard'
-              : user?.khadim == true
-              ? 'Khadim dashboard'
-              : 'Administration',
+        final staff = user?.staff == true;
+        if (staff) {
+          final home = find.byKey(
+            ValueKey('navigation-route-${user!.staffHome}'),
+          );
+          await revealNavigation(tester, home);
+          expect(home, findsOneWidget);
+        }
+        final assigned = find.byKey(
+          const ValueKey('navigation-route-/admin/assignments'),
         );
-        if (user?.staff == true) await revealNavigation(tester, adminLink);
-        expect(adminLink, user?.staff == true ? findsOneWidget : findsNothing);
-        expect(
-          find.widgetWithText(ListTile, 'Dashboard'),
-          user?.admin == true ? findsOneWidget : findsNothing,
-        );
+        if (user?.admin == true) await revealNavigation(tester, assigned);
+        expect(assigned, user?.admin == true ? findsOneWidget : findsNothing);
         expect(drawerText('Admin login'), findsNothing);
         expect(drawerText('Khadim login'), findsNothing);
         final signIn = find.widgetWithText(ListTile, 'Visitor login');
         if (user == null) await revealNavigation(tester, signIn);
         expect(signIn, user == null ? findsOneWidget : findsNothing);
-        await revealNavigation(
-          tester,
-          find.byKey(const ValueKey('navigation-language-en')),
-        );
+        if (user?.admin != true && user?.khadim != true) {
+          await revealNavigation(
+            tester,
+            find.byKey(const ValueKey('navigation-language-en')),
+          );
+        }
         await tester.pumpAndSettle();
         expect(drawerText(testConfig.hoursForDate('2030-01-10')), findsNothing);
         expect(tester.takeException(), isNull);

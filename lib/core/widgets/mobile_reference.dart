@@ -1,0 +1,119 @@
+import 'package:flutter/material.dart';
+import '../localization/app_language.dart';
+
+class MobileInfoRow extends StatelessWidget {
+  const MobileInfoRow(
+    this.icon,
+    this.title, {
+    super.key,
+    this.detail,
+    this.onTap,
+    this.trailing,
+  });
+  final IconData icon;
+  final String title;
+  final String? detail;
+  final VoidCallback? onTap;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = Theme.of(context).colorScheme.primary;
+    return ListTile(
+      onTap: onTap,
+      minTileHeight: 48,
+      minVerticalPadding: 6,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+      horizontalTitleGap: 10,
+      minLeadingWidth: 35,
+      leading: Container(
+        width: 35,
+        height: 35,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: ink.withValues(alpha: .085),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Icon(icon, size: 18, color: ink),
+      ),
+      title: AppText(
+        title,
+        style: const TextStyle(
+          fontSize: 13,
+          height: 1.35,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      subtitle: detail == null
+          ? null
+          : AppText(
+              detail!,
+              style: const TextStyle(
+                fontSize: 12,
+                height: 1.4,
+                color: Color(0xff5c6961),
+              ),
+            ),
+      trailing:
+          trailing ??
+          (onTap == null ? null : const Icon(Icons.chevron_right, size: 16)),
+    );
+  }
+}
+
+class MobileCallout extends StatelessWidget {
+  const MobileCallout(
+    this.title,
+    this.detail, {
+    super.key,
+    this.icon = Icons.info_outline,
+    this.warning = false,
+  });
+  final String title, detail;
+  final IconData icon;
+  final bool warning;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+    decoration: BoxDecoration(
+      color: warning ? const Color(0xfffbf1d7) : const Color(0xffeef3e9),
+      border: Border(
+        left: BorderSide(
+          color: warning ? const Color(0xffbb9142) : const Color(0xff92a985),
+          width: 3,
+        ),
+      ),
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          icon,
+          size: 17,
+          color: warning ? const Color(0xff654f21) : const Color(0xff294b38),
+        ),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppText(
+                title,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 3),
+              AppText(
+                detail,
+                style: const TextStyle(fontSize: 12, height: 1.45),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}

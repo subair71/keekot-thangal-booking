@@ -23,7 +23,7 @@ Reference: the 43-page mobile design. The gallery uses fixture data. Each row id
 | V17 | 11 | Visitor information | /information | Flutter capture |
 | V18 | 11 | Frequently asked questions | /faq · /?section=questions | Flutter capture |
 | V19 | 12 | Location and contact | /contact · location | Flutter capture |
-| V20 | 12 | Enquiry form | /contact · message form | Flutter capture |
+| V20 | 12 | Enquiry form | /contact → Send an enquiry → /contact?view=enquiry | Flutter capture |
 | V21 | 13 | Video gallery | /videos · /?section=videos | Flutter capture |
 | V22 | 13 | Remembrance programmes | /?section=remembrance · home content | Flutter capture |
 | V23 | 14 | Notifications | /notifications | Flutter capture |

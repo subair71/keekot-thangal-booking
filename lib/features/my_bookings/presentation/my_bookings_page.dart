@@ -12,6 +12,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/components.dart';
 import '../../../core/utils/visit_clock.dart';
 import 'pass_card.dart';
+import '../../../core/widgets/mobile_reference.dart';
 import '../../notifications/presentation/notifications_page.dart';
 
 class MyBookingsPage extends ConsumerStatefulWidget {
@@ -35,7 +36,9 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
                 ? 'My bookings'
                 : 'My bookings & passes',
             eyebrow: 'Your visits',
-            subtitle: 'Everything you need for your next visit.',
+            subtitle: SanctuaryLayout.mobile(context)
+                ? null
+                : 'Everything you need for your next visit.',
           ),
           if (!SanctuaryLayout.mobile(context)) const NikahHomeCard(),
           SanctuaryChoices<bool>(
@@ -137,6 +140,52 @@ class PassPage extends ConsumerWidget {
         ? publicAsync
         : ref.watch(bookingProvider(id));
 
+    final cancelled = passAsync.asData?.value;
+    if (SanctuaryLayout.mobile(context) &&
+        cancelled != null &&
+        cancelled.status == 'cancelled') {
+      return PageContainer(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const PageHeading('Cancelled booking', eyebrow: 'Booking details'),
+            SurfaceCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  StatusBadge(cancelled.status),
+                  const SizedBox(height: 12),
+                  Text(
+                    VisitClock.dayLabel(cancelled.visitDate),
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  Text(cancelled.timeLabel),
+                  const Divider(),
+                  DetailRow('Reference', cancelled.reference),
+                  if (cancelled.visitorName.isNotEmpty)
+                    DetailRow('Visitor', cancelled.visitorName),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            const MobileCallout(
+              'Pass no longer valid',
+              'This booking was cancelled. It cannot be used at the entry desk.',
+              warning: true,
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: () => context.go('/my-bookings'),
+              child: const AppText('Back to bookings'),
+            ),
+            OutlinedButton(
+              onPressed: () => startVisitorBooking(context),
+              child: const AppText('Book another visit'),
+            ),
+          ],
+        ),
+      );
+    }
     final showSuccess =
         success &&
         !(SanctuaryLayout.mobile(context) &&
@@ -156,8 +205,21 @@ class PassPage extends ConsumerWidget {
               ),
             ),
           PageHeading(
-            showSuccess ? 'Your visit is confirmed' : 'Your visitor pass',
-            eyebrow: showSuccess
+            showSuccess
+                ? 'Your visit is confirmed'
+                : success
+                ? 'Visitor pass'
+                : 'Your visitor pass',
+            subtitle: showSuccess && SanctuaryLayout.mobile(context)
+                ? 'Keep your pass ready for the entry desk.'
+                : null,
+            eyebrow: SanctuaryLayout.mobile(context)
+                ? (showSuccess
+                      ? null
+                      : success
+                      ? 'Booking confirmed'
+                      : 'Visitor entry')
+                : showSuccess
                 ? 'We look forward to welcoming you'
                 : 'Keekkott Sayyid Attakoya Thangal Maqam',
           ),
@@ -207,7 +269,7 @@ class PassPage extends ConsumerWidget {
                   )
                 : PassCard(booking: booking, allowCancel: user != null),
           ),
-          if (success) ...[
+          if (success && !SanctuaryLayout.mobile(context)) ...[
             const SizedBox(height: 24),
             const NotificationOptIn(),
           ],

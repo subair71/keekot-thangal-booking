@@ -1,3 +1,4 @@
+import '../../../app/theme/app_theme.dart';
 import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 
@@ -312,6 +313,31 @@ class _AdminSlotsState extends ConsumerState<AdminSlots> {
             closedDays.asData != null &&
             blocksByDate.values.every((value) => value.asData != null) &&
             availabilityByDate.values.every((value) => value.asData != null);
+        if (SanctuaryLayout.mobile(context) &&
+            result != null &&
+            failed.isNotEmpty) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const PageHeading('Change results', eyebrow: 'Schedule update'),
+              SurfaceCard(child: AppText(result)),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: busy ? null : () => apply(List.of(failed)),
+                icon: const Icon(Icons.refresh),
+                label: const AppText('Retry failed changes'),
+              ),
+              OutlinedButton(
+                onPressed: busy
+                    ? null
+                    : () {
+                        ref.read(_resultProvider.notifier).set(null);
+                      },
+                child: const AppText('Back to availability'),
+              ),
+            ],
+          );
+        }
         return TwoColumn(
           main: SurfaceCard(
             child: LocalizedForm(

@@ -103,7 +103,20 @@ class VideoGalleryPage extends StatelessWidget {
                     children: [
                       for (final v in maqamVideos.skip(1))
                         ListTile(
-                          leading: const Icon(Icons.play_circle_outline),
+                          leading: ClipRRect(
+                            borderRadius: BorderRadius.circular(7),
+                            child: Image.network(
+                              v.thumbnailUrl,
+                              width: 55,
+                              height: 44,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) => const SizedBox(
+                                width: 55,
+                                height: 44,
+                                child: Icon(Icons.play_circle_outline),
+                              ),
+                            ),
+                          ),
                           title: Text(
                             v.localizedTitle(AppLanguage.of(context)),
                           ),
@@ -114,7 +127,15 @@ class VideoGalleryPage extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 16),
-              const VideoGallery(),
+              OutlinedButton.icon(
+                onPressed: () => context.go('/?section=remembrance'),
+                icon: const Icon(Icons.menu_book_outlined),
+                label: const AppText('Remembrance'),
+              ),
+              TextButton(
+                onPressed: () => _openYouTube(context, _channel),
+                child: const AppText('Watch on YouTube'),
+              ),
             ],
           ),
         )

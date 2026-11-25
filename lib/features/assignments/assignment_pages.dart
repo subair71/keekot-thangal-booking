@@ -6,6 +6,7 @@ import 'dart:async';
 import 'availability_state.dart';
 
 import 'package:flutter/material.dart';
+import '../../core/widgets/mobile_reference.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -138,8 +139,10 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                     ),
                   ),
                 if (status == 'In progress')
-                  const SurfaceCard(
-                    child: AppText('Confirm once the visit is complete.'),
+                  const MobileCallout(
+                    'Service started',
+                    'Complete the visit after assisting the visitors.',
+                    icon: Icons.check_circle_outline,
                   ),
                 const SizedBox(height: 12),
                 if (canAct && (status == 'Assigned' || status == 'In progress'))
@@ -194,51 +197,64 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
             PageHeading(
               widget.staff ? 'Your visits' : 'Khadim Assignments',
               eyebrow: 'VISITOR CARE',
-              subtitle: 'Scheduled in India Standard Time · Asia/Kolkata',
+              subtitle: mobile
+                  ? null
+                  : 'Scheduled in India Standard Time · Asia/Kolkata',
             ),
-          if (widget.staff && SanctuaryLayout.mobile(context)) ...[
+          if (mobile && widget.staff) ...[
+            const SizedBox(height: 12),
+            MaqamSegments<bool>(
+              value: upcoming,
+              children: const {
+                false: AppText('Today'),
+                true: AppText('Upcoming'),
+              },
+              onChanged: (v) => ref.read(_upcomingProvider.notifier).set(v),
+            ),
+            const SizedBox(height: 12),
             TextField(
-              onChanged: (value) =>
-                  ref.read(_searchProvider.notifier).set(value),
+              onChanged: (v) => ref.read(_searchProvider.notifier).set(v),
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.search),
                 label: AppText('Search visitor or booking'),
               ),
             ),
-            const SizedBox(height: 12),
           ],
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              OutlinedButton.icon(
-                onPressed: () => context.go(
-                  widget.staff ? '/khadim/availability' : '/admin/availability',
+          if (!mobile)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () => context.go(
+                    widget.staff
+                        ? '/khadim/availability'
+                        : '/admin/availability',
+                  ),
+                  icon: const Icon(Icons.event_available_outlined),
+                  label: const AppText('Manage availability'),
                 ),
-                icon: const Icon(Icons.event_available_outlined),
-                label: const AppText('Manage availability'),
-              ),
-              if (!widget.staff)
-                OutlinedButton(
-                  onPressed: () => context.go('/admin'),
-                  child: const AppText('Administration'),
-                ),
-              if (widget.staff) ...[
-                ChoiceChip(
-                  label: const AppText('Today'),
-                  selected: !upcoming,
-                  onSelected: (_) =>
-                      ref.read(_upcomingProvider.notifier).set(false),
-                ),
-                ChoiceChip(
-                  label: const AppText('Upcoming'),
-                  selected: upcoming,
-                  onSelected: (_) =>
-                      ref.read(_upcomingProvider.notifier).set(true),
-                ),
+                if (!widget.staff)
+                  OutlinedButton(
+                    onPressed: () => context.go('/admin'),
+                    child: const AppText('Administration'),
+                  ),
+                if (widget.staff) ...[
+                  ChoiceChip(
+                    label: const AppText('Today'),
+                    selected: !upcoming,
+                    onSelected: (_) =>
+                        ref.read(_upcomingProvider.notifier).set(false),
+                  ),
+                  ChoiceChip(
+                    label: const AppText('Upcoming'),
+                    selected: upcoming,
+                    onSelected: (_) =>
+                        ref.read(_upcomingProvider.notifier).set(true),
+                  ),
+                ],
               ],
-            ],
-          ),
+            ),
           const SizedBox(height: 20),
           if (!widget.staff)
             SurfaceCard(
@@ -273,72 +289,148 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                         icon: const Icon(Icons.calendar_today_outlined),
                         label: AppText(VisitClock.dayLabel(day)),
                       ),
-                      SizedBox(
-                        width: 180,
-                        child: DropdownButtonFormField<String>(
-                          isExpanded: true,
-                          initialValue: status,
-                          decoration: InputDecoration(
-                            label: AppText('Service status'),
-                          ),
-                          items: [
-                            for (final s in [
-                              'All',
-                              'Unassigned',
-                              'Assigned',
-                              'In progress',
-                              'Completed',
-                              'Cancelled',
-                            ])
-                              DropdownMenuItem(
-                                value: s,
-                                child: AppText(
-                                  s,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                      if (mobile)
+                        ExpansionTile(
+                          title: const AppText('Filters'),
+                          children: [
+                            SizedBox(
+                              width: 180,
+                              child: DropdownButtonFormField<String>(
+                                isExpanded: true,
+                                initialValue: status,
+                                decoration: InputDecoration(
+                                  label: AppText('Service status'),
+                                ),
+                                items: [
+                                  for (final s in [
+                                    'All',
+                                    'Unassigned',
+                                    'Assigned',
+                                    'In progress',
+                                    'Completed',
+                                    'Cancelled',
+                                  ])
+                                    DropdownMenuItem(
+                                      value: s,
+                                      child: AppText(
+                                        s,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                ],
+                                onChanged: (s) =>
+                                    ref.read(_statusProvider.notifier).set(s!),
+                              ),
+                            ),
+                            SizedBox(
+                              width: 180,
+                              child: TextField(
+                                onChanged: (v) =>
+                                    ref.read(_timeProvider.notifier).set(v),
+                                decoration: InputDecoration(
+                                  label: AppText('Time (HH:mm)'),
                                 ),
                               ),
+                            ),
+                            SizedBox(
+                              width: 200,
+                              child: AsyncPanel(
+                                value: ref.watch(assignmentStaffProvider),
+                                builder: (staff) =>
+                                    DropdownButtonFormField<String>(
+                                      isExpanded: true,
+                                      initialValue: khadim,
+                                      decoration: InputDecoration(
+                                        label: AppText('Khadim'),
+                                      ),
+                                      items: [
+                                        const DropdownMenuItem(
+                                          value: 'All',
+                                          child: AppText('All'),
+                                        ),
+                                        for (final k in staff)
+                                          DropdownMenuItem(
+                                            value: k['id'] as String,
+                                            child: Text(k['name'] as String),
+                                          ),
+                                      ],
+                                      onChanged: (s) => ref
+                                          .read(_khadimProvider.notifier)
+                                          .set(s!),
+                                    ),
+                              ),
+                            ),
                           ],
-                          onChanged: (s) =>
-                              ref.read(_statusProvider.notifier).set(s!),
-                        ),
-                      ),
-                      SizedBox(
-                        width: 180,
-                        child: TextField(
-                          onChanged: (v) =>
-                              ref.read(_timeProvider.notifier).set(v),
-                          decoration: InputDecoration(
-                            label: AppText('Time (HH:mm)'),
-                          ),
-                        ),
-                      ),
-                      SizedBox(
-                        width: 200,
-                        child: AsyncPanel(
-                          value: ref.watch(assignmentStaffProvider),
-                          builder: (staff) => DropdownButtonFormField<String>(
+                        )
+                      else ...[
+                        SizedBox(
+                          width: 180,
+                          child: DropdownButtonFormField<String>(
                             isExpanded: true,
-                            initialValue: khadim,
+                            initialValue: status,
                             decoration: InputDecoration(
-                              label: AppText('Khadim'),
+                              label: AppText('Service status'),
                             ),
                             items: [
-                              const DropdownMenuItem(
-                                value: 'All',
-                                child: AppText('All'),
-                              ),
-                              for (final k in staff)
+                              for (final s in [
+                                'All',
+                                'Unassigned',
+                                'Assigned',
+                                'In progress',
+                                'Completed',
+                                'Cancelled',
+                              ])
                                 DropdownMenuItem(
-                                  value: k['id'] as String,
-                                  child: Text(k['name'] as String),
+                                  value: s,
+                                  child: AppText(
+                                    s,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                             ],
                             onChanged: (s) =>
-                                ref.read(_khadimProvider.notifier).set(s!),
+                                ref.read(_statusProvider.notifier).set(s!),
                           ),
                         ),
-                      ),
+                        SizedBox(
+                          width: 180,
+                          child: TextField(
+                            onChanged: (v) =>
+                                ref.read(_timeProvider.notifier).set(v),
+                            decoration: InputDecoration(
+                              label: AppText('Time (HH:mm)'),
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 200,
+                          child: AsyncPanel(
+                            value: ref.watch(assignmentStaffProvider),
+                            builder: (staff) => DropdownButtonFormField<String>(
+                              isExpanded: true,
+                              initialValue: khadim,
+                              decoration: InputDecoration(
+                                label: AppText('Khadim'),
+                              ),
+                              items: [
+                                const DropdownMenuItem(
+                                  value: 'All',
+                                  child: AppText('All'),
+                                ),
+                                for (final k in staff)
+                                  DropdownMenuItem(
+                                    value: k['id'] as String,
+                                    child: Text(k['name'] as String),
+                                  ),
+                              ],
+                              onChanged: (s) =>
+                                  ref.read(_khadimProvider.notifier).set(s!),
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ],
@@ -370,10 +462,11 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    '${bookings.length} ${tr(context, 'visits')} · ${bookings.where((b) => serviceLabel(b) == 'In progress').length} ${tr(context, 'in progress')}',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
+                  if (!mobile)
+                    Text(
+                      '${bookings.length} ${tr(context, 'visits')} · ${bookings.where((b) => serviceLabel(b) == 'In progress').length} ${tr(context, 'in progress')}',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
                   const SizedBox(height: 12),
                   if (bookings.isEmpty)
                     const EmptyState(
@@ -407,7 +500,7 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      '${VisitClock.timeLabel(b['startTime'])} · ${b['tokenStart'] ?? '—'}',
+                                      '${VisitClock.timeLabel(b['startTime'])} · ${b['bookingReference'] ?? '—'}',
                                     ),
                                     if (MediaQuery.textScalerOf(
                                           context,
@@ -423,6 +516,69 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                                     : StatusBadge(serviceLabel(b)),
                                 onTap: () => context.go(
                                   '/khadim/visits/${Uri.encodeComponent(b['id'])}',
+                                ),
+                              )
+                            else if (mobile)
+                              SizedBox(
+                                width: constraints.maxWidth,
+                                child: SurfaceCard(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              '${b['visitorName']}',
+                                              style: Theme.of(
+                                                context,
+                                              ).textTheme.titleMedium,
+                                            ),
+                                          ),
+                                          Flexible(
+                                            child: StatusBadge(
+                                              (b['assignment']
+                                                          as Map?)?['conflict'] ==
+                                                      true
+                                                  ? 'Needs review'
+                                                  : serviceLabel(b),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      Text(
+                                        '${VisitClock.timeLabel(b['startTime'])} · ${b['bookingReference'] ?? ''}',
+                                      ),
+                                      if ((b['assignment']
+                                              as Map?)?['displayName'] !=
+                                          null)
+                                        Text(
+                                          '${(b['assignment'] as Map)['displayName']}',
+                                        ),
+                                      if ((b['status'] == 'confirmed' ||
+                                              b['checkedInAt'] != null) &&
+                                          serviceLabel(b) != 'Completed')
+                                        FilledButton.icon(
+                                          onPressed: () =>
+                                              showAdaptiveDialog<void>(
+                                                context: context,
+                                                builder: (_) =>
+                                                    AssignDialog(booking: b),
+                                              ),
+                                          icon: const Icon(
+                                            Icons.person_add_alt,
+                                          ),
+                                          label: AppText(
+                                            (b['assignment']
+                                                        as Map?)?['khadimId'] ==
+                                                    null
+                                                ? 'Assign Khadim'
+                                                : 'Reassign Khadim',
+                                          ),
+                                        ),
+                                    ],
+                                  ),
                                 ),
                               )
                             else
@@ -561,6 +717,15 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                       );
                     },
                   ),
+                  if (mobile && widget.staff)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: OutlinedButton.icon(
+                        onPressed: () => context.go('/khadim/availability'),
+                        icon: const Icon(Icons.event_available),
+                        label: const AppText('Manage my availability'),
+                      ),
+                    ),
                 ],
               );
             },
@@ -652,6 +817,8 @@ class _AssignDialogState extends ConsumerState<AssignDialog> {
     final assigned =
         (widget.booking['assignment'] as Map?)?['khadimId'] != null;
     return MaqamAlertDialog(
+      pageTitle: assigned ? 'Reassign Khadim' : 'Assign Khadim',
+      pageEyebrow: 'Assignment detail',
       title: AppText(assigned ? 'Reassign Khadim' : 'Assign Khadim'),
       content: SizedBox(
         width: 520,
@@ -888,20 +1055,26 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PageHeading(
-            'Khadim availability',
+            SanctuaryLayout.mobile(context)
+                ? (widget.staff
+                      ? (available ? 'My availability' : 'Mark unavailable')
+                      : 'Staff availability')
+                : 'Khadim availability',
             eyebrow: 'WORKING SCHEDULE',
-            subtitle:
-                'Availability is checked for each visit. No schedule means off duty.',
+            subtitle: SanctuaryLayout.mobile(context)
+                ? null
+                : 'Availability is checked for each visit. No schedule means off duty.',
           ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () =>
-                  context.go(widget.staff ? '/khadim' : '/admin/assignments'),
-              icon: const Icon(Icons.arrow_back),
-              label: const AppText('Back to visits'),
+          if (!SanctuaryLayout.mobile(context))
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () =>
+                    context.go(widget.staff ? '/khadim' : '/admin/assignments'),
+                icon: const Icon(Icons.arrow_back),
+                label: const AppText('Back to visits'),
+              ),
             ),
-          ),
           const SizedBox(height: 12),
           SurfaceCard(
             child: Column(
@@ -980,12 +1153,27 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
                       ? null
                       : (v) => ref.read(_availableProvider.notifier).set(v),
                 ),
+                if (SanctuaryLayout.mobile(context) &&
+                    !available &&
+                    liveBookings.any(
+                      (b) =>
+                          b['visitDate'] == day &&
+                          (b['assignedKhadimId'] == self ||
+                              b['assignedKhadimId'] == uid),
+                    ))
+                  const MobileCallout(
+                    'An assigned visit needs review',
+                    'Existing assignments stay assigned. Inform the administrator before changing availability.',
+                    warning: true,
+                  ),
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const AppText('Flag affected visits for admin review'),
-                  subtitle: const AppText(
-                    'Existing assignments stay assigned. Inform the administrator before changing availability.',
-                  ),
+                  subtitle: SanctuaryLayout.mobile(context)
+                      ? null
+                      : const AppText(
+                          'Existing assignments stay assigned. Inform the administrator before changing availability.',
+                        ),
                   value: acknowledge,
                   onChanged: busy
                       ? null

@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/components.dart';
+import '../../../core/widgets/mobile_reference.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../../booking/domain/booking_models.dart';
 import 'admin_booking_list_row.dart';
@@ -48,6 +49,9 @@ class AdminPage extends ConsumerWidget {
         ),
       );
     }
+    if (section == 'gate' && SanctuaryLayout.mobile(context)) {
+      return const PageContainer(child: GateValidation());
+    }
     final navigation = Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -80,14 +84,23 @@ class AdminPage extends ConsumerWidget {
       ],
     );
     final header = <Widget>[
-      PageHeading(switch (section) {
-        'dashboard' => 'Dashboard',
-        'slots' => 'Slots & closures',
-        'notices' => 'Important visit notice',
-        'settings' => 'Settings',
-        'gate' => 'Visitor entry',
-        _ => 'Administration',
-      }, eyebrow: 'Keekkott Sayyid Attakoya Thangal Maqam'),
+      PageHeading(
+        switch (section) {
+          'dashboard' => 'Dashboard',
+          'slots' => 'Slots & closures',
+          'notices' =>
+            SanctuaryLayout.mobile(context)
+                ? 'Visit notice'
+                : 'Important visit notice',
+          'settings' =>
+            SanctuaryLayout.mobile(context) ? 'Booking settings' : 'Settings',
+          'gate' => 'Visitor entry',
+          _ => 'Administration',
+        },
+        eyebrow: SanctuaryLayout.mobile(context)
+            ? 'Administration'
+            : 'Keekkott Sayyid Attakoya Thangal Maqam',
+      ),
       if (user?.staff == true) ...[
         if (section != 'dashboard' &&
             user?.can('bookings') == true &&
@@ -531,6 +544,186 @@ class _GateValidationState extends ConsumerState<GateValidation> {
     final result = ref.watch(_resultProvider);
     final busy = ref.watch(_busyProvider);
     final error = ref.watch(_errorProvider);
+    if (SanctuaryLayout.mobile(context)) {
+      final khadim = ref.watch(authProvider).asData?.value?.khadim == true;
+      final used =
+          result != null &&
+          result['valid'] != true &&
+          (result['reason'] == 'used' ||
+              result['status'] == 'completed' ||
+              result['reason'] == 'already-used' ||
+              result['reason'] == 'already_used');
+      final admitted =
+          result?['valid'] == true && result?['status'] == 'completed';
+      final hasResult = result != null;
+      final title = used
+          ? 'Entry not valid'
+          : admitted
+          ? 'Gate result'
+          : khadim
+          ? 'Check visitor pass'
+          : 'Scan visitor pass';
+      final showInput = !hasResult;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PageHeading(
+            title,
+            eyebrow: used
+                ? 'Gate result'
+                : khadim
+                ? 'Gate permission'
+                : 'Visitor entry',
+          ),
+          if (showInput) ...[
+            if (!khadim) ...[
+              Semantics(
+                button: true,
+                label: tr(context, 'Scan visitor pass'),
+                child: Material(
+                  color: const Color(0xff27483d),
+                  borderRadius: BorderRadius.circular(14),
+                  child: InkWell(
+                    onTap: busy ? null : scanPass,
+                    child: const SizedBox(
+                      height: 174,
+                      child: Center(
+                        child: Icon(
+                          Icons.qr_code_scanner,
+                          size: 64,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              const AppText('Camera access is required to scan a pass.'),
+              const SizedBox(height: 12),
+            ],
+            SurfaceCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!khadim)
+                    AppText(
+                      'Manual entry',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  TextField(
+                    enabled: !busy,
+                    controller: token,
+                    onSubmitted: (_) => validate(false),
+                    decoration: const InputDecoration(
+                      label: AppText('Pass QR token'),
+                      prefixIcon: Icon(Icons.qr_code),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      OutlinedButton(
+                        onPressed: busy ? null : () => validate(false),
+                        child: const AppText('Check pass'),
+                      ),
+                      if (!khadim)
+                        FilledButton(
+                          onPressed: busy ? null : () => validate(true),
+                          child: const AppText('Verify and confirm visit'),
+                        ),
+                      if (khadim)
+                        TextButton.icon(
+                          onPressed: busy ? null : scanPass,
+                          icon: const Icon(Icons.qr_code_scanner),
+                          label: const AppText('Scan visitor pass'),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ] else ...[
+            MobileCallout(
+              used
+                  ? 'Pass already used'
+                  : result['valid'] == true
+                  ? (admitted ? 'Visit confirmed' : 'Valid for entry')
+                  : 'Not valid for entry',
+              used
+                  ? 'This pass has already been used for admission.'
+                  : (admitted
+                        ? 'Attendance has been recorded.'
+                        : result['valid'] == true
+                        ? 'Review the visit details.'
+                        : switch (result['reason'] ?? result['status']) {
+                            'cancelled' => 'This booking has been cancelled.',
+                            'too_early' =>
+                              'This pass is not yet valid. Check the scheduled visit time.',
+                            'expired' =>
+                              'The visit time for this pass has expired.',
+                            _ =>
+                              'This pass is not valid for entry. Check the booking and visit time.',
+                          }),
+              warning: result['valid'] != true,
+              icon: result['valid'] == true
+                  ? Icons.verified_outlined
+                  : Icons.warning_amber,
+            ),
+            const SizedBox(height: 12),
+            SurfaceCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (result['visitorName'] != null)
+                    Text(
+                      '${result['visitorName']}',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  if (result['bookingReference'] != null)
+                    DetailRow('Reference', '${result['bookingReference']}'),
+                  if (result['visitDate'] != null)
+                    DetailRow('Visit date', '${result['visitDate']}'),
+                  if (result['timeSlot'] != null || result['startTime'] != null)
+                    DetailRow(
+                      'Time · IST',
+                      result['timeSlot']?.toString() ??
+                          '${VisitClock.timeLabel(result['startTime'])} – ${VisitClock.timeLabel(result['endTime'])}',
+                    ),
+                  if (result['tokenStart'] != null)
+                    DetailRow(
+                      'Token',
+                      '${result['tokenStart']}–${result['tokenEnd'] ?? result['tokenStart']}',
+                    ),
+                  if (result['visitorCount'] != null)
+                    DetailRow('Visitors', '${result['visitorCount']}'),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            if (result['valid'] == true && !admitted)
+              FilledButton(
+                onPressed: busy ? null : () => validate(true),
+                child: const AppText('Verify and confirm visit'),
+              ),
+            OutlinedButton.icon(
+              onPressed: busy
+                  ? null
+                  : () {
+                      token.clear();
+                      ref.read(_resultProvider.notifier).set(null);
+                    },
+              icon: const Icon(Icons.qr_code_scanner),
+              label: const AppText('Scan next pass'),
+            ),
+          ],
+          if (error != null) Semantics(liveRegion: true, child: AppText(error)),
+          if (busy) const LinearProgressIndicator(),
+        ],
+      );
+    }
     return Align(
       alignment: Alignment.topLeft,
       child: ConstrainedBox(

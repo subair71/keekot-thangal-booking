@@ -35,8 +35,10 @@ The last command runs an isolated browser preview of visitor flows. The producti
 
 During this review, a separate barcode decoder successfully read the on-screen pass and the generated A4 output. The cancelled pass omits the active QR. Actual SMS delivery, the camera at the gate, App Check attestation, physical iOS Safari and signed release builds require staging devices and Firebase registrations.
 
-## Verification results
+## Mobile revision
 
-All 36 Flutter test files passed across the full-suite run and focused reruns. These include 256 route and layout checks and 80 panel, export and keyboard checks. The release web application also reached the gated Nikah screen from Home in mobile Chromium using the normal entry point with seeded Firebase Auth and Firestore emulators. The harness cached the same Firebase SDK modules used by the release build. Forty-five backend unit tests and 45 integration tests against the emulators passed.
+The visitor menu, contact and enquiry pages, booking acknowledgement, compact dates and time slots, staff assignments, gate results, Nikah decisions and shared error states use separate mobile presentations. Published notices, consent and phone acknowledgement, cancellation eligibility, field validation and role checks are retained. The contact form opens from the location page via `/contact?view=enquiry`.
 
-The screenshot checklist documents coverage. Some dialog presentations, staff lists and spacing still differ from their reference panels. The Android debug APK assembled with SDK 36, and its signature, launcher activity, bundled hero photo, emblem and wedding-ring artwork were checked. The iOS runner has not been built with Xcode. Physical-device testing is pending for iOS Safari, Android, SMS delivery, camera capture and native export destinations.
+The 80-panel gallery pairs the original PDF with the implemented state or generated document. Captures use fixture data. The QR codes from the visitor pass and A4 file were independently decoded. The cancelled pass contains no usable QR. Flutter tests cover English and Malayalam, enlarged text, keyboard scrolling and 360, 390 and 430 dp layouts.
+
+Review the comparisons before visual sign-off. The native status bar, real camera, SMS delivery, iOS Safari and operating-system sharing still need physical-device verification. The gallery includes framework-rendered staff and Nikah screens.

@@ -57,7 +57,7 @@ class HomeBookingSheet extends ConsumerWidget {
           ? (MediaQuery.textScalerOf(context).scale(14) > 19 ||
                     MediaQuery.sizeOf(context).height < 680
                 ? 1
-                : .81)
+                : (usesCupertino(context) ? .81 : .69))
           : (usesCupertino(context) ? 1 : .9),
       child: SafeArea(
         top: false,
@@ -76,7 +76,12 @@ class HomeBookingSheet extends ConsumerWidget {
                         header: true,
                         child: AppText(
                           mobile ? 'Choose your visit' : 'Book a visit',
-                          style: Theme.of(context).textTheme.titleLarge,
+                          style:
+                              mobile &&
+                                  MediaQuery.textScalerOf(context).scale(14) <=
+                                      17
+                              ? Theme.of(context).textTheme.headlineLarge
+                              : Theme.of(context).textTheme.titleLarge,
                         ),
                       ),
                     ),

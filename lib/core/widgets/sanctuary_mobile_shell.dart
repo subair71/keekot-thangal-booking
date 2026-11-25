@@ -103,8 +103,13 @@ class SanctuaryAppBar extends StatelessWidget {
 }
 
 class SanctuaryMobileNavigation extends ConsumerWidget {
-  const SanctuaryMobileNavigation({super.key, required this.uri});
+  const SanctuaryMobileNavigation({
+    super.key,
+    required this.uri,
+    this.menuOpen = false,
+  });
   final Uri uri;
+  final bool menuOpen;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).asData?.value;
@@ -143,10 +148,20 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
         path.startsWith('/pass/')) {
       active = path == '/book/confirmation' ? '/book' : '/my-bookings';
     }
+    if (role == MobileWorkspace.khadim && path.startsWith('/book')) {
+      active = '/khadim';
+    }
+    if (role == MobileWorkspace.admin) {
+      if (path.startsWith('/book')) active = '/admin/bookings';
+      if (['/admin/visitor-history', '/admin/assignments'].contains(path)) {
+        active = '/admin';
+      }
+    }
     if (!entries.any((e) => e.$1 == active) ||
         uri.queryParameters['section'] != null) {
       active = 'menu';
     }
+    if (menuOpen) active = 'menu';
     return Material(
       color: Colors.white,
       child: SafeArea(
@@ -166,15 +181,21 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                     child: InkWell(
                       key: ValueKey('bottom-navigation-$route'),
                       onTap: () {
+                        final host = Scaffold.of(context);
+                        final navigationContext = menuOpen
+                            ? host.context
+                            : context;
+                        if (menuOpen) Navigator.of(context).pop();
                         if (route == 'menu') {
+                          if (menuOpen) return;
                           Scaffold.of(context).openDrawer();
                           return;
                         }
                         if (route == '/book') {
                           if (uri.path == '/') {
-                            showHomeBookingSheet(context);
+                            showHomeBookingSheet(navigationContext);
                           } else {
-                            startVisitorBooking(context);
+                            startVisitorBooking(navigationContext);
                           }
                           return;
                         }
@@ -191,8 +212,8 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Container(
-                                width: 44,
-                                height: 24,
+                                width: 43,
+                                height: 22,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
                                   color: active == route ? role.tint : null,
@@ -201,12 +222,12 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                                 child: route == '/nikah'
                                     ? SvgPicture.asset(
                                         'assets/brand/nikah-bands.svg',
-                                        width: 20,
-                                        height: 20,
+                                        width: 17,
+                                        height: 17,
                                       )
                                     : Icon(
                                         icon,
-                                        size: 19,
+                                        size: 17,
                                         color: active == route
                                             ? role.ink
                                             : AppColors.muted,
@@ -217,8 +238,8 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                                 label,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  fontSize: 11,
-                                  height: 1.25,
+                                  fontSize: 10,
+                                  height: 1.3,
                                   fontWeight: active == route
                                       ? FontWeight.w700
                                       : FontWeight.w500,

@@ -1,5 +1,6 @@
 import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/bootstrap/providers.dart';
@@ -24,7 +25,8 @@ class _FaqPageState extends ConsumerState<FaqPage> {
         .asData
         ?.value
         .slotDurationMinutes;
-    final questions = [
+    final mobile = SanctuaryLayout.mobile(context);
+    final allQuestions = [
       (
         'How do I reserve a visit?',
         'Choose Book a visit, select an available date and time, and follow the steps to verify your mobile number and confirm your visitor details.',
@@ -64,6 +66,16 @@ class _FaqPageState extends ConsumerState<FaqPage> {
         'Open your digital pass using your verified phone number. Cancel an eligible booking from My Bookings, then choose a new slot. Releasing an unwanted slot allows waiting families to visit.',
       ),
     ];
+    final questions = mobile
+        ? [
+            allQuestions[1],
+            allQuestions[0],
+            allQuestions[3],
+            allQuestions[2],
+            allQuestions[7],
+            allQuestions[6],
+          ]
+        : allQuestions;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final duration = reduceMotion
         ? Duration.zero
@@ -73,9 +85,9 @@ class _FaqPageState extends ConsumerState<FaqPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const PageHeading(
-            'Frequently Asked Questions',
-            eyebrow: 'CLEAR GUIDANCE',
+          PageHeading(
+            mobile ? 'Common questions' : 'Frequently Asked Questions',
+            eyebrow: mobile ? 'Visitor guide' : 'CLEAR GUIDANCE',
           ),
           const SizedBox(height: 12),
           for (var i = 0; i < questions.length; i++)
@@ -142,6 +154,12 @@ class _FaqPageState extends ConsumerState<FaqPage> {
                   ],
                 ),
               ),
+            ),
+          if (mobile)
+            OutlinedButton.icon(
+              onPressed: () => context.go('/contact'),
+              icon: const Icon(Icons.mail_outline),
+              label: const AppText('Contact us'),
             ),
         ],
       ),

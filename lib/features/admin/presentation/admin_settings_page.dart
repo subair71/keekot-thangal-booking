@@ -152,18 +152,26 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
                   ),
                   const SizedBox(height: 16),
                 ],
-                AppText(
-                  'Default booking configuration',
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 12),
-                const AppText(
-                  'These defaults apply to dates without custom hours. Use Hours for a specific date to change one day without changing these defaults. Changes that conflict with confirmed bookings or active reservations are blocked. Default capacity applies to new slots; use Slots & closures to update existing slots.',
-                ),
-                const SizedBox(height: 24),
+                if (!SanctuaryLayout.mobile(context)) ...[
+                  AppText(
+                    'Default booking configuration',
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 12),
+                  const AppText(
+                    'These defaults apply to dates without custom hours. Use Hours for a specific date to change one day without changing these defaults. Changes that conflict with confirmed bookings or active reservations are blocked. Default capacity applies to new slots; use Slots & closures to update existing slots.',
+                  ),
+                  const SizedBox(height: 24),
+                ],
                 LayoutBuilder(
                   builder: (context, c) {
-                    final cols = c.maxWidth > 700 ? 2 : 1;
+                    final cols =
+                        c.maxWidth > 700 ||
+                            (SanctuaryLayout.mobile(context) &&
+                                c.maxWidth >=
+                                    MediaQuery.textScalerOf(context).scale(260))
+                        ? 2
+                        : 1;
                     return Wrap(
                       spacing: 20,
                       runSpacing: 20,

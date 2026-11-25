@@ -118,9 +118,8 @@ void main() {
           final draft = container.read(draftProvider);
           await open(tester);
           expect(continueButton(tester).onPressed, isNull);
-          final text = language == 'ml'
-              ? translateMalayalam('Important visit notice')
-              : 'Important visit notice';
+          final title = desktop ? 'Important visit notice' : 'Visit notice';
+          final text = language == 'ml' ? translateMalayalam(title) : title;
           final notice = find.byType(VisitNoticeDialog);
           expect(
             find.descendant(of: notice, matching: find.text(text)),

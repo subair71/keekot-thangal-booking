@@ -196,7 +196,7 @@ class PageHeading extends StatelessWidget {
               fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: mobile ? 6 : 10),
         ],
         Semantics(
           header: true,
@@ -207,6 +207,8 @@ class PageHeading extends StatelessWidget {
                   ? Theme.of(context).colorScheme.primary
                   : AppColors.primary,
               fontSize: 32,
+              height: mobile ? 1.06 : null,
+              letterSpacing: mobile ? -.45 : null,
             ),
           ),
         ),

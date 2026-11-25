@@ -145,7 +145,7 @@ void main() {
       }
       for (final (label, path) in [
         ('Notifications', '/notifications'),
-        ('My Pass', '/my-bookings'),
+        ('My pass', '/my-bookings'),
       ]) {
         await tester.tap(menu);
         await tester.pumpAndSettle();
@@ -270,7 +270,7 @@ void main() {
         container.read(routerProvider).routeInformationProvider.value.uri.path,
         '/contact',
       );
-      expect(find.text('SANCTUARY LOCATION'), findsOneWidget);
+      expect(find.text('Find the Maqam'), findsOneWidget);
       expect(find.text('Keekkott Bungalow'), findsOneWidget);
       expect(
         find.text('Chavakkad, Thrissur District, Kerala 680506, India.'),
@@ -280,7 +280,7 @@ void main() {
         find.text('Khadim Desk Assistance available daily 8:30 AM – 8:30 PM'),
         findsOneWidget,
       );
-      expect(find.text('Your message'), findsOneWidget);
+      expect(find.text('Send an enquiry'), findsOneWidget);
       final maps = find.text('Open in Google Maps');
       await tester.ensureVisible(maps);
       await tester.tap(maps);
@@ -288,12 +288,17 @@ void main() {
       expect(Uri.parse(opened.single).scheme, 'https');
 
       const email = 'keekkottbungalowonline@gmail.com';
-      expect(find.text(email), findsOneWidget);
+      expect(find.text('Email the Maqam'), findsOneWidget);
       final openEmail = find.text('Open email app');
       await tester.ensureVisible(openEmail);
       await tester.tap(openEmail);
       await tester.pumpAndSettle();
       expect(opened.last, 'mailto:$email');
+      final enquiry = find.text('Send an enquiry');
+      await tester.ensureVisible(enquiry);
+      await tester.tap(enquiry);
+      await tester.pumpAndSettle();
+      expect(find.text('Your message'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       container.dispose();

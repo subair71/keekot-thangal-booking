@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../bootstrap/providers.dart';
+import '../theme/app_theme.dart';
 import 'deferred_page.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/components.dart';
@@ -249,8 +250,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/contact',
-            builder: (_, _) =>
-                DeferredPage(contact.loadLibrary, () => contact.ContactPage()),
+            builder: (_, state) => DeferredPage(
+              contact.loadLibrary,
+              () => contact.ContactPage(
+                enquiry: state.uri.queryParameters['view'] == 'enquiry',
+              ),
+            ),
           ),
           GoRoute(
             path: '/login',
@@ -426,17 +431,19 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           GoRoute(
             path: '/access-denied',
-            builder: (context, _) => PageContainer(
-              child: EmptyState(
-                icon: Icons.shield_outlined,
-                action: FilledButton(
-                  onPressed: () => context.go('/'),
-                  child: const AppText('Return home'),
-                ),
-                title: 'Staff access is required',
-                detail: 'Use an authorized staff account to continue.',
-              ),
-            ),
+            builder: (context, _) => SanctuaryLayout.mobile(context)
+                ? const _MobileRouteError(staff: true)
+                : PageContainer(
+                    child: EmptyState(
+                      icon: Icons.shield_outlined,
+                      action: FilledButton(
+                        onPressed: () => context.go('/'),
+                        child: const AppText('Return home'),
+                      ),
+                      title: 'Staff access is required',
+                      detail: 'Use an authorized staff account to continue.',
+                    ),
+                  ),
           ),
         ],
       ),
@@ -444,17 +451,19 @@ final routerProvider = Provider<GoRouter>((ref) {
     errorBuilder: (context, state) => AppShell(
       missingPage: true,
       uri: state.uri,
-      child: PageContainer(
-        child: EmptyState(
-          icon: Icons.wrong_location_outlined,
-          title: 'Page not found',
-          detail: 'This page could not be found',
-          action: FilledButton(
-            onPressed: () => context.go('/'),
-            child: const AppText('Return home'),
-          ),
-        ),
-      ),
+      child: SanctuaryLayout.mobile(context)
+          ? const _MobileRouteError(staff: false)
+          : PageContainer(
+              child: EmptyState(
+                icon: Icons.wrong_location_outlined,
+                title: 'Page not found',
+                detail: 'This page could not be found',
+                action: FilledButton(
+                  onPressed: () => context.go('/'),
+                  child: const AppText('Return home'),
+                ),
+              ),
+            ),
     ),
   );
   ref.onDispose(() {
@@ -463,3 +472,62 @@ final routerProvider = Provider<GoRouter>((ref) {
   });
   return router;
 });
+
+class _MobileRouteError extends StatelessWidget {
+  const _MobileRouteError({required this.staff});
+  final bool staff;
+  @override
+  Widget build(BuildContext context) => PageContainer(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PageHeading(
+          staff ? 'Staff access required' : 'Page not found',
+          eyebrow: staff ? 'Account access' : 'Navigation',
+        ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Container(
+            width: 76,
+            height: 76,
+            decoration: BoxDecoration(
+              color: const Color(0xffe6eee6),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Icon(
+              staff ? Icons.shield_outlined : Icons.wrong_location_outlined,
+              size: 38,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        SurfaceCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppText(
+                staff
+                    ? 'Use an authorised staff account'
+                    : 'This link could not be found',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 6),
+              AppText(
+                staff
+                    ? 'Your current account cannot open this staff workspace.'
+                    : 'Return to the Maqam home screen to find visits, bookings or help.',
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        FilledButton.icon(
+          onPressed: () => context.go('/'),
+          icon: const Icon(Icons.home_outlined),
+          label: const AppText('Return home'),
+        ),
+      ],
+    ),
+  );
+}

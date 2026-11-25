@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../../core/widgets/mobile_reference.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -38,7 +39,16 @@ class HomeNoticeBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notice = ref.watch(activeHomeNoticeProvider);
-    if (notice == null) return const SizedBox.shrink();
+    if (notice == null) {
+      if (!SanctuaryLayout.mobile(context)) return const SizedBox.shrink();
+      return const Padding(
+        padding: EdgeInsets.only(bottom: 12),
+        child: MobileCallout(
+          'Visit notice',
+          'Check the date and time on your pass before you travel.',
+        ),
+      );
+    }
     return Padding(
       key: const ValueKey('home-notice-banner'),
       padding: const EdgeInsets.only(bottom: 12),

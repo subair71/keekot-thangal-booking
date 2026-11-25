@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'visit_form_state.dart';
 
 import 'package:flutter/material.dart';
+import '../../../core/widgets/mobile_reference.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -207,14 +208,40 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
             ),
           )
         : expired && SanctuaryLayout.mobile(context)
-        ? EmptyState(
-            title: 'Hold expired',
-            detail: 'Your hold has ended. Please select your time again.',
-            icon: Icons.timer_off_outlined,
-            action: FilledButton(
-              onPressed: change,
-              child: const AppText('Choose a time'),
-            ),
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: Icon(Icons.timer_off_outlined, size: 44),
+              ),
+              MobileCallout(
+                'Select your time again',
+                hold.label,
+                warning: true,
+                icon: Icons.access_time,
+              ),
+              const SizedBox(height: 12),
+              SurfaceCard(
+                child: Column(
+                  children: [
+                    if (name.text.trim().isNotEmpty)
+                      DetailRow('Visitor', name.text.trim()),
+                    DetailRow('Group size', '${hold.visitors}'),
+                    DetailRow(
+                      'Selected date',
+                      VisitClock.dayLabel(hold.visitDate),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: change,
+                icon: const Icon(Icons.calendar_month_outlined),
+                label: const AppText('Choose a new time'),
+              ),
+            ],
           )
         : TwoColumn(
             main: SurfaceCard(
@@ -399,7 +426,8 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                       ),
                       const SizedBox(height: 20),
                     ],
-                    const NotificationOptIn(),
+                    if (!SanctuaryLayout.mobile(context))
+                      const NotificationOptIn(),
                     const SizedBox(height: 20),
                     FilledButton.icon(
                       onPressed: busy || expired ? null : submit,
@@ -426,7 +454,11 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                 : mobile && assisted
                 ? 'Book for a visitor'
                 : 'Confirm your visit',
-            eyebrow: mobile && assisted ? 'Assisted booking' : 'Step 2 of 2',
+            eyebrow: mobile && expired && hold != null
+                ? 'Booking paused'
+                : mobile && assisted
+                ? 'Assisted booking'
+                : 'Step 2 of 2',
             subtitle: mobile
                 ? null
                 : assisted

@@ -189,11 +189,11 @@ void main() {
     expect(fees, findsNothing);
     await tester.tap(find.byKey(const ValueKey('header-menu')));
     await tester.pumpAndSettle();
-    final faqLink = find.widgetWithText(ListTile, 'FAQ');
+    final faqLink = find.widgetWithText(ListTile, 'Frequently asked questions');
     await tester.ensureVisible(faqLink);
     await tester.tap(faqLink);
     await tester.pumpAndSettle();
-    expect(find.text('Frequently Asked Questions'), findsOneWidget);
+    expect(find.text('Common questions'), findsOneWidget);
     await tester.ensureVisible(fees);
     await tester.tap(fees);
     await tester.pumpAndSettle();

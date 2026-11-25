@@ -334,7 +334,7 @@ void main() {
     );
     container.read(routerProvider).go('/admin/notices');
     await tester.pumpAndSettle();
-    expect(find.text('Staff access is required'), findsOneWidget);
+    expect(find.text('Staff access required'), findsOneWidget);
     expect(find.byKey(const ValueKey('home-notice-publish')), findsNothing);
   });
 }

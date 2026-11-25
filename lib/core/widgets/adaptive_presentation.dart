@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_theme.dart';
+import 'components.dart' show PageHeading, SurfaceCard, Emblem;
+import '../localization/app_language.dart';
 
 bool usesCupertino(BuildContext context) =>
     Theme.of(context).platform == TargetPlatform.iOS;
@@ -267,15 +269,78 @@ class MaqamAlertDialog extends StatelessWidget {
     required this.actions,
     this.backgroundColor,
     this.scrollable = false,
+    this.pageTitle,
+    this.pageEyebrow,
+    this.pageBrand = 'Admin workspace',
+    this.pageAccent = const Color(0xff273c50),
   });
   final Widget? icon;
   final Widget title, content;
   final List<ButtonStyleButton> actions;
   final Color? backgroundColor;
   final bool scrollable;
+  final String? pageTitle, pageEyebrow;
+  final String pageBrand;
+  final Color pageAccent;
 
   @override
   Widget build(BuildContext context) {
+    if (pageTitle != null && SanctuaryLayout.mobile(context)) {
+      return Theme(
+        data: mobileSanctuaryTheme(Theme.of(context), accent: pageAccent),
+        child: Dialog.fullscreen(
+          child: Scaffold(
+            body: SafeArea(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      children: [
+                        const Emblem(size: 32),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: AppText(
+                            pageBrand,
+                            style: TextStyle(
+                              color: pageAccent,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => Navigator.pop(context),
+                          tooltip: MaterialLocalizations.of(
+                            context,
+                          ).closeButtonTooltip,
+                          icon: const Icon(Icons.close),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  Expanded(
+                    child: ListView(
+                      padding: const EdgeInsets.all(19),
+                      children: [
+                        PageHeading(pageTitle!, eyebrow: pageEyebrow),
+                        SurfaceCard(child: content),
+                        const SizedBox(height: 12),
+                        for (final action in actions.reversed)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: action,
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     if (!usesCupertino(context)) {
       return AlertDialog(
         icon: icon,

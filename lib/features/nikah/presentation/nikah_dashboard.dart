@@ -40,7 +40,45 @@ class NikahDashboard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _ReviewHeader(pending: counts['pending'] as int?),
+            if (SanctuaryLayout.mobile(context))
+              const PageHeading(
+                'Profile moderation',
+                eyebrow: 'Nikah administration',
+              ),
+            if (SanctuaryLayout.mobile(context)) ...[
+              SurfaceCard(
+                color: const Color(0xff714754),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const AppText(
+                      'Pending review',
+                      style: TextStyle(fontSize: 12, color: Colors.white),
+                    ),
+                    if (counts['pending'] == 0)
+                      const AppText(
+                        'No profiles awaiting review',
+                        style: TextStyle(color: Colors.white),
+                      )
+                    else
+                      Text(
+                        '${counts['pending'] ?? '—'}',
+                        style: theme.headlineLarge?.copyWith(
+                          color: Colors.white,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              if ((counts['pending'] as int? ?? 0) > 0)
+                FilledButton.icon(
+                  onPressed: () => context.go(nikahQueueLocation('pending')),
+                  icon: const Icon(Icons.fact_check_outlined),
+                  label: const AppText('Open pending reviews'),
+                ),
+            ] else
+              _ReviewHeader(pending: counts['pending'] as int?),
             const SizedBox(height: 12),
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
@@ -128,36 +166,38 @@ class NikahDashboard extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 16),
-            _SectionTitle('Profile shortcuts'),
-            const SizedBox(height: 8),
-            SurfaceCard(
-              padding: 0,
-              color: Colors.white,
-              child: Column(
-                children: [
-                  for (final shortcut in nikahProfileShortcuts) ...[
-                    if (shortcut != nikahProfileShortcuts.first)
-                      const Divider(height: 1, indent: 14, endIndent: 14),
-                    ListTile(
-                      leading: Icon(shortcut.$3, color: HomeColors.emerald),
-                      title: AppText(shortcut.$1),
-                      trailing: const Icon(Icons.chevron_right, size: 20),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14,
+            if (!SanctuaryLayout.mobile(context)) ...[
+              _SectionTitle('Profile shortcuts'),
+              const SizedBox(height: 8),
+              SurfaceCard(
+                padding: 0,
+                color: Colors.white,
+                child: Column(
+                  children: [
+                    for (final shortcut in nikahProfileShortcuts) ...[
+                      if (shortcut != nikahProfileShortcuts.first)
+                        const Divider(height: 1, indent: 14, endIndent: 14),
+                      ListTile(
+                        leading: Icon(shortcut.$3, color: HomeColors.emerald),
+                        title: AppText(shortcut.$1),
+                        trailing: const Icon(Icons.chevron_right, size: 20),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                        ),
+                        minVerticalPadding: 8,
+                        minTileHeight: 48,
+                        onTap: () => context.go(shortcut.$2),
                       ),
-                      minVerticalPadding: 8,
-                      minTileHeight: 48,
-                      onTap: () => context.go(shortcut.$2),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-            const SizedBox(height: 14),
-            AppText(
-              nikahApprovalNotice,
-              style: theme.bodySmall?.copyWith(color: AppColors.muted),
-            ),
+              const SizedBox(height: 14),
+              AppText(
+                nikahApprovalNotice,
+                style: theme.bodySmall?.copyWith(color: AppColors.muted),
+              ),
+            ],
           ],
         ),
       ),

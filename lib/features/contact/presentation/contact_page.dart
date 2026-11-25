@@ -1,6 +1,7 @@
 import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/bootstrap/providers.dart';
@@ -10,7 +11,8 @@ import '../../../core/widgets/components.dart';
 import 'sanctuary_location_card.dart';
 
 class ContactPage extends ConsumerStatefulWidget {
-  const ContactPage({super.key});
+  const ContactPage({super.key, this.enquiry = false});
+  final bool enquiry;
 
   @override
   ConsumerState<ContactPage> createState() => _ContactPageState();
@@ -83,7 +85,7 @@ class _ContactPageState extends ConsumerState<ContactPage> {
     int lines = 1,
     TextInputType? keyboard,
   }) => Padding(
-    padding: const EdgeInsets.only(bottom: 18),
+    padding: EdgeInsets.only(bottom: SanctuaryLayout.mobile(context) ? 10 : 18),
     child: TextFormField(
       controller: controller,
       enabled: !ref.read(_sendingProvider),
@@ -94,7 +96,10 @@ class _ContactPageState extends ConsumerState<ContactPage> {
       textInputAction: lines == 1
           ? TextInputAction.next
           : TextInputAction.newline,
-      decoration: InputDecoration(label: AppText(label)),
+      decoration: InputDecoration(
+        label: AppText(label),
+        counterText: SanctuaryLayout.mobile(context) ? '' : null,
+      ),
       validator: (raw) {
         final value = (raw ?? '').trim();
         if (value.length < minimum || value.length > maximum) {
@@ -119,17 +124,25 @@ class _ContactPageState extends ConsumerState<ContactPage> {
     final sending = ref.watch(_sendingProvider);
     final sent = ref.watch(_sentProvider);
     final error = ref.watch(_errorProvider);
+    final mobile = SanctuaryLayout.mobile(context);
+    final enquiry = mobile && widget.enquiry;
     return PageContainer(
       width: 850,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const PageHeading(
-            'Contact us',
-            eyebrow: 'KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM',
-            subtitle: 'Have a question about your visit? Send us a message.',
-          ),
-          if (SanctuaryLayout.mobile(context))
+          if (mobile)
+            PageHeading(
+              enquiry ? 'Send a message' : 'Find the Maqam',
+              eyebrow: 'Contact us',
+            )
+          else
+            const PageHeading(
+              'Contact us',
+              eyebrow: 'KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM',
+              subtitle: 'Have a question about your visit? Send us a message.',
+            ),
+          if (mobile && !enquiry)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: ClipRRect(
@@ -142,100 +155,112 @@ class _ContactPageState extends ConsumerState<ContactPage> {
                 ),
               ),
             ),
-          const SanctuaryLocationCard(),
-          const SizedBox(height: 24),
-          SurfaceCard(
-            child: sent
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Icon(
-                        Icons.mark_email_read_outlined,
-                        color: AppColors.emerald,
-                        size: 48,
-                      ),
-                      const SizedBox(height: 20),
-                      Semantics(
-                        liveRegion: true,
-                        child: const AppText(
-                          'Thank you. Your message has been sent to our team.',
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      OutlinedButton(
-                        onPressed: () =>
-                            ref.read(_sentProvider.notifier).set(false),
-                        child: const AppText('Send another message'),
-                      ),
-                    ],
-                  )
-                : LocalizedForm(
-                    formKey: formKey,
-                    child: Column(
+          if (!enquiry) const SanctuaryLocationCard(),
+          if (mobile && !enquiry) ...[
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () => context.push('/contact?view=enquiry'),
+              icon: const Icon(Icons.mail_outline),
+              label: const AppText('Send an enquiry'),
+            ),
+          ],
+          if (!mobile || enquiry) ...[
+            const SizedBox(height: 24),
+            SurfaceCard(
+              child: sent
+                  ? Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        field(name, 'Your name'),
-                        field(
-                          email,
-                          'Email address',
-                          maximum: 254,
-                          keyboard: TextInputType.emailAddress,
+                        const Icon(
+                          Icons.mark_email_read_outlined,
+                          color: AppColors.emerald,
+                          size: 48,
                         ),
-                        field(
-                          phone,
-                          'Phone number (optional)',
-                          minimum: 0,
-                          maximum: 30,
-                          keyboard: TextInputType.phone,
-                        ),
-                        field(subject, 'Subject', minimum: 3, maximum: 120),
-                        field(
-                          message,
-                          'Your message',
-                          minimum: 10,
-                          maximum: 3000,
-                          lines: 5,
-                          keyboard: TextInputType.multiline,
-                        ),
-                        const AppText(
-                          'Your contact details and message will be emailed to the Maqam team so we can respond to your enquiry.',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: AppColors.muted,
+                        const SizedBox(height: 20),
+                        Semantics(
+                          liveRegion: true,
+                          child: const AppText(
+                            'Thank you. Your message has been sent to our team.',
+                            textAlign: TextAlign.center,
                           ),
                         ),
                         const SizedBox(height: 20),
-                        if (error != null) ...[
-                          Semantics(
-                            liveRegion: true,
-                            child: AppText(
-                              error,
-                              style: const TextStyle(color: AppColors.error),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                        ],
-                        FilledButton.icon(
-                          onPressed: sending ? null : submit,
-                          icon: sending
-                              ? const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator.adaptive(
-                                    strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation(
-                                      AppColors.ivory,
-                                    ),
-                                  ),
-                                )
-                              : const Icon(Icons.send_outlined),
-                          label: AppText(sending ? 'Sending…' : 'Send message'),
+                        OutlinedButton(
+                          onPressed: () =>
+                              ref.read(_sentProvider.notifier).set(false),
+                          child: const AppText('Send another message'),
                         ),
                       ],
+                    )
+                  : LocalizedForm(
+                      formKey: formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          field(name, 'Your name'),
+                          field(
+                            email,
+                            'Email address',
+                            maximum: 254,
+                            keyboard: TextInputType.emailAddress,
+                          ),
+                          field(
+                            phone,
+                            'Phone number (optional)',
+                            minimum: 0,
+                            maximum: 30,
+                            keyboard: TextInputType.phone,
+                          ),
+                          field(subject, 'Subject', minimum: 3, maximum: 120),
+                          field(
+                            message,
+                            'Your message',
+                            minimum: 10,
+                            maximum: 3000,
+                            lines: 5,
+                            keyboard: TextInputType.multiline,
+                          ),
+                          const AppText(
+                            'Your contact details and message will be emailed to the Maqam team so we can respond to your enquiry.',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppColors.muted,
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          if (error != null) ...[
+                            Semantics(
+                              liveRegion: true,
+                              child: AppText(
+                                error,
+                                style: const TextStyle(color: AppColors.error),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                          ],
+                          FilledButton.icon(
+                            onPressed: sending ? null : submit,
+                            icon: sending
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator.adaptive(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation(
+                                        AppColors.ivory,
+                                      ),
+                                    ),
+                                  )
+                                : const Icon(Icons.send_outlined),
+                            label: AppText(
+                              sending ? 'Sending…' : 'Send message',
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-          ),
+            ),
+          ],
         ],
       ),
     );

@@ -367,7 +367,8 @@ void main() {
         case 'V18':
           await tap(find.text('Where can I find my entry pass?'));
         case 'V20':
-          await show(find.byType(TextFormField).first);
+          await tap(find.text('Send an enquiry'));
+          expect(find.byType(TextFormField), findsWidgets);
         case 'V24':
           await show(find.text('No visits on this date'));
         case 'K03':
@@ -378,7 +379,11 @@ void main() {
           expect(find.text('Complete visit'), findsOneWidget);
         case 'K06':
           await tap(find.text('Available within working hours'));
-          await show(find.text('Flag affected visits for admin review'));
+          expect(
+            find.text('Flag affected visits for admin review'),
+            findsOneWidget,
+          );
+          await top();
         case 'K10':
         case 'A18':
         case 'S04':
@@ -392,7 +397,7 @@ void main() {
           await show(
             find.text(
               id == 'S04'
-                  ? 'Not valid for entry'
+                  ? 'Pass already used'
                   : id == 'A18'
                   ? 'Visit confirmed'
                   : 'Valid for entry',
@@ -406,7 +411,7 @@ void main() {
         case 'A08':
           await tap(find.text('Assign Khadim'));
         case 'A09':
-          await show(find.text('Edit Khadim'));
+          expect(find.text('Edit Khadim'), findsWidgets);
         case 'A10':
           await tap(find.text('Edit Khadim'));
           await top();
@@ -419,7 +424,8 @@ void main() {
           await show(reason);
           await t.enterText(reason, 'Scheduled work');
           await tap(find.text('Block selected dates / slots'));
-          await show(find.text('Retry failed changes'));
+          expect(find.text('Retry failed changes'), findsOneWidget);
+          await top();
         case 'A13':
           await show(find.text('Entire selected days'));
         case 'N04':

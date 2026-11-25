@@ -174,7 +174,7 @@ void main() {
       for (final item in [
         ('Videos', width < 768 ? '/videos' : '/?section=videos'),
         ('Visitor guide', width < 768 ? '/information' : '/?section=guide'),
-        ('FAQ', '/faq'),
+        (width < 768 ? 'Frequently asked questions' : 'FAQ', '/faq'),
       ]) {
         // The Home header scrolls with the photograph.
         await tester.ensureVisible(menu);

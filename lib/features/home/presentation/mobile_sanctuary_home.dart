@@ -1,6 +1,3 @@
-import 'package:keekot_thangal/core/state/screen_value.dart';
-import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
-
 import 'home_welcome_hero.dart';
 
 import '../../nikah/presentation/nikah_widgets.dart';
@@ -9,18 +6,16 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/widgets/components.dart';
 import '../data/sanctuary_content.dart';
 import 'home_booking_sheet.dart';
 import 'home_notice_banner.dart';
-import 'media/sanctuary_video_archive.dart';
+import '../../../core/widgets/mobile_reference.dart';
 import 'sanctuary_heading.dart';
 
 const _small = TextStyle(fontSize: 12, height: 1.55);
-const _body = TextStyle(fontSize: 14, height: 1.6);
 
 /// Mobile composition follows the supplied Stitch screenshot. The existing
 /// desktop home and all authentication/booking routes remain independently intact.
@@ -34,7 +29,6 @@ class MobileSanctuaryHome extends ConsumerStatefulWidget {
 
 class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
   final scroll = ScrollController();
-  final videos = GlobalKey();
   @override
   void initState() {
     super.initState();
@@ -80,120 +74,24 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
         padding: 2,
         child: Column(
           children: [
-            ListTile(
-              leading: const Icon(Icons.confirmation_number_outlined),
-              title: const AppText('My visitor pass'),
-              subtitle: const AppText('View your next visit and entry details'),
-              trailing: const Icon(Icons.chevron_right),
+            MobileInfoRow(
+              Icons.confirmation_number_outlined,
+              'My visitor pass',
+              detail: 'View your next visit and entry details',
               onTap: () => context.go('/my-bookings'),
             ),
             const Divider(height: 1),
-            ListTile(
-              leading: const Icon(Icons.location_on_outlined),
-              title: const AppText('Visitor information'),
-              subtitle: const AppText('Directions and arrival guidance'),
-              trailing: const Icon(Icons.chevron_right),
+            MobileInfoRow(
+              Icons.location_on_outlined,
+              'Visitor information',
+              detail: 'Directions and arrival guidance',
               onTap: () => context.go('/information'),
             ),
           ],
         ),
       ),
-      const _VisitSteps(),
-      const SizedBox(height: 18),
-      const AppText(
-        'Plan a reverent visit with Mr. Sayyid Ali Noufal Thangal Al-Aidrose Keekkott for spiritual counsel, guidance, and authentic dua at the sanctified family bungalow.',
-      ),
-      const SizedBox(height: 18),
-      KeyedSubtree(key: videos, child: const SanctuaryVideoArchive()),
     ],
   );
-}
-
-class _VisitSteps extends ConsumerStatefulWidget {
-  const _VisitSteps();
-  @override
-  ConsumerState<_VisitSteps> createState() => _VisitStepsState();
-}
-
-class _VisitStepsState extends ConsumerState<_VisitSteps> {
-  final _selectedProvider = screenValue<int>(0);
-  @override
-  Widget build(BuildContext context) {
-    final selected = ref.watch(_selectedProvider);
-
-    final duration = ref
-        .watch(configurationProvider)
-        .asData
-        ?.value
-        .slotDurationMinutes;
-    final steps = [
-      (
-        duration == null
-            ? 'Select Date & Visit Slot'
-            : 'Select Date & $duration-Minute Slot',
-        'Choose your preferred date and convenient time window. Each pilgrim family receives dedicated consultation without crowd pressure.',
-        'സൗകര്യപ്രദമായ തീയതിയും സമയവും തിരഞ്ഞെടുക്കുക',
-      ),
-      (
-        'Quick Mobile Verification',
-        'Enter your mobile number to receive an OTP. No personal document uploads or fee payments are ever required.',
-        'മൊബൈൽ നമ്പർ നൽകി വേരിഫിക്കേഷൻ പൂർത്തിയാക്കുക',
-      ),
-      (
-        'Receive Digital Entry Pass',
-        'Your high-contrast QR entry pass is generated after confirmation for scanning at the Khadim desk. Save the PDF to your phone.',
-        'ഡിജിറ്റൽ ക്യുആർ പാസ് ഗേറ്റിൽ കാണിക്കുക',
-      ),
-    ];
-    final step = steps[selected];
-    return DecoratedBox(
-      decoration: HomeColors.card(accented: true),
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SanctuaryHeading(
-              'SEAMLESS PILGRIM PATH',
-              '3 Simple Steps to Visit',
-              'സന്ദർശനം 3 ലളിതമായ ഘട്ടങ്ങളിൽ',
-            ),
-            const SizedBox(height: 16),
-            MaqamSegments<int>(
-              value: selected,
-              onChanged: (value) =>
-                  ref.read(_selectedProvider.notifier).set(value),
-              children: {
-                for (var i = 0; i < steps.length; i++)
-                  i: AppText(
-                    const ['01 · Time', '02 · OTP', '03 · Pass'][i],
-                    key: ValueKey('visit-step-${i + 1}'),
-                    semanticsLabel: steps[i].$1,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 11, height: 1.35),
-                  ),
-              },
-            ),
-            const SizedBox(height: 14),
-            Semantics(
-              liveRegion: true,
-              child: AppText(
-                step.$1,
-                style: _body.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: HomeColors.primary,
-                ),
-              ),
-            ),
-            const SizedBox(height: 4),
-            AppText(step.$2, style: _small),
-            if (AppLanguage.of(context) == 'ml')
-              AppText(step.$3, style: _small),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 class RemembranceProgrammes extends ConsumerWidget {

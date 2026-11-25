@@ -272,6 +272,7 @@ void main() {
     '/pass/sample',
     '/information',
     '/contact',
+    '/contact?view=enquiry',
     '/faq',
     '/videos',
     '/nikah/coming-soon',
@@ -427,7 +428,7 @@ void main() {
     tester,
   ) async {
     final lang = ValueNotifier('en');
-    await auditApp(tester, '/contact', notifier: lang);
+    await auditApp(tester, '/contact?view=enquiry', notifier: lang);
     await tester.enterText(find.byType(TextFormField).first, 'DEMO Visitor');
     await tester.ensureVisible(find.text('Send message'));
     await tester.tap(find.text('Send message'));

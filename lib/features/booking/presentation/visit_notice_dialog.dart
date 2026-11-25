@@ -11,6 +11,8 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../../../core/widgets/adaptive_presentation.dart';
+import '../../../core/widgets/mobile_reference.dart';
+import '../../../core/widgets/components.dart' show PageHeading;
 import '../../home/presentation/home_notice_banner.dart';
 
 /// One entry operation per root navigator, including the booking sheet lifetime.
@@ -134,6 +136,122 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
     final acknowledged = ref.watch(_acknowledgedProvider);
 
     final notice = ref.watch(activeHomeNoticeProvider);
+    if (SanctuaryLayout.mobile(context)) {
+      return Material(
+        key: const ValueKey('visit-notice-dialog'),
+        color: const Color(0xfff7f6ef),
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            key: const ValueKey('visit-notice-scroll'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Stack(
+                  alignment: Alignment.bottomLeft,
+                  children: [
+                    Image.asset(
+                      'assets/brand/maqam-hero-compact.webp',
+                      width: double.infinity,
+                      height: 174,
+                      fit: BoxFit.cover,
+                      alignment: const Alignment(0, -.12),
+                    ),
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Colors.transparent, Colors.black54],
+                          ),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: AppText(
+                        'Book a visit',
+                        style: Theme.of(context).textTheme.headlineLarge
+                            ?.copyWith(
+                              fontFamily: 'Newsreader',
+                              color: Colors.white,
+                            ),
+                      ),
+                    ),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 12, 18, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          const Expanded(
+                            child: PageHeading(
+                              'Visit notice',
+                              eyebrow: 'Before booking',
+                            ),
+                          ),
+                          IconButton(
+                            key: const ValueKey('visit-notice-close'),
+                            tooltip: tr(context, 'Close visit notice'),
+                            onPressed: () => close(false),
+                            icon: const Icon(Icons.close),
+                          ),
+                        ],
+                      ),
+                      const MobileCallout(
+                        'Phone booking required',
+                        'Visit passes are only for visitors who have already booked by phone.',
+                        icon: Icons.phone_outlined,
+                      ),
+                      const SizedBox(height: 10),
+                      const AppText('Choose the time you plan to arrive.'),
+                      if (notice != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: AppText(
+                            notice.reason,
+                            key: const ValueKey('visit-notice-announcement'),
+                          ),
+                        ),
+                      CheckboxListTile(
+                        key: const ValueKey('visit-notice-acknowledge'),
+                        controlAffinity: ListTileControlAffinity.leading,
+                        contentPadding: EdgeInsets.zero,
+                        title: const AppText('I have already booked by phone.'),
+                        value: acknowledged,
+                        onChanged: closing
+                            ? null
+                            : (v) => ref
+                                  .read(_acknowledgedProvider.notifier)
+                                  .set(v ?? false),
+                      ),
+                      FilledButton(
+                        key: const ValueKey('visit-notice-continue'),
+                        onPressed: acknowledged && !closing
+                            ? () => close(true)
+                            : null,
+                        child: const AppText('Select visit time'),
+                      ),
+                      const SizedBox(height: 6),
+                      OutlinedButton(
+                        key: const ValueKey('visit-notice-cancel'),
+                        onPressed: () => close(false),
+                        child: const AppText('Cancel'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     const bodyStyle = TextStyle(
       fontSize: 16,
       height: 1.45,

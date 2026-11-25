@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:flutter/material.dart';
+import '../../../core/widgets/mobile_reference.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -125,7 +126,11 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                 ? 'Administrator login'
                 : (mobile ? 'Sign in for your visit' : 'Welcome to your visit'),
             eyebrow: SanctuaryLayout.mobile(context)
-                ? (widget.admin ? 'Administration' : 'Visitor login')
+                ? (widget.admin
+                      ? 'Administration'
+                      : sent
+                      ? 'Mobile verification'
+                      : 'Visitor login')
                 : null,
             subtitle: sent
                 ? 'Enter the 6-digit code sent to your mobile.'
@@ -306,7 +311,15 @@ class _AuthPageState extends ConsumerState<AuthPage> {
             ),
           ),
           const SizedBox(height: 24),
-          if (!widget.admin)
+          if (!widget.admin && mobile)
+            MobileCallout(
+              sent ? 'Code expired?' : 'Returning visitor?',
+              sent
+                  ? 'Request a fresh code and enter the most recent SMS.'
+                  : 'Sign in with the number used for your booking to find its pass.',
+              icon: sent ? Icons.schedule : Icons.confirmation_number_outlined,
+            )
+          else if (!widget.admin)
             const AppText(
               'Your number stays with your account. It is never included in the QR code.',
               textAlign: TextAlign.center,
