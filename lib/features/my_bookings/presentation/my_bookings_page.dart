@@ -137,12 +137,16 @@ class PassPage extends ConsumerWidget {
         ? publicAsync
         : ref.watch(bookingProvider(id));
 
+    final showSuccess =
+        success &&
+        !(SanctuaryLayout.mobile(context) &&
+            passAsync.asData?.value?.bookingSource == 'staff');
     return PageContainer(
       width: 660,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (success && SanctuaryLayout.mobile(context))
+          if (showSuccess && SanctuaryLayout.mobile(context))
             Padding(
               padding: const EdgeInsets.all(12),
               child: Icon(
@@ -152,8 +156,8 @@ class PassPage extends ConsumerWidget {
               ),
             ),
           PageHeading(
-            success ? 'Your visit is confirmed' : 'Your visitor pass',
-            eyebrow: success
+            showSuccess ? 'Your visit is confirmed' : 'Your visitor pass',
+            eyebrow: showSuccess
                 ? 'We look forward to welcoming you'
                 : 'Keekkott Sayyid Attakoya Thangal Maqam',
           ),
@@ -165,7 +169,7 @@ class PassPage extends ConsumerWidget {
             },
             builder: (booking) => booking == null
                 ? const EmptyState(title: 'Booking not found')
-                : success && SanctuaryLayout.mobile(context)
+                : showSuccess && SanctuaryLayout.mobile(context)
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [

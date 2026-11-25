@@ -116,7 +116,8 @@ Future<ProviderContainer> auditApp(
       child: ProviderScope(
         overrides: [
           nikahLaunchedProvider.overrideWithValue(nikahEnabled),
-          if(scheduleClock!=null) adminScheduleClockProvider.overrideWithValue(scheduleClock),
+          if (scheduleClock != null)
+            adminScheduleClockProvider.overrideWithValue(scheduleClock),
           if (nikah != null) nikahRepositoryProvider.overrideWithValue(nikah),
           authRepositoryProvider.overrideWithValue(
             FakeAuth(
@@ -152,8 +153,9 @@ Future<ProviderContainer> auditApp(
           ),
           assignmentsRepositoryProvider.overrideWithValue(DemoAssignments()),
           publicPassProvider.overrideWith(
-            (ref, id) =>
-                Stream.value(sampleBooking(visitorName: 'DEMO · Ameen')),
+            (ref, id) => bookings == null
+                ? Stream.value(sampleBooking(visitorName: 'DEMO · Ameen'))
+                : bookings.booking(id),
           ),
           khadimAccountsProvider.overrideWith(
             (ref) => Stream.value([
@@ -242,6 +244,7 @@ void main() {
   setUpAll(() async {
     await initializeDateFormatting();
     for (final font in {
+      'Newsreader': 'Newsreader.ttf',
       'Playfair Display': 'PlayfairDisplay.ttf',
       'Plus Jakarta Sans': 'PlusJakartaSans.ttf',
       'Noto Sans Malayalam': 'NotoSansMalayalam.ttf',
@@ -288,7 +291,11 @@ void main() {
   ];
   for (final spec in [
     (320.0, 'en', 1.0),
-    (375.0, 'en', 1.0),
+    (360.0, 'en', 1.0),
+    (390.0, 'en', 1.0),
+    (430.0, 'en', 1.0),
+    (360.0, 'ml', 1.0),
+    (390.0, 'ml', 1.0),
     (430.0, 'ml', 1.0),
     (320.0, 'ml', 2.0),
   ]) {
@@ -315,7 +322,7 @@ void main() {
           );
         }
         expect(tester.takeException(), isNull);
-        if (spec.$1 == 375 || spec.$1 == 430) {
+        if (spec.$1 == 390 || spec.$1 == 430) {
           await capturePage(
             tester,
             'redesign_${route == '/' ? 'home' : route.substring(1).replaceAll('/', '-')}_${spec.$2}',
@@ -337,7 +344,7 @@ void main() {
             await tester.pump();
             expect(tester.takeException(), isNull);
           }
-          if (route == '/pass/sample' && spec.$1 == 375) {
+          if (route == '/pass/sample' && spec.$1 == 390) {
             await capturePage(tester, 'redesign_pass_qr_en');
           }
         }
@@ -445,7 +452,7 @@ void main() {
     await tester.tap(find.text('Send verification code'));
     await tester.pumpAndSettle();
     await capturePage(tester, 'redesign_otp_en');
-    expect(find.text('Verify your mobile'), findsOneWidget);
+    expect(find.text('Enter the SMS code'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

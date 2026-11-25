@@ -1,5 +1,29 @@
 /// Mobile Sanctuary Heritage editorial and interaction copy.
 const sanctuaryMalayalam = <String, String>{
+  "Choose a day": "ഒരു ദിവസം തിരഞ്ഞെടുക്കുക",
+  "Availability is based on the Maqam’s local time.":
+      "മഖാമിലെ പ്രാദേശിക സമയം അനുസരിച്ചാണ് ലഭ്യത കാണിക്കുന്നത്.",
+  "Show available times": "ലഭ്യമായ സമയങ്ങൾ കാണുക",
+  "Download PDF": "പിഡിഎഫ് ഡൗൺലോഡ് ചെയ്യുക",
+  "Assisted booking": "സഹായത്തോടെയുള്ള ബുക്കിംഗ്",
+  "Service progress": "സന്ദർശനത്തിന്റെ പുരോഗതി",
+  "Your hold has ended": "സമയം താൽക്കാലികമായി മാറ്റിവെച്ച കാലാവധി കഴിഞ്ഞു",
+  "Enter the SMS code": "എസ്‌എം‌എസ് കോഡ് നൽകുക",
+  "Time · IST": "സമയം · ഇന്ത്യൻ സമയം",
+  "Spiritual gatherings": "ആത്മീയ സംഗമങ്ങൾ",
+  "Play recording": "റെക്കോർഡിംഗ് കാണുക",
+  "Maqam archive": "മഖാം ശേഖരം",
+  "Sign in for your visit": "സന്ദർശനത്തിനായി പ്രവേശിക്കുക",
+  "Book for a visitor": "സന്ദർശകനായി ബുക്ക് ചെയ്യുക",
+  "Open visitor pass": "സന്ദർശന പാസ് തുറക്കുക",
+  "Visit in progress": "സന്ദർശനം പുരോഗമിക്കുന്നു",
+  "Visit details": "സന്ദർശന വിവരങ്ങൾ",
+  "Confirm once the visit is complete.":
+      "സന്ദർശനം പൂർത്തിയായ ശേഷം സ്ഥിരീകരിക്കുക.",
+  "Today's visits": "ഇന്നത്തെ സന്ദർശനങ്ങൾ",
+  "Choose your visit": "സന്ദർശന സമയം തിരഞ്ഞെടുക്കുക",
+  "Your hold has ended. Please select your time again.":
+      "അനുവദിച്ച സമയം കഴിഞ്ഞു. മറ്റൊരു സമയം തിരഞ്ഞെടുക്കുക.",
   'Plan your visit to Sayyid Ali Noufal Thangal':
       'സയ്യിദ് അലി നൗഫൽ തങ്ങളെ സന്ദർശിക്കാൻ',
   'Keekkott Maqam': 'കീക്കോട്ട് മഖാം',

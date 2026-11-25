@@ -32,7 +32,8 @@ enum MobileWorkspace {
       return khadim;
     }
     if (path.startsWith('/admin') ||
-        (user?.admin == true && (path == '/book' || path.startsWith('/book/')))) {
+        (user?.admin == true &&
+            (path == '/book' || path.startsWith('/book/')))) {
       return admin;
     }
     return visitor;

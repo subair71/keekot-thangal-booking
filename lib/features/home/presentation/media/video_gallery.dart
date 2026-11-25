@@ -35,34 +35,117 @@ class VideoGalleryPage extends StatelessWidget {
   const VideoGalleryPage({super.key});
 
   @override
-  Widget build(BuildContext context) => PageContainer(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            BackButton(
-              onPressed: () {
-                if (context.canPop()) {
-                  context.pop();
-                } else {
-                  context.go('/?section=videos');
-                }
-              },
-            ),
-            Expanded(
-              child: AppText(
-                'Videos',
-                style: Theme.of(context).textTheme.titleLarge,
+  Widget build(BuildContext context) => SanctuaryLayout.mobile(context)
+      ? PageContainer(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const PageHeading('Videos', eyebrow: 'Maqam archive'),
+              if (maqamVideos.isNotEmpty) ...[
+                Semantics(
+                  button: true,
+                  label: tr(context, 'Play recording'),
+                  child: InkWell(
+                    onTap: () =>
+                        GalleryVideoCard(maqamVideos.first)._play(context),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(13),
+                      child: Stack(
+                        alignment: Alignment.bottomLeft,
+                        children: [
+                          AspectRatio(
+                            aspectRatio: 1.85,
+                            child: Image.asset(
+                              'assets/brand/maqam-hero-compact.webp',
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          Positioned.fill(
+                            child: DecoratedBox(
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.center,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.transparent,
+                                    Color(0xd9102e23),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Text(
+                              maqamVideos.first.localizedTitle(
+                                AppLanguage.of(context),
+                              ),
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(color: Colors.white),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                FilledButton.icon(
+                  onPressed: () =>
+                      GalleryVideoCard(maqamVideos.first)._play(context),
+                  icon: const Icon(Icons.play_arrow),
+                  label: const AppText('Play recording'),
+                ),
+                const SizedBox(height: 12),
+                SurfaceCard(
+                  padding: 2,
+                  child: Column(
+                    children: [
+                      for (final v in maqamVideos.skip(1))
+                        ListTile(
+                          leading: const Icon(Icons.play_circle_outline),
+                          title: Text(
+                            v.localizedTitle(AppLanguage.of(context)),
+                          ),
+                          onTap: () => GalleryVideoCard(v)._play(context),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              const VideoGallery(),
+            ],
+          ),
+        )
+      : PageContainer(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  BackButton(
+                    onPressed: () {
+                      if (context.canPop()) {
+                        context.pop();
+                      } else {
+                        context.go('/');
+                      }
+                    },
+                  ),
+                  Expanded(
+                    child: AppText(
+                      'Videos',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        const VideoGallery(),
-      ],
-    ),
-  );
+              const SizedBox(height: 12),
+              const VideoGallery(),
+            ],
+          ),
+        );
 }
 
 class VideoGallery extends StatelessWidget {

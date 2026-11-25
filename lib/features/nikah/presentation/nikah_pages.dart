@@ -410,20 +410,22 @@ class NikahDetailPage extends ConsumerWidget {
                 'familyIntroduction',
               ])
                 if ('${p[key] ?? ''}'.isNotEmpty)
-                  if(SanctuaryLayout.mobile(context)) DetailRow(nikahFields[key]??key,'${p[key]}') else
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AppText(
-                          nikahFields[key]!,
-                          style: Theme.of(context).textTheme.labelLarge,
-                        ),
-                        Text('${p[key]}'),
-                      ],
+                  if (SanctuaryLayout.mobile(context))
+                    DetailRow(nikahFields[key] ?? key, '${p[key]}')
+                  else
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AppText(
+                            nikahFields[key]!,
+                            style: Theme.of(context).textTheme.labelLarge,
+                          ),
+                          Text('${p[key]}'),
+                        ],
+                      ),
                     ),
-                  ),
               Wrap(
                 spacing: 12,
                 runSpacing: 12,

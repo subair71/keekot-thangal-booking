@@ -54,6 +54,9 @@ flutter:
     - assets/brand/programme-dhikr-compact.webp
     - assets/brand/programme-mawlid-compact-en.webp
     - assets/brand/programme-mawlid-corrected.webp
+    - assets/brand/programme-dhikr-thumbnail.webp
+    - assets/brand/programme-mawlid-thumbnail.webp
+    - assets/brand/programme-annual-thumbnail.webp
     - assets/brand/stitch/arrival.jpg
     - assets/brand/stitch/etiquette.jpg
     - assets/brand/stitch/map.jpg

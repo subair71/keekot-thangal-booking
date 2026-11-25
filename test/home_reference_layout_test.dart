@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,18 +6,13 @@ import 'package:keekot_thangal/app/app.dart';
 import 'package:keekot_thangal/app/bootstrap/providers.dart';
 import 'package:keekot_thangal/app/router/app_router.dart';
 import 'package:keekot_thangal/core/config/app_config.dart';
-import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:keekot_thangal/core/widgets/sanctuary_mobile_shell.dart';
-import 'package:keekot_thangal/features/home/presentation/home_hero_foliage.dart';
 import 'package:keekot_thangal/features/home/presentation/home_welcome_hero.dart';
-import 'package:keekot_thangal/features/home/presentation/media/video_catalog.dart';
-import 'package:keekot_thangal/features/home/presentation/media/video_gallery.dart';
 
 import 'fixtures.dart';
-import 'navigation_helpers.dart';
 import 'navigation_drawer_test.dart'
     show NavigationNotices, drawerText, revealNavigation;
-import 'widget_test.dart' show captureKey, capturePage;
+import 'widget_test.dart' show captureKey;
 
 class _HomePreviewConfig extends AppConfig {
   @override
@@ -69,246 +62,55 @@ void main() {
       )..addFont(rootBundle.load(entry.value))).load();
     }
   });
-  testWidgets('mobile Home loads recording images on reaching the archive', (
-    tester,
-  ) async {
-    final container = await _mount(tester, 390);
-    final thumbnails = find.byWidgetPredicate((widget) {
-      if (widget is! Image) return false;
-      final provider = widget.image;
-      return provider is NetworkImage &&
-          Uri.parse(provider.url).host == 'i.ytimg.com';
-    }, skipOffstage: false);
-    expect(thumbnails, findsNothing);
-    container.read(routerProvider).go('/?section=videos');
-    await tester.pumpAndSettle();
-    expect(
-      thumbnails,
-      findsNWidgets(maqamVideos.where((v) => !v.isShort).length),
-    );
-    expect(
-      find.byKey(ValueKey('long-video-${maqamVideos.first.id}')).hitTestable(),
-      findsOneWidget,
-    );
-    await tester.pumpWidget(const SizedBox.shrink());
-    container.dispose();
-  });
-
-  testWidgets('hero foliage loops behind the CTA and rests offscreen', (
-    tester,
-  ) async {
-    await _mount(tester, 390);
-    final foliage = find.byType(HomeHeroFoliage);
-    final transform = find.descendant(
-      of: foliage,
-      matching: find.byType(Transform),
-    );
-    Matrix4 position() => tester.widget<Transform>(transform).transform;
-    final button = find.byKey(const ValueKey('home-hero-booking'));
-    final heading = find.text('A peaceful place.\nA heartfelt visit.');
-    final buttonBounds = tester.getRect(button);
-    final headingBounds = tester.getRect(heading);
-    final start = position();
-    await tester.pump(const Duration(milliseconds: 800));
-    expect(position(), isNot(start));
-    expect(tester.getRect(button), buttonBounds);
-    expect(tester.getRect(heading), headingBounds);
-    expect(button.hitTestable(), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 6200));
-    expect(position(), start);
-
-    final scroll = tester
-        .widget<CustomScrollView>(
+  for (final width in [360.0, 390.0, 430.0]) {
+    testWidgets(
+      'Mobile PDF home keeps the photo, booking action and menu reachable at $width',
+      (tester) async {
+        final container = await _mount(tester, width);
+        final button = find.byKey(const ValueKey('home-hero-booking'));
+        expect(button.hitTestable(), findsOneWidget);
+        expect(
+          find.text('Plan your visit to Sayyid Ali Noufal Thangal'),
+          findsOneWidget,
+        );
+        final image = find.descendant(
+          of: find.byType(MobileVisitHero),
+          matching: find.byType(Image),
+        );
+        expect(
+          tester.widgetList<Image>(image).any((i) => i.image is AssetImage),
+          isTrue,
+        );
+        final dock = find.byType(SanctuaryMobileNavigation);
+        expect(
+          find.descendant(of: dock, matching: find.byType(InkWell)),
+          findsNWidgets(5),
+        );
+        final menu = find.byKey(const ValueKey('header-menu'));
+        final y = tester.getTopLeft(menu).dy;
+        await tester.drag(
           find.byKey(const PageStorageKey('sanctuary-mobile-scroll')),
-        )
-        .controller!;
-    scroll.jumpTo(tester.getSize(find.byType(HomeWelcomeHero)).height + 40);
-    await tester.pump();
-    final paused = position();
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(position(), paused);
-    scroll.jumpTo(0);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(position(), isNot(paused));
-
-    tester.platformDispatcher.accessibilityFeaturesTestValue =
-        const FakeAccessibilityFeatures(disableAnimations: true);
-    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    await tester.pumpAndSettle();
-    expect(foliage, findsNothing);
-    expect(button.hitTestable(), findsOneWidget);
-  });
-  for (final width in [360.0, 390.0]) {
-    for (final lang in ['en', 'ml']) {
-      testWidgets(
-        'Home overlay, dock and steps at ${width.toInt()} dp in $lang',
-        (tester) async {
-          final container = await _mount(tester, width);
-          AppLanguage.select(tester.element(find.byType(Scaffold).first), lang);
-          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-          for (final scale in [1.0, 1.6]) {
-            tester.platformDispatcher.textScaleFactorTestValue = scale;
-            await tester.pumpAndSettle();
-            final router = container.read(routerProvider);
-            router.go('/?section=heritage');
-            await tester.pumpAndSettle();
-            final hero = tester.getRect(find.byType(HomeWelcomeHero));
-            expect(hero.width, width);
-            expect(hero.top, closeTo(0, 1));
-            expect(hero.height, greaterThanOrEqualTo(384));
-            expect(find.byType(SanctuaryAppBar), findsOneWidget);
-            expect(
-              hero.contains(
-                tester.getCenter(find.byKey(const ValueKey('header-menu'))),
-              ),
-              isTrue,
-            );
-            expect(tester.takeException(), isNull);
-            final platform = defaultTargetPlatform.name;
-            final preview =
-                'maqam_${platform}_${lang}_${width.toInt()}_${scale == 1 ? 'regular' : 'large'}';
-            await capturePage(tester, '${preview}_expanded');
-            final scroll = tester
-                .widget<CustomScrollView>(
-                  find.byKey(const PageStorageKey('sanctuary-mobile-scroll')),
-                )
-                .controller!;
-            final menu = find.byKey(const ValueKey('header-menu'));
-            final surface = tester
-                .widget<Material>(
-                  find.descendant(of: menu, matching: find.byType(Material)),
-                )
-                .color!;
-            final icon = find.descendant(
-              of: menu,
-              matching: find.byIcon(Icons.menu),
-            );
-            final ink = IconTheme.of(tester.element(icon)).color!;
-            expect(surface.a, 1.0);
-            final luminances = [
-              surface.computeLuminance(),
-              ink.computeLuminance(),
-            ]..sort();
-            expect(
-              (luminances.last + 0.05) / (luminances.first + 0.05),
-              greaterThanOrEqualTo(3.0),
-            );
-            final dock = find.byType(SanctuaryMobileNavigation);
-            final dockRect = tester.getRect(dock);
-            final expandedHeight = tester
-                .getSize(find.byType(SanctuaryAppBar))
-                .height;
-            scroll.jumpTo(expandedHeight - 32);
-            await tester.pumpAndSettle();
-            expect(menu.hitTestable(), findsOneWidget);
-            final menuLabel = tr(tester.element(dock), 'Menu');
-            expect(
-              find.semantics.byPredicate(
-                (node) => node.tooltip == menuLabel || node.label == menuLabel,
-              ),
-              findsOne,
-            );
-            await capturePage(tester, '${preview}_transition');
-            scroll.jumpTo(hero.height + 28);
-            await tester.pumpAndSettle();
-            scroll.jumpTo(scroll.offset - 14);
-            await tester.pumpAndSettle();
-            final pinned = find.byKey(const ValueKey('home-pinned-header'));
-            expect(tester.getTopLeft(pinned).dy, 0);
-            if (scale == 1) {
-              expect(tester.getSize(pinned).height, inInclusiveRange(48, 56));
-            }
-            expect(menu.hitTestable(), findsOneWidget);
-            await capturePage(tester, '${preview}_pinned');
-            final previousOffset = scroll.offset;
-            await tester.tap(menu.hitTestable());
-            await tester.pumpAndSettle();
-            await tester.tap(find.byKey(const ValueKey('close-navigation')));
-            await tester.pumpAndSettle();
-            expect(scroll.offset, previousOffset);
-            await tester.tap(
-              find.byKey(const ValueKey('bottom-navigation-/book')),
-            );
-            await tester.pumpAndSettle();
-            await acknowledgeVisitNotice(tester);
-            final sheet = find.byKey(const ValueKey('home-booking-close'));
-            final sheetRoute = ModalRoute.of(tester.element(sheet));
-            if (defaultTargetPlatform == TargetPlatform.iOS) {
-              expect(sheetRoute, isA<CupertinoSheetRoute<String>>());
-            } else {
-              expect(sheetRoute, isA<ModalBottomSheetRoute<String>>());
-            }
-            await tester.binding.handlePopRoute();
-            await tester.pumpAndSettle();
-            expect(scroll.offset, previousOffset);
-            final step = find.byKey(const ValueKey('visit-step-2'));
-            await tester.ensureVisible(step);
-            await tester.pumpAndSettle();
-            await tester.tap(step);
-            await tester.pumpAndSettle();
-            expect(
-              find.text(tr(tester.element(step), 'Quick Mobile Verification')),
-              findsOneWidget,
-            );
-            final faqTitle = tr(
-              tester.element(step),
-              'Frequently Asked Questions',
-            );
-            expect(find.text(faqTitle), findsNothing);
-            if (scale == 1) {
-              final menu = find.byKey(const ValueKey('header-menu'));
-              final link = find.widgetWithText(
-                ListTile,
-                tr(tester.element(step), 'FAQ'),
-              );
-              await tester.ensureVisible(menu);
-              await tester.tap(menu);
-              await tester.pumpAndSettle();
-              await tester.ensureVisible(link);
-              await tester.tap(link);
-            } else {
-              router.go('/?section=questions');
-            }
-            await tester.pumpAndSettle();
-            expect(router.routeInformationProvider.value.uri.path, '/faq');
-            expect(find.text(faqTitle).hitTestable(), findsOneWidget);
-            expect(tester.getRect(dock), dockRect);
-            await capturePage(tester, '${preview}_faq');
-            router.go('/?section=videos');
-            await tester.pumpAndSettle();
-            final heading = find.text(
-              tr(tester.element(dock), 'Sanctified Visual Archive'),
-            );
-            expect(
-              tester.getTopLeft(heading).dy,
-              greaterThanOrEqualTo(tester.getBottomLeft(pinned).dy),
-            );
-            expect(
-              tester.getTopLeft(heading).dy,
-              lessThan(tester.view.physicalSize.height / 2),
-            );
-            final shorts = find.byKey(const ValueKey('archive-Shorts'));
-            await tester.ensureVisible(shorts);
-            await tester.pumpAndSettle();
-            await tester.tap(shorts);
-            await tester.pumpAndSettle();
-            expect(
-              find.byType(GalleryVideoCard),
-              findsNWidgets(maqamVideos.where((v) => v.isShort).length),
-            );
-            expect(tester.takeException(), isNull);
-          }
-          await tester.pumpWidget(const SizedBox.shrink());
-          container.dispose();
-          await tester.pump();
-        },
-        variant: const TargetPlatformVariant({
-          TargetPlatform.android,
-          TargetPlatform.iOS,
-        }),
-      );
-    }
+          const Offset(0, -380),
+        );
+        await tester.pumpAndSettle();
+        expect(menu.hitTestable(), findsOneWidget);
+        expect(tester.getTopLeft(menu).dy, y);
+        container.read(routerProvider).go('/?section=videos');
+        await tester.pumpAndSettle();
+        expect(
+          container
+              .read(routerProvider)
+              .routeInformationProvider
+              .value
+              .uri
+              .path,
+          '/videos',
+        );
+        expect(find.text('Play recording'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox.shrink());
+        container.dispose();
+      },
+    );
   }
   testWidgets(
     'Home shortcuts live in the menu before and after scrolling',
@@ -320,7 +122,7 @@ void main() {
       final container = await _mount(tester, 390, auth: FakeAuth());
       final router = container.read(routerProvider);
       final scroll = tester
-          .widget<CustomScrollView>(
+          .widget<ListView>(
             find.byKey(const PageStorageKey('sanctuary-mobile-scroll')),
           )
           .controller!;

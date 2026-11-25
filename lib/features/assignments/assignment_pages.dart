@@ -403,10 +403,24 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                                   ),
                                 ),
                                 title: Text('${b['visitorName']}'),
-                                subtitle: Text(
-                                  '${VisitClock.timeLabel(b['startTime'])} · ${b['tokenStart'] ?? '—'}',
+                                subtitle: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '${VisitClock.timeLabel(b['startTime'])} · ${b['tokenStart'] ?? '—'}',
+                                    ),
+                                    if (MediaQuery.textScalerOf(
+                                          context,
+                                        ).scale(14) >
+                                        20)
+                                      StatusBadge(serviceLabel(b)),
+                                  ],
                                 ),
-                                trailing: StatusBadge(serviceLabel(b)),
+                                trailing:
+                                    MediaQuery.textScalerOf(context).scale(14) >
+                                        20
+                                    ? null
+                                    : StatusBadge(serviceLabel(b)),
                                 onTap: () => context.go(
                                   '/khadim/visits/${Uri.encodeComponent(b['id'])}',
                                 ),

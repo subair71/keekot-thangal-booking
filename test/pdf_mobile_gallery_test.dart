@@ -127,9 +127,14 @@ final _history = [
 class _GalleryAdmin extends AuditAdmin {
   _GalleryAdmin(this.panel);
   final String panel;
-  int writes=0;
+  int writes = 0;
   @override
-  Future<void> updateSlots(Map<String,dynamic> change) async {if(panel=='A14' && ++writes==2) throw StateError('A confirmed visit overlaps this time.');}
+  Future<void> updateSlots(Map<String, dynamic> change) async {
+    if (panel == 'A14' && ++writes == 2) {
+      throw StateError('A confirmed visit overlaps this time.');
+    }
+  }
+
   @override
   Future<List<VisitorHistoryEntry>> visitorHistory(String phone) async =>
       _history;
@@ -303,7 +308,9 @@ void main() {
         route,
         width: 390,
         gallery: true,
-        scheduleClock:()=>DateTime.fromMillisecondsSinceEpoch(VisitClock.epoch(VisitClock.today(),'06:00')),
+        scheduleClock: () => DateTime.fromMillisecondsSinceEpoch(
+          VisitClock.epoch(VisitClock.today(), '06:00'),
+        ),
         language: id == 'V04' ? 'ml' : 'en',
         account: role,
         bookings: _GalleryBookings(id),
@@ -406,8 +413,11 @@ void main() {
         case 'A12':
           await show(find.text('Hours for a specific date'));
         case 'A14':
-          await tap(find.text('Select all slots'));
-          final reason=find.widgetWithText(TextFormField,'Reason');await show(reason);await t.enterText(reason,'Scheduled work');
+          await tap(find.byType(FilterChip).at(0));
+          await tap(find.byType(FilterChip).at(2));
+          final reason = find.widgetWithText(TextFormField, 'Reason');
+          await show(reason);
+          await t.enterText(reason, 'Scheduled work');
           await tap(find.text('Block selected dates / slots'));
           await show(find.text('Retry failed changes'));
         case 'A13':
@@ -436,6 +446,34 @@ void main() {
       await capturePage(t, 'panel_$id');
       await t.pumpWidget(const SizedBox.shrink());
       await t.pump();
+    });
+  }
+  for (final language in ['en', 'ml']) {
+    testWidgets('Long form scrolls above keyboard in $language', (t) async {
+      await auditApp(
+        t,
+        '/book/confirmation',
+        width: 360,
+        gallery: true,
+        language: language,
+        account: _khadim,
+        bookings: _GalleryBookings('K07'),
+      );
+      t.view.viewInsets = const FakeViewPadding(bottom: 300);
+      addTearDown(t.view.resetViewInsets);
+      final name = find.byType(TextFormField).first,
+          phone = find.byKey(const ValueKey('visitor-phone'));
+      await t.ensureVisible(name);
+      await t.enterText(name, 'Amina M.');
+      await t.ensureVisible(phone);
+      await t.enterText(phone, '+919999900001');
+      await t.pumpAndSettle();
+      expect(find.text('Amina M.'), findsOneWidget);
+      expect(
+        t.getRect(phone).bottom,
+        lessThanOrEqualTo(t.view.physicalSize.height - 300 + 2),
+      );
+      expect(t.takeException(), isNull);
     });
   }
   testWidgets('PDF pass and history exports', (t) async {

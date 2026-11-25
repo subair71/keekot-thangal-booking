@@ -179,7 +179,11 @@ class MobileQuickBooking extends ConsumerWidget {
             data: (value) => _SlotGrid(
               scrollable: scrollable,
               day: day,
-              slots: slots,
+              slots: [
+                ...slots.take(6),
+                if (selected != null && !slots.take(6).contains(selected))
+                  selected,
+              ],
               selected: selected,
               invalidSelection: invalidSelection,
               closed: value.closed,
@@ -285,7 +289,7 @@ class _DateButton extends StatelessWidget {
           }
         },
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 44),
+          minimumSize: const Size(0, 48),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           backgroundColor: AppColors.white,
           shape: RoundedRectangleBorder(
@@ -412,7 +416,7 @@ class _SlotGrid extends ConsumerWidget {
           ? 3
           : 2;
       if (constraints.maxWidth < minimumWidth * 2 + 8) columns = 1;
-      final rowHeight = math.max(44.0, label.height + 20);
+      final rowHeight = math.max(48.0, label.height + 20);
 
       return CustomScrollView(
         key: ValueKey('mobile-slots-$day'),
@@ -516,8 +520,8 @@ class _BookingFooter extends StatelessWidget {
               IconButton(
                 tooltip: tr(context, 'Remove one visitor'),
                 constraints: const BoxConstraints.tightFor(
-                  width: 44,
-                  height: 44,
+                  width: 48,
+                  height: 48,
                 ),
                 onPressed: count <= 1 ? null : () => onCountChanged(count - 1),
                 icon: const Icon(Icons.remove, size: 18),
@@ -545,8 +549,8 @@ class _BookingFooter extends StatelessWidget {
               IconButton(
                 tooltip: tr(context, 'Add one visitor'),
                 constraints: const BoxConstraints.tightFor(
-                  width: 44,
-                  height: 44,
+                  width: 48,
+                  height: 48,
                 ),
                 onPressed: count >= maximum
                     ? null

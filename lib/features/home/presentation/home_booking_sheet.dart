@@ -53,7 +53,12 @@ class HomeBookingSheet extends ConsumerWidget {
       ),
     );
     return FractionallySizedBox(
-      heightFactor: mobile || usesCupertino(context) ? 1 : .9,
+      heightFactor: mobile
+          ? (MediaQuery.textScalerOf(context).scale(14) > 19 ||
+                    MediaQuery.sizeOf(context).height < 680
+                ? 1
+                : .81)
+          : (usesCupertino(context) ? 1 : .9),
       child: SafeArea(
         top: false,
         child: Padding(
@@ -70,7 +75,7 @@ class HomeBookingSheet extends ConsumerWidget {
                       child: Semantics(
                         header: true,
                         child: AppText(
-                          'Book a visit',
+                          mobile ? 'Choose your visit' : 'Book a visit',
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                       ),

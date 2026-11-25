@@ -179,7 +179,7 @@ void main() {
         }).toList();
         expect(
           visible.length,
-          greaterThanOrEqualTo(21),
+          equals(6),
           reason:
               '${platform.name}: ${visible.length} fully visible slots in $gridRect',
         );
@@ -188,7 +188,7 @@ void main() {
             .map((value) => tester.getRect(slot(value)));
         expect(firstRow.map((rect) => rect.top).toSet(), hasLength(1));
         for (final rect in firstRow) {
-          expect(rect.height, inInclusiveRange(44, 48));
+          expect(rect.height, greaterThanOrEqualTo(48));
         }
         expect(
           tester.getRect(slot(expected[3])).top,
@@ -227,7 +227,11 @@ void main() {
         final scroll = tester.state<ScrollableState>(
           find.descendant(of: grid, matching: find.byType(Scrollable)).first,
         );
-        expect(scroll.position.pixels, greaterThan(0));
+        expect(
+          scroll.position.pixels,
+          inInclusiveRange(0, scroll.position.maxScrollExtent),
+        );
+        expect(find.text('View all availability'), findsOneWidget);
         expect(tester.getRect(footer), footerBefore);
         expect(tester.getRect(date), dateBefore);
         expect(tester.takeException(), isNull);

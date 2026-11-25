@@ -199,86 +199,52 @@ class _VisitStepsState extends ConsumerState<_VisitSteps> {
 class RemembranceProgrammes extends ConsumerWidget {
   const RemembranceProgrammes({super.key});
   @override
-  Widget build(BuildContext context, WidgetRef ref) => SurfaceCard(
-    color: AppColors.forest,
-    padding: 16,
-    borderColor: Colors.transparent,
-    child: Column(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final programmes = ref.watch(sanctuaryContentProvider).programmes;
+    const artwork = [
+      'assets/brand/programme-dhikr-thumbnail.webp',
+      'assets/brand/programme-mawlid-thumbnail.webp',
+      'assets/brand/programme-annual-thumbnail.webp',
+    ];
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SanctuaryHeading(
-          'SPIRITUAL CALENDAR',
-          'Programmes & Gatherings',
-          'ആത്മീയ സംഗമങ്ങളുടെ വിവരങ്ങൾ',
-          dark: true,
-        ),
-        const SizedBox(height: 14),
-        for (final p in ref.watch(sanctuaryContentProvider).programmes)
-          Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.ivory.withValues(alpha: .10),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    AppText(
-                      p.$1,
-                      style: _small.copyWith(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.mintStrong,
+        const PageHeading('Remembrance', eyebrow: 'Spiritual gatherings'),
+        for (final (index, item) in programmes.indexed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: SurfaceCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (index < artwork.length)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Image.asset(
+                        artwork[index],
+                        height: index == 0 ? 142 : 88,
+                        fit: BoxFit.cover,
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.mintStrong,
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      child: AppText(
-                        p.$3,
-                        style: const TextStyle(
-                          fontSize: 10,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                if (AppLanguage.of(context) == 'ml')
+                  const SizedBox(height: 10),
                   AppText(
-                    p.$2,
-                    style: _small.copyWith(
-                      fontFamily: 'Noto Sans Malayalam',
-                      fontSize: 10,
-                      color: AppColors.mintStrong,
-                    ),
+                    item.$3,
+                    style: Theme.of(context).textTheme.labelSmall,
                   ),
-                const SizedBox(height: 6),
-                AppText(
-                  p.$4,
-                  style: _small.copyWith(
-                    color: AppColors.ivory,
-                    fontWeight: FontWeight.w600,
+                  AppText(
+                    item.$1,
+                    style: Theme.of(context).textTheme.titleLarge,
                   ),
-                ),
-                AppText(p.$5, style: _small.copyWith(color: AppColors.ivory)),
-              ],
+                  if (AppLanguage.of(context) == 'ml') Text(item.$2),
+                  AppText(item.$4),
+                  AppText(item.$5),
+                ],
+              ),
             ),
           ),
       ],
-    ),
-  );
+    );
+  }
 }
 
 class VisitingEtiquetteGrid extends StatelessWidget {

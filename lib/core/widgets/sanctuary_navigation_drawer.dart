@@ -47,6 +47,7 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
 
     Widget link(String label, Widget icon, String route, {Widget? badge}) =>
         _NavigationItem(
+          key: ValueKey('navigation-route-$route'),
           label: label,
           icon: icon,
           primary: route == '/book',
@@ -69,6 +70,15 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
         link(label, Icon(icon), uri.path == route ? uri.toString() : route);
 
     final entries = <Widget>[
+      if (mobile)
+        PageHeading(
+          user?.admin == true
+              ? 'All admin tools'
+              : user?.khadim == true
+              ? 'Staff tools'
+              : 'Menu',
+          eyebrow: 'Navigation',
+        ),
       if (mobile)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
@@ -285,7 +295,37 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
                     MediaQuery.textScalerOf(context).scale(1) <= 1.4;
                 return Column(
                   children: [
-                    const _NavigationHeader(),
+                    if (mobile)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 4,
+                        ),
+                        child: Row(
+                          children: [
+                            const Emblem(size: 32),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: AppText(
+                                user?.admin == true
+                                    ? 'Maqam administration'
+                                    : user?.khadim == true
+                                    ? 'Khadim workspace'
+                                    : 'Keekkott Maqam',
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                            ),
+                            IconButton(
+                              key: const ValueKey('close-navigation'),
+                              tooltip: tr(context, 'Close'),
+                              onPressed: () => Navigator.of(context).pop(),
+                              icon: const Icon(Icons.close),
+                            ),
+                          ],
+                        ),
+                      )
+                    else
+                      const _NavigationHeader(),
                     Expanded(
                       child: ListView(
                         key: const ValueKey('navigation-links'),
@@ -540,6 +580,7 @@ class _WeddingRingIcon extends StatelessWidget {
 
 class _NavigationItem extends StatelessWidget {
   const _NavigationItem({
+    super.key,
     required this.label,
     required this.icon,
     required this.onTap,

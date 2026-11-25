@@ -119,7 +119,9 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!SanctuaryLayout.mobile(context) && config != null && user?.can('slots') == true) ...[
+        if (!SanctuaryLayout.mobile(context) &&
+            config != null &&
+            user?.can('slots') == true) ...[
           AdminDateHours(config: config),
           const SizedBox(height: 24),
         ],
@@ -129,7 +131,8 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (!SanctuaryLayout.mobile(context) && ref.watch(authProvider).asData?.value?.admin == true) ...[
+                if (!SanctuaryLayout.mobile(context) &&
+                    ref.watch(authProvider).asData?.value?.admin == true) ...[
                   Wrap(
                     spacing: 12,
                     runSpacing: 12,
@@ -251,7 +254,12 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
             ),
           ),
         ),
-        if(SanctuaryLayout.mobile(context) && config!=null && user?.can('slots')==true) ...[const SizedBox(height:16),AdminDateHours(config:config)],
+        if (SanctuaryLayout.mobile(context) &&
+            config != null &&
+            user?.can('slots') == true) ...[
+          const SizedBox(height: 16),
+          AdminDateHours(config: config),
+        ],
       ],
     );
   }

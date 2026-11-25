@@ -14,7 +14,13 @@ import 'sanctuary_mobile_shell.dart';
 import 'sanctuary_navigation_drawer.dart';
 
 class AppShell extends ConsumerWidget {
-  const AppShell({super.key, required this.uri, required this.child});
+  const AppShell({
+    super.key,
+    required this.uri,
+    this.missingPage = false,
+    required this.child,
+  });
+  final bool missingPage;
   final Uri uri;
   final Widget child;
   static const routes = ['/', '/book', '/my-bookings', '/information'];
@@ -221,6 +227,7 @@ class AppShell extends ConsumerWidget {
           (keyboardOpen ||
                   path.endsWith('/login') ||
                   path == '/login' ||
+                  missingPage ||
                   path == '/access-denied' ||
                   path.startsWith('/admin/nikah')) &&
               mobile

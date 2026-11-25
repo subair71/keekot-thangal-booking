@@ -29,10 +29,11 @@ class NikahFrame extends StatelessWidget {
     super.key,
     required this.title,
     required this.children,
-    this.subtitle, this.eyebrow,
+    this.subtitle,
+    this.eyebrow,
   });
   final String title;
-  final String? subtitle,eyebrow;
+  final String? subtitle, eyebrow;
   final List<Widget> children;
   @override
   Widget build(BuildContext context) => PageContainer(
@@ -40,7 +41,11 @@ class NikahFrame extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PageHeading(title, eyebrow: eyebrow ?? 'Nikah / നിക്കാഹ്', subtitle: subtitle),
+        PageHeading(
+          title,
+          eyebrow: eyebrow ?? 'Nikah / നിക്കാഹ്',
+          subtitle: subtitle,
+        ),
         if (SanctuaryLayout.mobile(context) && title == 'Browse Profiles')
           LayoutBuilder(
             builder: (context, c) {

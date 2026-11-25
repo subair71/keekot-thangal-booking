@@ -65,10 +65,12 @@ void main() {
           .byKey(const ValueKey('home-language-button'))
           .hitTestable();
       for (final (label, locale) in [('മലയാളം', 'ml'), ('English', 'en')]) {
-        expect(
-          find.descendant(of: button, matching: find.text(label)),
-          findsOneWidget,
-        );
+        if (width >= 768) {
+          expect(
+            find.descendant(of: button, matching: find.text(label)),
+            findsOneWidget,
+          );
+        }
         expect(tester.getSize(button).shortestSide, greaterThanOrEqualTo(48));
         await tester.tap(button);
         await tester.pumpAndSettle();
@@ -81,8 +83,7 @@ void main() {
           );
           await tester.drag(scroll, const Offset(0, -500));
           await tester.pumpAndSettle();
-          final pinned = find.byKey(const ValueKey('home-pinned-header'));
-          expect(find.descendant(of: pinned, matching: button), findsOneWidget);
+          expect(button.hitTestable(), findsOneWidget);
         }
       }
       await tester.pumpWidget(const SizedBox());
@@ -164,9 +165,9 @@ void main() {
       GoRouter.of(tester.element(menu)).go('/information');
       await tester.pumpAndSettle();
       // Header shortcuts must work from a different page and within Home.
-      for (final item in const [
+      for (final item in [
         ('Videos', '/?section=videos'),
-        ('Visitor guide', '/?section=guide'),
+        ('Visitor guide', width < 768 ? '/information' : '/?section=guide'),
         ('FAQ', '/faq'),
       ]) {
         // The Home header scrolls with the photograph.

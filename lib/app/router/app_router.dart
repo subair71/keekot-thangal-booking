@@ -435,6 +435,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
     errorBuilder: (context, state) => AppShell(
+      missingPage: true,
       uri: state.uri,
       child: PageContainer(
         child: EmptyState(

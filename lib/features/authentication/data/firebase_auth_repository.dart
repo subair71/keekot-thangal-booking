@@ -109,31 +109,33 @@ class FirebaseAuthRepository implements AuthRepository {
           if (!ready.isCompleted) ready.completeError(error);
         }
 
-        await auth.verifyPhoneNumber(
-          phoneNumber: phone,
-          timeout: const Duration(seconds: 60),
-          verificationCompleted: (credential) async {
-            if (attempt != _attempt) return;
-            try {
-              await auth.signInWithCredential(credential);
+        await Future.wait<void>([
+          ready.future,
+          auth.verifyPhoneNumber(
+            phoneNumber: phone,
+            timeout: const Duration(seconds: 60),
+            verificationCompleted: (credential) async {
+              if (attempt != _attempt) return;
+              try {
+                await auth.signInWithCredential(credential);
+                if (!ready.isCompleted) ready.complete();
+              } catch (e) {
+                fail(e);
+              }
+            },
+            verificationFailed: fail,
+            codeSent: (id, _) {
+              if (attempt != _attempt) return;
+              _verificationId = id;
               if (!ready.isCompleted) ready.complete();
-            } catch (e) {
-              fail(e);
-            }
-          },
-          verificationFailed: fail,
-          codeSent: (id, _) {
-            if (attempt != _attempt) return;
-            _verificationId = id;
-            if (!ready.isCompleted) ready.complete();
-          },
-          codeAutoRetrievalTimeout: (id) {
-            if (attempt != _attempt) return;
-            _verificationId = id;
-            if (!ready.isCompleted) ready.complete();
-          },
-        );
-        await ready.future.timeout(const Duration(seconds: 90));
+            },
+            codeAutoRetrievalTimeout: (id) {
+              if (attempt != _attempt) return;
+              _verificationId = id;
+              if (!ready.isCompleted) ready.complete();
+            },
+          ),
+        ], eagerError: true).timeout(const Duration(seconds: 90));
         return;
       }
       _confirmation = await auth
@@ -144,6 +146,12 @@ class FirebaseAuthRepository implements AuthRepository {
               'Verification took too long. Refresh the page and request a new code.',
             ),
           );
+    } catch (_) {
+      if (attempt == _attempt) {
+        _attempt++;
+        _verificationId = null;
+      }
+      rethrow;
     } finally {
       _sending = false;
     }

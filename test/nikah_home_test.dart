@@ -66,21 +66,11 @@ void main() {
         final container = await mount(tester, repo, width: width);
         expect(tester.takeException(), isNull);
         await capturePage(tester, 'nikah_home_${width.toInt()}');
-        for (final action in [
-          'nikah-coming-soon',
-          'nikah-register',
-          'nikah-browse',
-        ]) {
-          final button = find.byKey(ValueKey(action));
-          await tester.ensureVisible(button);
-          await tester.pumpAndSettle();
-          await tester.tap(button);
-          await tester.pumpAndSettle();
-          expect(
-            find.byKey(const ValueKey('nikah-coming-soon-dialog')),
-            findsOneWidget,
+        if (width == 390) {
+          await tester.tap(
+            find.byKey(const ValueKey('bottom-navigation-/nikah')),
           );
-          expect(find.text(nikahComingSoonMessage), findsOneWidget);
+          await tester.pumpAndSettle();
           expect(
             container
                 .read(routerProvider)
@@ -88,17 +78,46 @@ void main() {
                 .value
                 .uri
                 .path,
-            '/',
+            '/nikah/coming-soon',
           );
           expect(repo.calls, isEmpty);
-          if (action == 'nikah-register') {
-            await capturePage(tester, 'nikah_coming_soon_${width.toInt()}');
-            await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-          } else {
-            await tester.tap(find.text('Got it'));
-          }
+          await tester.tap(find.text('Return home'));
           await tester.pumpAndSettle();
-          expect(find.byType(AlertDialog), findsNothing);
+        } else {
+          for (final action in [
+            'nikah-coming-soon',
+            'nikah-register',
+            'nikah-browse',
+          ]) {
+            final button = find.byKey(ValueKey(action));
+            await tester.ensureVisible(button);
+            await tester.pumpAndSettle();
+            await tester.tap(button);
+            await tester.pumpAndSettle();
+            expect(
+              find.byKey(const ValueKey('nikah-coming-soon-dialog')),
+              findsOneWidget,
+            );
+            expect(find.text(nikahComingSoonMessage), findsOneWidget);
+            expect(
+              container
+                  .read(routerProvider)
+                  .routeInformationProvider
+                  .value
+                  .uri
+                  .path,
+              '/',
+            );
+            expect(repo.calls, isEmpty);
+            if (action == 'nikah-register') {
+              await capturePage(tester, 'nikah_coming_soon_${width.toInt()}');
+              await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+            } else {
+              await tester.tap(find.text('Got it'));
+            }
+            await tester.pumpAndSettle();
+            expect(find.byType(AlertDialog), findsNothing);
+          }
         }
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();
@@ -188,7 +207,7 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       expect(repo.calls, isEmpty);
-      await tester.tap(find.text('ശരി'));
+      await tester.tap(find.text(translateMalayalam('Return home')));
       await tester.pumpAndSettle();
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();

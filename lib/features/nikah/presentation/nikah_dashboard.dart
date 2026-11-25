@@ -241,8 +241,10 @@ class _ReviewHeader extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        gradient: const LinearGradient(
-          colors: [AppColors.forest, HomeColors.primary],
+        gradient: LinearGradient(
+          colors: SanctuaryLayout.mobile(context)
+              ? const [Color(0xff714754), Color(0xff65414d)]
+              : const [AppColors.forest, HomeColors.primary],
         ),
       ),
       child: Padding(

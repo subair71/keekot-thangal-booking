@@ -52,6 +52,48 @@ class _PassCardState extends ConsumerState<PassCard> {
 
     final b = widget.booking;
     final mobile = SanctuaryLayout.mobile(context);
+    final downloadButton = FilledButton.icon(
+      onPressed: busy
+          ? null
+          : () async {
+              ref.read(_busyProvider.notifier).set(true);
+              try {
+                await pass_download.loadLibrary();
+                await pass_download.PassDownload.download(b);
+              } catch (e) {
+                if (context.mounted) {
+                  showMessage(context, failureMessage(e));
+                }
+              } finally {
+                if (mounted) {
+                  ref.read(_busyProvider.notifier).set(false);
+                }
+              }
+            },
+      icon: const Icon(Icons.download_outlined),
+      label: AppText(mobile ? 'Download PDF' : 'Download pass (PDF)'),
+    );
+    final shareButton = FilledButton.tonalIcon(
+      onPressed: () {
+        final cleanPhone = b.visitorPhone.replaceAll(RegExp(r'[^\d]'), '');
+        final passToken =
+            (b.passViewToken != null && b.passViewToken!.isNotEmpty)
+            ? b.passViewToken!
+            : b.id;
+        final passUrl = 'https://www.keekkottbungalow.com/#/pass/$passToken';
+        final text =
+            'Keekkott Sayyid Attakoya Thangal Maqam\n'
+            'Visit Confirmed: ${b.visitDate} (${b.timeLabel})\n'
+            'Token: ${b.tokenLabel}\n'
+            'Download Pass: $passUrl';
+        final waUrl = cleanPhone.isNotEmpty
+            ? 'https://wa.me/$cleanPhone?text=${Uri.encodeComponent(text)}'
+            : 'https://wa.me/?text=${Uri.encodeComponent(text)}';
+        launchUrl(Uri.parse(waUrl), mode: LaunchMode.externalApplication);
+      },
+      icon: const Icon(Icons.share_outlined),
+      label: AppText(mobile ? 'WhatsApp' : 'Share pass via WhatsApp'),
+    );
     return SurfaceCard(
       color: mobile ? Colors.white : AppColors.ivory,
       borderColor: mobile ? AppColors.outline : AppColors.brass,
@@ -69,7 +111,7 @@ class _PassCardState extends ConsumerState<PassCard> {
                 danger: b.status == 'cancelled',
                 neutral: b.status == 'expired',
               ),
-              const Emblem(size: 44),
+              if (!mobile) const Emblem(size: 44),
             ],
           ),
           if (mobile) ...[
@@ -88,7 +130,8 @@ class _PassCardState extends ConsumerState<PassCard> {
               ('Token', b.tokenLabel),
               ('Booking reference', b.reference),
               if (b.bookedByDisplay.isNotEmpty)
-                ('Booked by', b.bookedByDisplay),
+                if (b.bookingSource == 'staff')
+                  ('Booked by', b.bookedByDisplay),
             ])
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
@@ -206,55 +249,29 @@ class _PassCardState extends ConsumerState<PassCard> {
               ),
             ),
             const SizedBox(height: 20),
-            FilledButton.icon(
-              onPressed: busy
-                  ? null
-                  : () async {
-                      ref.read(_busyProvider.notifier).set(true);
-                      try {
-                        await pass_download.loadLibrary();
-                        await pass_download.PassDownload.download(b);
-                      } catch (e) {
-                        if (context.mounted) {
-                          showMessage(context, failureMessage(e));
-                        }
-                      } finally {
-                        if (mounted) {
-                          ref.read(_busyProvider.notifier).set(false);
-                        }
-                      }
-                    },
-              icon: const Icon(Icons.download_outlined),
-              label: const AppText('Download pass (PDF)'),
-            ),
-            const SizedBox(height: 12),
-            FilledButton.tonalIcon(
-              onPressed: () {
-                final cleanPhone = b.visitorPhone.replaceAll(
-                  RegExp(r'[^\d]'),
-                  '',
-                );
-                final passToken =
-                    (b.passViewToken != null && b.passViewToken!.isNotEmpty)
-                    ? b.passViewToken!
-                    : b.id;
-                final passUrl =
-                    'https://www.keekkottbungalow.com/#/pass/$passToken';
-                final text =
-                    'Keekkott Sayyid Attakoya Thangal Maqam\n'
-                    'Visit Confirmed: ${b.visitDate} (${b.timeLabel})\n'
-                    'Token: ${b.tokenLabel}\n'
-                    'Download Pass: $passUrl';
-                final waUrl = cleanPhone.isNotEmpty
-                    ? 'https://wa.me/$cleanPhone?text=${Uri.encodeComponent(text)}'
-                    : 'https://wa.me/?text=${Uri.encodeComponent(text)}';
-                launchUrl(
-                  Uri.parse(waUrl),
-                  mode: LaunchMode.externalApplication,
+            LayoutBuilder(
+              builder: (context, c) {
+                final actions = [downloadButton, shareButton];
+                if (mobile &&
+                    c.maxWidth > MediaQuery.textScalerOf(context).scale(225)) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: actions.first),
+                      const SizedBox(width: 8),
+                      Expanded(child: actions.last),
+                    ],
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    actions.first,
+                    const SizedBox(height: 12),
+                    actions.last,
+                  ],
                 );
               },
-              icon: const Icon(Icons.share_outlined),
-              label: const AppText('Share pass via WhatsApp'),
             ),
           ] else
             const AppText(
