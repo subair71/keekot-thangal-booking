@@ -19,10 +19,7 @@ class HomeNoticeShortcut extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AppText(
-          'Visit notice',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
+        AppText('Visit notice', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
         const AppText(
           'Tell visitors about cancellations or changes before they travel.',
