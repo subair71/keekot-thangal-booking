@@ -31,7 +31,9 @@ class NikahFrame extends StatelessWidget {
     required this.children,
     this.subtitle,
     this.eyebrow,
+    this.insetHeading = false,
   });
+  final bool insetHeading;
   final String title;
   final String? subtitle, eyebrow;
   final List<Widget> children;
@@ -41,11 +43,12 @@ class NikahFrame extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PageHeading(
-          title,
-          eyebrow: eyebrow ?? 'Nikah / നിക്കാഹ്',
-          subtitle: subtitle,
-        ),
+        if (!insetHeading || !SanctuaryLayout.mobile(context))
+          PageHeading(
+            title,
+            eyebrow: eyebrow ?? 'Nikah / നിക്കാഹ്',
+            subtitle: subtitle,
+          ),
         if (SanctuaryLayout.mobile(context) && title == 'Browse Profiles')
           LayoutBuilder(
             builder: (context, c) {
@@ -100,7 +103,8 @@ class NikahFrame extends StatelessWidget {
                 ),
             ],
           ),
-        const SizedBox(height: 20),
+        if (!insetHeading || !SanctuaryLayout.mobile(context))
+          const SizedBox(height: 20),
         ...children,
         const SizedBox(height: 24),
         const AppText(nikahApprovalNotice),

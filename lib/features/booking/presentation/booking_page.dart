@@ -1,5 +1,6 @@
 import '../domain/booking_models.dart';
 import 'visit_date_picker.dart';
+import '../../../core/widgets/adaptive_presentation.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,7 +15,8 @@ import 'slot_card.dart';
 import 'visit_form_state.dart';
 
 class BookingPage extends ConsumerStatefulWidget {
-  const BookingPage({super.key});
+  const BookingPage({super.key, this.calendar = false});
+  final bool calendar;
   @override
   ConsumerState<BookingPage> createState() => _BookingPageState();
 }
@@ -66,6 +68,9 @@ class _BookingPageState extends ConsumerState<BookingPage> {
     final date = day, selectedId = slotId, periodFilter = period;
     final requestedVisitors = visitors;
     final mobile = SanctuaryLayout.mobile(context);
+    if (widget.calendar) {
+      return const VisitCalendarPage();
+    }
     return PageContainer(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -128,7 +133,11 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                             );
                             return;
                           }
-                          final picked = await pickVisitDate(
+                          if (mobile) {
+                            await context.push<void>('/book?view=calendar');
+                            return;
+                          }
+                          final picked = await pickMaqamDate(
                             context: context,
                             initialDate: DateTime.parse(
                               closed.contains(day) ? initial : day,

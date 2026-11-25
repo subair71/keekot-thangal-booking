@@ -185,6 +185,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('booking-export')));
     await tester.pumpAndSettle();
     expect(find.text('Download PDF'), findsOneWidget);
+    await tester.tap(find.text('Excel workbook'));
+    await tester.pumpAndSettle();
     expect(find.text('Download Excel'), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();

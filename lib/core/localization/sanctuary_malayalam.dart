@@ -1,5 +1,11 @@
 /// Mobile Sanctuary Heritage editorial and interaction copy.
 const sanctuaryMalayalam = <String, String>{
+  "Export bookings": "ബുക്കിംഗുകൾ എക്സ്പോർട്ട് ചെയ്യുക",
+  "Data export": "ഡാറ്റ എക്സ്പോർട്ട്",
+  "Selected period": "തിരഞ്ഞെടുത്ത സമയപരിധി",
+  "File format": "ഫയൽ ഫോർമാറ്റ്",
+  "PDF document": "പിഡിഎഫ് രേഖ",
+  "Excel workbook": "എക്സൽ ഫയൽ",
   "Choose a day": "ഒരു ദിവസം തിരഞ്ഞെടുക്കുക",
   "Availability is based on the Maqam’s local time.":
       "മഖാമിലെ പ്രാദേശിക സമയം അനുസരിച്ചാണ് ലഭ്യത കാണിക്കുന്നത്.",

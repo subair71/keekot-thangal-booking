@@ -23,11 +23,15 @@ import 'admin_export_button.dart';
 import 'pass_scanner_dialog.dart';
 
 class AdminPage extends ConsumerWidget {
-  const AdminPage({super.key, this.section = 'dashboard'});
+  const AdminPage({super.key, this.section = 'dashboard', this.export = false});
+  final bool export;
   final String section;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).asData?.value;
+    if (section == 'bookings' && user?.admin == true && export) {
+      return const PageContainer(child: AdminExportButton(fullPage: true));
+    }
     if (section == 'dashboard' &&
         user?.admin == true &&
         SanctuaryLayout.mobile(context)) {
@@ -88,17 +92,7 @@ class AdminPage extends ConsumerWidget {
         if (section != 'dashboard' &&
             user?.can('bookings') == true &&
             !SanctuaryLayout.mobile(context))
-          if (SanctuaryLayout.mobile(context))
-            SurfaceCard(
-              padding: 0,
-              child: ExpansionTile(
-                leading: const Icon(Icons.file_download_outlined),
-                title: const AppText('Download bookings'),
-                children: const [AdminExportButton()],
-              ),
-            )
-          else
-            const AdminExportButton(),
+          const AdminExportButton(),
         if (section != 'dashboard' &&
             user?.can('bookings') == true &&
             !SanctuaryLayout.mobile(context))

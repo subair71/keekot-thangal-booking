@@ -262,8 +262,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/book',
-            builder: (_, _) =>
-                DeferredPage(booking.loadLibrary, () => booking.BookingPage()),
+            builder: (_, state) => DeferredPage(
+              booking.loadLibrary,
+              () => booking.BookingPage(
+                calendar: state.uri.queryParameters['view'] == 'calendar',
+              ),
+            ),
           ),
           GoRoute(path: '/book/select-slot', redirect: (_, _) => '/book'),
           GoRoute(
@@ -412,9 +416,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           ])
             GoRoute(
               path: '/admin/$section',
-              builder: (_, _) => DeferredPage(
+              builder: (_, state) => DeferredPage(
                 admin.loadLibrary,
-                () => admin.AdminPage(section: section),
+                () => admin.AdminPage(
+                  section: section,
+                  export: state.uri.queryParameters['view'] == 'export',
+                ),
               ),
             ),
           GoRoute(

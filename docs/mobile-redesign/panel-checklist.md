@@ -11,7 +11,7 @@ Reference: the 43-page mobile design. The gallery uses fixture data. Each row id
 | V05 | 5 | Phone-booking notice | Home → Book a visit · dialog | Flutter capture |
 | V06 | 5 | Quick booking sheet | /?section=book · quick booking | Flutter capture |
 | V07 | 6 | All available slots | /book · /book/select-slot | Flutter capture |
-| V08 | 6 | Booking calendar | /book · date picker | Flutter capture |
+| V08 | 6 | Booking calendar | /book → Calendar → /book?view=calendar | Flutter capture |
 | V09 | 7 | Mobile number | /login · /auth redirects here | Flutter capture |
 | V10 | 7 | Verify mobile | /login · SMS step | Flutter capture |
 | V11 | 8 | Confirm visitor details | /book/confirmation | Flutter capture |
@@ -32,8 +32,8 @@ Reference: the 43-page mobile design. The gallery uses fixture data. Each row id
 | V26 | 15 | Cancelled pass | /booking/:id · inactive pass | Flutter capture |
 | K01 | 16 | Khadim login | /khadim/login · /khadim-login | Flutter capture |
 | K02 | 16 | My assigned visits | /khadim | Flutter capture |
-| K03 | 17 | Assigned visit | /khadim · assigned item | Flutter capture |
-| K04 | 17 | Visit in progress | /khadim · in-progress item | Flutter capture |
+| K03 | 17 | Assigned visit | /khadim → assigned visit → /khadim/visits/:id | Flutter capture |
+| K04 | 17 | Visit in progress | /khadim → assigned visit → /khadim/visits/:id | Flutter capture |
 | K05 | 18 | Working schedule | /khadim/availability | Flutter capture |
 | K06 | 18 | Availability change | /khadim/availability · affected visits | Flutter capture |
 | K07 | 19 | Assisted booking | /book/confirmation · delegated permission | Flutter capture |
@@ -43,7 +43,7 @@ Reference: the 43-page mobile design. The gallery uses fixture data. Each row id
 | A01 | 21 | Administrator login | /admin/login | Flutter capture |
 | A02 | 21 | Admin dashboard | /admin | Flutter capture |
 | A03 | 22 | Daily booking register | /admin/bookings | Flutter capture |
-| A04 | 22 | Download bookings | /admin/bookings · export | Flutter capture |
+| A04 | 22 | Download bookings | /admin/bookings → Export → /admin/bookings?view=export | Flutter capture |
 | A05 | 23 | Visitor history | /admin/visitor-history | Flutter capture |
 | A06 | 23 | History document preview | /admin/visitor-history · PDF output | PDF export |
 | A07 | 24 | Assignments queue | /admin/assignments | Flutter capture |
