@@ -119,8 +119,8 @@ void main() {
           await open(tester);
           expect(continueButton(tester).onPressed, isNull);
           final text = language == 'ml'
-              ? translateMalayalam('Important visit notice')
-              : 'Important visit notice';
+              ? translateMalayalam('Visit notice')
+              : 'Visit notice';
           final notice = find.byType(VisitNoticeDialog);
           expect(
             find.descendant(of: notice, matching: find.text(text)),

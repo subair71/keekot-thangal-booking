@@ -163,7 +163,7 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                       namesRoute: true,
                       header: true,
                       child: const AppText(
-                        'Important visit notice',
+                        'Visit notice',
                         style: TextStyle(
                           fontSize: 23,
                           height: 1.25,

@@ -16,8 +16,8 @@ acknowledgement is not sent to Firebase and does not verify a phone reservation.
 - Desktop home slot controls are now reached through the notice, eliminating an
   alternate path that previously exposed date and time selection immediately.
 - Current admin-managed announcements are read live from `configurationProvider`
-  and use the same active/expiry logic as the home banner. They remain readable
-  and scrollable, without the home banner's ticker or pulse.
+  and use the same active/expiry logic as the home banner. The announcement text
+  wraps in both the dialog and the home banner.
 - Legacy announcements have a single free-text field. They retain the app's
   existing translation fallback (unrecognized text stays in its original
   language); no translation is invented for administrator-authored text.

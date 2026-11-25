@@ -20,7 +20,7 @@ class HomeNoticeShortcut extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AppText(
-          'Important visit notice',
+          'Visit notice',
           style: Theme.of(context).textTheme.titleLarge,
         ),
         const SizedBox(height: 8),
@@ -32,7 +32,7 @@ class HomeNoticeShortcut extends StatelessWidget {
           key: const ValueKey('home-notice-manage'),
           onPressed: () => context.go('/admin/notices'),
           icon: const Icon(Icons.campaign_outlined),
-          label: const AppText('Edit important visit notice'),
+          label: const AppText('Edit visit notice'),
         ),
       ],
     ),
@@ -154,7 +154,7 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             AppText(
-              'Important visit notice',
+              'Visit notice',
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: 12),

@@ -87,7 +87,6 @@ Future<ProviderContainer> noticeApp(
   double width = 375,
 }) async {
   // Integration flows and screenshots use the accessible static presentation.
-  // The ticker's movement and looping are exercised in its focused tests.
   tester.platformDispatcher.accessibilityFeaturesTestValue =
       const FakeAccessibilityFeatures(disableAnimations: true);
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);

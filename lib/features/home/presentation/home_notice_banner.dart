@@ -9,7 +9,6 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../../notifications/domain/home_notice.dart';
-import 'notice_reason_ticker.dart';
 
 final homeNoticeClockProvider = Provider<DateTime Function()>(
   (ref) => DateTime.now,
@@ -73,8 +72,12 @@ class HomeNoticeCard extends ConsumerWidget {
       child: Semantics(
         container: true,
         liveRegion: true,
-        child: _NoticeHighlight(
-          animate: animate && !reduceMotion,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            border: Border.all(color: AppColors.outline),
+            borderRadius: BorderRadius.circular(12),
+          ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Column(
@@ -84,8 +87,8 @@ class HomeNoticeCard extends ConsumerWidget {
                 Row(
                   children: [
                     const Icon(
-                      Icons.campaign_outlined,
-                      color: Color(0xFF8C571B),
+                      Icons.info_outline,
+                      color: AppColors.secondary,
                       size: 18,
                     ),
                     const SizedBox(width: 8),
@@ -96,21 +99,21 @@ class HomeNoticeCard extends ConsumerWidget {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           const AppText(
-                            'Important visit notice',
+                            'Visit notice',
                             style: TextStyle(
                               color: AppColors.ink,
                               fontSize: 13,
                               height: 1.2,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           AppText(
                             VisitClock.dayLabel(notice.visitDate),
                             style: const TextStyle(
-                              color: Color(0xFF8C571B),
+                              color: AppColors.secondary,
                               fontSize: 11,
                               height: 1.2,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ],
@@ -122,7 +125,7 @@ class HomeNoticeCard extends ConsumerWidget {
                       TextButton.icon(
                         key: const ValueKey('home-notice-edit-button'),
                         style: TextButton.styleFrom(
-                          foregroundColor: const Color(0xFF8C571B),
+                          foregroundColor: AppColors.secondary,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
                             vertical: 2,
@@ -144,17 +147,9 @@ class HomeNoticeCard extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 6),
-                LayoutBuilder(
-                  builder: (context, constraints) => NoticeReasonTicker(
-                    text: notice.reason,
-                    animate: animate,
-                    style: TextStyle(
-                      color: AppColors.ink,
-                      height: 1.5,
-                      fontSize: constraints.maxWidth >= 600 ? 48 : 32,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                Text(
+                  notice.reason,
+                  style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ],
             ),
@@ -163,71 +158,4 @@ class HomeNoticeCard extends ConsumerWidget {
       ),
     );
   }
-}
-
-/// Pulse only the yellow surface so the announcement stays readable throughout.
-class _NoticeHighlight extends StatefulWidget {
-  const _NoticeHighlight({required this.animate, required this.child});
-
-  final bool animate;
-  final Widget child;
-
-  @override
-  State<_NoticeHighlight> createState() => _NoticeHighlightState();
-}
-
-class _NoticeHighlightState extends State<_NoticeHighlight>
-    with SingleTickerProviderStateMixin {
-  late final pulse = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1200),
-  );
-
-  void syncAnimation() {
-    if (widget.animate && TickerMode.valuesOf(context).enabled) {
-      if (!pulse.isAnimating) pulse.repeat(reverse: true);
-    } else {
-      pulse.stop();
-      pulse.value = 0;
-    }
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    syncAnimation();
-  }
-
-  @override
-  void didUpdateWidget(covariant _NoticeHighlight oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.animate != widget.animate) syncAnimation();
-  }
-
-  @override
-  void dispose() {
-    pulse.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: AnimatedBuilder(
-      animation: pulse,
-      builder: (context, child) => DecoratedBox(
-        key: const ValueKey('home-notice-highlight'),
-        decoration: BoxDecoration(
-          color: Color.lerp(
-            const Color(0xFFFFF3A3),
-            const Color(0xFFFFD84D),
-            Curves.easeInOut.transform(pulse.value),
-          ),
-          border: Border.all(color: const Color(0xFFD5A600)),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: child,
-      ),
-      child: widget.child,
-    ),
-  );
 }
