@@ -109,14 +109,20 @@ void main() {
       await selectDrawerLanguage(tester, 'ml');
       await tester.pumpAndSettle();
       expect(
-        find.text('ശാന്തമായ ഒരിടം.\nഹൃദയപൂർവമായ സന്ദർശനം.'),
+        find.text(
+          width < 768
+              ? translateMalayalam(
+                  'Plan your visit to Sayyid Ali Noufal Thangal',
+                )
+              : 'ശാന്തമായ ഒരിടം.\nഹൃദയപൂർവമായ സന്ദർശനം.',
+        ),
         findsOneWidget,
       );
       expect(Localizations.localeOf(tester.element(menu)), const Locale('ml'));
       expect(tester.takeException(), isNull);
-      final booking = find
-          .text(width < 768 ? 'ബുക്കിംഗ്' : 'സന്ദർശനം ബുക്ക് ചെയ്യുക')
-          .first;
+      final booking = width < 768
+          ? find.byKey(const ValueKey('bottom-navigation-/book'))
+          : find.text('സന്ദർശനം ബുക്ക് ചെയ്യുക').first;
       await tester.ensureVisible(booking);
       await tester.tap(booking);
       await tester.pumpAndSettle();
@@ -124,7 +130,7 @@ void main() {
       final mobile = width < 768;
       final bookingView = find.byType(mobile ? HomeBookingSheet : BookingPage);
       final bookingForm = find.byType(mobile ? QuickBookingCard : BookingPage);
-      final title = mobile ? 'Book a visit' : 'Select your visit';
+      final title = mobile ? 'Choose your visit' : 'Select your visit';
       expect(bookingView, findsOneWidget);
       expect(
         find.descendant(
@@ -166,7 +172,7 @@ void main() {
       await tester.pumpAndSettle();
       // Header shortcuts must work from a different page and within Home.
       for (final item in [
-        ('Videos', '/?section=videos'),
+        ('Videos', width < 768 ? '/videos' : '/?section=videos'),
         ('Visitor guide', width < 768 ? '/information' : '/?section=guide'),
         ('FAQ', '/faq'),
       ]) {

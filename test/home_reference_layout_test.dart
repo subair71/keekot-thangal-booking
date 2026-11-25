@@ -171,7 +171,7 @@ void main() {
   );
 
   testWidgets(
-    'visitor login hides the dock while the keyboard is open',
+    'visitor login keeps the PDF authentication layout while the keyboard opens and closes',
     (tester) async {
       final container = await _mount(tester, 360);
       await tester.tap(find.byKey(const ValueKey('header-menu')).hitTestable());
@@ -189,6 +189,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(SanctuaryMobileNavigation), findsNothing);
       tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(find.byType(SanctuaryMobileNavigation), findsNothing);
+      container.read(routerProvider).go('/');
       await tester.pumpAndSettle();
       expect(find.byType(SanctuaryMobileNavigation), findsOneWidget);
       await tester.pumpWidget(const SizedBox());

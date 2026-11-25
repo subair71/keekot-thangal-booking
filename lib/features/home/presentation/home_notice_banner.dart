@@ -129,6 +129,9 @@ class HomeNoticeCard extends StatelessWidget {
                           ? IconButton(
                               key: const ValueKey('home-notice-edit-button'),
                               tooltip: tr(context, 'Edit notice'),
+                              style: IconButton.styleFrom(
+                                fixedSize: const Size(48, 48),
+                              ),
                               onPressed: () => context.go('/admin/notices'),
                               icon: const Icon(Icons.edit_outlined, size: 18),
                             )

@@ -34,3 +34,9 @@ flutter run -d chrome -t tool/mobile_review.dart
 The last command runs an isolated browser preview of visitor flows. The production entry point is `lib/main.dart`. The browser fixture uses local data and performs no production writes.
 
 During this review, a separate barcode decoder successfully read the on-screen pass and the generated A4 output. The cancelled pass omits the active QR. Actual SMS delivery, the camera at the gate, App Check attestation, physical iOS Safari and signed release builds require staging devices and Firebase registrations.
+
+## Verification results
+
+All 36 Flutter test files passed across the full-suite run and focused reruns. These include 256 route and layout checks and 80 panel, export and keyboard checks. The release web application also reached the gated Nikah screen from Home in mobile Chromium using the normal entry point with seeded Firebase Auth and Firestore emulators. The harness cached the same Firebase SDK modules used by the release build. Forty-five backend unit tests and 45 integration tests against the emulators passed.
+
+The screenshot checklist documents coverage. Some dialog presentations, staff lists and spacing still differ from their reference panels. Signed device testing is pending for iOS Safari, Android, SMS delivery, camera capture and native export destinations.
