@@ -4,7 +4,7 @@ The Flutter application uses its existing Firebase repositories and role checks 
 
 ## Run locally
 
-Use the Flutter version pinned by the repository CI. Follow the existing Firebase emulator instructions for the booking and authentication services. On an Android emulator, override `EMULATOR_HOST` with `10.0.2.2`. On a physical phone, supply the development machine’s reachable emulator address.
+Use the Flutter version pinned by the repository CI. The Android runner uses JDK 21, Gradle 8.14.3, Android Gradle Plugin 8.11.1 and Kotlin 2.2.20. Follow the existing Firebase emulator instructions for the booking and authentication services. On an Android emulator, override `EMULATOR_HOST` with `10.0.2.2`. On a physical phone, supply the development machine’s reachable emulator address.
 
 ```sh
 flutter pub get
@@ -39,4 +39,4 @@ During this review, a separate barcode decoder successfully read the on-screen p
 
 All 36 Flutter test files passed across the full-suite run and focused reruns. These include 256 route and layout checks and 80 panel, export and keyboard checks. The release web application also reached the gated Nikah screen from Home in mobile Chromium using the normal entry point with seeded Firebase Auth and Firestore emulators. The harness cached the same Firebase SDK modules used by the release build. Forty-five backend unit tests and 45 integration tests against the emulators passed.
 
-The screenshot checklist documents coverage. Some dialog presentations, staff lists and spacing still differ from their reference panels. Signed device testing is pending for iOS Safari, Android, SMS delivery, camera capture and native export destinations.
+The screenshot checklist documents coverage. Some dialog presentations, staff lists and spacing still differ from their reference panels. The Android debug APK assembled with SDK 36, and its signature, launcher activity, bundled hero photo, emblem and wedding-ring artwork were checked. The iOS runner has not been built with Xcode. Physical-device testing is pending for iOS Safari, Android, SMS delivery, camera capture and native export destinations.
