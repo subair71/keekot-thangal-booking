@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 
 import 'dart:async';
@@ -6,6 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../../../core/widgets/mobile_reference.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -26,10 +28,12 @@ class _AuthPageState extends ConsumerState<AuthPage> {
   final phone = TextEditingController(text: '+91 '),
       code = TextEditingController();
   final username = TextEditingController(), password = TextEditingController();
-  bool hidePassword = true;
-  bool sent = false, busy = false, consent = false;
-  String? error;
-  int seconds = 0;
+  final _hidePasswordProvider = screenValue<bool>(true);
+  final _sentProvider = screenValue<bool>(false);
+  final _busyProvider = screenValue<bool>(false);
+  final _consentProvider = screenValue<bool>(false);
+  final _errorProvider = screenValue<String?>(null);
+  final _secondsProvider = screenValue<int>(0);
   Timer? timer;
   @override
   void initState() {
@@ -51,15 +55,17 @@ class _AuthPageState extends ConsumerState<AuthPage> {
   }
 
   Future<void> submit() async {
-    if (busy) return;
-    if (!widget.admin && !consent) {
-      setState(() => error = 'Please agree to receive the verification SMS.');
+    if (ref.read(_busyProvider)) return;
+    if (!widget.admin && !ref.read(_consentProvider)) {
+      ref
+          .read(_errorProvider.notifier)
+          .set('Please agree to receive the verification SMS.');
       return;
     }
-    setState(() {
-      busy = true;
-      error = null;
-    });
+
+    ref.read(_busyProvider.notifier).set(true);
+    ref.read(_errorProvider.notifier).set(null);
+
     try {
       if (widget.admin) {
         final result = await ref.read(firebaseBookingProvider).call(
@@ -73,53 +79,70 @@ class _AuthPageState extends ConsumerState<AuthPage> {
         return;
       }
       final auth = ref.read(authRepositoryProvider);
-      if (!sent) {
+      if (!ref.read(_sentProvider)) {
         await auth.sendCode(phone.text.replaceAll(RegExp(r'\s'), ''));
         if (!mounted) return;
-        setState(() {
-          sent = true;
-          seconds = 60;
-        });
+
+        ref.read(_sentProvider.notifier).set(true);
+        ref.read(_secondsProvider.notifier).set(60);
+
         timer?.cancel();
         timer = Timer.periodic(const Duration(seconds: 1), (t) {
           if (!mounted) return;
-          setState(() => seconds--);
-          if (seconds <= 0) t.cancel();
+          ref
+              .read(_secondsProvider.notifier)
+              .set(ref.read(_secondsProvider) - 1);
+          if (ref.read(_secondsProvider) <= 0) t.cancel();
         });
       } else {
         await auth.verifyCode(code.text.trim());
       }
     } catch (e) {
-      if (mounted) setState(() => error = failureMessage(e));
+      if (mounted) ref.read(_errorProvider.notifier).set(failureMessage(e));
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) ref.read(_busyProvider.notifier).set(false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final mobile = SanctuaryLayout.mobile(context);
+    final hidePassword = ref.watch(_hidePasswordProvider);
+    final sent = ref.watch(_sentProvider);
+    final busy = ref.watch(_busyProvider);
+    final consent = ref.watch(_consentProvider);
+    final error = ref.watch(_errorProvider);
+
     return PageContainer(
       width: 560,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(
-            child: Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: AppColors.cream,
-                borderRadius: BorderRadius.circular(28),
+          if (!SanctuaryLayout.mobile(context))
+            Center(
+              child: Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: AppColors.cream,
+                  borderRadius: BorderRadius.circular(28),
+                ),
+                child: const Emblem(size: 64),
               ),
-              child: const Emblem(size: 64),
             ),
-          ),
-          const SizedBox(height: 28),
+          if (!SanctuaryLayout.mobile(context)) const SizedBox(height: 28),
           PageHeading(
             sent
-                ? 'Verify your mobile'
+                ? (mobile ? 'Enter the SMS code' : 'Verify your mobile')
                 : widget.admin
                 ? 'Administrator login'
-                : 'Welcome to your visit',
+                : (mobile ? 'Sign in for your visit' : 'Welcome to your visit'),
+            eyebrow: SanctuaryLayout.mobile(context)
+                ? (widget.admin
+                      ? 'Administration'
+                      : sent
+                      ? 'Mobile verification'
+                      : 'Visitor login')
+                : null,
             subtitle: sent
                 ? 'Enter the 6-digit code sent to your mobile.'
                 : widget.admin
@@ -158,8 +181,9 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                           tooltip: hidePassword
                               ? tr(context, 'Show password')
                               : tr(context, 'Hide password'),
-                          onPressed: () =>
-                              setState(() => hidePassword = !hidePassword),
+                          onPressed: () => ref
+                              .read(_hidePasswordProvider.notifier)
+                              .set(!hidePassword),
                           icon: Icon(
                             hidePassword
                                 ? Icons.visibility
@@ -169,19 +193,20 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                       ),
                     ),
                   ] else ...[
-                    TextField(
-                      controller: phone,
-                      enabled: !sent && !busy,
-                      keyboardType: TextInputType.phone,
-                      autofillHints: const [AutofillHints.telephoneNumber],
-                      decoration: InputDecoration(
-                        label: AppText('Mobile number'),
-                        helperText: tr(
-                          context,
-                          'Include country code, for example +91',
+                    if (!mobile || !sent)
+                      TextField(
+                        controller: phone,
+                        enabled: !sent && !busy,
+                        keyboardType: TextInputType.phone,
+                        autofillHints: const [AutofillHints.telephoneNumber],
+                        decoration: InputDecoration(
+                          label: AppText('Mobile number'),
+                          helperText: tr(
+                            context,
+                            'Include country code, for example +91',
+                          ),
                         ),
                       ),
-                    ),
                     const SizedBox(height: 16),
                     if (!sent)
                       CheckboxListTile(
@@ -190,7 +215,9 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                         controlAffinity: ListTileControlAffinity.leading,
                         onChanged: busy
                             ? null
-                            : (v) => setState(() => consent = v ?? false),
+                            : (v) => ref
+                                  .read(_consentProvider.notifier)
+                                  .set(v ?? false),
                         title: const AppText(
                           'Send me a verification SMS',
                           style: TextStyle(fontSize: 15),
@@ -201,24 +228,34 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                         ),
                       ),
                     if (sent) ...[
-                      TextField(
-                        controller: code,
-                        autofocus: true,
-                        enabled: !busy,
-                        keyboardType: TextInputType.number,
-                        autofillHints: const [AutofillHints.oneTimeCode],
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(6),
-                        ],
-                        textInputAction: TextInputAction.done,
-                        onSubmitted: (_) => busy ? null : submit(),
-                        style: const TextStyle(fontSize: 22, letterSpacing: 3),
-                        decoration: InputDecoration(
-                          label: AppText('SMS verification code'),
-                          hintText: tr(context, '000000'),
+                      if (mobile)
+                        _MobileOtpField(
+                          controller: code,
+                          enabled: !busy,
+                          onSubmit: submit,
+                        )
+                      else
+                        TextField(
+                          controller: code,
+                          autofocus: true,
+                          enabled: !busy,
+                          keyboardType: TextInputType.number,
+                          autofillHints: const [AutofillHints.oneTimeCode],
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                            LengthLimitingTextInputFormatter(6),
+                          ],
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (_) => busy ? null : submit(),
+                          style: const TextStyle(
+                            fontSize: 22,
+                            letterSpacing: 3,
+                          ),
+                          decoration: InputDecoration(
+                            label: AppText('SMS verification code'),
+                            hintText: tr(context, '000000'),
+                          ),
                         ),
-                      ),
                       const SizedBox(height: 20),
                     ],
                     if (busy && !sent) ...[
@@ -234,7 +271,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                     Semantics(
                       liveRegion: true,
                       child: AppText(
-                        error!,
+                        error,
                         style: const TextStyle(color: AppColors.error),
                       ),
                     ),
@@ -262,27 +299,38 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                           ),
                   ),
                   if (sent)
-                    TextButton(
-                      onPressed: seconds > 0 || busy
-                          ? null
-                          : () {
-                              setState(() {
-                                sent = false;
-                                code.clear();
-                              });
-                            },
-                      child: AppText(
-                        seconds > 0
-                            ? 'Request a new code in ${seconds}s'
-                            : 'Change number or send a new code',
-                      ),
+                    Consumer(
+                      builder: (context, ref, _) {
+                        final seconds = ref.watch(_secondsProvider);
+                        return TextButton(
+                          onPressed: seconds > 0 || busy
+                              ? null
+                              : () {
+                                  ref.read(_sentProvider.notifier).set(false);
+                                  code.clear();
+                                },
+                          child: AppText(
+                            seconds > 0
+                                ? 'Request a new code in ${seconds}s'
+                                : 'Change number or send a new code',
+                          ),
+                        );
+                      },
                     ),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 24),
-          if (!widget.admin)
+          if (!widget.admin && mobile)
+            MobileCallout(
+              sent ? 'Code expired?' : 'Returning visitor?',
+              sent
+                  ? 'Request a fresh code and enter the most recent SMS.'
+                  : 'Sign in with the number used for your booking to find its pass.',
+              icon: sent ? Icons.schedule : Icons.confirmation_number_outlined,
+            )
+          else if (!widget.admin)
             const AppText(
               'Your number stays with your account. It is never included in the QR code.',
               textAlign: TextAlign.center,
@@ -291,4 +339,82 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       ),
     );
   }
+}
+
+/// The OS and screen readers interact with a single editable OTP field.
+class _MobileOtpField extends StatelessWidget {
+  const _MobileOtpField({
+    required this.controller,
+    required this.enabled,
+    required this.onSubmit,
+  });
+  final TextEditingController controller;
+  final bool enabled;
+  final VoidCallback onSubmit;
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const AppText('SMS verification code'),
+      const SizedBox(height: 8),
+      Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned.fill(
+            child: TextField(
+              controller: controller,
+              enabled: enabled,
+              autofocus: true,
+              keyboardType: TextInputType.number,
+              autofillHints: const [AutofillHints.oneTimeCode],
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(6),
+              ],
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => onSubmit(),
+              showCursor: false,
+              style: const TextStyle(color: Colors.transparent),
+              decoration: InputDecoration.collapsed(
+                hintText: tr(context, 'SMS verification code'),
+                hintStyle: const TextStyle(color: Colors.transparent),
+              ),
+            ),
+          ),
+          IgnorePointer(
+            child: ExcludeSemantics(
+              child: ValueListenableBuilder<TextEditingValue>(
+                valueListenable: controller,
+                builder: (context, value, _) => Row(
+                  children: [
+                    for (var i = 0; i < 6; i++)
+                      Expanded(
+                        child: Container(
+                          alignment: Alignment.center,
+                          margin: EdgeInsets.only(right: i == 5 ? 0 : 5),
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            border: Border.all(
+                              color: i == value.text.length
+                                  ? Theme.of(context).colorScheme.primary
+                                  : Theme.of(context).dividerColor,
+                            ),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            i < value.text.length ? '•' : '',
+                            style: const TextStyle(fontSize: 22),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
 }

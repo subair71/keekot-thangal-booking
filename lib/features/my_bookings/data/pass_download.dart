@@ -16,7 +16,7 @@ class PassDownload {
       theme: pw.ThemeData.withFont(base: font, bold: font),
     );
     const margin = 20.0;
-    final width = PdfPageFormat.a5.width - 2 * margin;
+    final width = PdfPageFormat.a4.width - 2 * margin;
     final pdfText = BookingPdfText();
     final visitor = await pdfText.field(
       booking.visitorName,
@@ -30,7 +30,7 @@ class PassDownload {
     );
     doc.addPage(
       pw.Page(
-        pageFormat: PdfPageFormat.a5,
+        pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(margin),
         build: (context) => pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.stretch,
@@ -75,14 +75,15 @@ class PassDownload {
             pw.SizedBox(height: 8),
             bookedBy,
             pw.SizedBox(height: 10),
-            pw.Center(
-              child: pw.BarcodeWidget(
-                barcode: pw.Barcode.qrCode(),
-                data: booking.qrToken,
-                width: 112,
-                height: 112,
+            if (booking.upcoming && booking.qrToken.isNotEmpty)
+              pw.Center(
+                child: pw.BarcodeWidget(
+                  barcode: pw.Barcode.qrCode(),
+                  data: booking.qrToken,
+                  width: 112,
+                  height: 112,
+                ),
               ),
-            ),
             pw.SizedBox(height: 10),
             pw.Text(
               'Show this pass to entry staff. Keep this QR private. Entry staff verify current booking status when you arrive.',

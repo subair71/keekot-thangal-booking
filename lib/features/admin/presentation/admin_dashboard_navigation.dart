@@ -15,18 +15,86 @@ class AdminDashboardNavigation extends ConsumerWidget {
     final user = ref.watch(authProvider).asData?.value;
     // /admin is administrator-only. Keep that rule even when embedded directly.
     if (user == null || !user.admin) return const SizedBox.shrink();
+    final mobile = SanctuaryLayout.mobile(context);
+    const settings = ('settings', 'Settings', Icons.settings_outlined);
     final items = [
       ('nikah', 'Nikah management', Icons.favorite_border),
+      ('visitor-history', 'Visitor history', Icons.history_rounded),
       ('bookings', 'Bookings', Icons.calendar_month_outlined),
       ('slots', 'Slots & closures', Icons.event_busy_outlined),
       ('gate', 'Scan visitor pass', Icons.qr_code_scanner),
       ('notices', 'Important visit notice', Icons.campaign_outlined),
       ('khadims', 'Khadim accounts', Icons.group_outlined),
+      if (mobile) settings,
       ('assignments', 'Khadim Assignments', Icons.assignment_ind_outlined),
       ('availability', 'Khadim availability', Icons.event_available_outlined),
-      ('settings', 'Settings', Icons.settings_outlined),
+      if (!mobile) settings,
     ].where((item) => user.can(item.$1)).toList();
 
+    if (mobile) {
+      final primary = [
+        for (final id in [
+          'bookings',
+          'gate',
+          'visitor-history',
+          'assignments',
+          'slots',
+          'settings',
+        ])
+          items.firstWhere((item) => item.$1 == id),
+      ];
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppText('Operations', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 10),
+          LayoutBuilder(
+            builder: (context, c) {
+              final columns =
+                  c.maxWidth < MediaQuery.textScalerOf(context).scale(255)
+                  ? 1
+                  : 2;
+              return Wrap(
+                key: const ValueKey('admin-dashboard-navigation'),
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final item in primary)
+                    SizedBox(
+                      width: (c.maxWidth - 8 * (columns - 1)) / columns,
+                      child: OutlinedButton(
+                        key: ValueKey('admin-destination-${item.$1}'),
+                        onPressed: () => context.go('/admin/${item.$1}'),
+                        child: Row(
+                          children: [
+                            Icon(item.$3, size: 18),
+                            const SizedBox(width: 7),
+                            Expanded(
+                              child: AppText(
+                                item.$2,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () => Scaffold.of(context).openDrawer(),
+            icon: const Icon(Icons.menu),
+            label: const AppText('All admin tools'),
+          ),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

@@ -15,6 +15,7 @@ import 'package:keekot_thangal/app/theme/app_theme.dart';
 import 'package:keekot_thangal/app/theme/mobile_text_scaler.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:keekot_thangal/features/admin/domain/admin_repository.dart';
+import 'package:keekot_thangal/features/admin/domain/visitor_history_entry.dart';
 import 'package:keekot_thangal/features/admin/presentation/khadim_page.dart';
 import 'package:keekot_thangal/features/assignments/assignment_repository.dart';
 import 'package:keekot_thangal/features/authentication/domain/auth_repository.dart';
@@ -26,6 +27,9 @@ import 'package:keekot_thangal/features/notifications/domain/notification_reposi
 import 'package:keekot_thangal/core/widgets/components.dart';
 import 'package:keekot_thangal/core/widgets/sanctuary_mobile_shell.dart';
 
+import 'package:keekot_thangal/features/nikah/application/nikah_launch.dart';
+import 'package:keekot_thangal/features/nikah/application/nikah_providers.dart';
+import 'package:keekot_thangal/features/nikah/data/nikah_repository.dart';
 import 'assignment_preview_test.dart' show DemoAssignments;
 import 'fixtures.dart';
 import 'widget_test.dart' show captureKey, capturePage;
@@ -47,6 +51,9 @@ class AuditAdmin implements AdminRepository {
   Future<List<VisitBooking>> exportBookingsForDate(String date) async => [
     sampleBooking(),
   ];
+  @override
+  Future<List<VisitorHistoryEntry>> visitorHistory(String visitorPhone) async =>
+      [];
   @override
   Future<void> updateSlots(Map<String, dynamic> change) async {}
   @override
@@ -88,8 +95,14 @@ Future<ProviderContainer> auditApp(
   ValueNotifier<String>? notifier,
   AdminRepository? admin,
   FakeBookings? bookings,
+  AppUser? account,
+  bool nikahEnabled = false,
+  NikahRepository? nikah,
+  NotificationRepository? notifications,
+  bool gallery = false,
+  DateTime Function()? scheduleClock,
 }) async {
-  tester.view.physicalSize = Size(width, 900);
+  tester.view.physicalSize = Size(width, gallery ? 844 : 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
@@ -102,22 +115,27 @@ Future<ProviderContainer> auditApp(
       key: captureKey,
       child: ProviderScope(
         overrides: [
+          nikahLaunchedProvider.overrideWithValue(nikahEnabled),
+          if (scheduleClock != null)
+            adminScheduleClockProvider.overrideWithValue(scheduleClock),
+          if (nikah != null) nikahRepositoryProvider.overrideWithValue(nikah),
           authRepositoryProvider.overrideWithValue(
             FakeAuth(
               user: anonymous
                   ? null
-                  : AppUser(
-                      khadim ? 'demo-khadim' : 'demo-admin',
-                      '+919999999999',
-                      admin: !khadim,
-                      khadim: khadim,
-                      permissions: const [
-                        'bookings',
-                        'slots',
-                        'settings',
-                        'gate',
-                      ],
-                    ),
+                  : account ??
+                        AppUser(
+                          khadim ? 'demo-khadim' : 'demo-admin',
+                          '+919999999999',
+                          admin: !khadim,
+                          khadim: khadim,
+                          permissions: const [
+                            'bookings',
+                            'slots',
+                            'settings',
+                            'gate',
+                          ],
+                        ),
             ),
           ),
           bookingRepositoryProvider.overrideWithValue(
@@ -131,12 +149,13 @@ Future<ProviderContainer> auditApp(
             (ref, day) => Stream.value(<String, String>{}),
           ),
           notificationRepositoryProvider.overrideWithValue(
-            AuditNotifications(),
+            notifications ?? AuditNotifications(),
           ),
           assignmentsRepositoryProvider.overrideWithValue(DemoAssignments()),
           publicPassProvider.overrideWith(
-            (ref, id) =>
-                Stream.value(sampleBooking(visitorName: 'DEMO · Ameen')),
+            (ref, id) => bookings == null
+                ? Stream.value(sampleBooking(visitorName: 'DEMO · Ameen'))
+                : bookings.booking(id),
           ),
           khadimAccountsProvider.overrideWith(
             (ref) => Stream.value([
@@ -180,26 +199,27 @@ Future<ProviderContainer> auditApp(
                   ),
                   child: Column(
                     children: [
-                      const Material(
-                        color: AppColors.brass,
-                        child: SafeArea(
-                          bottom: false,
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: Padding(
-                              padding: EdgeInsets.all(4),
-                              child: Text(
-                                'DEMO · Test data only',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: AppColors.primary,
+                      if (!gallery)
+                        const Material(
+                          color: AppColors.brass,
+                          child: SafeArea(
+                            bottom: false,
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: Padding(
+                                padding: EdgeInsets.all(4),
+                                child: Text(
+                                  'DEMO · Test data only',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: AppColors.primary,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      ),
                       Expanded(child: child!),
                     ],
                   ),
@@ -224,6 +244,7 @@ void main() {
   setUpAll(() async {
     await initializeDateFormatting();
     for (final font in {
+      'Newsreader': 'Newsreader.ttf',
       'Playfair Display': 'PlayfairDisplay.ttf',
       'Plus Jakarta Sans': 'PlusJakartaSans.ttf',
       'Noto Sans Malayalam': 'NotoSansMalayalam.ttf',
@@ -243,6 +264,7 @@ void main() {
     '/admin/login',
     '/khadim/login',
     '/book',
+    '/book?view=calendar',
     '/book/confirmation',
     '/book/success/sample',
     '/my-bookings',
@@ -250,12 +272,15 @@ void main() {
     '/pass/sample',
     '/information',
     '/contact',
+    '/contact?view=enquiry',
+    '/nikah?view=filters',
     '/faq',
     '/videos',
     '/nikah/coming-soon',
     '/notifications',
     '/admin',
     '/admin/bookings',
+    '/admin/bookings?view=export',
     '/admin/slots',
     '/admin/notices',
     '/admin/settings',
@@ -270,7 +295,11 @@ void main() {
   ];
   for (final spec in [
     (320.0, 'en', 1.0),
-    (375.0, 'en', 1.0),
+    (360.0, 'en', 1.0),
+    (390.0, 'en', 1.0),
+    (430.0, 'en', 1.0),
+    (360.0, 'ml', 1.0),
+    (390.0, 'ml', 1.0),
     (430.0, 'ml', 1.0),
     (320.0, 'ml', 2.0),
   ]) {
@@ -297,7 +326,7 @@ void main() {
           );
         }
         expect(tester.takeException(), isNull);
-        if (spec.$1 == 375 || spec.$1 == 430) {
+        if (spec.$1 == 390 || spec.$1 == 430) {
           await capturePage(
             tester,
             'redesign_${route == '/' ? 'home' : route.substring(1).replaceAll('/', '-')}_${spec.$2}',
@@ -319,7 +348,7 @@ void main() {
             await tester.pump();
             expect(tester.takeException(), isNull);
           }
-          if (route == '/pass/sample' && spec.$1 == 375) {
+          if (route == '/pass/sample' && spec.$1 == 390) {
             await capturePage(tester, 'redesign_pass_qr_en');
           }
         }
@@ -400,7 +429,7 @@ void main() {
     tester,
   ) async {
     final lang = ValueNotifier('en');
-    await auditApp(tester, '/contact', notifier: lang);
+    await auditApp(tester, '/contact?view=enquiry', notifier: lang);
     await tester.enterText(find.byType(TextFormField).first, 'DEMO Visitor');
     await tester.ensureVisible(find.text('Send message'));
     await tester.tap(find.text('Send message'));
@@ -427,7 +456,7 @@ void main() {
     await tester.tap(find.text('Send verification code'));
     await tester.pumpAndSettle();
     await capturePage(tester, 'redesign_otp_en');
-    expect(find.text('Verify your mobile'), findsOneWidget);
+    expect(find.text('Enter the SMS code'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

@@ -1,3 +1,4 @@
+import '../startup/splash_handoff.dart';
 import '../../features/booking/presentation/visit_notice_dialog.dart';
 
 import 'package:keekot_thangal/core/localization/app_language.dart';
@@ -7,12 +8,19 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/theme/app_theme.dart';
 import 'components.dart';
+import '../../app/bootstrap/providers.dart';
 import 'home_language_button.dart';
 import 'sanctuary_mobile_shell.dart';
 import 'sanctuary_navigation_drawer.dart';
 
 class AppShell extends ConsumerWidget {
-  const AppShell({super.key, required this.uri, required this.child});
+  const AppShell({
+    super.key,
+    required this.uri,
+    this.missingPage = false,
+    required this.child,
+  });
+  final bool missingPage;
   final Uri uri;
   final Widget child;
   static const routes = ['/', '/book', '/my-bookings', '/information'];
@@ -30,6 +38,7 @@ class AppShell extends ConsumerWidget {
   ];
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    revealStartupSurface();
     final path = uri.path;
     final selected = path.startsWith('/book')
         ? 1
@@ -45,13 +54,13 @@ class AppShell extends ConsumerWidget {
     final section = uri.queryParameters['section'];
     final home = path == '/' && section != 'guide' && section != 'remembrance';
     final drawer = SanctuaryNavigationDrawer(uri: uri);
-    return Scaffold(
-      backgroundColor: home
-          ? HomeColors.page
-          : mobile
-          ? AppColors.canvas
-          : null,
-      extendBody: mobile && home,
+    final workspace = mobile
+        ? MobileWorkspace.forPage(path, ref.watch(authProvider).asData?.value)
+        : MobileWorkspace.visitor;
+    final scaffold = Scaffold(
+      backgroundColor: mobile
+          ? const Color(0xfffcfcf8)
+          : (home ? HomeColors.page : null),
       drawerScrimColor: AppColors.forest.withValues(alpha: .46),
       drawer: mobile ? drawer : null,
       endDrawer: mobile ? null : drawer,
@@ -205,12 +214,23 @@ class AppShell extends ConsumerWidget {
       body: mobile
           ? Column(
               children: [
-                if (!home) const SanctuaryAppBar(compact: true),
+                SanctuaryAppBar(
+                  compact: !home,
+                  workspace: workspace,
+                  nikahAdmin: path.startsWith('/admin/nikah'),
+                ),
                 Expanded(child: RepaintBoundary(child: child)),
               ],
             )
           : RepaintBoundary(child: child),
-      bottomNavigationBar: keyboardOpen && mobile
+      bottomNavigationBar:
+          (keyboardOpen ||
+                  path.endsWith('/login') ||
+                  path == '/login' ||
+                  missingPage ||
+                  path == '/access-denied' ||
+                  path.startsWith('/admin/nikah')) &&
+              mobile
           ? null
           : mobile
           ? SanctuaryMobileNavigation(uri: uri)
@@ -248,6 +268,15 @@ class AppShell extends ConsumerWidget {
                   ),
               ],
             ),
+    );
+    if (!mobile) return scaffold;
+    return Theme(
+      data: mobileSanctuaryTheme(
+        Theme.of(context),
+        accent: workspace.ink,
+        tint: workspace.tint,
+      ),
+      child: scaffold,
     );
   }
 }

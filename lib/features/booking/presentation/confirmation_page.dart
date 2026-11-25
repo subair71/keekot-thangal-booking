@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 
 import 'dart:async';
@@ -6,6 +7,7 @@ import 'dart:math' as math;
 import 'visit_form_state.dart';
 
 import 'package:flutter/material.dart';
+import '../../../core/widgets/mobile_reference.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -29,14 +31,17 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
       phone = TextEditingController();
   final form = GlobalKey<FormState>();
   final elapsed = Stopwatch();
-  final secondsLeft = ValueNotifier<int>(0);
-  SlotHold? hold;
-  String? error;
-  bool busy = false, loading = true;
+  final _secondsLeft = screenValue<int>(0);
+  final _holdProvider = screenValue<SlotHold?>(null);
+  final _errorProvider = screenValue<String?>(null);
+  final _busyProvider = screenValue<bool>(false);
+  final _loadingProvider = screenValue<bool>(true);
   Timer? timer;
-  int get remaining => hold == null
+  int get remaining => ref.read(_holdProvider) == null
       ? 0
-      : ((hold!.expiresAt - hold!.serverNow - elapsed.elapsedMilliseconds) ~/
+      : ((ref.read(_holdProvider)!.expiresAt -
+                    ref.read(_holdProvider)!.serverNow -
+                    elapsed.elapsedMilliseconds) ~/
                 1000)
             .clamp(0, 300);
   @override
@@ -59,10 +64,9 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
   ));
 
   Future<void> loadHold() async {
-    setState(() {
-      loading = true;
-      error = null;
-    });
+    ref.read(_loadingProvider.notifier).set(true);
+    ref.read(_errorProvider.notifier).set(null);
+
     try {
       final repo = ref.read(bookingRepositoryProvider),
           draft = ref.read(draftProvider);
@@ -87,47 +91,44 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
       }
       if (!mounted) return;
       timer?.cancel();
-      hold = current;
+      ref.read(_holdProvider.notifier).set(current);
       elapsed
         ..reset()
         ..start();
-      secondsLeft.value = remaining;
-      if (secondsLeft.value > 0) scheduleCountdownTick();
+      ref.read(_secondsLeft.notifier).set(remaining);
+      if (remaining > 0) scheduleCountdownTick();
     } catch (e) {
-      if (mounted) error = failureMessage(e);
+      if (mounted) ref.read(_errorProvider.notifier).set(failureMessage(e));
     } finally {
-      if (mounted) setState(() => loading = false);
+      if (mounted) ref.read(_loadingProvider.notifier).set(false);
     }
   }
 
   void scheduleCountdownTick() {
     timer = Timer(const Duration(seconds: 1), () {
       // A delayed callback must catch up with the server-issued hold deadline.
-      secondsLeft.value = math.min(secondsLeft.value - 1, remaining);
-      if (secondsLeft.value == 0) {
-        setState(() {});
-      } else {
-        scheduleCountdownTick();
-      }
+      final seconds = math.min(ref.read(_secondsLeft) - 1, remaining);
+      ref.read(_secondsLeft.notifier).set(seconds);
+      if (seconds > 0) scheduleCountdownTick();
     });
   }
 
   Future<void> submit() async {
-    if (busy ||
-        hold == null ||
+    if (ref.read(_busyProvider) ||
+        ref.read(_holdProvider) == null ||
         remaining == 0 ||
         !form.currentState!.validate()) {
       return;
     }
-    setState(() {
-      busy = true;
-      error = null;
-    });
+
+    ref.read(_busyProvider.notifier).set(true);
+    ref.read(_errorProvider.notifier).set(null);
+
     try {
       final id = await ref
           .read(bookingRepositoryProvider)
           .confirm(
-            hold!.id,
+            ref.read(_holdProvider)!.id,
             name.text.trim(),
             address.text.trim(),
             visitorPhone:
@@ -136,32 +137,36 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                 : null,
           );
       if (!mounted) return;
-      ref.invalidate(availabilityProvider(hold!.visitDate));
+      ref.invalidate(availabilityProvider(ref.read(_holdProvider)!.visitDate));
       ref.read(draftProvider.notifier).clear();
       ref.read(visitorFormProvider.notifier).clear();
       ref.read(visitSelectionProvider.notifier).clear();
       if (mounted) context.go('/book/success/$id');
     } catch (e) {
-      if (mounted) setState(() => error = failureMessage(e));
+      if (mounted) ref.read(_errorProvider.notifier).set(failureMessage(e));
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) ref.read(_busyProvider.notifier).set(false);
     }
   }
 
   Future<void> change() async {
-    setState(() => busy = true);
+    ref.read(_busyProvider.notifier).set(true);
     try {
-      if (hold != null) {
-        await ref.read(bookingRepositoryProvider).releaseHold(hold!.id);
+      if (ref.read(_holdProvider) != null) {
+        await ref
+            .read(bookingRepositoryProvider)
+            .releaseHold(ref.read(_holdProvider)!.id);
         if (!mounted) return;
-        ref.invalidate(availabilityProvider(hold!.visitDate));
+        ref.invalidate(
+          availabilityProvider(ref.read(_holdProvider)!.visitDate),
+        );
       }
       ref.read(draftProvider.notifier).clear();
       if (mounted) context.go('/book');
     } catch (e) {
       if (mounted) {
         showMessage(context, failureMessage(e));
-        setState(() => busy = false);
+        ref.read(_busyProvider.notifier).set(false);
       }
     }
   }
@@ -173,14 +178,20 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
     phone.dispose();
     timer?.cancel();
     elapsed.stop();
-    secondsLeft.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final hold = ref.watch(_holdProvider);
+    final error = ref.watch(_errorProvider);
+    final busy = ref.watch(_busyProvider);
+    final loading = ref.watch(_loadingProvider);
+
     final user = ref.watch(authProvider).asData?.value;
+    final mobile = SanctuaryLayout.mobile(context);
     final assisted = user?.canBookForVisitor == true;
+    final expired = ref.watch(_secondsLeft.select((seconds) => seconds == 0));
     final content = loading
         ? const Center(
             child: Padding(
@@ -196,6 +207,42 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
               child: const AppText('Choose a time'),
             ),
           )
+        : expired && SanctuaryLayout.mobile(context)
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: Icon(Icons.timer_off_outlined, size: 44),
+              ),
+              MobileCallout(
+                'Select your time again',
+                hold.label,
+                warning: true,
+                icon: Icons.access_time,
+              ),
+              const SizedBox(height: 12),
+              SurfaceCard(
+                child: Column(
+                  children: [
+                    if (name.text.trim().isNotEmpty)
+                      DetailRow('Visitor', name.text.trim()),
+                    DetailRow('Group size', '${hold.visitors}'),
+                    DetailRow(
+                      'Selected date',
+                      VisitClock.dayLabel(hold.visitDate),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: change,
+                icon: const Icon(Icons.calendar_month_outlined),
+                label: const AppText('Choose a new time'),
+              ),
+            ],
+          )
         : TwoColumn(
             main: SurfaceCard(
               child: Column(
@@ -208,49 +255,63 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                     children: [
                       AppText(
                         'Booking summary',
-                        style: Theme.of(context).textTheme.headlineMedium,
+                        style: mobile
+                            ? Theme.of(context).textTheme.titleMedium
+                            : Theme.of(context).textTheme.headlineMedium,
                       ),
-                      ValueListenableBuilder<int>(
-                        valueListenable: secondsLeft,
-                        builder: (context, seconds, _) => StatusBadge(
-                          seconds > 0
-                              ? 'Held ${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}'
-                              : 'Hold expired',
-                          danger: seconds == 0,
-                        ),
+                      Consumer(
+                        builder: (context, ref, _) {
+                          final seconds = ref.watch(_secondsLeft);
+                          return StatusBadge(
+                            seconds > 0
+                                ? 'Held ${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}'
+                                : 'Hold expired',
+                            danger: seconds == 0,
+                          );
+                        },
                       ),
                     ],
                   ),
-                  const SizedBox(height: 24),
-                  const InfoLine(
-                    Icons.location_on_outlined,
-                    'Keekkott Sayyid Attakoya Thangal Maqam',
-                    'Chavakkad, Kerala',
-                  ),
-                  const SizedBox(height: 24),
-                  InfoLine(
-                    Icons.calendar_today_outlined,
-                    'Visit date',
-                    VisitClock.dayLabel(hold!.visitDate),
-                  ),
-                  const SizedBox(height: 24),
-                  InfoLine(
-                    Icons.schedule,
-                    'Your time',
-                    '${hold!.label}\nIndia Standard Time',
-                  ),
-                  const SizedBox(height: 24),
-                  InfoLine(
-                    Icons.people_outline,
-                    'Visitors',
-                    '${hold!.visitors} ${hold!.visitors == 1 ? 'visitor' : 'visitors'}',
-                  ),
-                  const SizedBox(height: 24),
-                  const Divider(),
-                  const SizedBox(height: 16),
-                  const AppText(
-                    'Keep your pass ready when you arrive. Please dress respectfully and silence your phone during your visit.',
-                  ),
+                  if (mobile) ...[
+                    const SizedBox(height: 6),
+                    DetailRow(
+                      'Visit date',
+                      VisitClock.dayLabel(hold.visitDate),
+                    ),
+                    DetailRow('Time · IST', hold.label),
+                    DetailRow('Visitors', '${hold.visitors}'),
+                  ] else ...[
+                    const SizedBox(height: 24),
+                    const InfoLine(
+                      Icons.location_on_outlined,
+                      'Keekkott Sayyid Attakoya Thangal Maqam',
+                      'Chavakkad, Kerala',
+                    ),
+                    const SizedBox(height: 24),
+                    InfoLine(
+                      Icons.calendar_today_outlined,
+                      'Visit date',
+                      VisitClock.dayLabel(hold.visitDate),
+                    ),
+                    const SizedBox(height: 24),
+                    InfoLine(
+                      Icons.schedule,
+                      'Your time',
+                      '${hold.label}\nIndia Standard Time',
+                    ),
+                    const SizedBox(height: 24),
+                    InfoLine(
+                      Icons.people_outline,
+                      'Visitors',
+                      '${hold.visitors} ${hold.visitors == 1 ? 'visitor' : 'visitors'}',
+                    ),
+                    const SizedBox(height: 24),
+                    const Divider(),
+                    const SizedBox(height: 16),
+                    const AppText(
+                      'Keep your pass ready when you arrive. Please dress respectfully and silence your phone during your visit.',
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -260,11 +321,12 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    AppText(
-                      'Visitor details',
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: 24),
+                    if (!mobile)
+                      AppText(
+                        'Visitor details',
+                        style: Theme.of(context).textTheme.headlineMedium,
+                      ),
+                    if (!mobile) const SizedBox(height: 24),
                     TextFormField(
                       controller: name,
                       enabled: !busy,
@@ -284,7 +346,7 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                     TextFormField(
                       controller: address,
                       enabled: !busy,
-                      minLines: 3,
+                      minLines: mobile ? 1 : 3,
                       maxLines: 5,
                       maxLength: 500,
                       keyboardType: TextInputType.streetAddress,
@@ -349,13 +411,13 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                       Semantics(
                         liveRegion: true,
                         child: AppText(
-                          error!,
+                          error,
                           style: const TextStyle(color: AppColors.error),
                         ),
                       ),
                       const SizedBox(height: 20),
                     ],
-                    if (secondsLeft.value == 0) ...[
+                    if (expired) ...[
                       Semantics(
                         liveRegion: true,
                         child: const AppText(
@@ -364,10 +426,11 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                       ),
                       const SizedBox(height: 20),
                     ],
-                    const NotificationOptIn(),
+                    if (!SanctuaryLayout.mobile(context))
+                      const NotificationOptIn(),
                     const SizedBox(height: 20),
                     FilledButton.icon(
-                      onPressed: busy || secondsLeft.value == 0 ? null : submit,
+                      onPressed: busy || expired ? null : submit,
                       icon: const Icon(Icons.lock_outline),
                       label: AppText(busy ? 'Confirming…' : 'Confirm booking'),
                     ),
@@ -386,14 +449,26 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PageHeading(
-            'Confirm your visit',
-            eyebrow: 'Step 2 of 2',
-            subtitle: assisted
+            mobile && expired && hold != null
+                ? 'Your hold has ended'
+                : mobile && assisted
+                ? 'Book for a visitor'
+                : 'Confirm your visit',
+            eyebrow: mobile && expired && hold != null
+                ? 'Booking paused'
+                : mobile && assisted
+                ? 'Assisted booking'
+                : 'Step 2 of 2',
+            subtitle: mobile
+                ? null
+                : assisted
                 ? 'Check the visit time and enter the visitor’s name, phone number and address.'
                 : 'Check your time and enter your name and address.',
           ),
-          const BookingProgress(current: 1),
-          const SizedBox(height: 24),
+          if (!mobile) ...[
+            const BookingProgress(current: 1),
+            const SizedBox(height: 24),
+          ],
           content,
         ],
       ),

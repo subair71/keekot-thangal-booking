@@ -11,6 +11,20 @@ class HomeLanguageButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final english = AppLanguage.of(context) == 'en';
+    if (SanctuaryLayout.mobile(context)) {
+      return IconButton.outlined(
+        key: const ValueKey('home-language-button'),
+        tooltip: english ? 'മലയാളം' : 'English',
+        onPressed: () => AppLanguage.select(context, english ? 'ml' : 'en'),
+        icon: const Icon(Icons.translate, size: 19),
+        style: IconButton.styleFrom(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(11),
+          ),
+          minimumSize: const Size(48, 48),
+        ),
+      );
+    }
     return TextButton(
       key: const ValueKey('home-language-button'),
       onPressed: () => AppLanguage.select(context, english ? 'ml' : 'en'),

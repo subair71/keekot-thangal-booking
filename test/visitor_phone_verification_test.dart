@@ -69,7 +69,7 @@ void main() {
       tester,
     ) async {
       final auth = _PhoneAuth();
-      final repo = FirebaseAuthRepository(auth);
+      final repo = FirebaseAuthRepository(auth, useWebPhoneAuth: true);
       const phone = '+919999999999';
       final failure = expectLater(
         repo.sendCode(phone),

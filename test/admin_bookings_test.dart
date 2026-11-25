@@ -70,6 +70,20 @@ class RecordingAdmin extends AuditAdmin {
   }
 }
 
+class RefreshableOverview extends AuditAdmin {
+  int bookingsToday = 31;
+
+  @override
+  Future<Map<String, int>> dashboard() async => {
+    'bookingsToday': bookingsToday,
+    'visitorsToday': 11,
+    'upcoming': 10,
+    'availableSlots': 0,
+    'fullSlots': 10,
+    'cancelled': 0,
+  };
+}
+
 class RecordingBookings extends FakeBookings {
   final cancellations = <(String, String)>[];
   @override
@@ -171,6 +185,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('booking-export')));
     await tester.pumpAndSettle();
     expect(find.text('Download PDF'), findsOneWidget);
+    await tester.tap(find.text('Excel workbook'));
+    await tester.pumpAndSettle();
     expect(find.text('Download Excel'), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
@@ -192,6 +208,46 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('mobile overview precedes shortcuts and refreshes its counts', (
+    tester,
+  ) async {
+    final admin = RefreshableOverview();
+    await auditApp(tester, '/admin', width: 393, admin: admin);
+    tester.view.physicalSize = const Size(393, 852);
+    await tester.pumpAndSettle();
+    final overview = find.text('Bookings today');
+    final gate = find.byKey(const ValueKey('admin-destination-gate'));
+    final bookings = find.byKey(const ValueKey('admin-destination-bookings'));
+    expect(
+      tester.getTopLeft(overview).dy,
+      lessThan(tester.getTopLeft(gate).dy),
+    );
+    expect(tester.getSize(gate).width, equals(tester.getSize(bookings).width));
+    expect(find.text('31'), findsOneWidget);
+    await capturePage(tester, 'admin_dashboard_phone');
+    admin.bookingsToday = 42;
+    await tester.tap(find.byTooltip('Refresh overview'));
+    await tester.pumpAndSettle();
+    expect(find.text('42'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('mobile dashboard reflows Malayalam shortcuts at large text', (
+    tester,
+  ) async {
+    await auditApp(tester, '/admin', width: 320, language: 'ml', scale: 1.6);
+    final bookings = find.byKey(const ValueKey('admin-destination-bookings'));
+    final slots = find.byKey(const ValueKey('admin-destination-slots'));
+    expect(tester.getTopLeft(bookings).dx, tester.getTopLeft(slots).dx);
+    expect(
+      tester.getTopLeft(slots).dy,
+      greaterThan(tester.getTopLeft(bookings).dy),
+    );
+    await tester.ensureVisible(slots);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
   testWidgets(
     'dashboard links use existing routes and drawer returns to dashboard',
     (tester) async {
@@ -209,6 +265,8 @@ void main() {
       await tester.pumpAndSettle();
 
       for (final destination in [
+        'nikah',
+        'visitor-history',
         'bookings',
         'slots',
         'gate',
@@ -218,7 +276,13 @@ void main() {
         'availability',
         'settings',
       ]) {
-        final link = find.byKey(ValueKey('admin-destination-$destination'));
+        var link = find.byKey(ValueKey('admin-destination-$destination'));
+        if (link.evaluate().isEmpty) {
+          await tester.tap(find.byKey(const ValueKey('header-menu')));
+          await tester.pumpAndSettle();
+          link = find.byKey(ValueKey('navigation-route-/admin/$destination'));
+          await revealNavigation(tester, link);
+        }
         await tester.ensureVisible(link);
         await tester.pumpAndSettle();
         await tester.tap(link);

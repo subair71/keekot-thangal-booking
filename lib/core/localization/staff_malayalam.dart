@@ -1,5 +1,26 @@
 /// Staff controls use the same language selection as the visitor journey.
 const staffMalayalam = <String, String>{
+  'Visitor history': 'സന്ദർശന ചരിത്രം',
+  'Search by phone number': 'ഫോൺ നമ്പർ ഉപയോഗിച്ച് തിരയുക',
+  'Find bookings': 'ബുക്കിംഗുകൾ തിരയുക',
+  'Booking history': 'ബുക്കിംഗ് ചരിത്രം',
+  'booking': 'ബുക്കിംഗ്',
+  'bookings': 'ബുക്കിംഗുകൾ',
+  'visit': 'സന്ദർശനം',
+  'visits': 'സന്ദർശനങ്ങൾ',
+  'Searching…': 'തിരയുന്നു…',
+  'Preparing PDF…': 'PDF തയ്യാറാക്കുന്നു…',
+  'Download history PDF': 'സന്ദർശന ചരിത്രം PDF ആയി ഡൗൺലോഡ് ചെയ്യുക',
+  'Booked': 'ബുക്ക് ചെയ്തു',
+  'Visited': 'സന്ദർശിച്ചു',
+  'No-show': 'എത്തിയില്ല',
+  'Status unavailable': 'സ്ഥിതി ലഭ്യമല്ല',
+  'No bookings found for this number.':
+      'ഈ നമ്പറിൽ ബുക്കിംഗുകളൊന്നും കണ്ടെത്തിയില്ല.',
+  'Enter 10 digits or an international number starting with +.':
+      '10 അക്ക നമ്പറോ + ചിഹ്നത്തിൽ തുടങ്ങുന്ന അന്താരാഷ്ട്ര നമ്പറോ നൽകുക.',
+  'Could not download the PDF. Please try again.':
+      'PDF ഡൗൺലോഡ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക.',
   'Visitor bookings': 'സന്ദർശക ബുക്കിംഗുകൾ',
   'Search name, phone or reference': 'പേര്, ഫോൺ അല്ലെങ്കിൽ റഫറൻസ് തിരയുക',
   'Next day': 'അടുത്ത ദിവസം',
@@ -105,6 +126,7 @@ const staffMalayalam = <String, String>{
       'സന്ദർശകന് ബുക്കിംഗ് അറിയിപ്പ് ലഭിക്കും.',
   'Visitor entry': 'സന്ദർശക പ്രവേശനം',
   'Scan and confirm visit': 'സ്കാൻ ചെയ്ത് സന്ദർശനം സ്ഥിരീകരിക്കുക',
+  'Scan pass': 'പാസ് സ്കാൻ',
   'Scan visitor pass': 'സന്ദർശക പാസ് സ്കാൻ ചെയ്യുക',
   'Scan and confirm visitor passes': 'പാസുകൾ സ്കാൻ ചെയ്ത് സ്ഥിരീകരിക്കുക',
   'Scan the QR code on the visitor pass. A valid pass automatically confirms attendance during the allowed arrival and visit time.':

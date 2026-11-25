@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/app/router/app_router.dart';
 import 'navigation_helpers.dart';
 
 import 'package:flutter/services.dart';
@@ -172,16 +173,14 @@ void main() {
     tester,
   ) async {
     final c = await pump(tester, HomeBookings());
-    await tester.tap(find.text('Remembrance'));
+    final router = c.read(routerProvider);
+    router.go('/?section=remembrance');
     await tester.pumpAndSettle();
-    expect(find.text('Programmes & Gatherings').hitTestable(), findsOneWidget);
-    expect(find.text('Visiting Etiquette'), findsNothing);
-    expect(find.byKey(const ValueKey('home-hero-booking')), findsNothing);
-    await tester.tap(find.text('Etiquette'));
+    expect(find.text('Remembrance'), findsWidgets);
+    expect(find.text('Weekly Majlis'), findsOneWidget);
+    router.go('/?section=guide');
     await tester.pumpAndSettle();
-    expect(find.text('Visiting Etiquette').hitTestable(), findsOneWidget);
-    expect(find.text('Programmes & Gatherings'), findsNothing);
-    expect(find.byKey(const ValueKey('home-hero-booking')), findsNothing);
+    expect(find.text('Visiting Etiquette'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('bottom-navigation-/')));
     await tester.pumpAndSettle();
     final fees = find.text(
@@ -190,11 +189,11 @@ void main() {
     expect(fees, findsNothing);
     await tester.tap(find.byKey(const ValueKey('header-menu')));
     await tester.pumpAndSettle();
-    final faqLink = find.widgetWithText(ListTile, 'FAQ');
+    final faqLink = find.widgetWithText(ListTile, 'Frequently asked questions');
     await tester.ensureVisible(faqLink);
     await tester.tap(faqLink);
     await tester.pumpAndSettle();
-    expect(find.text('Frequently Asked Questions'), findsOneWidget);
+    expect(find.text('Common questions'), findsOneWidget);
     await tester.ensureVisible(fees);
     await tester.tap(fees);
     await tester.pumpAndSettle();

@@ -1,3 +1,5 @@
+import '../../../app/theme/app_theme.dart';
+import 'package:keekot_thangal/core/state/screen_value.dart';
 import '../../../core/localization/app_language.dart';
 import 'admin_date_hours.dart';
 
@@ -17,11 +19,11 @@ class AdminSettings extends ConsumerStatefulWidget {
 
 class _AdminSettingsState extends ConsumerState<AdminSettings> {
   final form = GlobalKey<FormState>();
-  bool loaded = false,
-      busy = false,
-      enabled = false,
-      sameDay = true,
-      reminders = true;
+  bool loaded = false;
+  final _busyProvider = screenValue<bool>(false);
+  final _enabledOverrideProvider = screenValue<bool?>(null);
+  final _sameDayOverrideProvider = screenValue<bool?>(null);
+  final _remindersOverrideProvider = screenValue<bool?>(null);
   final fields = <String, TextEditingController>{};
   static const definitions = {
     'openingTime': ('Default opening time', '7:00 AM'),
@@ -53,13 +55,23 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
 
   Future<void> save() async {
     if (!form.currentState!.validate()) return;
-    setState(() => busy = true);
+    ref.read(_busyProvider.notifier).set(true);
     try {
+      final config = ref.read(configurationProvider).asData?.value;
       final settings = <String, dynamic>{
         'timezone': 'Asia/Kolkata',
-        'bookingEnabled': enabled,
-        'allowSameDayBooking': sameDay,
-        'reminderEnabled': reminders,
+        'bookingEnabled':
+            ref.read(_enabledOverrideProvider) ??
+            config?.bookingEnabled ??
+            false,
+        'allowSameDayBooking':
+            ref.read(_sameDayOverrideProvider) ??
+            config?.allowSameDayBooking ??
+            true,
+        'reminderEnabled':
+            ref.read(_remindersOverrideProvider) ??
+            config?.reminderEnabled ??
+            true,
       };
       for (final e in fields.entries) {
         if (e.key == 'openingTime' || e.key == 'closingTime') {
@@ -82,12 +94,17 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
     } catch (e) {
       if (mounted) showMessage(context, failureMessage(e));
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) ref.read(_busyProvider.notifier).set(false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final busy = ref.watch(_busyProvider);
+    final enabledOverride = ref.watch(_enabledOverrideProvider);
+    final sameDayOverride = ref.watch(_sameDayOverrideProvider);
+    final remindersOverride = ref.watch(_remindersOverrideProvider);
+
     final config = ref.watch(configurationProvider).asData?.value;
     if (!loaded && config != null) {
       loaded = true;
@@ -97,15 +114,14 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
             ? VisitClock.timeLabel('${data[e.key]}')
             : '${data[e.key]}';
       }
-      enabled = config.bookingEnabled;
-      sameDay = config.allowSameDayBooking;
-      reminders = config.reminderEnabled;
     }
     final user = ref.watch(authProvider).asData?.value;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (config != null && user?.can('slots') == true) ...[
+        if (!SanctuaryLayout.mobile(context) &&
+            config != null &&
+            user?.can('slots') == true) ...[
           AdminDateHours(config: config),
           const SizedBox(height: 24),
         ],
@@ -115,7 +131,8 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (ref.watch(authProvider).asData?.value?.admin == true) ...[
+                if (!SanctuaryLayout.mobile(context) &&
+                    ref.watch(authProvider).asData?.value?.admin == true) ...[
                   Wrap(
                     spacing: 12,
                     runSpacing: 12,
@@ -135,18 +152,26 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
                   ),
                   const SizedBox(height: 16),
                 ],
-                AppText(
-                  'Default booking configuration',
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 12),
-                const AppText(
-                  'These defaults apply to dates without custom hours. Use Hours for a specific date to change one day without changing these defaults. Changes that conflict with confirmed bookings or active reservations are blocked. Default capacity applies to new slots; use Slots & closures to update existing slots.',
-                ),
-                const SizedBox(height: 24),
+                if (!SanctuaryLayout.mobile(context)) ...[
+                  AppText(
+                    'Default booking configuration',
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 12),
+                  const AppText(
+                    'These defaults apply to dates without custom hours. Use Hours for a specific date to change one day without changing these defaults. Changes that conflict with confirmed bookings or active reservations are blocked. Default capacity applies to new slots; use Slots & closures to update existing slots.',
+                  ),
+                  const SizedBox(height: 24),
+                ],
                 LayoutBuilder(
                   builder: (context, c) {
-                    final cols = c.maxWidth > 700 ? 2 : 1;
+                    final cols =
+                        c.maxWidth > 700 ||
+                            (SanctuaryLayout.mobile(context) &&
+                                c.maxWidth >=
+                                    MediaQuery.textScalerOf(context).scale(260))
+                        ? 2
+                        : 1;
                     return Wrap(
                       spacing: 20,
                       runSpacing: 20,
@@ -205,14 +230,16 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
                 SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
                   title: const AppText('Open bookings to visitors'),
-                  value: enabled,
-                  onChanged: (v) => setState(() => enabled = v),
+                  value: enabledOverride ?? config?.bookingEnabled ?? false,
+                  onChanged: (v) =>
+                      ref.read(_enabledOverrideProvider.notifier).set(v),
                 ),
                 SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
                   title: const AppText('Allow same-day booking'),
-                  value: sameDay,
-                  onChanged: (v) => setState(() => sameDay = v),
+                  value: sameDayOverride ?? config?.allowSameDayBooking ?? true,
+                  onChanged: (v) =>
+                      ref.read(_sameDayOverrideProvider.notifier).set(v),
                 ),
                 SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
@@ -220,8 +247,9 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
                   subtitle: const AppText(
                     'Lead time changes apply to new bookings.',
                   ),
-                  value: reminders,
-                  onChanged: (v) => setState(() => reminders = v),
+                  value: remindersOverride ?? config?.reminderEnabled ?? true,
+                  onChanged: (v) =>
+                      ref.read(_remindersOverrideProvider.notifier).set(v),
                 ),
                 const SizedBox(height: 20),
                 FilledButton(
@@ -234,6 +262,12 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
             ),
           ),
         ),
+        if (SanctuaryLayout.mobile(context) &&
+            config != null &&
+            user?.can('slots') == true) ...[
+          const SizedBox(height: 16),
+          AdminDateHours(config: config),
+        ],
       ],
     );
   }

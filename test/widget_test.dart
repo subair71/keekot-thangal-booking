@@ -119,7 +119,11 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.text('A peaceful place.\nA heartfelt visit.'),
+        find.text(
+          width < 768
+              ? 'Plan your visit to Sayyid Ali Noufal Thangal'
+              : 'A peaceful place.\nA heartfelt visit.',
+        ),
         findsOneWidget,
       );
       expect(
@@ -146,28 +150,19 @@ void main() {
       );
       await capturePage(tester, 'home_$width');
       if (width < 768) {
-        for (final section in [
-          'Sanctified Visual Archive',
-          '3 Simple Steps to Visit',
-        ]) {
-          await tester.ensureVisible(find.text(section, skipOffstage: false));
-          await tester.pumpAndSettle();
-          await capturePage(
-            tester,
-            'mobile_${width}_${section.split(' ').first}',
-          );
-          expect(tester.takeException(), isNull);
-        }
         final scroll = tester
-            .widget<CustomScrollView>(
+            .widget<ListView>(
               find.byKey(const PageStorageKey('sanctuary-mobile-scroll')),
             )
             .controller!;
         scroll.jumpTo(scroll.position.maxScrollExtent);
         await tester.pumpAndSettle();
-        expect(find.text('SANCTUARY LOCATION'), findsNothing);
+        expect(
+          find.byKey(const ValueKey('header-menu')).hitTestable(),
+          findsOneWidget,
+        );
         await capturePage(tester, 'home_footer_$width');
-        await tester.tap(find.text('Book Slot'));
+        await tester.tap(find.byKey(const ValueKey('bottom-navigation-/book')));
         await tester.pumpAndSettle();
       } else {
         await tester.ensureVisible(find.text('Videos').first);
@@ -206,14 +201,18 @@ void main() {
       await tester.tap(find.byType(SlotCard).first);
       await tester.pumpAndSettle();
       expect(find.text('Selected'), findsOneWidget);
-      final continueButton = find.widgetWithText(FilledButton, 'Continue');
+      final continueButton = find.byWidgetPredicate(
+        (w) => w is FilledButton && w.focusNode != null,
+      );
       expect(continueButton.hitTestable(), findsOneWidget);
       expect(
         tester.widget<FilledButton>(continueButton).focusNode!.hasFocus,
         isTrue,
       );
       expect(tester.takeException(), isNull);
-      await tester.ensureVisible(find.text('Your visit'));
+      await tester.ensureVisible(
+        find.text(width < 768 ? 'Select your visit' : 'Your visit'),
+      );
       await tester.pumpAndSettle();
       await capturePage(tester, 'slots_$width');
       await pumpPage(tester, const ConfirmationPage());
@@ -277,7 +276,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     await capturePage(tester, 'home_malayalam_large_text_375');
-    final book = find.text('ബുക്കിംഗ്').first;
+    final book = find.byKey(const ValueKey('bottom-navigation-/book'));
     await tester.ensureVisible(book);
     await tester.tap(book);
     await tester.pumpAndSettle();
@@ -391,13 +390,10 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Download pass (PDF)'), findsOneWidget);
-    expect(find.text('Token number: 1–2'), findsOneWidget);
+    expect(find.text('Download PDF'), findsOneWidget);
+    expect(find.text('1–2'), findsOneWidget);
     expect(find.text('Show this pass to entry staff'), findsOneWidget);
-    expect(
-      find.text('Booking reference: ${sampleBooking().reference}'),
-      findsOneWidget,
-    );
+    expect(find.text(sampleBooking().reference), findsOneWidget);
     expect(tester.takeException(), isNull);
     await capturePage(tester, 'pass_375');
   });

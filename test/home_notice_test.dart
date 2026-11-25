@@ -244,7 +244,8 @@ void main() {
       final router = container.read(routerProvider);
       router.go('/admin');
       await tester.pumpAndSettle();
-      await tapNoticeAction(tester, 'admin-destination-notices');
+      await tapNoticeAction(tester, 'header-menu');
+      await tapNoticeAction(tester, 'navigation-route-/admin/notices');
       await tapNoticeAction(tester, 'home-notice-publish');
       expect(
         find.text('Enter the reason visitors should see.'),
@@ -333,7 +334,7 @@ void main() {
     );
     container.read(routerProvider).go('/admin/notices');
     await tester.pumpAndSettle();
-    expect(find.text('Staff access is required'), findsOneWidget);
+    expect(find.text('Staff access required'), findsOneWidget);
     expect(find.byKey(const ValueKey('home-notice-publish')), findsNothing);
   });
 }

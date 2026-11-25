@@ -1,5 +1,6 @@
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:flutter/material.dart';
+import '../../../core/widgets/mobile_reference.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,69 +13,153 @@ import '../../../core/widgets/components.dart';
 class InformationPage extends StatelessWidget {
   const InformationPage({super.key});
   @override
-  Widget build(BuildContext context) => const PageContainer(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        PageHeading(
-          'Your guide to Keekkott Sayyid Attakoya Thangal Maqam',
-          eyebrow: 'Visitor information',
-          subtitle:
-              'Prepare for ziyarat with practical guidance for your journey, arrival and time at the Maqam.',
-        ),
-        SurfaceCard(
-          color: AppColors.cream,
+  Widget build(BuildContext context) => SanctuaryLayout.mobile(context)
+      ? const _MobileGuide()
+      : PageContainer(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AppText(
-                'Welcome to Keekkott Sayyid Attakoya Thangal Maqam',
-                style: TextStyle(
-                  fontFamily: 'Playfair Display',
-                  fontSize: 24,
-                  color: AppColors.emerald,
+              PageHeading(
+                'Your guide to Keekkott Sayyid Attakoya Thangal Maqam',
+                eyebrow: 'Visitor information',
+                subtitle:
+                    'Prepare for ziyarat with practical guidance for your journey, arrival and time at the Maqam.',
+              ),
+              SurfaceCard(
+                color: AppColors.cream,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppText(
+                      'Welcome to Keekkott Sayyid Attakoya Thangal Maqam',
+                      style: TextStyle(
+                        fontFamily: 'Playfair Display',
+                        fontSize: 24,
+                        color: AppColors.emerald,
+                      ),
+                    ),
+                    SizedBox(height: 14),
+                    AppText(
+                      'Located in Chavakkad, Kerala, Keekkott Sayyid Attakoya Thangal Maqam is a place to approach with respect, remembrance and quiet reflection. Plan your ziyarat around your confirmed booking and follow the guidance of the Maqam staff during your visit.',
+                    ),
+                    SizedBox(height: 16),
+                    AppText(
+                      'Before travelling, check your reservation, allow enough time for your journey and keep your digital pass accessible. If you are accompanying children or older family members, plan a comfortable journey together.',
+                    ),
+                  ],
                 ),
               ),
-              SizedBox(height: 14),
-              AppText(
-                'Located in Chavakkad, Kerala, Keekkott Sayyid Attakoya Thangal Maqam is a place to approach with respect, remembrance and quiet reflection. Plan your ziyarat around your confirmed booking and follow the guidance of the Maqam staff during your visit.',
-              ),
-              SizedBox(height: 16),
-              AppText(
-                'Before travelling, check your reservation, allow enough time for your journey and keep your digital pass accessible. If you are accompanying children or older family members, plan a comfortable journey together.',
+              SizedBox(height: 20),
+              TwoColumn(main: GuidelinesCard(), aside: LocationCard()),
+              SizedBox(height: 20),
+              SurfaceCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppText(
+                      'Your information',
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.emerald,
+                      ),
+                    ),
+                    SizedBox(height: 12),
+                    AppText(
+                      'Your name and verified mobile number support your booking. Your digital pass uses a private token. Keep it safe and only show it to entry staff. You can cancel an eligible booking from My Bookings.',
+                    ),
+                    SizedBox(height: 12),
+                    AppText(
+                      'Phone verification is provided by Google Firebase. Phone numbers are sent to Google for authentication and abuse prevention. Browser reminders are optional.',
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
-        ),
-        SizedBox(height: 20),
-        TwoColumn(main: GuidelinesCard(), aside: LocationCard()),
-        SizedBox(height: 20),
-        SurfaceCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AppText(
-                'Your information',
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.emerald,
-                ),
-              ),
-              SizedBox(height: 12),
-              AppText(
-                'Your name and verified mobile number support your booking. Your digital pass uses a private token. Keep it safe and only show it to entry staff. You can cancel an eligible booking from My Bookings.',
-              ),
-              SizedBox(height: 12),
-              AppText(
-                'Phone verification is provided by Google Firebase. Phone numbers are sent to Google for authentication and abuse prevention. Browser reminders are optional.',
-              ),
-            ],
+        );
+}
+
+class _MobileGuide extends ConsumerWidget {
+  const _MobileGuide();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final map = ref.watch(configurationProvider).asData?.value.locationUrl;
+    final uri = Uri.tryParse(map ?? '');
+    return PageContainer(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const PageHeading(
+            'Visitor information',
+            eyebrow: 'Prepare for ziyarat',
           ),
-        ),
-      ],
-    ),
-  );
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.asset(
+              'assets/brand/stitch/arrival.jpg',
+              height: 140,
+              fit: BoxFit.cover,
+              excludeFromSemantics: true,
+            ),
+          ),
+          const SizedBox(height: 12),
+          const SurfaceCard(
+            padding: 4,
+            child: Column(
+              children: [
+                MobileInfoRow(
+                  Icons.checkroom_outlined,
+                  'Dress respectfully',
+                  detail: 'Choose modest attire.',
+                ),
+                Divider(height: 1),
+                MobileInfoRow(
+                  Icons.schedule,
+                  'Allow time to arrive',
+                  detail: 'Check the arrival time on your pass.',
+                ),
+                Divider(height: 1),
+                MobileInfoRow(
+                  Icons.volume_off_outlined,
+                  'Keep the atmosphere peaceful',
+                  detail: 'Silence your mobile phone.',
+                ),
+                Divider(height: 1),
+                MobileInfoRow(
+                  Icons.qr_code,
+                  'Bring your digital pass',
+                  detail: 'One pass covers the people on your booking.',
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: () async {
+              if (uri == null || !['http', 'https'].contains(uri.scheme)) {
+                context.go('/contact');
+                return;
+              }
+              try {
+                if (!await launchUrl(
+                      uri,
+                      mode: LaunchMode.externalApplication,
+                    ) &&
+                    context.mounted) {
+                  context.go('/contact');
+                }
+              } catch (_) {
+                if (context.mounted) context.go('/contact');
+              }
+            },
+            icon: const Icon(Icons.near_me_outlined),
+            label: const AppText('Get directions'),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class GuidelinesCard extends ConsumerWidget {

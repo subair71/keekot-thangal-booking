@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keekot_thangal/app/theme/app_theme.dart';
 import 'package:keekot_thangal/app/bootstrap/providers.dart';
+import 'package:keekot_thangal/features/authentication/domain/auth_repository.dart';
 import 'package:keekot_thangal/features/home/presentation/home_notice_banner.dart';
 import 'package:keekot_thangal/features/home/presentation/notice_reason_ticker.dart';
 import 'package:keekot_thangal/features/notifications/domain/home_notice.dart';
@@ -43,22 +44,31 @@ Widget noticeCardApp({
   bool reduceMotion = false,
   bool animate = true,
   bool tickerEnabled = true,
+  double width = 343,
+  double textScale = 1,
+  double viewport = 1024,
+  String text = reason,
+  AppUser? user,
 }) => ProviderScope(
-  overrides: [authRepositoryProvider.overrideWithValue(FakeAuth(user: null))],
+  overrides: [authRepositoryProvider.overrideWithValue(FakeAuth(user: user))],
   child: MaterialApp(
     theme: buildTheme(),
     home: Scaffold(
       body: MediaQuery(
-        data: MediaQueryData(disableAnimations: reduceMotion),
+        data: MediaQueryData(
+          size: Size(viewport, 800),
+          disableAnimations: reduceMotion,
+          textScaler: TextScaler.linear(textScale),
+        ),
         child: TickerMode(
           enabled: tickerEnabled,
           child: Center(
             child: SizedBox(
-              width: 343,
+              width: width,
               child: HomeNoticeCard(
-                notice: const HomeNotice(
+                notice: HomeNotice(
                   visitDate: '2026-11-10',
-                  reason: reason,
+                  reason: text,
                   active: true,
                 ),
                 animate: animate,
@@ -147,38 +157,51 @@ void main() {
     },
   );
 
-  testWidgets('long notices use a compact card on a phone', (tester) async {
-    final notice = HomeNotice(
-      visitDate: '2026-11-05',
-      reason: List.filled(8, reason).join(' '),
-      active: true,
-    );
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          authRepositoryProvider.overrideWithValue(FakeAuth(user: null)),
-        ],
-        child: MaterialApp(
-          theme: buildTheme(),
-          home: Scaffold(
-            body: Center(
-              child: SizedBox(
-                width: 343,
-                child: HomeNoticeCard(notice: notice),
-              ),
-            ),
+  const admin = AppUser('admin', '+919999999999', admin: true);
+  const malayalamReason = 'ഫോണിലൂടെ സന്ദർശനം ബുക്ക് ചെയ്യാം.';
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets(
+      'Mobile notice wraps Malayalam and keeps editing accessible at scale $scale',
+      (tester) async {
+        await tester.pumpWidget(
+          noticeCardApp(
+            width: 360,
+            viewport: 390,
+            user: admin,
+            text: malayalamReason,
+            textScale: scale,
           ),
-        ),
-      ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Visit notice'), findsOneWidget);
+        expect(
+          tester.widget<Text>(find.text(malayalamReason)).maxLines,
+          isNull,
+        );
+        expect(
+          find.byKey(const ValueKey('notice-reason-motion')),
+          findsNothing,
+        );
+        final edit = find.byTooltip('Edit notice');
+        expect(edit.hitTestable(), findsOneWidget);
+        expect(tester.getSize(edit).width, greaterThanOrEqualTo(48));
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+      },
     );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(tester.getSize(find.byType(HomeNoticeCard)).height, lessThan(100));
-    expect(tester.takeException(), isNull);
+  }
+  testWidgets('wide cards retain the large announcement style', (tester) async {
+    await tester.pumpWidget(noticeCardApp(width: 740));
+    final style = tester
+        .widget<NoticeReasonTicker>(find.byType(NoticeReasonTicker))
+        .style;
+    expect(style.fontSize, 48);
+    expect(style.fontWeight, FontWeight.w700);
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('notice background pulses while text stays opaque and bold', (
+  testWidgets('notice background pulses while text stays opaque', (
     tester,
   ) async {
     await tester.pumpWidget(noticeCardApp());
@@ -189,10 +212,6 @@ void main() {
     expect(noticeBackground(tester), isNot(bright));
     await tester.pump(const Duration(milliseconds: 1200));
     expect(noticeBackground(tester), bright);
-    expect(
-      tester.widget<Text>(find.text(reason)).style!.fontWeight,
-      FontWeight.w700,
-    );
     final entrance = find.ancestor(
       of: find.byKey(const ValueKey('home-notice-highlight')),
       matching: find.byType(Opacity),

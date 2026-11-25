@@ -12,6 +12,8 @@ import '../../../core/localization/app_language.dart';
 import '../../../core/widgets/components.dart';
 import '../../booking/domain/booking_models.dart';
 import 'quick_booking_card.dart';
+import 'mobile_quick_booking.dart';
+import '../../booking/presentation/visit_form_state.dart';
 
 /// Keep the home route and its scroll position beneath the booking controls.
 Future<void> showHomeBookingSheet(BuildContext context) =>
@@ -51,7 +53,12 @@ class HomeBookingSheet extends ConsumerWidget {
       ),
     );
     return FractionallySizedBox(
-      heightFactor: mobile || usesCupertino(context) ? 1 : .9,
+      heightFactor: mobile
+          ? (MediaQuery.textScalerOf(context).scale(14) > 19 ||
+                    MediaQuery.sizeOf(context).height < 680
+                ? 1
+                : (usesCupertino(context) ? .81 : .69))
+          : (usesCupertino(context) ? 1 : .9),
       child: SafeArea(
         top: false,
         child: Padding(
@@ -68,8 +75,13 @@ class HomeBookingSheet extends ConsumerWidget {
                       child: Semantics(
                         header: true,
                         child: AppText(
-                          'Book a visit',
-                          style: Theme.of(context).textTheme.titleLarge,
+                          mobile ? 'Choose your visit' : 'Book a visit',
+                          style:
+                              mobile &&
+                                  MediaQuery.textScalerOf(context).scale(14) <=
+                                      17
+                              ? Theme.of(context).textTheme.headlineLarge
+                              : Theme.of(context).textTheme.titleLarge,
                         ),
                       ),
                     ),
@@ -96,6 +108,20 @@ class HomeBookingSheet extends ConsumerWidget {
                         child: booking,
                       ),
               ),
+              if (mobile)
+                TextButton(
+                  onPressed: () {
+                    final current = ref.read(mobileVisitSelectionProvider);
+                    ref.read(visitSelectionProvider.notifier).save((
+                      day: current.date,
+                      slotId: current.slotId,
+                      visitors: current.visitors,
+                      period: 'All times',
+                    ));
+                    Navigator.of(context).pop('/book');
+                  },
+                  child: const AppText('View all availability'),
+                ),
             ],
           ),
         ),

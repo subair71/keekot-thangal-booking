@@ -28,7 +28,13 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
+        final workspace = user?.admin == true
+            ? '/admin'
+            : user?.khadim == true
+            ? '/khadim'
+            : '/';
         final router = GoRouter(
+          initialLocation: workspace,
           routes: [
             ShellRoute(
               builder: (_, state, child) => Scaffold(
@@ -36,6 +42,8 @@ void main() {
                 bottomNavigationBar: SanctuaryMobileNavigation(uri: state.uri),
               ),
               routes: [
+                GoRoute(path: '/khadim', builder: (_, _) => const SizedBox()),
+                GoRoute(path: '/admin', builder: (_, _) => const SizedBox()),
                 GoRoute(path: '/', builder: (_, _) => const SizedBox()),
                 GoRoute(
                   path: '/admin/gate',
@@ -57,11 +65,10 @@ void main() {
         final scanner = find.byKey(
           const ValueKey('bottom-navigation-/admin/gate'),
         );
-        final allowed =
-            user != null && (user.admin || (user.khadim && user.can('gate')));
+        final allowed = user?.admin == true;
         expect(scanner, allowed ? findsOneWidget : findsNothing);
         if (allowed) {
-          expect(tester.getCenter(scanner).dx, closeTo(187.5, 1));
+          expect(tester.getCenter(scanner).dx, closeTo(375 * 2.5 / 4, 1));
           await tester.tap(scanner);
           await tester.pumpAndSettle();
           expect(router.routeInformationProvider.value.uri.path, '/admin/gate');

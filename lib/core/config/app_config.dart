@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'app_config.g.dart';
 
@@ -13,7 +14,22 @@ class AppConfig {
       const String.fromEnvironment('EMULATOR_HOST', defaultValue: '127.0.0.1');
   String get projectId => const String.fromEnvironment('FIREBASE_PROJECT_ID');
   String get apiKey => const String.fromEnvironment('FIREBASE_API_KEY');
-  String get appId => const String.fromEnvironment('FIREBASE_APP_ID');
+  String get appId {
+    const configured = String.fromEnvironment('FIREBASE_APP_ID');
+    if (kIsWeb) return configured;
+    return switch (defaultTargetPlatform) {
+      TargetPlatform.android => const String.fromEnvironment(
+        'FIREBASE_ANDROID_APP_ID',
+        defaultValue: configured,
+      ),
+      TargetPlatform.iOS => const String.fromEnvironment(
+        'FIREBASE_IOS_APP_ID',
+        defaultValue: configured,
+      ),
+      _ => configured,
+    };
+  }
+
   String get senderId =>
       const String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID');
   String get authDomain => const String.fromEnvironment('FIREBASE_AUTH_DOMAIN');

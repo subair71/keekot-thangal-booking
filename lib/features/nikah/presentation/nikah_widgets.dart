@@ -3,6 +3,7 @@ import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 export 'nikah_home_card.dart' show NikahHomeCard;
 
 import 'dart:convert';
+import '../../../app/theme/app_theme.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,9 +29,13 @@ class NikahFrame extends StatelessWidget {
     super.key,
     required this.title,
     required this.children,
-    this.subtitle = '',
+    this.subtitle,
+    this.eyebrow,
+    this.insetHeading = false,
   });
-  final String title, subtitle;
+  final bool insetHeading;
+  final String title;
+  final String? subtitle, eyebrow;
   final List<Widget> children;
   @override
   Widget build(BuildContext context) => PageContainer(
@@ -38,22 +43,73 @@ class NikahFrame extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PageHeading(title, eyebrow: 'Nikah / നിക്കാഹ്', subtitle: subtitle),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final item in nikahProfileShortcuts)
-              TextButton(
-                onPressed: () => context.go(item.$2),
-                child: AppText(item.$1),
-              ),
-          ],
-        ),
-        const SizedBox(height: 20),
+        if (!insetHeading || !SanctuaryLayout.mobile(context))
+          PageHeading(
+            title,
+            eyebrow: eyebrow ?? 'Nikah / നിക്കാഹ്',
+            subtitle: subtitle,
+          ),
+        if (SanctuaryLayout.mobile(context) && title == 'Browse Profiles')
+          LayoutBuilder(
+            builder: (context, c) {
+              final columns =
+                  c.maxWidth < MediaQuery.textScalerOf(context).scale(240)
+                  ? 1
+                  : 2;
+              final items = [
+                (
+                  'Register Profile',
+                  '/nikah/register',
+                  Icons.person_add_outlined,
+                ),
+                ...nikahProfileShortcuts.skip(1),
+              ];
+              return Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final item in items)
+                    SizedBox(
+                      width: (c.maxWidth - (columns - 1) * 8) / columns,
+                      child: OutlinedButton(
+                        onPressed: () => context.go(item.$2),
+                        child: Row(
+                          children: [
+                            Icon(item.$3, size: 18),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: AppText(
+                                item.$1,
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          )
+        else if (!SanctuaryLayout.mobile(context))
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final item in nikahProfileShortcuts)
+                TextButton(
+                  onPressed: () => context.go(item.$2),
+                  child: AppText(item.$1),
+                ),
+            ],
+          ),
+        if (!insetHeading || !SanctuaryLayout.mobile(context))
+          const SizedBox(height: 20),
         ...children,
-        const SizedBox(height: 24),
-        const AppText(nikahApprovalNotice),
+        if (!SanctuaryLayout.mobile(context)) ...[
+          const SizedBox(height: 24),
+          const AppText(nikahApprovalNotice),
+        ],
       ],
     ),
   );
@@ -227,6 +283,20 @@ class _NikahDecision extends ConsumerWidget {
       'guardianPhone',
     ].where((key) => values[key] == true).toList();
     return MaqamAlertDialog(
+      pageTitle: share
+          ? 'Share selected details'
+          : reason
+          ? (title == 'Report this profile' ? 'Report profile' : title)
+          : null,
+      pageEyebrow: share
+          ? 'Contact request'
+          : title == 'Resolve report'
+          ? 'Nikah moderation'
+          : 'Profile safety',
+      pageBrand: title == 'Resolve report'
+          ? 'Nikah administration'
+          : 'Keekkott Maqam',
+      pageAccent: const Color(0xff714754),
       title: AppText(title),
       content: SizedBox(
         width: 420,
@@ -275,7 +345,17 @@ class _NikahDecision extends ConsumerWidget {
                   'fields': fields,
                   'confirm': true,
                 }),
-          child: const AppText('Confirm'),
+          child: AppText(
+            !SanctuaryLayout.mobile(context)
+                ? 'Confirm'
+                : share
+                ? 'Accept and share'
+                : title == 'Resolve report'
+                ? 'Resolve report'
+                : title == 'Report this profile'
+                ? 'Send report'
+                : 'Confirm',
+          ),
         ),
       ],
     );

@@ -1,294 +1,261 @@
-import 'dart:ui' show ImageFilter;
-
-import 'components.dart';
-import '../../features/booking/presentation/visit_notice_dialog.dart';
-import '../../features/home/presentation/home_booking_sheet.dart';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-
 import '../../app/bootstrap/providers.dart';
 import '../../app/theme/app_theme.dart';
+import '../../features/authentication/domain/auth_repository.dart';
+import '../../features/booking/presentation/visit_notice_dialog.dart';
+import '../../features/home/presentation/home_booking_sheet.dart';
 import '../localization/app_language.dart';
+import 'components.dart';
 import 'home_language_button.dart';
 import 'sanctuary_navigation_drawer.dart';
 
-class SanctuaryAppBar extends StatelessWidget {
-  const SanctuaryAppBar({super.key, this.compact = false});
-  final bool compact;
-  @override
-  Widget build(BuildContext context) {
-    final title = compact ? '${AppBrand.name} MAQAM' : AppBrand.name;
-    final largeText = MediaQuery.textScalerOf(context).scale(14) > 20;
-    final identity = Row(
-      children: [
-        Container(
-          width: compact ? 36 : 44,
-          height: compact ? 36 : 44,
-          padding: const EdgeInsets.all(1),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: HomeColors.ivory,
-            border: Border.all(color: HomeColors.gold),
-          ),
-          child: ClipOval(child: Emblem(size: compact ? 34 : 42)),
-        ),
-        SizedBox(width: compact ? 6 : 8),
-        Flexible(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Tooltip(
-                message: tr(context, title),
-                child: AppText(
-                  title,
-                  maxLines: largeText ? null : 2,
-                  overflow: largeText ? null : TextOverflow.ellipsis,
-                  semanticsLabel: title,
-                  style: TextStyle(
-                    fontFamily: 'Playfair Display',
-                    fontSize: compact ? 12 : 14,
-                    height: 1.2,
-                    color: compact ? HomeColors.primary : HomeColors.ivory,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              if (!compact)
-                AppText(
-                  AppLanguage.of(context) == 'ml'
-                      ? 'Chavakkad, Kerala'
-                      : 'Chavakkad Maqam',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    height: 1.3,
-                    color: HomeColors.sand,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
-    final controls = Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 2,
-      children: [
-        HomeLanguageButton(overlay: !compact),
-        SanctuaryMenuButton(overlay: !compact),
-      ],
-    );
-    final header = SafeArea(
-      bottom: false,
-      child: Padding(
-        padding: compact
-            ? const EdgeInsets.symmetric(horizontal: 8, vertical: 4)
-            : const EdgeInsets.fromLTRB(16, 12, 12, 8),
-        child: LayoutBuilder(
-          builder: (context, c) {
-            if (c.maxWidth < 305 || largeText) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [identity, const SizedBox(height: 6), controls],
-              );
-            }
-            return Row(
-              children: [
-                Expanded(child: identity),
-                const SizedBox(width: 4),
-                controls,
-              ],
-            );
-          },
-        ),
-      ),
-    );
-    if (!compact) return header;
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: HomeColors.ivory,
-        border: Border(bottom: BorderSide(color: HomeColors.outline)),
-      ),
-      child: header,
-    );
+enum MobileWorkspace {
+  visitor(Color(0xff1b5948), Color(0xffdfebe1), 'Keekkott Maqam'),
+  khadim(Color(0xff164f58), Color(0xffdfedef), 'Khadim workspace'),
+  admin(Color(0xff273c50), Color(0xffe2e8ee), 'Maqam administration'),
+  nikah(Color(0xff714754), Color(0xfff1e4e5), 'Keekkott Maqam');
+
+  const MobileWorkspace(this.ink, this.tint, this.title);
+  final Color ink, tint;
+  final String title;
+
+  static MobileWorkspace forPage(String path, AppUser? user) {
+    if (path.startsWith('/nikah') || path.startsWith('/admin/nikah')) {
+      return nikah;
+    }
+    if (path.startsWith('/khadim') ||
+        (user?.khadim == true &&
+            (path.startsWith('/admin/') || path.startsWith('/book')))) {
+      return khadim;
+    }
+    if (path.startsWith('/admin') ||
+        (user?.admin == true &&
+            (path == '/book' || path.startsWith('/book/')))) {
+      return admin;
+    }
+    return visitor;
   }
 }
 
+class SanctuaryAppBar extends StatelessWidget {
+  const SanctuaryAppBar({
+    super.key,
+    this.compact = true,
+    this.workspace = MobileWorkspace.visitor,
+    this.nikahAdmin = false,
+  });
+  final bool compact, nikahAdmin;
+  final MobileWorkspace workspace;
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: const Color(0xfffcfcf9),
+    child: SafeArea(
+      bottom: false,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: Color(0xffdce2d9))),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: Row(
+            children: [
+              const Emblem(size: 32),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppText(
+                      nikahAdmin ? 'Nikah administration' : workspace.title,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                        color: workspace.ink,
+                      ),
+                    ),
+                    AppText(
+                      nikahAdmin ||
+                              workspace == MobileWorkspace.khadim ||
+                              workspace == MobileWorkspace.admin
+                          ? 'Staff access'
+                          : 'Chavakkad, Kerala',
+                      style: const TextStyle(
+                        fontSize: 10,
+                        height: 1.3,
+                        letterSpacing: .4,
+                        color: AppColors.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const HomeLanguageButton(),
+              const SanctuaryMenuButton(),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 class SanctuaryMobileNavigation extends ConsumerWidget {
-  const SanctuaryMobileNavigation({super.key, required this.uri});
+  const SanctuaryMobileNavigation({
+    super.key,
+    required this.uri,
+    this.menuOpen = false,
+  });
   final Uri uri;
+  final bool menuOpen;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).asData?.value;
-    final showScanner =
-        user != null && (user.admin || (user.khadim && user.can('gate')));
-    final destinations = [
-      ('/', 'Home', Icons.home_outlined, Icons.home_rounded),
-      (
-        '/book',
-        'Book Slot',
-        Icons.calendar_month_outlined,
-        Icons.calendar_month_rounded,
-      ),
-      if (showScanner)
+    final path = uri.path;
+    final role = MobileWorkspace.forPage(path, user);
+    final inAdmin =
+        role == MobileWorkspace.admin || path.startsWith('/admin/nikah');
+    final entries = <(String, String, IconData)>[
+      if (inAdmin) ...[
+        if (user?.admin == true)
+          ('/admin', 'Overview', Icons.dashboard_outlined),
+        if (user?.admin == true)
+          ('/admin/bookings', 'Bookings', Icons.calendar_today_outlined),
+        if (user?.can('gate') == true)
+          ('/admin/gate', 'Gate', Icons.qr_code_scanner),
+      ] else if (role == MobileWorkspace.khadim) ...[
+        ('/khadim', 'My visits', Icons.checklist),
         (
-          '/admin/gate',
-          'Scan visitor pass',
-          Icons.qr_code_scanner,
-          Icons.qr_code_scanner,
+          '/khadim/availability',
+          'Availability',
+          Icons.event_available_outlined,
         ),
-      (
-        '/?section=remembrance',
-        'Remembrance',
-        Icons.auto_stories_outlined,
-        Icons.auto_stories_rounded,
-      ),
-      (
-        '/?section=guide',
-        'Etiquette',
-        Icons.volunteer_activism_outlined,
-        Icons.volunteer_activism_rounded,
-      ),
+      ] else ...[
+        ('/', 'Home', Icons.home_outlined),
+        ('/book', 'Book', Icons.calendar_month_outlined),
+        ('/my-bookings', 'My pass', Icons.confirmation_number_outlined),
+        ('/nikah', 'Nikah', Icons.favorite_border),
+      ],
+      ('menu', 'Menu', Icons.menu),
     ];
-    final selectedRoute = uri.path.startsWith('/book')
-        ? '/book'
-        : uri.path == '/'
-        ? (['remembrance', 'guide'].contains(uri.queryParameters['section'])
-              ? '/?section=${uri.queryParameters['section']}'
-              : '/')
-        : uri.path;
-    final index = destinations.indexWhere((item) => item.$1 == selectedRoute);
-    final sideInset = MediaQuery.sizeOf(context).width < 360 ? 12.0 : 16.0;
-    // The shell reserves the bar's height, keeping page content reachable.
-    // Natural-height cells allow Malayalam and accessibility text to wrap.
-    return SafeArea(
-      top: false,
-      minimum: EdgeInsets.fromLTRB(sideInset, 0, sideInset, 16),
-      child: Padding(
-        padding: const EdgeInsets.only(top: 10),
-        child: Center(
-          heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(36),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.forest.withValues(alpha: .12),
-                    blurRadius: 28,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(36),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                  child: Material(
-                    color: Colors.white.withValues(alpha: .95),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(36),
-                      side: const BorderSide(color: HomeColors.outline),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: sideInset == 12 ? 0 : 4,
-                        vertical: 4,
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (var i = 0; i < destinations.length; i++)
-                            Expanded(
-                              child: Semantics(
-                                selected: i == index,
-                                child: Ink(
-                                  decoration: BoxDecoration(
-                                    color: i == index
-                                        ? null
-                                        : Colors.transparent,
-                                    gradient: i == index
-                                        ? const LinearGradient(
-                                            begin: Alignment.topLeft,
-                                            end: Alignment.bottomRight,
-                                            colors: [
-                                              Color(0xFFE2F3E7),
-                                              Color(0xFFBEE3CC),
-                                            ],
-                                          )
-                                        : null,
-                                    borderRadius: BorderRadius.circular(28),
-                                  ),
-                                  child: InkWell(
-                                    borderRadius: BorderRadius.circular(28),
-                                    key: ValueKey(
-                                      'bottom-navigation-${destinations[i].$1}',
-                                    ),
-                                    onTap: () {
-                                      final route = destinations[i].$1;
-                                      if (uri.path == '/' && route == '/book') {
-                                        showHomeBookingSheet(context);
-                                      } else if (route == '/book') {
-                                        startVisitorBooking(context);
-                                      } else {
-                                        context.go(route);
-                                      }
-                                    },
-                                    child: ConstrainedBox(
-                                      constraints: const BoxConstraints(
-                                        minHeight: 56,
-                                        minWidth: 44,
+    String active = path;
+    if (path.startsWith('/khadim/visits/')) active = '/khadim';
+    if (path.startsWith('/nikah')) active = '/nikah';
+    if (path.startsWith('/book/') ||
+        path.startsWith('/booking/') ||
+        path.startsWith('/pass/')) {
+      active = path == '/book/confirmation' ? '/book' : '/my-bookings';
+    }
+    if (role == MobileWorkspace.khadim && path.startsWith('/book')) {
+      active = '/khadim';
+    }
+    if (role == MobileWorkspace.admin) {
+      if (path.startsWith('/book')) active = '/admin/bookings';
+      if (['/admin/visitor-history', '/admin/assignments'].contains(path)) {
+        active = '/admin';
+      }
+    }
+    if (!entries.any((e) => e.$1 == active) ||
+        uri.queryParameters['section'] != null) {
+      active = 'menu';
+    }
+    if (menuOpen) active = 'menu';
+    return Material(
+      color: Colors.white,
+      child: SafeArea(
+        top: false,
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: Color(0xffd9e1d7))),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (route, label, icon) in entries)
+                Expanded(
+                  child: Semantics(
+                    selected: active == route,
+                    button: true,
+                    child: InkWell(
+                      key: ValueKey('bottom-navigation-$route'),
+                      onTap: () {
+                        final host = Scaffold.of(context);
+                        final navigationContext = menuOpen
+                            ? host.context
+                            : context;
+                        if (menuOpen) Navigator.of(context).pop();
+                        if (route == 'menu') {
+                          if (menuOpen) return;
+                          Scaffold.of(context).openDrawer();
+                          return;
+                        }
+                        if (route == '/book') {
+                          if (uri.path == '/') {
+                            showHomeBookingSheet(navigationContext);
+                          } else {
+                            startVisitorBooking(navigationContext);
+                          }
+                          return;
+                        }
+                        context.go(route);
+                      },
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 54),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 4,
+                            horizontal: 1,
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 43,
+                                height: 22,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: active == route ? role.tint : null,
+                                  borderRadius: BorderRadius.circular(15),
+                                ),
+                                child: route == '/nikah'
+                                    ? SvgPicture.asset(
+                                        'assets/brand/nikah-bands.svg',
+                                        width: 17,
+                                        height: 17,
+                                      )
+                                    : Icon(
+                                        icon,
+                                        size: 17,
+                                        color: active == route
+                                            ? role.ink
+                                            : AppColors.muted,
                                       ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 6,
-                                          horizontal: 0,
-                                        ),
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Icon(
-                                              i == index
-                                                  ? destinations[i].$4
-                                                  : destinations[i].$3,
-                                              size: 22,
-                                              color: i == index
-                                                  ? HomeColors.primary
-                                                  : AppColors.muted,
-                                            ),
-                                            const SizedBox(height: 4),
-                                            AppText(
-                                              destinations[i].$2,
-                                              textAlign: TextAlign.center,
-                                              style: TextStyle(
-                                                fontSize: 11,
-                                                height: 1.4,
-                                                fontWeight: i == index
-                                                    ? FontWeight.w700
-                                                    : FontWeight.w500,
-                                                color: i == index
-                                                    ? HomeColors.primary
-                                                    : AppColors.muted,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
+                              ),
+                              const SizedBox(height: 2),
+                              AppText(
+                                label,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  height: 1.3,
+                                  fontWeight: active == route
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: active == route
+                                      ? role.ink
+                                      : AppColors.muted,
                                 ),
                               ),
-                            ),
-                        ],
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ),
+            ],
           ),
         ),
       ),

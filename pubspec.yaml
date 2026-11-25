@@ -32,6 +32,8 @@ dependencies:
   printing: ^5.15.0
   intl: ^0.20.3
   url_launcher: ^6.3.2
+  file_selector: ^1.0.3
+  share_plus: ^12.0.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -42,6 +44,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/brand/location-map-background.svg
+    - assets/brand/nikah-bands.svg
     - assets/brand/maqam-hero-compact.webp
     - assets/brand/maqam-hero-foliage.webp
     - assets/brand/maqam-hero.webp
@@ -52,8 +55,16 @@ flutter:
     - assets/brand/programme-dhikr-compact.webp
     - assets/brand/programme-mawlid-compact-en.webp
     - assets/brand/programme-mawlid-corrected.webp
+    - assets/brand/programme-dhikr-thumbnail.webp
+    - assets/brand/programme-mawlid-thumbnail.webp
+    - assets/brand/programme-annual-thumbnail.webp
+    - assets/brand/stitch/arrival.jpg
+    - assets/brand/stitch/etiquette.jpg
     - assets/brand/stitch/map.jpg
   fonts:
+    - family: Newsreader
+      fonts:
+        - asset: assets/fonts/Newsreader.ttf
     - family: Playfair Display
       fonts:
         - asset: assets/fonts/PlayfairDisplay.ttf

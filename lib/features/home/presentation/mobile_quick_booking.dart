@@ -109,6 +109,52 @@ class MobileQuickBooking extends ConsumerWidget {
                 open: open,
                 onChanged: controller.date,
               ),
+              if (MediaQuery.sizeOf(context).height >= 700 &&
+                  MediaQuery.textScalerOf(context).scale(14) <= 18)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    children: [
+                      for (final date
+                          in dates
+                              .skip(math.max(0, dates.indexOf(day) - 1))
+                              .take(5))
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 2),
+                            child: ChoiceChip(
+                              selected: date == day,
+                              showCheckmark: false,
+                              visualDensity: VisualDensity.compact,
+                              padding: const EdgeInsets.symmetric(vertical: 2),
+                              labelPadding: EdgeInsets.zero,
+                              label: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    DateFormat(
+                                      'EEE',
+                                      AppLanguage.of(context),
+                                    ).format(DateTime.parse(date)),
+                                    style: const TextStyle(fontSize: 10),
+                                  ),
+                                  Text(
+                                    '${DateTime.parse(date).day}',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              onSelected: open.contains(date)
+                                  ? (_) => controller.date(date)
+                                  : null,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               const SizedBox(height: 8),
               Wrap(
                 alignment: WrapAlignment.spaceBetween,
@@ -179,7 +225,11 @@ class MobileQuickBooking extends ConsumerWidget {
             data: (value) => _SlotGrid(
               scrollable: scrollable,
               day: day,
-              slots: slots,
+              slots: [
+                ...slots.take(6),
+                if (selected != null && !slots.take(6).contains(selected))
+                  selected,
+              ],
               selected: selected,
               invalidSelection: invalidSelection,
               closed: value.closed,
@@ -231,8 +281,37 @@ class _BookingLayout extends StatelessWidget {
         320.0,
         MediaQuery.textScalerOf(context).scale(14) * 18,
       );
+      final largeText = MediaQuery.textScalerOf(context).scale(14) > 20;
+      if (largeText && constraints.maxHeight < 235) {
+        return SingleChildScrollView(
+          key: const ValueKey('home-booking-scroll'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [header, bodyBuilder(false), footer],
+          ),
+        );
+      }
       final scrollAll = constraints.maxHeight < minimumHeight;
       final body = bodyBuilder(!scrollAll);
+      if (scrollAll &&
+          constraints.maxHeight >=
+              MediaQuery.textScalerOf(context).scale(14) * 8) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                key: const ValueKey('home-booking-scroll'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [header, body],
+                ),
+              ),
+            ),
+            footer,
+          ],
+        );
+      }
       final content = Column(
         mainAxisSize: scrollAll ? MainAxisSize.min : MainAxisSize.max,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -285,7 +364,7 @@ class _DateButton extends StatelessWidget {
           }
         },
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 44),
+          minimumSize: const Size(0, 48),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           backgroundColor: AppColors.white,
           shape: RoundedRectangleBorder(
@@ -351,7 +430,15 @@ const _timeStyle = TextStyle(
   fontWeight: FontWeight.w600,
 );
 
-class _SlotGrid extends StatefulWidget {
+final _slotLabelSizes = Provider.autoDispose
+    .family<Map<String, Size>, TextScaler>((ref, scaler) {
+      final fonts = PaintingBinding.instance.systemFonts;
+      fonts.addListener(ref.invalidateSelf);
+      ref.onDispose(() => fonts.removeListener(ref.invalidateSelf));
+      return {};
+    });
+
+class _SlotGrid extends ConsumerWidget {
   const _SlotGrid({
     required this.scrollable,
     required this.day,
@@ -368,38 +455,11 @@ class _SlotGrid extends StatefulWidget {
   final bool invalidSelection, closed, scrollable;
   final ValueChanged<VisitSlot> onSelected;
 
-  @override
-  State<_SlotGrid> createState() => _SlotGridState();
-}
-
-class _SlotGridState extends State<_SlotGrid> {
-  // Keep only text dimensions. Capacity, selection and eligibility are live.
-  final _labelSizes = <String, Size>{};
-  TextScaler? _scaler;
-
-  @override
-  void initState() {
-    super.initState();
-    PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
-  }
-
-  void _fontsChanged() => setState(_labelSizes.clear);
-
-  @override
-  void dispose() {
-    PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
-    super.dispose();
-  }
-
-  Size _largestLabel(TextScaler scaler) {
-    if (_scaler != scaler) {
-      _labelSizes.clear();
-      _scaler = scaler;
-    }
+  Size _largestLabel(TextScaler scaler, Map<String, Size> sizes) {
     TextPainter? painter;
     double width = 0, height = 0;
-    for (final slot in widget.slots) {
-      var size = _labelSizes[slot.startTime];
+    for (final slot in slots) {
+      var size = sizes[slot.startTime];
       if (size == null) {
         final measure = painter ??= TextPainter(
           textDirection: TextDirection.ltr,
@@ -410,7 +470,7 @@ class _SlotGridState extends State<_SlotGrid> {
           style: _timeStyle,
         );
         measure.layout();
-        size = _labelSizes[slot.startTime] = measure.size;
+        size = sizes[slot.startTime] = measure.size;
       }
       width = math.max(width, size.width);
       height = math.max(height, size.height);
@@ -420,10 +480,10 @@ class _SlotGridState extends State<_SlotGrid> {
   }
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
+  Widget build(BuildContext context, WidgetRef ref) => LayoutBuilder(
     builder: (context, constraints) {
       final scaler = MediaQuery.textScalerOf(context);
-      final label = _largestLabel(scaler);
+      final label = _largestLabel(scaler, ref.watch(_slotLabelSizes(scaler)));
       final minimumWidth = label.width + 36;
       var columns =
           scaler.scale(14) <= 17.5 &&
@@ -431,17 +491,18 @@ class _SlotGridState extends State<_SlotGrid> {
           ? 3
           : 2;
       if (constraints.maxWidth < minimumWidth * 2 + 8) columns = 1;
-      final rowHeight = math.max(44.0, label.height + 20);
+      final rowHeight = math.max(
+        48.0,
+        label.height + scaler.scale(11) * 1.35 + 12,
+      );
 
       return CustomScrollView(
-        key: ValueKey('mobile-slots-${widget.day}'),
-        primary: widget.scrollable,
-        shrinkWrap: !widget.scrollable,
-        physics: widget.scrollable
-            ? null
-            : const NeverScrollableScrollPhysics(),
+        key: ValueKey('mobile-slots-$day'),
+        primary: scrollable,
+        shrinkWrap: !scrollable,
+        physics: scrollable ? null : const NeverScrollableScrollPhysics(),
         slivers: [
-          if (widget.invalidSelection)
+          if (invalidSelection)
             SliverPadding(
               padding: const EdgeInsets.only(bottom: 10),
               sliver: SliverToBoxAdapter(
@@ -454,7 +515,7 @@ class _SlotGridState extends State<_SlotGrid> {
                 ),
               ),
             ),
-          if (widget.closed || widget.slots.isEmpty)
+          if (closed || slots.isEmpty)
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
@@ -462,13 +523,13 @@ class _SlotGridState extends State<_SlotGrid> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AppText(
-                      widget.closed
+                      closed
                           ? 'No visits on this date'
                           : 'Choose another date to find an available time.',
                     ),
-                    if (widget.closed && widget.reason.isNotEmpty) ...[
+                    if (closed && reason.isNotEmpty) ...[
                       const SizedBox(height: 8),
-                      AppText(widget.reason),
+                      AppText(reason),
                     ],
                   ],
                 ),
@@ -484,11 +545,11 @@ class _SlotGridState extends State<_SlotGrid> {
                   mainAxisSpacing: 6,
                   mainAxisExtent: rowHeight,
                 ),
-                itemCount: widget.slots.length,
+                itemCount: slots.length,
                 itemBuilder: (context, index) => _Slot(
-                  slot: widget.slots[index],
-                  selected: widget.selected?.id == widget.slots[index].id,
-                  onTap: () => widget.onSelected(widget.slots[index]),
+                  slot: slots[index],
+                  selected: selected?.id == slots[index].id,
+                  onTap: () => onSelected(slots[index]),
                 ),
               ),
             ),
@@ -537,8 +598,8 @@ class _BookingFooter extends StatelessWidget {
               IconButton(
                 tooltip: tr(context, 'Remove one visitor'),
                 constraints: const BoxConstraints.tightFor(
-                  width: 44,
-                  height: 44,
+                  width: 48,
+                  height: 48,
                 ),
                 onPressed: count <= 1 ? null : () => onCountChanged(count - 1),
                 icon: const Icon(Icons.remove, size: 18),
@@ -566,8 +627,8 @@ class _BookingFooter extends StatelessWidget {
               IconButton(
                 tooltip: tr(context, 'Add one visitor'),
                 constraints: const BoxConstraints.tightFor(
-                  width: 44,
-                  height: 44,
+                  width: 48,
+                  height: 48,
                 ),
                 onPressed: count >= maximum
                     ? null
@@ -694,19 +755,28 @@ class _Slot extends StatelessWidget {
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
-      child: Row(
+      child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            VisitClock.timeLabel(slot.startTime),
-            style: _timeStyle,
-            softWrap: false,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                VisitClock.timeLabel(slot.startTime),
+                style: _timeStyle,
+                softWrap: false,
+              ),
+              if (selected) ...[
+                const SizedBox(width: 4),
+                const Icon(Icons.check, size: 12),
+              ],
+            ],
           ),
-          if (selected) ...[
-            const SizedBox(width: 4),
-            const Icon(Icons.check, size: 12),
-          ],
+          Text(
+            '${slot.remaining} ${tr(context, 'left')}',
+            style: const TextStyle(fontSize: 10, height: 1.15),
+          ),
         ],
       ),
     ),
