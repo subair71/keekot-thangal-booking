@@ -175,6 +175,25 @@ void main() {
                 )
                 .controller!;
             final menu = find.byKey(const ValueKey('header-menu'));
+            final surface = tester
+                .widget<Material>(
+                  find.descendant(of: menu, matching: find.byType(Material)),
+                )
+                .color!;
+            final icon = find.descendant(
+              of: menu,
+              matching: find.byIcon(Icons.menu),
+            );
+            final ink = IconTheme.of(tester.element(icon)).color!;
+            expect(surface.a, 1.0);
+            final luminances = [
+              surface.computeLuminance(),
+              ink.computeLuminance(),
+            ]..sort();
+            expect(
+              (luminances.last + 0.05) / (luminances.first + 0.05),
+              greaterThanOrEqualTo(3.0),
+            );
             final dock = find.byType(SanctuaryMobileNavigation);
             final dockRect = tester.getRect(dock);
             final expandedHeight = tester
