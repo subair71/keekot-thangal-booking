@@ -76,6 +76,67 @@ class HomeNoticeCard extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final compact = constraints.maxWidth < 600;
+            if (compact && SanctuaryLayout.mobile(context)) {
+              return Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xffeef3e9),
+                  borderRadius: BorderRadius.circular(10),
+                  border: const Border(
+                    left: BorderSide(color: Color(0xff92a985), width: 3),
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.info_outline,
+                      size: 18,
+                      color: HomeColors.primary,
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Wrap(
+                            spacing: 6,
+                            children: [
+                              const AppText(
+                                'Visit notice',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              AppText(
+                                VisitClock.dayLabel(notice.visitDate),
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            notice.reason,
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Consumer(
+                      builder: (context, ref, _) =>
+                          ref.watch(authProvider).asData?.value?.admin == true
+                          ? IconButton(
+                              tooltip: tr(context, 'Edit notice'),
+                              onPressed: () => context.go('/admin/notices'),
+                              icon: const Icon(Icons.edit_outlined, size: 18),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ),
+              );
+            }
             return _NoticeHighlight(
               animate: animate && !reduceMotion,
               restingColor: compact

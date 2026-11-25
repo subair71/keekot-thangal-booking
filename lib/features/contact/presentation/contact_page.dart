@@ -129,6 +129,19 @@ class _ContactPageState extends ConsumerState<ContactPage> {
             eyebrow: 'KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM',
             subtitle: 'Have a question about your visit? Send us a message.',
           ),
+          if (SanctuaryLayout.mobile(context))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Image.asset(
+                  'assets/brand/stitch/arrival.jpg',
+                  height: 140,
+                  fit: BoxFit.cover,
+                  excludeFromSemantics: true,
+                ),
+              ),
+            ),
           const SanctuaryLocationCard(),
           const SizedBox(height: 24),
           SurfaceCard(

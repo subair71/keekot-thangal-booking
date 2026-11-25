@@ -1,5 +1,29 @@
 /// Mobile Sanctuary Heritage editorial and interaction copy.
 const sanctuaryMalayalam = <String, String>{
+  'Plan your visit to Sayyid Ali Noufal Thangal':
+      'സയ്യിദ് അലി നൗഫൽ തങ്ങളെ സന്ദർശിക്കാൻ',
+  'Keekkott Maqam': 'കീക്കോട്ട് മഖാം',
+  'Khadim workspace': 'ഖാദിം വിഭാഗം',
+  'Maqam administration': 'മഖാം അഡ്മിൻ',
+  'Nikah administration': 'നിക്കാഹ് അഡ്മിൻ',
+  'Staff access': 'സ്റ്റാഫ് പ്രവേശനം',
+  'My pass': 'എന്റെ പാസ്',
+  'My visits': 'എന്റെ സന്ദർശനങ്ങൾ',
+  'Matrimony service': 'വിവാഹ പരിചയ സേവനം',
+  'Before your visit': 'സന്ദർശനത്തിന് മുമ്പ്',
+  'Visit notice': 'സന്ദർശന അറിയിപ്പ്',
+  'My visitor pass': 'എന്റെ സന്ദർശന പാസ്',
+  'View your next visit and entry details':
+      'ബുക്കിംഗ് വിവരങ്ങളും പ്രവേശന പാസും',
+  'Directions and arrival guidance': 'വഴിയും സന്ദർശന നിർദേശങ്ങളും',
+  'Maqam service': 'മഖാം സേവനം',
+  'Gate': 'ഗേറ്റ്',
+  'Today at the Maqam': 'ഇന്ന് മഖാമിൽ',
+  'Operations': 'പ്രവർത്തനങ്ങൾ',
+  'All admin tools': 'എല്ലാ അഡ്മിൻ സേവനങ്ങളും',
+  'My tools': 'എന്റെ സേവനങ്ങൾ',
+  'Scan next pass': 'അടുത്ത പാസ് സ്കാൻ ചെയ്യുക',
+
   'Phone booking required': 'ഫോണിലൂടെ മുൻകൂട്ടി ബുക്ക് ചെയ്യണം',
   'Visit passes are only for visitors who have already booked by phone.':
       'ഫോണിലൂടെ മുൻകൂട്ടി ബുക്ക് ചെയ്തവർക്ക് മാത്രമാണ് സന്ദർശന പാസ് ലഭിക്കുക.',

@@ -231,6 +231,16 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ),
           GoRoute(
+            path: '/khadim/visits/:id',
+            builder: (_, state) => DeferredPage(
+              assignments.loadLibrary,
+              () => assignments.AssignmentPage(
+                staff: true,
+                bookingId: state.pathParameters['id'],
+              ),
+            ),
+          ),
+          GoRoute(
             path: '/khadim/availability',
             builder: (_, _) => DeferredPage(
               assignments.loadLibrary,
@@ -409,8 +419,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           GoRoute(
             path: '/access-denied',
-            builder: (_, _) => const PageContainer(
+            builder: (context, _) => PageContainer(
               child: EmptyState(
+                icon: Icons.shield_outlined,
+                action: FilledButton(
+                  onPressed: () => context.go('/'),
+                  child: const AppText('Return home'),
+                ),
                 title: 'Staff access is required',
                 detail: 'Use an authorized staff account to continue.',
               ),
@@ -423,6 +438,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       uri: state.uri,
       child: PageContainer(
         child: EmptyState(
+          icon: Icons.wrong_location_outlined,
           title: 'Page not found',
           detail: 'This page could not be found',
           action: FilledButton(

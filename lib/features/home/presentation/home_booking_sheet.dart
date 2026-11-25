@@ -12,6 +12,8 @@ import '../../../core/localization/app_language.dart';
 import '../../../core/widgets/components.dart';
 import '../../booking/domain/booking_models.dart';
 import 'quick_booking_card.dart';
+import 'mobile_quick_booking.dart';
+import '../../booking/presentation/visit_form_state.dart';
 
 /// Keep the home route and its scroll position beneath the booking controls.
 Future<void> showHomeBookingSheet(BuildContext context) =>
@@ -96,6 +98,20 @@ class HomeBookingSheet extends ConsumerWidget {
                         child: booking,
                       ),
               ),
+              if (mobile)
+                TextButton(
+                  onPressed: () {
+                    final current = ref.read(mobileVisitSelectionProvider);
+                    ref.read(visitSelectionProvider.notifier).save((
+                      day: current.date,
+                      slotId: current.slotId,
+                      visitors: current.visitors,
+                      period: 'All times',
+                    ));
+                    Navigator.of(context).pop('/book');
+                  },
+                  child: const AppText('View all availability'),
+                ),
             ],
           ),
         ),

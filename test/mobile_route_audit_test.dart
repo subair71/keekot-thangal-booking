@@ -27,6 +27,9 @@ import 'package:keekot_thangal/features/notifications/domain/notification_reposi
 import 'package:keekot_thangal/core/widgets/components.dart';
 import 'package:keekot_thangal/core/widgets/sanctuary_mobile_shell.dart';
 
+import 'package:keekot_thangal/features/nikah/application/nikah_launch.dart';
+import 'package:keekot_thangal/features/nikah/application/nikah_providers.dart';
+import 'package:keekot_thangal/features/nikah/data/nikah_repository.dart';
 import 'assignment_preview_test.dart' show DemoAssignments;
 import 'fixtures.dart';
 import 'widget_test.dart' show captureKey, capturePage;
@@ -92,8 +95,14 @@ Future<ProviderContainer> auditApp(
   ValueNotifier<String>? notifier,
   AdminRepository? admin,
   FakeBookings? bookings,
+  AppUser? account,
+  bool nikahEnabled = false,
+  NikahRepository? nikah,
+  NotificationRepository? notifications,
+  bool gallery = false,
+  DateTime Function()? scheduleClock,
 }) async {
-  tester.view.physicalSize = Size(width, 900);
+  tester.view.physicalSize = Size(width, gallery ? 844 : 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
@@ -106,22 +115,26 @@ Future<ProviderContainer> auditApp(
       key: captureKey,
       child: ProviderScope(
         overrides: [
+          nikahLaunchedProvider.overrideWithValue(nikahEnabled),
+          if(scheduleClock!=null) adminScheduleClockProvider.overrideWithValue(scheduleClock),
+          if (nikah != null) nikahRepositoryProvider.overrideWithValue(nikah),
           authRepositoryProvider.overrideWithValue(
             FakeAuth(
               user: anonymous
                   ? null
-                  : AppUser(
-                      khadim ? 'demo-khadim' : 'demo-admin',
-                      '+919999999999',
-                      admin: !khadim,
-                      khadim: khadim,
-                      permissions: const [
-                        'bookings',
-                        'slots',
-                        'settings',
-                        'gate',
-                      ],
-                    ),
+                  : account ??
+                        AppUser(
+                          khadim ? 'demo-khadim' : 'demo-admin',
+                          '+919999999999',
+                          admin: !khadim,
+                          khadim: khadim,
+                          permissions: const [
+                            'bookings',
+                            'slots',
+                            'settings',
+                            'gate',
+                          ],
+                        ),
             ),
           ),
           bookingRepositoryProvider.overrideWithValue(
@@ -135,7 +148,7 @@ Future<ProviderContainer> auditApp(
             (ref, day) => Stream.value(<String, String>{}),
           ),
           notificationRepositoryProvider.overrideWithValue(
-            AuditNotifications(),
+            notifications ?? AuditNotifications(),
           ),
           assignmentsRepositoryProvider.overrideWithValue(DemoAssignments()),
           publicPassProvider.overrideWith(
@@ -184,26 +197,27 @@ Future<ProviderContainer> auditApp(
                   ),
                   child: Column(
                     children: [
-                      const Material(
-                        color: AppColors.brass,
-                        child: SafeArea(
-                          bottom: false,
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: Padding(
-                              padding: EdgeInsets.all(4),
-                              child: Text(
-                                'DEMO · Test data only',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: AppColors.primary,
+                      if (!gallery)
+                        const Material(
+                          color: AppColors.brass,
+                          child: SafeArea(
+                            bottom: false,
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: Padding(
+                                padding: EdgeInsets.all(4),
+                                child: Text(
+                                  'DEMO · Test data only',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: AppColors.primary,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      ),
                       Expanded(child: child!),
                     ],
                   ),

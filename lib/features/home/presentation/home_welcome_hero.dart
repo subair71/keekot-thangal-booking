@@ -203,3 +203,88 @@ class _HeroBadge extends StatelessWidget {
     ),
   );
 }
+
+class MobileVisitHero extends StatelessWidget {
+  const MobileVisitHero({super.key});
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(16),
+    child: Stack(
+      children: [
+        Positioned.fill(
+          child: Image.asset(
+            'assets/brand/maqam-hero-compact.webp',
+            fit: BoxFit.cover,
+            alignment: Alignment.center,
+            gaplessPlayback: true,
+            excludeFromSemantics: true,
+          ),
+        ),
+        const Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0x100b271c),
+                  Color(0x800d3325),
+                  Color(0xf5093024),
+                ],
+                stops: [0, .44, 1],
+              ),
+            ),
+          ),
+        ),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 215),
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const AppText(
+                  'Keekkott Sayyid Attakoya Thangal Maqam',
+                  style: TextStyle(
+                    color: Color(0xfff4eccd),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: .8,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Semantics(
+                  header: true,
+                  child: AppText(
+                    'Plan your visit to Sayyid Ali Noufal Thangal',
+                    style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                      color: Colors.white,
+                      fontSize: 30,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const AppText(
+                  'Chavakkad, Kerala',
+                  style: TextStyle(color: Colors.white, fontSize: 12),
+                ),
+                const SizedBox(height: 10),
+                FilledButton.icon(
+                  key: const ValueKey('home-hero-booking'),
+                  onPressed: () => showHomeBookingSheet(context),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xfffff6df),
+                    foregroundColor: HomeColors.primary,
+                  ),
+                  icon: const Icon(Icons.calendar_month_outlined, size: 18),
+                  label: const AppText('Book a visit'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}

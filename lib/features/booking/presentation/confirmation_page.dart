@@ -188,6 +188,7 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
     final loading = ref.watch(_loadingProvider);
 
     final user = ref.watch(authProvider).asData?.value;
+    final mobile = SanctuaryLayout.mobile(context);
     final assisted = user?.canBookForVisitor == true;
     final expired = ref.watch(_secondsLeft.select((seconds) => seconds == 0));
     final content = loading
@@ -205,6 +206,16 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
               child: const AppText('Choose a time'),
             ),
           )
+        : expired && SanctuaryLayout.mobile(context)
+        ? EmptyState(
+            title: 'Hold expired',
+            detail: 'Your hold has ended. Please select your time again.',
+            icon: Icons.timer_off_outlined,
+            action: FilledButton(
+              onPressed: change,
+              child: const AppText('Choose a time'),
+            ),
+          )
         : TwoColumn(
             main: SurfaceCard(
               child: Column(
@@ -217,7 +228,9 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                     children: [
                       AppText(
                         'Booking summary',
-                        style: Theme.of(context).textTheme.headlineMedium,
+                        style: mobile
+                            ? Theme.of(context).textTheme.titleMedium
+                            : Theme.of(context).textTheme.headlineMedium,
                       ),
                       Consumer(
                         builder: (context, ref, _) {
@@ -232,36 +245,46 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 24),
-                  const InfoLine(
-                    Icons.location_on_outlined,
-                    'Keekkott Sayyid Attakoya Thangal Maqam',
-                    'Chavakkad, Kerala',
-                  ),
-                  const SizedBox(height: 24),
-                  InfoLine(
-                    Icons.calendar_today_outlined,
-                    'Visit date',
-                    VisitClock.dayLabel(hold.visitDate),
-                  ),
-                  const SizedBox(height: 24),
-                  InfoLine(
-                    Icons.schedule,
-                    'Your time',
-                    '${hold.label}\nIndia Standard Time',
-                  ),
-                  const SizedBox(height: 24),
-                  InfoLine(
-                    Icons.people_outline,
-                    'Visitors',
-                    '${hold.visitors} ${hold.visitors == 1 ? 'visitor' : 'visitors'}',
-                  ),
-                  const SizedBox(height: 24),
-                  const Divider(),
-                  const SizedBox(height: 16),
-                  const AppText(
-                    'Keep your pass ready when you arrive. Please dress respectfully and silence your phone during your visit.',
-                  ),
+                  if (mobile) ...[
+                    const SizedBox(height: 6),
+                    DetailRow(
+                      'Visit date',
+                      VisitClock.dayLabel(hold.visitDate),
+                    ),
+                    DetailRow('Time · IST', hold.label),
+                    DetailRow('Visitors', '${hold.visitors}'),
+                  ] else ...[
+                    const SizedBox(height: 24),
+                    const InfoLine(
+                      Icons.location_on_outlined,
+                      'Keekkott Sayyid Attakoya Thangal Maqam',
+                      'Chavakkad, Kerala',
+                    ),
+                    const SizedBox(height: 24),
+                    InfoLine(
+                      Icons.calendar_today_outlined,
+                      'Visit date',
+                      VisitClock.dayLabel(hold.visitDate),
+                    ),
+                    const SizedBox(height: 24),
+                    InfoLine(
+                      Icons.schedule,
+                      'Your time',
+                      '${hold.label}\nIndia Standard Time',
+                    ),
+                    const SizedBox(height: 24),
+                    InfoLine(
+                      Icons.people_outline,
+                      'Visitors',
+                      '${hold.visitors} ${hold.visitors == 1 ? 'visitor' : 'visitors'}',
+                    ),
+                    const SizedBox(height: 24),
+                    const Divider(),
+                    const SizedBox(height: 16),
+                    const AppText(
+                      'Keep your pass ready when you arrive. Please dress respectfully and silence your phone during your visit.',
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -271,11 +294,12 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    AppText(
-                      'Visitor details',
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: 24),
+                    if (!mobile)
+                      AppText(
+                        'Visitor details',
+                        style: Theme.of(context).textTheme.headlineMedium,
+                      ),
+                    if (!mobile) const SizedBox(height: 24),
                     TextFormField(
                       controller: name,
                       enabled: !busy,
@@ -295,7 +319,7 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                     TextFormField(
                       controller: address,
                       enabled: !busy,
-                      minLines: 3,
+                      minLines: mobile ? 1 : 3,
                       maxLines: 5,
                       maxLength: 500,
                       keyboardType: TextInputType.streetAddress,
@@ -397,14 +421,22 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PageHeading(
-            'Confirm your visit',
-            eyebrow: 'Step 2 of 2',
-            subtitle: assisted
+            mobile && expired && hold != null
+                ? 'Your hold has ended'
+                : mobile && assisted
+                ? 'Book for a visitor'
+                : 'Confirm your visit',
+            eyebrow: mobile && assisted ? 'Assisted booking' : 'Step 2 of 2',
+            subtitle: mobile
+                ? null
+                : assisted
                 ? 'Check the visit time and enter the visitor’s name, phone number and address.'
                 : 'Check your time and enter your name and address.',
           ),
-          const BookingProgress(current: 1),
-          const SizedBox(height: 24),
+          if (!mobile) ...[
+            const BookingProgress(current: 1),
+            const SizedBox(height: 24),
+          ],
           content,
         ],
       ),

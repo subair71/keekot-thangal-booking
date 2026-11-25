@@ -17,7 +17,8 @@ import '../../core/widgets/components.dart';
 import 'assignment_repository.dart';
 
 class AssignmentPage extends ConsumerStatefulWidget {
-  const AssignmentPage({super.key, this.staff = false});
+  const AssignmentPage({super.key, this.staff = false, this.bookingId});
+  final String? bookingId;
   final bool staff;
   @override
   ConsumerState<AssignmentPage> createState() => _AssignmentPageState();
@@ -56,15 +57,156 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
     final busy = ref.watch(_busyProvider);
 
     final uid = widget.staff ? ref.watch(authProvider).asData?.value?.id : null;
+    final mobile = SanctuaryLayout.mobile(context);
+    if (widget.bookingId != null) {
+      return PageContainer(
+        child: AsyncPanel(
+          value: ref.watch(assignmentBookingsProvider(uid)),
+          onRetry: () => ref.invalidate(assignmentBookingsProvider(uid)),
+          builder: (data) {
+            final visit = data
+                .where((item) => item['id'] == widget.bookingId)
+                .firstOrNull;
+            if (visit == null) {
+              return const EmptyState(title: 'Booking not found');
+            }
+            final status = serviceLabel(visit),
+                canAct =
+                    visit['status'] == 'confirmed' ||
+                    visit['checkedInAt'] != null;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                PageHeading(
+                  status == 'In progress'
+                      ? 'Visit in progress'
+                      : 'Visit details',
+                  eyebrow: 'My visits',
+                ),
+                SurfaceCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      StatusBadge(status),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${visit['visitorName']}',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      DetailRow(
+                        'Booking reference',
+                        '${visit['bookingReference']}',
+                      ),
+                      DetailRow(
+                        'Time · IST',
+                        '${VisitClock.timeLabel(visit['startTime'])} – ${VisitClock.timeLabel(visit['endTime'])}',
+                      ),
+                      DetailRow('Visitors', '${visit['visitors'] ?? '—'}'),
+                      DetailRow(
+                        'Assigned Khadim',
+                        '${(visit['assignment'] as Map?)?['displayName'] ?? '—'}',
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                if (status == 'Assigned')
+                  SurfaceCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AppText(
+                          'Service progress',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        for (final stage in [
+                          'Assigned',
+                          'In progress',
+                          'Completed',
+                        ])
+                          ListTile(
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            leading: Icon(
+                              stage == status
+                                  ? Icons.check_circle
+                                  : Icons.radio_button_unchecked,
+                            ),
+                            title: AppText(stage),
+                          ),
+                      ],
+                    ),
+                  ),
+                if (status == 'In progress')
+                  const SurfaceCard(
+                    child: AppText('Confirm once the visit is complete.'),
+                  ),
+                const SizedBox(height: 12),
+                if (canAct && (status == 'Assigned' || status == 'In progress'))
+                  FilledButton.icon(
+                    onPressed: busy
+                        ? null
+                        : () => transition(
+                            visit,
+                            status == 'Assigned' ? 'inProgress' : 'completed',
+                          ),
+                    icon: Icon(
+                      status == 'Assigned' ? Icons.play_arrow : Icons.check,
+                    ),
+                    label: AppText(
+                      status == 'Assigned' ? 'Start visit' : 'Complete visit',
+                    ),
+                  ),
+                OutlinedButton(
+                  onPressed: () => context.go('/khadim'),
+                  child: const AppText('Back to visits'),
+                ),
+              ],
+            );
+          },
+        ),
+      );
+    }
     return PageContainer(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PageHeading(
-            widget.staff ? 'Your visits' : 'Khadim Assignments',
-            eyebrow: 'VISITOR CARE',
-            subtitle: 'Scheduled in India Standard Time · Asia/Kolkata',
-          ),
+          if (mobile && widget.staff)
+            SurfaceCard(
+              color: const Color(0xff164f58),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AppText(
+                    VisitClock.dayLabel(day),
+                    style: const TextStyle(color: Colors.white70, fontSize: 12),
+                  ),
+                  AppText(
+                    "Today's visits",
+                    style: Theme.of(
+                      context,
+                    ).textTheme.headlineMedium?.copyWith(color: Colors.white),
+                  ),
+                ],
+              ),
+            )
+          else
+            PageHeading(
+              widget.staff ? 'Your visits' : 'Khadim Assignments',
+              eyebrow: 'VISITOR CARE',
+              subtitle: 'Scheduled in India Standard Time · Asia/Kolkata',
+            ),
+          if (widget.staff && SanctuaryLayout.mobile(context)) ...[
+            TextField(
+              onChanged: (value) =>
+                  ref.read(_searchProvider.notifier).set(value),
+              decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.search),
+                label: AppText('Search visitor or booking'),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -250,136 +392,157 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                         runSpacing: 4,
                         children: [
                           for (final b in bookings)
-                            SizedBox(
-                              width:
-                                  (constraints.maxWidth - 16 * (columns - 1)) /
-                                  columns,
-                              child: Padding(
-                                padding: const EdgeInsets.only(bottom: 12),
-                                child: SurfaceCard(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Wrap(
-                                        spacing: 8,
-                                        runSpacing: 8,
-                                        children: [
-                                          StatusBadge(
-                                            tr(context, serviceLabel(b)),
-                                          ),
-                                          StatusBadge(
-                                            '${tr(context, 'Booking')}: ${tr(context, '${b['status']}')}',
-                                            neutral: true,
-                                          ),
-                                          if ((b['assignment']
-                                                  as Map?)?['conflict'] ==
-                                              true)
-                                            const StatusBadge(
-                                              'Needs review',
-                                              danger: true,
-                                            ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 16),
-                                      Text(
-                                        '${b['visitorName']}',
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.titleLarge,
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        '${tr(context, 'Visitor Phone Number')}: ${b['visitorPhone'] ?? tr(context, 'Not recorded')}',
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        '${b['bookingReference']} · ${tr(context, 'Token')} ${b['tokenStart'] ?? '—'}',
-                                      ),
-                                      const SizedBox(height: 12),
-                                      Wrap(
-                                        spacing: 20,
-                                        runSpacing: 8,
-                                        children: [
-                                          AppText(
-                                            VisitClock.dayLabel(
-                                              '${b['visitDate']}',
-                                            ),
-                                          ),
-                                          Text(
-                                            '${VisitClock.timeLabel('${b['startTime']}')} – ${VisitClock.timeLabel('${b['endTime']}')}',
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 12),
-                                      AppText(
-                                        (b['assignment']
-                                                    as Map?)?['displayName']
-                                                as String? ??
-                                            'Khadim assignment pending',
-                                      ),
-                                      const SizedBox(height: 16),
-                                      if (!widget.staff &&
-                                          (b['status'] == 'confirmed' ||
-                                              b['checkedInAt'] != null) &&
-                                          serviceLabel(b) != 'Completed')
-                                        FilledButton.icon(
-                                          onPressed: () =>
-                                              showAdaptiveDialog<void>(
-                                                context: context,
-                                                barrierDismissible: true,
-                                                builder: (_) =>
-                                                    AssignDialog(booking: b),
-                                              ),
-                                          icon: const Icon(
-                                            Icons.person_add_alt,
-                                          ),
-                                          label: AppText(
-                                            (b['assignment']
-                                                        as Map?)?['khadimId'] ==
-                                                    null
-                                                ? 'Assign Khadim'
-                                                : 'Review assignment',
-                                          ),
-                                        ),
-                                      if (widget.staff &&
-                                          (b['status'] == 'confirmed' ||
-                                              b['checkedInAt'] != null))
+                            if (mobile && widget.staff)
+                              ListTile(
+                                key: ValueKey('assigned-visit-${b['id']}'),
+                                tileColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  side: BorderSide(
+                                    color: Theme.of(context).dividerColor,
+                                  ),
+                                ),
+                                title: Text('${b['visitorName']}'),
+                                subtitle: Text(
+                                  '${VisitClock.timeLabel(b['startTime'])} · ${b['tokenStart'] ?? '—'}',
+                                ),
+                                trailing: StatusBadge(serviceLabel(b)),
+                                onTap: () => context.go(
+                                  '/khadim/visits/${Uri.encodeComponent(b['id'])}',
+                                ),
+                              )
+                            else
+                              SizedBox(
+                                width:
+                                    (constraints.maxWidth -
+                                        16 * (columns - 1)) /
+                                    columns,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: SurfaceCard(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
                                         Wrap(
                                           spacing: 8,
+                                          runSpacing: 8,
                                           children: [
-                                            if (serviceLabel(b) == 'Assigned')
-                                              FilledButton(
-                                                onPressed: busy
-                                                    ? null
-                                                    : () => transition(
-                                                        b,
-                                                        'inProgress',
-                                                      ),
-                                                child: const AppText(
-                                                  'Start visit',
-                                                ),
-                                              ),
-                                            if (serviceLabel(b) ==
-                                                'In progress')
-                                              FilledButton(
-                                                onPressed: busy
-                                                    ? null
-                                                    : () => transition(
-                                                        b,
-                                                        'completed',
-                                                      ),
-                                                child: const AppText(
-                                                  'Complete visit',
-                                                ),
+                                            StatusBadge(
+                                              tr(context, serviceLabel(b)),
+                                            ),
+                                            StatusBadge(
+                                              '${tr(context, 'Booking')}: ${tr(context, '${b['status']}')}',
+                                              neutral: true,
+                                            ),
+                                            if ((b['assignment']
+                                                    as Map?)?['conflict'] ==
+                                                true)
+                                              const StatusBadge(
+                                                'Needs review',
+                                                danger: true,
                                               ),
                                           ],
                                         ),
-                                    ],
+                                        const SizedBox(height: 16),
+                                        Text(
+                                          '${b['visitorName']}',
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.titleLarge,
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          '${tr(context, 'Visitor Phone Number')}: ${b['visitorPhone'] ?? tr(context, 'Not recorded')}',
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          '${b['bookingReference']} · ${tr(context, 'Token')} ${b['tokenStart'] ?? '—'}',
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Wrap(
+                                          spacing: 20,
+                                          runSpacing: 8,
+                                          children: [
+                                            AppText(
+                                              VisitClock.dayLabel(
+                                                '${b['visitDate']}',
+                                              ),
+                                            ),
+                                            Text(
+                                              '${VisitClock.timeLabel('${b['startTime']}')} – ${VisitClock.timeLabel('${b['endTime']}')}',
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 12),
+                                        AppText(
+                                          (b['assignment']
+                                                      as Map?)?['displayName']
+                                                  as String? ??
+                                              'Khadim assignment pending',
+                                        ),
+                                        const SizedBox(height: 16),
+                                        if (!widget.staff &&
+                                            (b['status'] == 'confirmed' ||
+                                                b['checkedInAt'] != null) &&
+                                            serviceLabel(b) != 'Completed')
+                                          FilledButton.icon(
+                                            onPressed: () =>
+                                                showAdaptiveDialog<void>(
+                                                  context: context,
+                                                  barrierDismissible: true,
+                                                  builder: (_) =>
+                                                      AssignDialog(booking: b),
+                                                ),
+                                            icon: const Icon(
+                                              Icons.person_add_alt,
+                                            ),
+                                            label: AppText(
+                                              (b['assignment']
+                                                          as Map?)?['khadimId'] ==
+                                                      null
+                                                  ? 'Assign Khadim'
+                                                  : 'Review assignment',
+                                            ),
+                                          ),
+                                        if (widget.staff &&
+                                            (b['status'] == 'confirmed' ||
+                                                b['checkedInAt'] != null))
+                                          Wrap(
+                                            spacing: 8,
+                                            children: [
+                                              if (serviceLabel(b) == 'Assigned')
+                                                FilledButton(
+                                                  onPressed: busy
+                                                      ? null
+                                                      : () => transition(
+                                                          b,
+                                                          'inProgress',
+                                                        ),
+                                                  child: const AppText(
+                                                    'Start visit',
+                                                  ),
+                                                ),
+                                              if (serviceLabel(b) ==
+                                                  'In progress')
+                                                FilledButton(
+                                                  onPressed: busy
+                                                      ? null
+                                                      : () => transition(
+                                                          b,
+                                                          'completed',
+                                                        ),
+                                                  child: const AppText(
+                                                    'Complete visit',
+                                                  ),
+                                                ),
+                                            ],
+                                          ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
                         ],
                       );
                     },

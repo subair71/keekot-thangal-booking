@@ -35,6 +35,8 @@ class SlotCard extends StatelessWidget {
             SlotStatus.blocked => slot.reason.isEmpty ? 'Closed' : slot.reason,
             SlotStatus.past => 'Expired',
           };
+    final mobile = SanctuaryLayout.mobile(context);
+    final ink = Theme.of(context).colorScheme.primary;
     return Semantics(
       // Keep the full time range available to assistive technology while the
       // visible tile uses the same compact start-time design as the home sheet.
@@ -47,9 +49,9 @@ class SlotCard extends StatelessWidget {
       child: OutlinedButton(
         onPressed: enabled ? onSelect : null,
         style: OutlinedButton.styleFrom(
-          padding: const EdgeInsets.all(9),
+          padding: EdgeInsets.all(mobile ? 5 : 9),
           backgroundColor: selected
-              ? AppColors.emerald
+              ? (mobile ? ink : AppColors.emerald)
               : enabled
               ? AppColors.ivory
               : AppColors.disabled,
@@ -59,30 +61,43 @@ class SlotCard extends StatelessWidget {
           ),
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: mobile
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: AppText(
-                    VisitClock.timeLabel(slot.startTime),
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+            if (mobile)
+              AppText(
+                VisitClock.timeLabel(slot.startTime),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+              )
+            else
+              Row(
+                children: [
+                  Expanded(
+                    child: AppText(
+                      VisitClock.timeLabel(slot.startTime),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                ),
-                if (selected)
-                  const Icon(
-                    Icons.check_circle,
-                    size: 16,
-                    color: AppColors.mintStrong,
-                  ),
-              ],
-            ),
+                  if (selected)
+                    const Icon(
+                      Icons.check_circle,
+                      size: 16,
+                      color: AppColors.mintStrong,
+                    ),
+                ],
+              ),
             const SizedBox(height: 4),
             AppText(
               label,
+              textAlign: mobile ? TextAlign.center : null,
               style: TextStyle(
                 fontSize: 10,
                 color: selected

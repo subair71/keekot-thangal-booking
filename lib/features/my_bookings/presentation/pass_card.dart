@@ -51,9 +51,10 @@ class _PassCardState extends ConsumerState<PassCard> {
     final busy = ref.watch(_busyProvider);
 
     final b = widget.booking;
+    final mobile = SanctuaryLayout.mobile(context);
     return SurfaceCard(
-      color: AppColors.ivory,
-      borderColor: AppColors.brass,
+      color: mobile ? Colors.white : AppColors.ivory,
+      borderColor: mobile ? AppColors.outline : AppColors.brass,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -71,57 +72,102 @@ class _PassCardState extends ConsumerState<PassCard> {
               const Emblem(size: 44),
             ],
           ),
-          const SizedBox(height: 20),
-          AppText('Booking reference: ${b.reference}'),
-          const SizedBox(height: 16),
-          InfoLine(
-            Icons.support_agent,
-            b.khadimName ?? 'Khadim assignment pending',
-            switch (b.serviceStatus) {
-              'assigned' => 'Assigned',
-              'inProgress' => 'In progress',
-              'completed' => 'Completed',
-              'cancelled' => 'Cancelled',
-              _ => 'Unassigned',
-            },
-          ),
-          const SizedBox(height: 24),
-          const InfoLine(
-            Icons.location_on_outlined,
-            'Keekkott Sayyid Attakoya Thangal Maqam',
-            'Chavakkad, Kerala',
-          ),
-          const SizedBox(height: 22),
-          InfoLine(
-            Icons.calendar_today_outlined,
-            VisitClock.dayLabel(b.visitDate),
-            '${b.timeLabel}\nIndia Standard Time',
-          ),
-          const SizedBox(height: 22),
-          InfoLine(
-            Icons.confirmation_number_outlined,
-            'Token number: ${b.tokenLabel}',
-            'For your scheduled visit time',
-          ),
-          const SizedBox(height: 22),
-          InfoLine(
-            Icons.person_outline,
-            b.visitorName,
-            '${b.visitors} ${b.visitors == 1 ? 'visitor' : 'visitors'}',
-          ),
-          const SizedBox(height: 22),
-          InfoLine(
-            Icons.phone_outlined,
-            'Visitor Phone Number',
-            b.visitorPhoneDisplay,
-          ),
-          if (b.bookedByDisplay.isNotEmpty) ...[
+          if (mobile) ...[
+            const SizedBox(height: 10),
+            AppText(
+              VisitClock.dayLabel(b.visitDate),
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            Text(
+              '${b.timeLabel} IST · ${b.visitors} ${tr(context, 'visitors')}',
+            ),
+            const Divider(height: 18),
+            for (final item in [
+              ('Visitor', b.visitorName),
+              ('Visitor Phone Number', b.visitorPhoneDisplay),
+              ('Token', b.tokenLabel),
+              ('Booking reference', b.reference),
+              if (b.bookedByDisplay.isNotEmpty)
+                ('Booked by', b.bookedByDisplay),
+            ])
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: AppText(
+                        item.$1,
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        item.$2,
+                        textAlign: TextAlign.end,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            const Divider(height: 16),
+          ] else ...[
+            const SizedBox(height: 20),
+            AppText('Booking reference: ${b.reference}'),
+            const SizedBox(height: 16),
+            InfoLine(
+              Icons.support_agent,
+              b.khadimName ?? 'Khadim assignment pending',
+              switch (b.serviceStatus) {
+                'assigned' => 'Assigned',
+                'inProgress' => 'In progress',
+                'completed' => 'Completed',
+                'cancelled' => 'Cancelled',
+                _ => 'Unassigned',
+              },
+            ),
+            const SizedBox(height: 24),
+            const InfoLine(
+              Icons.location_on_outlined,
+              'Keekkott Sayyid Attakoya Thangal Maqam',
+              'Chavakkad, Kerala',
+            ),
             const SizedBox(height: 22),
-            InfoLine(Icons.support_agent, 'Booked by', b.bookedByDisplay),
+            InfoLine(
+              Icons.calendar_today_outlined,
+              VisitClock.dayLabel(b.visitDate),
+              '${b.timeLabel}\nIndia Standard Time',
+            ),
+            const SizedBox(height: 22),
+            InfoLine(
+              Icons.confirmation_number_outlined,
+              'Token number: ${b.tokenLabel}',
+              'For your scheduled visit time',
+            ),
+            const SizedBox(height: 22),
+            InfoLine(
+              Icons.person_outline,
+              b.visitorName,
+              '${b.visitors} ${b.visitors == 1 ? 'visitor' : 'visitors'}',
+            ),
+            const SizedBox(height: 22),
+            InfoLine(
+              Icons.phone_outlined,
+              'Visitor Phone Number',
+              b.visitorPhoneDisplay,
+            ),
+            if (b.bookedByDisplay.isNotEmpty) ...[
+              const SizedBox(height: 22),
+              InfoLine(Icons.support_agent, 'Booked by', b.bookedByDisplay),
+            ],
+            const SizedBox(height: 28),
+            const Divider(),
+            const SizedBox(height: 24),
           ],
-          const SizedBox(height: 28),
-          const Divider(),
-          const SizedBox(height: 24),
           if (b.upcoming) ...[
             Center(
               child: Semantics(
@@ -132,9 +178,11 @@ class _PassCardState extends ConsumerState<PassCard> {
                   padding: const EdgeInsets.all(12),
                   child: QrImageView(
                     data: b.qrToken,
-                    size: (MediaQuery.sizeOf(context).width - 110)
-                        .clamp(120, 210)
-                        .toDouble(),
+                    size: mobile
+                        ? 150
+                        : (MediaQuery.sizeOf(context).width - 110)
+                              .clamp(120, 210)
+                              .toDouble(),
                     backgroundColor: AppColors.white,
                     eyeStyle: const QrEyeStyle(
                       eyeShape: QrEyeShape.square,
@@ -222,6 +270,15 @@ class _PassCardState extends ConsumerState<PassCard> {
               label: const AppText('Cancel booking'),
             ),
           ],
+          if (mobile)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: InfoLine(
+                Icons.support_agent,
+                b.khadimName ?? 'Khadim assignment pending',
+                b.serviceStatus,
+              ),
+            ),
         ],
       ),
     );

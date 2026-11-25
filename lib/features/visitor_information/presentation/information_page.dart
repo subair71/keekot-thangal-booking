@@ -12,7 +12,7 @@ import '../../../core/widgets/components.dart';
 class InformationPage extends StatelessWidget {
   const InformationPage({super.key});
   @override
-  Widget build(BuildContext context) => const PageContainer(
+  Widget build(BuildContext context) => PageContainer(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -22,6 +22,19 @@ class InformationPage extends StatelessWidget {
           subtitle:
               'Prepare for ziyarat with practical guidance for your journey, arrival and time at the Maqam.',
         ),
+        if (SanctuaryLayout.mobile(context))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Image.asset(
+                'assets/brand/stitch/arrival.jpg',
+                height: 144,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+              ),
+            ),
+          ),
         SurfaceCard(
           color: AppColors.cream,
           child: Column(

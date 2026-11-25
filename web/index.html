@@ -78,6 +78,12 @@
       from{transform:translate3d(-8%,-3%,0)}
       to{transform:translate3d(8%,3%,0)}
     }
+    #loading .mobile-title{display:none}
+    @media(max-width:767px){
+      #loading{background:#163b30}
+      #loading::before{background:linear-gradient(145deg,#102f26,#1d5140 65%,#32644c)}
+      #loading .mobile-title{display:block;font:500 35px/1.05 Georgia,serif;max-width:310px}
+    }
     @media (prefers-reduced-motion:reduce){
       #loading{transition:none}
       #loading::before{animation:none}
@@ -88,6 +94,7 @@
   <div id="loading" role="status" aria-live="polite">
     <div class="splash-content">
       <img src="icons/keekkott-apple-touch-180.png" width="84" height="84" alt="KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM">
+      <strong class="mobile-title">Keekkott Sayyid Attakoya Thangal Maqam</strong>
       <p>Preparing your visit…</p>
     </div>
   </div>

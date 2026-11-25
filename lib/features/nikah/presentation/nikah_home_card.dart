@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -23,6 +24,32 @@ class NikahHomeCard extends ConsumerWidget {
     }
 
     final mobile = SanctuaryLayout.mobile(context);
+    if (mobile) {
+      return Material(
+        color: Colors.white,
+        shape: RoundedRectangleBorder(
+          side: const BorderSide(color: HomeColors.outline),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: ListTile(
+          key: const ValueKey('home-nikah-tile'),
+          onTap: () => context.go('/nikah'),
+          leading: SvgPicture.asset(
+            'assets/brand/nikah-bands.svg',
+            width: 34,
+            height: 34,
+          ),
+          title: const AppText(
+            'Nikah',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+          subtitle: const AppText('Matrimony service'),
+          trailing: launched
+              ? const Icon(Icons.chevron_right)
+              : const _ComingSoonPill(),
+        ),
+      );
+    }
     final badge = launched
         ? Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -377,4 +404,26 @@ class _IntroductionPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _IntroductionPainter oldDelegate) => false;
+}
+
+class _ComingSoonPill extends StatelessWidget {
+  const _ComingSoonPill();
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: const Color(0xfff8eccb),
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      child: AppText(
+        'Coming soon',
+        style: TextStyle(
+          color: Color(0xff74551a),
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    ),
+  );
 }

@@ -69,7 +69,70 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
         link(label, Icon(icon), uri.path == route ? uri.toString() : route);
 
     final entries = <Widget>[
-      if (mobile) const _SanctuaryGateStatus(),
+      if (mobile)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: MaqamSegments<String>(
+            value: AppLanguage.of(context),
+            onChanged: (v) => AppLanguage.select(context, v),
+            children: const {'en': Text('English'), 'ml': Text('മലയാളം')},
+          ),
+        ),
+      if (mobile && user?.staff == true)
+        _NavigationCard(
+          children: [
+            if (user!.admin) ...[
+              for (final item in [
+                ('Dashboard', '/admin', Icons.dashboard_outlined),
+                ('Bookings', '/admin/bookings', Icons.calendar_month),
+                ('Visitor history', '/admin/visitor-history', Icons.history),
+                (
+                  'Khadim Assignments',
+                  '/admin/assignments',
+                  Icons.people_outline,
+                ),
+                (
+                  'Khadim availability',
+                  '/admin/availability',
+                  Icons.event_available,
+                ),
+                ('Khadim accounts', '/admin/khadims', Icons.badge_outlined),
+                (
+                  'Important visit notice',
+                  '/admin/notices',
+                  Icons.campaign_outlined,
+                ),
+                ('Nikah dashboard', '/admin/nikah', Icons.favorite_border),
+              ])
+                link(item.$1, Icon(item.$3), item.$2),
+            ] else if (user.khadim) ...[
+              link('My visits', const Icon(Icons.checklist), '/khadim'),
+              link(
+                'My availability',
+                const Icon(Icons.event_available),
+                '/khadim/availability',
+              ),
+            ],
+            if (user.can('gate'))
+              link(
+                'Scan visitor pass',
+                const Icon(Icons.qr_code_scanner),
+                '/admin/gate',
+              ),
+            if (user.can('slots'))
+              link(
+                'Slots & closures',
+                const Icon(Icons.calendar_month_outlined),
+                '/admin/slots',
+              ),
+            if (user.can('settings'))
+              link(
+                'Booking settings',
+                const Icon(Icons.settings_outlined),
+                '/admin/settings',
+              ),
+          ],
+        ),
       _NavigationCard(
         children: [
           link(
@@ -78,21 +141,20 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
             '/book',
           ),
           link('Nikah', const _WeddingRingIcon(), '/nikah'),
-          if (!mobile)
-            link(
-              'Remembrance',
-              const Icon(Icons.auto_stories_outlined),
-              '/?section=remembrance',
-            ),
+          link(
+            'Remembrance',
+            const Icon(Icons.auto_stories_outlined),
+            '/?section=remembrance',
+          ),
           link(
             'Visitor guide',
             const Icon(Icons.menu_book_outlined),
-            '/?section=guide',
+            mobile ? '/information' : '/?section=guide',
           ),
           link(
             'Videos',
             const Icon(Icons.play_circle_outline),
-            '/?section=videos',
+            mobile ? '/videos' : '/?section=videos',
           ),
           link('FAQ', const Icon(Icons.help_outline), '/faq'),
           link('Contact us', const Icon(Icons.mail_outline), '/contact'),
@@ -152,6 +214,7 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
           const Icon(Icons.qr_code_scanner),
           '/admin/gate',
         ),
+      if (mobile) const _SanctuaryGateStatus(),
       if (user != null) ...[
         const _NavigationSection('Your account'),
         Container(
@@ -335,7 +398,9 @@ class SanctuaryLoginButton extends ConsumerWidget {
         if (path != route) context.go(route);
       },
       style: TextButton.styleFrom(
-        minimumSize: const Size(44, 44),
+        minimumSize: SanctuaryLayout.mobile(context)
+            ? const Size(48, 48)
+            : const Size(44, 44),
         maximumSize: Size(maxWidth, double.infinity),
         foregroundColor: AppColors.emerald,
         padding: const EdgeInsets.symmetric(horizontal: 8),

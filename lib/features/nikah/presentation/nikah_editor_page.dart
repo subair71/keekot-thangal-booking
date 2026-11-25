@@ -8,6 +8,7 @@ import '../../../core/localization/app_language.dart';
 import '../application/nikah_providers.dart';
 import '../domain/nikah_models.dart';
 import 'nikah_widgets.dart';
+import '../../../app/theme/app_theme.dart';
 
 class NikahEditorPage extends ConsumerStatefulWidget {
   const NikahEditorPage({super.key, this.profileId, this.adminCreate = false});
@@ -34,11 +35,15 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
   Widget build(BuildContext context) {
     final state = ref.watch(nikahEditorProvider),
         controller = ref.read(nikahEditorProvider.notifier);
+    final mobile=SanctuaryLayout.mobile(context);
     return NikahFrame(
+      eyebrow:mobile?'Nikah · ${state.step + 1} / ${nikahSteps.length}':null,
       title: widget.adminCreate
           ? 'Create a profile for a visitor'
+          : SanctuaryLayout.mobile(context)
+          ? nikahSteps[state.step]
           : 'Your Nikah profile',
-      subtitle:
+      subtitle: mobile ? null :
           'Save a draft at any step. Your profile appears only after approval.',
       children: [
         if (state.loading)
@@ -67,12 +72,17 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
           ],
           LinearProgressIndicator(value: (state.step + 1) / nikahSteps.length),
           const SizedBox(height: 16),
-          AppText(
-            nikahSteps[state.step],
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
+          if (!SanctuaryLayout.mobile(context) || widget.adminCreate)
+            AppText(
+              nikahSteps[state.step],
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
           const SizedBox(height: 20),
           if (state.step < 3) ...[
+            if(mobile) LayoutBuilder(builder:(context,c){
+              final compact=state.step==1 && c.maxWidth>=300 && MediaQuery.textScalerOf(context).scale(14)<18;
+              return Wrap(spacing:10,runSpacing:12,children:[for(final key in nikahStepFields[state.step]) SizedBox(width:compact && !['introduction','familyIntroduction'].contains(key)?(c.maxWidth-10)/2:c.maxWidth,child:_field(context,state,controller,key))]);
+            }) else
             for (final key in nikahStepFields[state.step])
               Padding(
                 padding: const EdgeInsets.only(bottom: 18),
@@ -88,7 +98,7 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
               'Leave a preference empty for No preference. Required preferences are never relaxed automatically.',
             ),
             for (final entry in nikahPreferenceFields.entries)
-              _PreferenceField(field: entry.key, label: entry.value),
+              if(mobile && entry.key!='age') ExpansionTile(key:PageStorageKey('pref-${entry.key}'),title:AppText(entry.value),children:[_PreferenceField(field:entry.key,label:entry.value)]) else _PreferenceField(field: entry.key, label: entry.value),
           ],
           if (state.step == 4) ...[
             NikahProfileCard({
@@ -199,6 +209,7 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
     );
   }
 
+  String? mobileCounter(BuildContext context)=>SanctuaryLayout.mobile(context)?'':null;
   Widget _field(
     BuildContext context,
     NikahEditorState state,
@@ -212,6 +223,7 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
     };
     final decoration = InputDecoration(
       labelText: tr(context, nikahFields[key]!),
+      counterText: mobileCounter(context),
       errorText: state.errors[key] == null
           ? null
           : tr(context, state.errors[key]!),

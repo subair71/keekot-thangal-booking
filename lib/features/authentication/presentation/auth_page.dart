@@ -94,6 +94,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
 
   @override
   Widget build(BuildContext context) {
+    final mobile = SanctuaryLayout.mobile(context);
     final hidePassword = ref.watch(_hidePasswordProvider);
     final sent = ref.watch(_sentProvider);
     final busy = ref.watch(_busyProvider);
@@ -105,23 +106,27 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(
-            child: Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: AppColors.cream,
-                borderRadius: BorderRadius.circular(28),
+          if (!SanctuaryLayout.mobile(context))
+            Center(
+              child: Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: AppColors.cream,
+                  borderRadius: BorderRadius.circular(28),
+                ),
+                child: const Emblem(size: 64),
               ),
-              child: const Emblem(size: 64),
             ),
-          ),
-          const SizedBox(height: 28),
+          if (!SanctuaryLayout.mobile(context)) const SizedBox(height: 28),
           PageHeading(
             sent
-                ? 'Verify your mobile'
+                ? (mobile ? 'Enter the SMS code' : 'Verify your mobile')
                 : widget.admin
                 ? 'Administrator login'
-                : 'Welcome to your visit',
+                : (mobile ? 'Sign in for your visit' : 'Welcome to your visit'),
+            eyebrow: SanctuaryLayout.mobile(context)
+                ? (widget.admin ? 'Administration' : 'Visitor login')
+                : null,
             subtitle: sent
                 ? 'Enter the 6-digit code sent to your mobile.'
                 : widget.admin
@@ -172,19 +177,20 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                       ),
                     ),
                   ] else ...[
-                    TextField(
-                      controller: phone,
-                      enabled: !sent && !busy,
-                      keyboardType: TextInputType.phone,
-                      autofillHints: const [AutofillHints.telephoneNumber],
-                      decoration: InputDecoration(
-                        label: AppText('Mobile number'),
-                        helperText: tr(
-                          context,
-                          'Include country code, for example +91',
+                    if (!mobile || !sent)
+                      TextField(
+                        controller: phone,
+                        enabled: !sent && !busy,
+                        keyboardType: TextInputType.phone,
+                        autofillHints: const [AutofillHints.telephoneNumber],
+                        decoration: InputDecoration(
+                          label: AppText('Mobile number'),
+                          helperText: tr(
+                            context,
+                            'Include country code, for example +91',
+                          ),
                         ),
                       ),
-                    ),
                     const SizedBox(height: 16),
                     if (!sent)
                       CheckboxListTile(
@@ -206,24 +212,34 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                         ),
                       ),
                     if (sent) ...[
-                      TextField(
-                        controller: code,
-                        autofocus: true,
-                        enabled: !busy,
-                        keyboardType: TextInputType.number,
-                        autofillHints: const [AutofillHints.oneTimeCode],
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(6),
-                        ],
-                        textInputAction: TextInputAction.done,
-                        onSubmitted: (_) => busy ? null : submit(),
-                        style: const TextStyle(fontSize: 22, letterSpacing: 3),
-                        decoration: InputDecoration(
-                          label: AppText('SMS verification code'),
-                          hintText: tr(context, '000000'),
+                      if (mobile)
+                        _MobileOtpField(
+                          controller: code,
+                          enabled: !busy,
+                          onSubmit: submit,
+                        )
+                      else
+                        TextField(
+                          controller: code,
+                          autofocus: true,
+                          enabled: !busy,
+                          keyboardType: TextInputType.number,
+                          autofillHints: const [AutofillHints.oneTimeCode],
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                            LengthLimitingTextInputFormatter(6),
+                          ],
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (_) => busy ? null : submit(),
+                          style: const TextStyle(
+                            fontSize: 22,
+                            letterSpacing: 3,
+                          ),
+                          decoration: InputDecoration(
+                            label: AppText('SMS verification code'),
+                            hintText: tr(context, '000000'),
+                          ),
                         ),
-                      ),
                       const SizedBox(height: 20),
                     ],
                     if (busy && !sent) ...[
@@ -299,4 +315,82 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       ),
     );
   }
+}
+
+/// The OS and screen readers interact with a single editable OTP field.
+class _MobileOtpField extends StatelessWidget {
+  const _MobileOtpField({
+    required this.controller,
+    required this.enabled,
+    required this.onSubmit,
+  });
+  final TextEditingController controller;
+  final bool enabled;
+  final VoidCallback onSubmit;
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const AppText('SMS verification code'),
+      const SizedBox(height: 8),
+      Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned.fill(
+            child: TextField(
+              controller: controller,
+              enabled: enabled,
+              autofocus: true,
+              keyboardType: TextInputType.number,
+              autofillHints: const [AutofillHints.oneTimeCode],
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(6),
+              ],
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => onSubmit(),
+              showCursor: false,
+              style: const TextStyle(color: Colors.transparent),
+              decoration: InputDecoration.collapsed(
+                hintText: tr(context, 'SMS verification code'),
+                hintStyle: const TextStyle(color: Colors.transparent),
+              ),
+            ),
+          ),
+          IgnorePointer(
+            child: ExcludeSemantics(
+              child: ValueListenableBuilder<TextEditingValue>(
+                valueListenable: controller,
+                builder: (context, value, _) => Row(
+                  children: [
+                    for (var i = 0; i < 6; i++)
+                      Expanded(
+                        child: Container(
+                          alignment: Alignment.center,
+                          margin: EdgeInsets.only(right: i == 5 ? 0 : 5),
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            border: Border.all(
+                              color: i == value.text.length
+                                  ? Theme.of(context).colorScheme.primary
+                                  : Theme.of(context).dividerColor,
+                            ),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            i < value.text.length ? '•' : '',
+                            style: const TextStyle(fontSize: 22),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
 }

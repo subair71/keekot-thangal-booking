@@ -1,3 +1,4 @@
+import '../../../app/theme/app_theme.dart';
 import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 
@@ -155,6 +156,7 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
   final name = TextEditingController(),
       phone = TextEditingController(text: '+91'),
       password = TextEditingController();
+  final _editorProvider = screenValue<bool>(false);
   final _uidProvider = screenValue<String?>(null);
   final _selectedProvider = screenValue<Set<String>>({});
   final _enabledProvider = screenValue<bool>(true);
@@ -168,6 +170,7 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
   }
 
   void reset() {
+    ref.read(_editorProvider.notifier).set(false);
     ref.read(_uidProvider.notifier).set(null);
     name.clear();
     phone.text = '+91';
@@ -244,6 +247,7 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
 
   @override
   Widget build(BuildContext context) {
+    final mobile=SanctuaryLayout.mobile(context), editing=ref.watch(_editorProvider);
     final uid = ref.watch(_uidProvider);
     final selected = ref.watch(_selectedProvider);
     final enabled = ref.watch(_enabledProvider);
@@ -253,15 +257,11 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextButton(
-            onPressed: () => context.go('/admin/settings'),
-            child: const AppText('Back to settings'),
-          ),
-          const PageHeading(
-            'Khadim accounts',
-            subtitle:
-                'Every enabled Khadim can view their own visits. Choose additional operational permissions below. Booking reports and assignments are administrator-only.',
-          ),
+          if(!mobile) TextButton(onPressed:()=>context.go('/admin/settings'),child:const AppText('Back to settings')),
+          PageHeading(mobile && editing ? (uid==null?'Create Khadim':'Edit Khadim'):'Khadim accounts', eyebrow:mobile?'Administration':null,
+            subtitle: mobile?null:'Every enabled Khadim can view their own visits. Choose additional operational permissions below. Booking reports and assignments are administrator-only.'),
+          if(mobile && !editing) FilledButton.icon(onPressed:()=>ref.read(_editorProvider.notifier).set(true),icon:const Icon(Icons.person_add_outlined),label:const AppText('Create Khadim')),
+          if(!mobile || editing)
           SurfaceCard(
             child: LocalizedForm(
               formKey: form,
@@ -366,7 +366,7 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
                           : 'Save changes',
                     ),
                   ),
-                  if (uid != null)
+                  if (mobile || uid != null)
                     TextButton(
                       onPressed: busy ? null : reset,
                       child: const AppText('Cancel editing'),
@@ -376,7 +376,7 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
             ),
           ),
           const SizedBox(height: 24),
-          AsyncPanel(
+          if(!mobile || !editing) AsyncPanel(
             value: ref.watch(khadimAccountsProvider),
             onRetry: () => ref.invalidate(khadimAccountsProvider),
             builder: (accounts) {
@@ -433,6 +433,7 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
                                           ref
                                               .read(_uidProvider.notifier)
                                               .set(doc['uid']);
+                                          ref.read(_editorProvider.notifier).set(true);
                                           name.text = doc['name'];
                                           phone.text = doc['phone'];
                                           password.clear();

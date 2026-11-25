@@ -19,7 +19,7 @@ import 'core/widgets/components.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  usePathUrlStrategy();
+  if (kIsWeb) usePathUrlStrategy();
   const config = AppConfig();
   // Error metadata contains no names, numbers, tokens, or booking payloads.
   FlutterError.onError = (details) {
@@ -87,7 +87,7 @@ Future<void> _initializeServices(AppConfig config) async {
       region: config.region,
     ).useFunctionsEmulator(config.host, 5001);
   } else {
-    if (config.appCheckKey.isEmpty) {
+    if (kIsWeb && config.appCheckKey.isEmpty) {
       throw StateError('App Check configuration is required');
     }
     await FirebaseAppCheck.instance.activate(

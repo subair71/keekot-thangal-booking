@@ -1,3 +1,4 @@
+import '../../../app/theme/app_theme.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 
 import 'dart:convert';
@@ -409,6 +410,7 @@ class NikahDetailPage extends ConsumerWidget {
                 'familyIntroduction',
               ])
                 if ('${p[key] ?? ''}'.isNotEmpty)
+                  if(SanctuaryLayout.mobile(context)) DetailRow(nikahFields[key]??key,'${p[key]}') else
                   Padding(
                     padding: const EdgeInsets.only(bottom: 14),
                     child: Column(

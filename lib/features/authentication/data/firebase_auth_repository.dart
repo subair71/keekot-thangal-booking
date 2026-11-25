@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -13,6 +14,8 @@ class FirebaseAuthRepository implements AuthRepository {
   final FirebaseAuth auth;
   ConfirmationResult? _confirmation;
   bool _sending = false;
+  String? _verificationId;
+  int _attempt = 0;
   @override
   Stream<AppUser?> get userChanges {
     late StreamController<AppUser?> controller;
@@ -95,9 +98,44 @@ class FirebaseAuthRepository implements AuthRepository {
     }
     _sending = true;
     _confirmation = null;
+    _verificationId = null;
+    final attempt = ++_attempt;
     try {
       // Use FirebaseAuth's existing delegate. Creating another platform
       // delegate replaces the web auth streams and breaks router listeners.
+      if (!kIsWeb) {
+        final ready = Completer<void>();
+        void fail(Object error) {
+          if (!ready.isCompleted) ready.completeError(error);
+        }
+
+        await auth.verifyPhoneNumber(
+          phoneNumber: phone,
+          timeout: const Duration(seconds: 60),
+          verificationCompleted: (credential) async {
+            if (attempt != _attempt) return;
+            try {
+              await auth.signInWithCredential(credential);
+              if (!ready.isCompleted) ready.complete();
+            } catch (e) {
+              fail(e);
+            }
+          },
+          verificationFailed: fail,
+          codeSent: (id, _) {
+            if (attempt != _attempt) return;
+            _verificationId = id;
+            if (!ready.isCompleted) ready.complete();
+          },
+          codeAutoRetrievalTimeout: (id) {
+            if (attempt != _attempt) return;
+            _verificationId = id;
+            if (!ready.isCompleted) ready.complete();
+          },
+        );
+        await ready.future.timeout(const Duration(seconds: 90));
+        return;
+      }
       _confirmation = await auth
           .signInWithPhoneNumber(phone)
           .timeout(
@@ -112,11 +150,21 @@ class FirebaseAuthRepository implements AuthRepository {
   });
   @override
   Future<void> verifyCode(String code) => protect(() async {
-    if (_confirmation == null) {
+    if (_confirmation == null && _verificationId == null) {
       throw const AppFailure('Request a new verification code.');
     }
     if (!RegExp(r'^\d{6}$').hasMatch(code)) {
       throw const AppFailure('Enter the 6-digit SMS code.');
+    }
+    if (!kIsWeb) {
+      final credential = PhoneAuthProvider.credential(
+        verificationId: _verificationId!,
+        smsCode: code,
+      );
+      await auth
+          .signInWithCredential(credential)
+          .timeout(const Duration(seconds: 45));
+      return;
     }
     await _confirmation!
         .confirm(code)

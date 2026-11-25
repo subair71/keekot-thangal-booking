@@ -3,6 +3,7 @@ import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 export 'nikah_home_card.dart' show NikahHomeCard;
 
 import 'dart:convert';
+import '../../../app/theme/app_theme.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,9 +29,10 @@ class NikahFrame extends StatelessWidget {
     super.key,
     required this.title,
     required this.children,
-    this.subtitle = '',
+    this.subtitle, this.eyebrow,
   });
-  final String title, subtitle;
+  final String title;
+  final String? subtitle,eyebrow;
   final List<Widget> children;
   @override
   Widget build(BuildContext context) => PageContainer(
@@ -38,18 +40,61 @@ class NikahFrame extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PageHeading(title, eyebrow: 'Nikah / നിക്കാഹ്', subtitle: subtitle),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final item in nikahProfileShortcuts)
-              TextButton(
-                onPressed: () => context.go(item.$2),
-                child: AppText(item.$1),
-              ),
-          ],
-        ),
+        PageHeading(title, eyebrow: eyebrow ?? 'Nikah / നിക്കാഹ്', subtitle: subtitle),
+        if (SanctuaryLayout.mobile(context) && title == 'Browse Profiles')
+          LayoutBuilder(
+            builder: (context, c) {
+              final columns =
+                  c.maxWidth < MediaQuery.textScalerOf(context).scale(240)
+                  ? 1
+                  : 2;
+              final items = [
+                (
+                  'Register Profile',
+                  '/nikah/register',
+                  Icons.person_add_outlined,
+                ),
+                ...nikahProfileShortcuts.skip(1),
+              ];
+              return Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final item in items)
+                    SizedBox(
+                      width: (c.maxWidth - (columns - 1) * 8) / columns,
+                      child: OutlinedButton(
+                        onPressed: () => context.go(item.$2),
+                        child: Row(
+                          children: [
+                            Icon(item.$3, size: 18),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: AppText(
+                                item.$1,
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          )
+        else if (!SanctuaryLayout.mobile(context))
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final item in nikahProfileShortcuts)
+                TextButton(
+                  onPressed: () => context.go(item.$2),
+                  child: AppText(item.$1),
+                ),
+            ],
+          ),
         const SizedBox(height: 20),
         ...children,
         const SizedBox(height: 24),

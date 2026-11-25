@@ -2,12 +2,11 @@ import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 
 import 'home_welcome_hero.dart';
-import 'home_ivory_transition.dart';
-import '../../../core/widgets/sanctuary_mobile_shell.dart';
+
 import '../../nikah/presentation/nikah_widgets.dart';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show RenderProxySliver;
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/bootstrap/providers.dart';
@@ -35,15 +34,10 @@ class MobileSanctuaryHome extends ConsumerStatefulWidget {
 
 class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
   final scroll = ScrollController();
-  final expandedHeader = GlobalKey();
-  final collapse = ValueNotifier(0.0);
-  final heroVisible = ValueNotifier(true);
-  bool archiveReached = false;
-  final anchors = {'heritage': GlobalKey(), 'videos': GlobalKey()};
+  final videos = GlobalKey();
   @override
   void initState() {
     super.initState();
-    scroll.addListener(updateHeader);
     reveal();
   }
 
@@ -56,204 +50,63 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
   @override
   void dispose() {
     scroll.dispose();
-    collapse.dispose();
-    heroVisible.dispose();
     super.dispose();
   }
 
-  void updateHeader() {
-    final height = expandedHeader.currentContext?.size?.height;
-    if (!scroll.hasClients || height == null) return;
-    final heroHeight = anchors['heritage']?.currentContext?.size?.height;
-    if (heroHeight != null) heroVisible.value = scroll.offset < heroHeight;
-    final threshold = (height - MediaQuery.paddingOf(context).top).clamp(
-      24.0,
-      height,
-    );
-    collapse.value = ((scroll.offset - threshold + 52) / 40).clamp(0.0, 1.0);
-  }
-
   void reveal() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (!mounted || !scroll.hasClients) return;
-    updateHeader();
+    if (!mounted) return;
     if (widget.section == 'book') {
       showHomeBookingSheet(context);
-      return;
     }
-    final target = anchors[widget.section]?.currentContext;
-    if (target != null) {
-      Scrollable.ensureVisible(
-        target,
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 300),
-        curve: Curves.easeOut,
-      );
-    }
+    if (widget.section == 'videos') context.replace('/videos');
   });
-
-  Widget header(bool compact) => ValueListenableBuilder<double>(
-    valueListenable: collapse,
-    child: SanctuaryAppBar(
-      key: compact ? const ValueKey('home-pinned-header') : expandedHeader,
-      compact: compact,
-    ),
-    builder: (context, progress, child) {
-      final opacity = compact ? progress : 1 - progress;
-      final active = compact == (progress >= .35);
-      return IndexedStack(
-        index: opacity == 0 ? 0 : 1,
-        sizing: StackFit.passthrough,
-        children: [
-          const SizedBox.shrink(),
-          ExcludeFocus(
-            excluding: !active,
-            child: ExcludeSemantics(
-              excluding: !active,
-              child: IgnorePointer(
-                ignoring: !active,
-                child: compact
-                    ? ClipRect(
-                        child: FractionalTranslation(
-                          translation: Offset(
-                            0,
-                            Curves.easeOutCubic.transform(progress) - 1,
-                          ),
-                          child: child,
-                        ),
-                      )
-                    : Opacity(opacity: opacity, child: child),
-              ),
+  @override
+  Widget build(BuildContext context) => ListView(
+    controller: scroll,
+    key: const PageStorageKey('sanctuary-mobile-scroll'),
+    padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
+    children: [
+      const MobileVisitHero(),
+      const SizedBox(height: 12),
+      const NikahHomeCard(),
+      const SizedBox(height: 12),
+      const HomeNoticeBanner(),
+      AppText(
+        'Before your visit',
+        style: Theme.of(context).textTheme.titleLarge,
+      ),
+      const SizedBox(height: 8),
+      SurfaceCard(
+        padding: 2,
+        child: Column(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.confirmation_number_outlined),
+              title: const AppText('My visitor pass'),
+              subtitle: const AppText('View your next visit and entry details'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.go('/my-bookings'),
             ),
-          ),
-        ],
-      );
-    },
+            const Divider(height: 1),
+            ListTile(
+              leading: const Icon(Icons.location_on_outlined),
+              title: const AppText('Visitor information'),
+              subtitle: const AppText('Directions and arrival guidance'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.go('/information'),
+            ),
+          ],
+        ),
+      ),
+      const _VisitSteps(),
+      const SizedBox(height: 18),
+      const AppText(
+        'Plan a reverent visit with Mr. Sayyid Ali Noufal Thangal Al-Aidrose Keekkott for spiritual counsel, guidance, and authentic dua at the sanctified family bungalow.',
+      ),
+      const SizedBox(height: 18),
+      KeyedSubtree(key: videos, child: const SanctuaryVideoArchive()),
+    ],
   );
-  Widget section(String name, Widget child) =>
-      KeyedSubtree(key: anchors[name], child: child);
-  @override
-  Widget build(BuildContext context) {
-    return CustomScrollView(
-      controller: scroll,
-      key: const PageStorageKey('sanctuary-mobile-scroll'),
-      slivers: [
-        ValueListenableBuilder<double>(
-          valueListenable: collapse,
-          child: PinnedHeaderSliver(child: header(true)),
-          builder: (_, progress, child) => _PinnedOverlay(
-            fraction: Curves.easeOutCubic.transform(progress),
-            child: child!,
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              section(
-                'heritage',
-                ValueListenableBuilder<bool>(
-                  valueListenable: heroVisible,
-                  child: HomeWelcomeHero(header: header(false)),
-                  builder: (_, visible, child) =>
-                      TickerMode(enabled: visible, child: child!),
-                ),
-              ),
-              Stack(
-                children: [
-                  const Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    child: IgnorePointer(child: HomeIvoryTransition()),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 30, 16, 0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const NikahHomeCard(),
-                        const SizedBox(height: 18),
-                        const HomeNoticeBanner(),
-                        const _VisitSteps(),
-                        const SizedBox(height: 24),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        SliverLayoutBuilder(
-          builder: (context, constraints) {
-            // Keep the anchor and card sizes available for deep links. Start
-            // thumbnail requests on the first approach and retain them on return.
-            if (constraints.remainingPaintExtent > 0) archiveReached = true;
-            return SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  0,
-                  16,
-                  MediaQuery.paddingOf(context).bottom + 16,
-                ),
-                child: section(
-                  'videos',
-                  archiveReached
-                      ? const SanctuaryVideoArchive()
-                      : const SanctuaryVideoArchive(loadThumbnails: false),
-                ),
-              ),
-            );
-          },
-        ),
-      ],
-    );
-  }
-}
-
-/// A pinned bar over the photograph takes no space in the scrolling column.
-/// Only its visible portion may obscure the semantics of the hero underneath.
-/// Its full height still offsets anchor and focus targets further down the page.
-class _PinnedOverlay extends SingleChildRenderObjectWidget {
-  const _PinnedOverlay({required this.fraction, required super.child});
-  final double fraction;
-  @override
-  _RenderPinnedOverlay createRenderObject(BuildContext context) =>
-      _RenderPinnedOverlay(fraction);
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderPinnedOverlay renderObject,
-  ) {
-    renderObject.fraction = fraction;
-  }
-}
-
-class _RenderPinnedOverlay extends RenderProxySliver {
-  _RenderPinnedOverlay(this._fraction);
-  double _fraction;
-  set fraction(double value) {
-    if (_fraction == value) return;
-    _fraction = value;
-    markNeedsLayout();
-  }
-
-  @override
-  void performLayout() {
-    super.performLayout();
-    final bar = child!.geometry!;
-    final visible = bar.paintExtent * _fraction;
-    geometry = bar.copyWith(
-      scrollExtent: 0,
-      layoutExtent: 0,
-      cacheExtent: 0,
-      paintExtent: visible,
-      hitTestExtent: visible,
-      visible: visible > 0,
-    );
-  }
 }
 
 class _VisitSteps extends ConsumerStatefulWidget {

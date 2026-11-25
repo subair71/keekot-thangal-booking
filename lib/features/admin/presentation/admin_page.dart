@@ -32,7 +32,7 @@ class AdminPage extends ConsumerWidget {
         user?.admin == true &&
         SanctuaryLayout.mobile(context)) {
       return const PageContainer(
-        padding: EdgeInsets.fromLTRB(14, 6, 14, 20),
+        padding: EdgeInsets.fromLTRB(18, 18, 18, 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -85,7 +85,9 @@ class AdminPage extends ConsumerWidget {
         _ => 'Administration',
       }, eyebrow: 'Keekkott Sayyid Attakoya Thangal Maqam'),
       if (user?.staff == true) ...[
-        if (section != 'dashboard' && user?.can('bookings') == true)
+        if (section != 'dashboard' &&
+            user?.can('bookings') == true &&
+            !SanctuaryLayout.mobile(context))
           if (SanctuaryLayout.mobile(context))
             SurfaceCard(
               padding: 0,
@@ -97,7 +99,9 @@ class AdminPage extends ConsumerWidget {
             )
           else
             const AdminExportButton(),
-        if (section != 'dashboard' && user?.can('bookings') == true)
+        if (section != 'dashboard' &&
+            user?.can('bookings') == true &&
+            !SanctuaryLayout.mobile(context))
           const SizedBox(height: 20),
         // Legacy staff keep their permitted shortcuts; the admin menu now lives
         // on the dashboard, which remains administrator-only.
@@ -541,6 +545,28 @@ class _GateValidationState extends ConsumerState<GateValidation> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (SanctuaryLayout.mobile(context) && result == null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Material(
+                    color: const Color(0xff273c50),
+                    borderRadius: BorderRadius.circular(14),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: busy ? null : scanPass,
+                      child: const SizedBox(
+                        height: 132,
+                        child: Center(
+                          child: Icon(
+                            Icons.qr_code_scanner,
+                            size: 72,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               AppText(
                 'Scan and confirm visit',
                 style: Theme.of(context).textTheme.headlineMedium,

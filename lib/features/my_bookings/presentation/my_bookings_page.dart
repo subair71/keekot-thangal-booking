@@ -30,12 +30,14 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const PageHeading(
-            'My bookings & passes',
+          PageHeading(
+            SanctuaryLayout.mobile(context)
+                ? 'My bookings'
+                : 'My bookings & passes',
             eyebrow: 'Your visits',
             subtitle: 'Everything you need for your next visit.',
           ),
-          const NikahHomeCard(),
+          if (!SanctuaryLayout.mobile(context)) const NikahHomeCard(),
           SanctuaryChoices<bool>(
             options: const {false: 'Upcoming', true: 'Past bookings'},
             value: past,
@@ -140,6 +142,15 @@ class PassPage extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (success && SanctuaryLayout.mobile(context))
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Icon(
+                Icons.check_circle_outline,
+                size: 40,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
           PageHeading(
             success ? 'Your visit is confirmed' : 'Your visitor pass',
             eyebrow: success
@@ -154,6 +165,42 @@ class PassPage extends ConsumerWidget {
             },
             builder: (booking) => booking == null
                 ? const EmptyState(title: 'Booking not found')
+                : success && SanctuaryLayout.mobile(context)
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SurfaceCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            StatusBadge(booking.status),
+                            const SizedBox(height: 10),
+                            AppText(
+                              VisitClock.dayLabel(booking.visitDate),
+                              style: Theme.of(context).textTheme.headlineMedium,
+                            ),
+                            Text('${booking.timeLabel} IST'),
+                            const Divider(),
+                            DetailRow('Visitor', booking.visitorName),
+                            DetailRow(
+                              'Visitor Phone Number',
+                              booking.visitorPhoneDisplay,
+                            ),
+                            DetailRow('Token', booking.tokenLabel),
+                            DetailRow('Booking reference', booking.reference),
+                            if (booking.bookingSource == 'staff')
+                              DetailRow('Booked by', booking.bookedByDisplay),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
+                        onPressed: () => context.go('/booking/${booking.id}'),
+                        icon: const Icon(Icons.confirmation_number_outlined),
+                        label: const AppText('Open visitor pass'),
+                      ),
+                    ],
+                  )
                 : PassCard(booking: booking, allowCancel: user != null),
           ),
           if (success) ...[

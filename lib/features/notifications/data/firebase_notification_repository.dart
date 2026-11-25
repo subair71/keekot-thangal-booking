@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -31,7 +32,7 @@ class FirebaseNotificationRepository implements NotificationRepository {
   Future<void> _restorePermission() async {
     if (_disposed ||
         config.emulators ||
-        config.vapidKey.isEmpty ||
+        (kIsWeb && config.vapidKey.isEmpty) ||
         !await FirebaseMessaging.instance.isSupported()) {
       return;
     }
@@ -50,7 +51,7 @@ class FirebaseNotificationRepository implements NotificationRepository {
     try {
       final messaging = FirebaseMessaging.instance;
       final token = await messaging.getToken(
-        vapidKey: config.vapidKey,
+        vapidKey: kIsWeb ? config.vapidKey : null,
         serviceWorkerScriptPath: pushWorkerPath,
       );
       if (_disposed || auth.currentUser?.uid != uid) return;
@@ -110,7 +111,7 @@ class FirebaseNotificationRepository implements NotificationRepository {
         'Push notifications can be tested on the staging website. Booking updates still appear here.',
       );
     }
-    if (config.vapidKey.isEmpty ||
+    if ((kIsWeb && config.vapidKey.isEmpty) ||
         !await FirebaseMessaging.instance.isSupported()) {
       throw const AppFailure(
         'Browser reminders are unavailable on this device. You can check updates here.',
@@ -133,7 +134,7 @@ class FirebaseNotificationRepository implements NotificationRepository {
     final settings = await FirebaseMessaging.instance.getNotificationSettings();
     if (settings.authorizationStatus != AuthorizationStatus.authorized) return;
     final token = await FirebaseMessaging.instance.getToken(
-      vapidKey: config.vapidKey,
+      vapidKey: kIsWeb ? config.vapidKey : null,
       serviceWorkerScriptPath: pushWorkerPath,
     );
     try {

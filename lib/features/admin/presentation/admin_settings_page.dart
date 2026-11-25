@@ -1,3 +1,4 @@
+import '../../../app/theme/app_theme.dart';
 import 'package:keekot_thangal/core/state/screen_value.dart';
 import '../../../core/localization/app_language.dart';
 import 'admin_date_hours.dart';
@@ -118,7 +119,7 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (config != null && user?.can('slots') == true) ...[
+        if (!SanctuaryLayout.mobile(context) && config != null && user?.can('slots') == true) ...[
           AdminDateHours(config: config),
           const SizedBox(height: 24),
         ],
@@ -128,7 +129,7 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (ref.watch(authProvider).asData?.value?.admin == true) ...[
+                if (!SanctuaryLayout.mobile(context) && ref.watch(authProvider).asData?.value?.admin == true) ...[
                   Wrap(
                     spacing: 12,
                     runSpacing: 12,
@@ -250,6 +251,7 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
             ),
           ),
         ),
+        if(SanctuaryLayout.mobile(context) && config!=null && user?.can('slots')==true) ...[const SizedBox(height:16),AdminDateHours(config:config)],
       ],
     );
   }
