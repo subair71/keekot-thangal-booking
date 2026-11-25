@@ -51,7 +51,7 @@ Reference: the 43-page mobile design. The gallery uses fixture data. Each row id
 | A09 | 25 | Staff directory | /admin/khadims | Flutter capture |
 | A10 | 25 | Create or edit staff | /admin/khadims · editor | Flutter capture |
 | A11 | 26 | Khadim working hours | /admin/availability | Flutter capture |
-| A12 | 26 | Date-specific visiting hours | /admin/slots · date hours | Flutter capture |
+| A12 | 26 | Date-specific visiting hours | /admin/slots → Hours for a specific date → /admin/slots?view=hours | Flutter capture |
 | A13 | 27 | Block dates or times | /admin/slots | Flutter capture |
 | A14 | 27 | Partial batch result | /admin/slots · batch result | Flutter capture |
 | A15 | 28 | Booking settings | /admin/settings | Flutter capture |
@@ -78,7 +78,7 @@ Reference: the 43-page mobile design. The gallery uses fixture data. Each row id
 | N16 | 38 | Resolve a report | /admin/nikah?queue=reports | Flutter capture |
 | N17 | 39 | Create for a visitor | /admin/nikah/new | Flutter capture |
 | N18 | 39 | Edit an existing profile | /admin/nikah/edit/:profileId | Flutter capture |
-| N19 | 40 | Browse search & filters | /nikah · search panel | Flutter capture |
+| N19 | 40 | Browse search & filters | /nikah → Search & filters → /nikah?view=filters | Flutter capture |
 | N20 | 40 | Report a profile | /nikah/profiles/:profileId · report | Flutter capture |
 | S01 | 41 | Staff access required | /access-denied | Flutter capture |
 | S02 | 41 | Page not found | Router fallback · unmatched URL | Flutter capture |

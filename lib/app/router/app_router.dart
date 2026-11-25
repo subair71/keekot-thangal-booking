@@ -328,8 +328,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/nikah',
-            builder: (_, _) =>
-                DeferredPage(nikah.loadLibrary, () => nikah.NikahBrowsePage()),
+            builder: (_, state) => DeferredPage(
+              nikah.loadLibrary,
+              () => nikah.NikahBrowsePage(
+                filters: state.uri.queryParameters['view'] == 'filters',
+              ),
+            ),
           ),
           GoRoute(
             path: '/nikah/register',
@@ -425,6 +429,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 admin.loadLibrary,
                 () => admin.AdminPage(
                   section: section,
+                  dateHours: state.uri.queryParameters['view'] == 'hours',
                   export: state.uri.queryParameters['view'] == 'export',
                 ),
               ),

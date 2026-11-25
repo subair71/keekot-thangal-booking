@@ -13,7 +13,12 @@ import '../../../core/widgets/components.dart';
 import '../../booking/domain/booking_models.dart';
 
 class AdminDateHours extends ConsumerStatefulWidget {
-  const AdminDateHours({super.key, required this.config});
+  const AdminDateHours({
+    super.key,
+    required this.config,
+    this.standalone = false,
+  });
+  final bool standalone;
   final BookingConfiguration config;
   @override
   ConsumerState<AdminDateHours> createState() => _AdminDateHoursState();
@@ -134,15 +139,17 @@ class _AdminDateHoursState extends ConsumerState<AdminDateHours> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppText(
-            'Hours for a specific date',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 12),
-          const AppText(
-            'Choose a date, then set its visiting hours. For example: Wednesday, 8:00 AM–5:00 PM. Other dates keep their default hours.',
-          ),
-          const SizedBox(height: 12),
+          if (!widget.standalone) ...[
+            AppText(
+              'Hours for a specific date',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 12),
+            const AppText(
+              'Choose a date, then set its visiting hours. For example: Wednesday, 8:00 AM–5:00 PM. Other dates keep their default hours.',
+            ),
+            const SizedBox(height: 12),
+          ],
           OutlinedButton.icon(
             icon: const Icon(Icons.calendar_today),
             label: AppText(VisitClock.dayLabel(day)),

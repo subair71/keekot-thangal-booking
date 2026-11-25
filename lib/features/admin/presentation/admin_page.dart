@@ -16,6 +16,7 @@ import '../../booking/domain/booking_models.dart';
 import 'admin_booking_list_row.dart';
 import 'admin_bookings_header.dart';
 import 'admin_dashboard_navigation.dart';
+import 'admin_date_hours.dart';
 import 'admin_settings_page.dart';
 import 'mobile_dashboard_overview.dart';
 import 'admin_home_notices.dart';
@@ -24,12 +25,37 @@ import 'admin_export_button.dart';
 import 'pass_scanner_dialog.dart';
 
 class AdminPage extends ConsumerWidget {
-  const AdminPage({super.key, this.section = 'dashboard', this.export = false});
-  final bool export;
+  const AdminPage({
+    super.key,
+    this.section = 'dashboard',
+    this.export = false,
+    this.dateHours = false,
+  });
+  final bool export, dateHours;
   final String section;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).asData?.value;
+    if (section == 'slots' && dateHours && SanctuaryLayout.mobile(context)) {
+      return PageContainer(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const PageHeading('Hours for one date', eyebrow: 'Date exception'),
+            AsyncPanel(
+              value: ref.watch(configurationProvider),
+              onRetry: () => ref.invalidate(configurationProvider),
+              builder: (config) =>
+                  AdminDateHours(config: config, standalone: true),
+            ),
+            TextButton(
+              onPressed: () => context.go('/admin/slots'),
+              child: const AppText('Back to availability'),
+            ),
+          ],
+        ),
+      );
+    }
     if (section == 'bookings' && user?.admin == true && export) {
       return const PageContainer(child: AdminExportButton(fullPage: true));
     }

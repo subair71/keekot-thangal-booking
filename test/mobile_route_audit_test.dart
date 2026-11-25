@@ -273,6 +273,7 @@ void main() {
     '/information',
     '/contact',
     '/contact?view=enquiry',
+    '/nikah?view=filters',
     '/faq',
     '/videos',
     '/nikah/coming-soon',

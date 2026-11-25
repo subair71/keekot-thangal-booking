@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_theme.dart';
 import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
@@ -345,10 +346,21 @@ class _AdminSlotsState extends ConsumerState<AdminSlots> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  AppText(
-                    'Block dates & slots',
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
+                  if (SanctuaryLayout.mobile(context))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: OutlinedButton.icon(
+                        onPressed: () =>
+                            context.push('/admin/slots?view=hours'),
+                        icon: const Icon(Icons.schedule),
+                        label: const AppText('Hours for a specific date'),
+                      ),
+                    ),
+                  if (!SanctuaryLayout.mobile(context))
+                    AppText(
+                      'Block dates & slots',
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
                   Align(
                     alignment: Alignment.centerLeft,
                     child: TextButton.icon(
@@ -580,38 +592,40 @@ class _AdminSlotsState extends ConsumerState<AdminSlots> {
           ),
           aside: Column(
             children: [
-              AdminDateHours(config: config),
+              if (!SanctuaryLayout.mobile(context))
+                AdminDateHours(config: config),
               const SizedBox(height: 20),
-              const SurfaceCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AppText(
-                      'Before changing the schedule',
-                      style: TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.w600,
+              if (!SanctuaryLayout.mobile(context))
+                const SurfaceCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      AppText(
+                        'Before changing the schedule',
+                        style: TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                    SizedBox(height: 16),
-                    AppText(
-                      'Add separate dates or a date range within the next 30 days. Select entire days, or choose multiple individual time slots.',
-                    ),
-                    SizedBox(height: 16),
-                    AppText(
-                      'Blocking prevents new confirmations. Existing confirmed bookings remain valid; cancel affected bookings separately if visits cannot take place.',
-                    ),
-                    SizedBox(height: 16),
-                    AppText(
-                      'Reopen a whole-day closure before reopening individual slots on that date. Capacity cannot be reduced below confirmed visitors and active holds.',
-                    ),
-                    SizedBox(height: 16),
-                    AppText(
-                      'Changes save in batches. If any fail, successful changes remain saved and you can retry only the failed changes.',
-                    ),
-                  ],
+                      SizedBox(height: 16),
+                      AppText(
+                        'Add separate dates or a date range within the next 30 days. Select entire days, or choose multiple individual time slots.',
+                      ),
+                      SizedBox(height: 16),
+                      AppText(
+                        'Blocking prevents new confirmations. Existing confirmed bookings remain valid; cancel affected bookings separately if visits cannot take place.',
+                      ),
+                      SizedBox(height: 16),
+                      AppText(
+                        'Reopen a whole-day closure before reopening individual slots on that date. Capacity cannot be reduced below confirmed visitors and active holds.',
+                      ),
+                      SizedBox(height: 16),
+                      AppText(
+                        'Changes save in batches. If any fail, successful changes remain saved and you can retry only the failed changes.',
+                      ),
+                    ],
+                  ),
                 ),
-              ),
             ],
           ),
         );

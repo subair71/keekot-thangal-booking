@@ -15,8 +15,12 @@ import '../data/photo_picker.dart';
 import 'nikah_widgets.dart';
 
 class NikahBrowsePage extends ConsumerWidget {
-  const NikahBrowsePage({super.key, this.matches = false});
-  final bool matches;
+  const NikahBrowsePage({
+    super.key,
+    this.matches = false,
+    this.filters = false,
+  });
+  final bool matches, filters;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final values = ref.watch(nikahFiltersProvider),
@@ -24,6 +28,10 @@ class NikahBrowsePage extends ConsumerWidget {
     final fields = {...values}
       ..remove('cursor')
       ..remove('sort');
+    final mobile = SanctuaryLayout.mobile(context);
+    if (mobile && filters && !matches) {
+      return _MobileDiscoveryFilters(values: values);
+    }
     return NikahFrame(
       title: matches ? 'Matching Profiles' : 'Browse Profiles',
       subtitle: matches
@@ -53,7 +61,13 @@ class NikahBrowsePage extends ConsumerWidget {
                     );
             },
           ),
-        if (!matches)
+        if (mobile && !matches)
+          OutlinedButton.icon(
+            onPressed: () => context.push('/nikah?view=filters'),
+            icon: const Icon(Icons.tune),
+            label: const AppText('Search & filters'),
+          )
+        else if (!matches)
           ExpansionTile(
             title: const AppText('Search & filters'),
             initiallyExpanded: MediaQuery.sizeOf(context).width > 900,
@@ -221,6 +235,104 @@ final nikahSearchDraftProvider =
     NotifierProvider.autoDispose<NikahDialogValues, NikahMap>(
       NikahDialogValues.new,
     );
+
+class _MobileDiscoveryFilters extends ConsumerWidget {
+  const _MobileDiscoveryFilters({required this.values});
+  final NikahMap values;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final draft = ref.watch(nikahSearchDraftProvider);
+    final filter = ref.read(nikahFiltersProvider.notifier);
+    Widget field(String key, String label) => TextFormField(
+      key: ValueKey('$key-${values['reset'] ?? ''}'),
+      initialValue: '${draft[key] ?? values[key] ?? ''}',
+      decoration: InputDecoration(labelText: tr(context, label)),
+      keyboardType: key.endsWith('Age')
+          ? TextInputType.number
+          : TextInputType.text,
+      onChanged: (value) =>
+          ref.read(nikahSearchDraftProvider.notifier).set(key, value),
+    );
+    Widget pair(Widget first, Widget second) => LayoutBuilder(
+      builder: (context, c) =>
+          c.maxWidth < MediaQuery.textScalerOf(context).scale(250)
+          ? Column(children: [first, const SizedBox(height: 10), second])
+          : Row(
+              children: [
+                Expanded(child: first),
+                const SizedBox(width: 10),
+                Expanded(child: second),
+              ],
+            ),
+    );
+    return PageContainer(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const PageHeading('Search & filters', eyebrow: 'Nikah discovery'),
+          field('profileId', 'Profile ID'),
+          const SizedBox(height: 10),
+          pair(field('minAge', 'Minimum age'), field('maxAge', 'Maximum age')),
+          const SizedBox(height: 10),
+          pair(field('country', 'Country'), field('district', 'District')),
+          const SizedBox(height: 10),
+          SurfaceCard(
+            padding: 0,
+            child: ExpansionTile(
+              title: const AppText('More filters'),
+              childrenPadding: const EdgeInsets.all(12),
+              children: [
+                for (final e in {
+                  'state': 'State',
+                  'gender': 'Gender',
+                  'partnerType': 'Seeking',
+                  'maritalStatus': 'Marital status',
+                  'education': 'Education',
+                  'occupation': 'Occupation',
+                }.entries)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: field(e.key, e.value),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          SanctuaryChoices<String>(
+            options: const {
+              'id': 'Profile ID order',
+              'age': 'Age within this page',
+            },
+            value: '${draft['sort'] ?? values['sort'] ?? 'id'}',
+            onChanged: (v) =>
+                ref.read(nikahSearchDraftProvider.notifier).set('sort', v),
+          ),
+          const SizedBox(height: 12),
+          pair(
+            OutlinedButton(
+              onPressed: () {
+                filter.clear();
+                ref.invalidate(nikahSearchDraftProvider);
+                filter.set('reset', DateTime.now().millisecondsSinceEpoch);
+              },
+              child: const AppText('Clear filters'),
+            ),
+            FilledButton.icon(
+              onPressed: () {
+                for (final e in draft.entries) {
+                  filter.set(e.key, e.value);
+                }
+                context.go('/nikah');
+              },
+              icon: const Icon(Icons.search),
+              label: const AppText('Search'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class NikahMyProfilePage extends ConsumerWidget {
   const NikahMyProfilePage({super.key});

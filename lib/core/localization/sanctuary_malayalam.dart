@@ -1,5 +1,10 @@
 /// Mobile Sanctuary Heritage editorial and interaction copy.
 const sanctuaryMalayalam = <String, String>{
+  "Other preferences": "മറ്റ് മുൻഗണനകൾ",
+  "More filters": "കൂടുതൽ ക്രമീകരണങ്ങൾ",
+  "Nikah discovery": "നിക്കാഹ് പ്രൊഫൈൽ തിരച്ചിൽ",
+  "Date exception": "തിരഞ്ഞെടുത്ത തീയതി",
+  "Hours for one date": "ഒരു ദിവസത്തെ സന്ദർശന സമയം",
   "Change results": "മാറ്റങ്ങളുടെ ഫലം",
   "Schedule update": "സമയക്രമത്തിലെ മാറ്റം",
   "Back to availability": "ലഭ്യതയിലേക്ക് മടങ്ങുക",

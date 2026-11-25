@@ -416,7 +416,8 @@ void main() {
           await tap(find.text('Edit Khadim'));
           await top();
         case 'A12':
-          await show(find.text('Hours for a specific date'));
+          await tap(find.text('Hours for a specific date'));
+          expect(find.text('Hours for one date'), findsOneWidget);
         case 'A14':
           await tap(find.byType(FilterChip).at(0));
           await tap(find.byType(FilterChip).at(2));
@@ -444,12 +445,28 @@ void main() {
           await tap(find.text('Resolve report'));
         case 'N19':
           await tap(find.text('Search & filters'));
+          await t.enterText(
+            find.widgetWithText(TextFormField, 'Minimum age'),
+            '25',
+          );
+          await t.enterText(
+            find.widgetWithText(TextFormField, 'Maximum age'),
+            '36',
+          );
         case 'N20':
           await tap(find.text('Report profile'));
       }
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);
       await capturePage(t, 'panel_$id');
+      if (id == 'N19') {
+        await tap(find.text('Search'));
+        expect(find.text('Browse Profiles'), findsOneWidget);
+        await tap(find.text('Search & filters'));
+        expect(find.text('25'), findsOneWidget);
+        await tap(find.text('Clear filters'));
+        expect(find.text('25'), findsNothing);
+      }
       await t.pumpWidget(const SizedBox.shrink());
       await t.pump();
     });

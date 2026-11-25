@@ -109,37 +109,67 @@ class RemembranceProgrammes extends ConsumerWidget {
       children: [
         const PageHeading('Remembrance', eyebrow: 'Spiritual gatherings'),
         for (final (index, item) in programmes.indexed)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: SurfaceCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (index < artwork.length)
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: Image.asset(
-                        artwork[index],
-                        height: index == 0 ? 142 : 88,
-                        fit: BoxFit.cover,
+          if (index > 0)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: SurfaceCard(
+                padding: 0,
+                child: ExpansionTile(
+                  leading: index < artwork.length
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(7),
+                          child: Image.asset(
+                            artwork[index],
+                            width: 40,
+                            height: 40,
+                            fit: BoxFit.cover,
+                          ),
+                        )
+                      : null,
+                  title: AppText(item.$1),
+                  subtitle: AppText(item.$3),
+                  childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                  expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (AppLanguage.of(context) == 'ml') Text(item.$2),
+                    AppText(item.$4),
+                    AppText(item.$5),
+                  ],
+                ),
+              ),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: SurfaceCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (index < artwork.length)
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.asset(
+                          artwork[index],
+                          height: index == 0 ? 142 : 88,
+                          fit: BoxFit.cover,
+                        ),
                       ),
+                    const SizedBox(height: 10),
+                    AppText(
+                      item.$3,
+                      style: Theme.of(context).textTheme.labelSmall,
                     ),
-                  const SizedBox(height: 10),
-                  AppText(
-                    item.$3,
-                    style: Theme.of(context).textTheme.labelSmall,
-                  ),
-                  AppText(
-                    item.$1,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  if (AppLanguage.of(context) == 'ml') Text(item.$2),
-                  AppText(item.$4),
-                  AppText(item.$5),
-                ],
+                    AppText(
+                      item.$1,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    if (AppLanguage.of(context) == 'ml') Text(item.$2),
+                    AppText(item.$4),
+                    AppText(item.$5),
+                  ],
+                ),
               ),
             ),
-          ),
       ],
     );
   }

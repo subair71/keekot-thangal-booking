@@ -37,7 +37,7 @@ During this review, a separate barcode decoder successfully read the on-screen p
 
 ## Mobile revision
 
-The visitor menu, contact and enquiry pages, booking acknowledgement, compact dates and time slots, staff assignments, gate results, Nikah decisions and shared error states use separate mobile presentations. Published notices, consent and phone acknowledgement, cancellation eligibility, field validation and role checks are retained. The contact form opens from the location page via `/contact?view=enquiry`.
+The visitor menu, contact and enquiry pages, booking acknowledgement, compact dates and time slots, staff assignments, gate results, Nikah decisions and shared error states use separate mobile presentations. Published notices, consent and phone acknowledgement, cancellation eligibility, field validation and role checks are retained. The contact form opens from the location page via `/contact?view=enquiry`. On phones, the schedule editor opens `/admin/slots?view=hours` and enabled Nikah discovery opens `/nikah?view=filters`.
 
 The 80-panel gallery pairs the original PDF with the implemented state or generated document. Captures use fixture data. The QR codes from the visitor pass and A4 file were independently decoded. The cancelled pass contains no usable QR. Flutter tests cover English and Malayalam, enlarged text, keyboard scrolling and 360, 390 and 430 dp layouts.
 

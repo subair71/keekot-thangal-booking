@@ -1,3 +1,4 @@
+import '../../../core/widgets/components.dart' show SurfaceCard;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -162,20 +163,31 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
               'Phone numbers and full date of birth stay private. Contact details are disclosed only after you accept a request.',
             ),
           if (state.step == 3) ...[
-            const AppText(
-              'Leave a preference empty for No preference. Required preferences are never relaxed automatically.',
-            ),
-            for (final entry in nikahPreferenceFields.entries)
-              if (mobile && entry.key != 'age')
-                ExpansionTile(
-                  key: PageStorageKey('pref-${entry.key}'),
-                  title: AppText(entry.value),
+            if (mobile) ...[
+              for (final key in ['age', 'district'])
+                _PreferenceField(
+                  field: key,
+                  label: nikahPreferenceFields[key]!,
+                ),
+              SurfaceCard(
+                padding: 0,
+                child: ExpansionTile(
+                  title: const AppText('Other preferences'),
                   children: [
-                    _PreferenceField(field: entry.key, label: entry.value),
+                    for (final e in nikahPreferenceFields.entries.where(
+                      (v) => !['age', 'district'].contains(v.key),
+                    ))
+                      _PreferenceField(field: e.key, label: e.value),
                   ],
-                )
-              else
-                _PreferenceField(field: entry.key, label: entry.value),
+                ),
+              ),
+            ] else ...[
+              const AppText(
+                'Leave a preference empty for No preference. Required preferences are never relaxed automatically.',
+              ),
+              for (final e in nikahPreferenceFields.entries)
+                _PreferenceField(field: e.key, label: e.value),
+            ],
           ],
           if (state.step == 4) ...[
             NikahProfileCard({
