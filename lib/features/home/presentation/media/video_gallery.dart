@@ -169,8 +169,28 @@ class VideoGalleryPage extends StatelessWidget {
         );
 }
 
+class VideoGalleryLink extends StatelessWidget {
+  const VideoGalleryLink({super.key, this.onOpen});
+  final VoidCallback? onOpen;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: tr(context, 'Browse sanctuary recordings'),
+    child: TextButton.icon(
+      onPressed: () {
+        onOpen?.call();
+        context.push('/videos');
+      },
+      iconAlignment: IconAlignment.end,
+      icon: const Icon(Icons.arrow_forward, size: 16),
+      label: const AppText('All Videos'),
+    ),
+  );
+}
+
 class VideoGallery extends StatelessWidget {
-  const VideoGallery({super.key});
+  const VideoGallery({super.key, this.showPageLink = false});
+  final bool showPageLink;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -195,7 +215,17 @@ class VideoGallery extends StatelessWidget {
         'Watch glimpses of the Maqam, gatherings and moments of remembrance from our YouTube channel.',
       ),
       const SizedBox(height: 32),
-      _heading(context, 'Videos', 'Watch, reflect and reconnect'),
+      SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            _heading(context, 'Videos', 'Watch, reflect and reconnect'),
+            if (showPageLink) const VideoGalleryLink(),
+          ],
+        ),
+      ),
       const SizedBox(height: 16),
       if (SanctuaryLayout.mobile(context))
         for (final video in maqamVideos.where((video) => !video.isShort))
@@ -637,12 +667,9 @@ class GalleryVideoCard extends StatelessWidget {
               video.localizedTitle(AppLanguage.of(context)),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                height: 1.4,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall?.copyWith(color: Colors.white),
             ),
           ),
         ],

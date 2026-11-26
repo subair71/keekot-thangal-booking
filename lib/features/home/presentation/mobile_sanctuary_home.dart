@@ -1,5 +1,6 @@
 import 'home_ivory_transition.dart';
 import 'home_welcome_hero.dart';
+import 'media/sanctuary_video_archive.dart';
 import '../../../core/widgets/sanctuary_mobile_shell.dart';
 
 import '../../nikah/presentation/nikah_widgets.dart';
@@ -36,6 +37,7 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
   final heroVisible = ValueNotifier(true);
   final hero = GlobalKey();
   bool headerUpdatePending = false;
+  bool archiveReached = false;
   @override
   void initState() {
     super.initState();
@@ -203,6 +205,18 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
             ),
           ],
         ),
+      ),
+      SliverLayoutBuilder(
+        builder: (context, constraints) {
+          // Defer thumbnail requests until the home archive reaches the viewport.
+          if (constraints.remainingPaintExtent > 0) archiveReached = true;
+          return SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+              child: SanctuaryVideoArchive(loadThumbnails: archiveReached),
+            ),
+          );
+        },
       ),
     ],
   );

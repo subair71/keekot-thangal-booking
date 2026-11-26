@@ -210,7 +210,10 @@ class _HomePageState extends ConsumerState<HomePage> {
             aside: const LocationCard(),
           ),
           const SizedBox(height: 56),
-          KeyedSubtree(key: videosKey, child: const VideoGallery()),
+          KeyedSubtree(
+            key: videosKey,
+            child: const VideoGallery(showPageLink: true),
+          ),
           const SizedBox(height: 56),
           const Column(
             crossAxisAlignment: CrossAxisAlignment.start,

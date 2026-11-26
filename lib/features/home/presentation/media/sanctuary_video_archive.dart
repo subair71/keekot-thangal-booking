@@ -2,7 +2,6 @@ import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../app/theme/app_theme.dart';
@@ -53,6 +52,7 @@ class _SanctuaryVideoArchiveState extends ConsumerState<SanctuaryVideoArchive> {
 
   @override
   Widget build(BuildContext context) {
+    final type = Theme.of(context).textTheme;
     final selected = ref.watch(_selectedProvider);
     final playing = ref.watch(_playingProvider);
     final shorts = ref.watch(_shortsProvider);
@@ -64,26 +64,19 @@ class _SanctuaryVideoArchiveState extends ConsumerState<SanctuaryVideoArchive> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const AppText(
+        AppText(
           'MEDIA SANCTUARY ARCHIVE',
-          style: TextStyle(
-            fontSize: 11,
-            letterSpacing: 1.2,
-            fontWeight: FontWeight.w600,
-            color: HomeColors.muted,
-          ),
+          style: type.labelSmall?.copyWith(color: HomeColors.muted),
         ),
         const SizedBox(height: 4),
-        const AppText(
-          'Sanctified Visual Archive',
-          style: TextStyle(
-            fontFamily: 'Playfair Display',
-            fontSize: 26,
-            height: 1.25,
-            color: HomeColors.primary,
+        Semantics(
+          header: true,
+          child: AppText(
+            'Sanctified Visual Archive',
+            style: type.headlineSmall,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 8),
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           spacing: 8,
@@ -101,26 +94,17 @@ class _SanctuaryVideoArchiveState extends ConsumerState<SanctuaryVideoArchive> {
                   entry.$1: AppText(
                     entry.$2,
                     key: ValueKey('archive-${entry.$2}'),
-                    style: const TextStyle(fontSize: 12),
+                    style: type.labelMedium,
                   ),
               },
             ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (!shorts)
-                  Flexible(
-                    child: AppText(
-                      '${videos.length} ${tr(context, 'Videos')}',
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                  ),
-                IconButton(
-                  tooltip: tr(context, 'Browse sanctuary recordings'),
-                  icon: const Icon(Icons.video_library_outlined, size: 20),
-                  onPressed: () => context.push('/videos'),
-                ),
-              ],
+            if (!shorts)
+              AppText(
+                '${videos.length} ${tr(context, 'Videos')}',
+                style: type.bodySmall,
+              ),
+            VideoGalleryLink(
+              onOpen: () => ref.read(_playingProvider.notifier).set(false),
             ),
           ],
         ),
@@ -148,114 +132,103 @@ class _SanctuaryVideoArchiveState extends ConsumerState<SanctuaryVideoArchive> {
                           context,
                         ).width.clamp(180, 320).toDouble() *
                         .9,
-                    child: DecoratedBox(
-                      decoration: HomeColors.card(),
-                      child: Material(
-                        type: MaterialType.transparency,
-                        borderRadius: BorderRadius.circular(24),
-                        clipBehavior: Clip.antiAlias,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            AspectRatio(
-                              aspectRatio: 16 / 9,
-                              child: selected == i && playing
-                                  ? KeyedSubtree(
-                                      key: ValueKey(
-                                        'youtube-player-${items[i].id}',
-                                      ),
-                                      child: youtubePlayer(items[i].id),
-                                    )
-                                  : Stack(
-                                      fit: StackFit.expand,
-                                      children: [
-                                        if (widget.loadThumbnails)
-                                          _YouTubeThumbnail(items[i])
-                                        else
-                                          const ColoredBox(
-                                            color: AppColors.forest,
+                    child: SurfaceCard(
+                      padding: 0,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AspectRatio(
+                            aspectRatio: 16 / 9,
+                            child: selected == i && playing
+                                ? KeyedSubtree(
+                                    key: ValueKey(
+                                      'youtube-player-${items[i].id}',
+                                    ),
+                                    child: youtubePlayer(items[i].id),
+                                  )
+                                : Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      if (widget.loadThumbnails &&
+                                          items[i] == maqamVideos.first)
+                                        Image.asset(
+                                          AppBrand.mobileHeroImage,
+                                          fit: BoxFit.cover,
+                                          excludeFromSemantics: true,
+                                        )
+                                      else if (widget.loadThumbnails)
+                                        _YouTubeThumbnail(items[i])
+                                      else
+                                        const ColoredBox(
+                                          color: AppColors.forest,
+                                        ),
+                                      Semantics(
+                                        button: true,
+                                        label:
+                                            '${tr(context, 'Play video')}: ${title(context, items[i])}',
+                                        child: InkWell(
+                                          key: ValueKey(
+                                            'long-video-${items[i].id}',
                                           ),
-                                        Semantics(
-                                          button: true,
-                                          label:
-                                              '${tr(context, 'Play video')}: ${title(context, items[i])}',
-                                          child: InkWell(
-                                            key: ValueKey(
-                                              'long-video-${items[i].id}',
-                                            ),
-                                            onTap: () {
-                                              ref
-                                                  .read(
-                                                    _selectedProvider.notifier,
-                                                  )
-                                                  .set(i);
-                                              ref
-                                                  .read(
-                                                    _playingProvider.notifier,
-                                                  )
-                                                  .set(true);
-                                            },
-                                            child: Center(
-                                              child: IgnorePointer(
-                                                child: CircleAvatar(
-                                                  key: i == selected
-                                                      ? const ValueKey(
-                                                          'featured-video-play',
-                                                        )
-                                                      : null,
-                                                  backgroundColor:
-                                                      HomeColors.ivory,
-                                                  foregroundColor:
-                                                      HomeColors.primary,
-                                                  child: const Icon(
-                                                    Icons.play_arrow,
-                                                  ),
+                                          onTap: () {
+                                            ref
+                                                .read(
+                                                  _selectedProvider.notifier,
+                                                )
+                                                .set(i);
+                                            ref
+                                                .read(_playingProvider.notifier)
+                                                .set(true);
+                                          },
+                                          child: Center(
+                                            child: IgnorePointer(
+                                              child: CircleAvatar(
+                                                key: i == selected
+                                                    ? const ValueKey(
+                                                        'featured-video-play',
+                                                      )
+                                                    : null,
+                                                backgroundColor:
+                                                    HomeColors.ivory,
+                                                foregroundColor:
+                                                    HomeColors.primary,
+                                                child: const Icon(
+                                                  Icons.play_arrow,
                                                 ),
                                               ),
                                             ),
                                           ),
                                         ),
-                                      ],
-                                    ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(14, 6, 4, 6),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: AppText(
-                                      title(context, items[i]),
-                                      key: i == selected
-                                          ? const ValueKey(
-                                              'featured-video-title',
-                                            )
-                                          : null,
-                                      style: const TextStyle(
-                                        fontSize: 14,
-                                        height: 1.5,
-                                        fontWeight: FontWeight.w600,
                                       ),
-                                    ),
+                                    ],
                                   ),
-                                  IconButton(
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(14, 6, 4, 6),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: AppText(
+                                    title(context, items[i]),
                                     key: i == selected
-                                        ? const ValueKey(
-                                            'watch-featured-youtube',
-                                          )
+                                        ? const ValueKey('featured-video-title')
                                         : null,
-                                    tooltip:
-                                        '${tr(context, 'Watch on YouTube')}: ${title(context, items[i])}',
-                                    onPressed: () => openYouTube(items[i]),
-                                    icon: const Icon(
-                                      Icons.open_in_new,
-                                      size: 18,
-                                    ),
+                                    style: type.titleSmall,
                                   ),
-                                ],
-                              ),
+                                ),
+                                IconButton(
+                                  key: i == selected
+                                      ? const ValueKey('watch-featured-youtube')
+                                      : null,
+                                  tooltip:
+                                      '${tr(context, 'Watch on YouTube')}: ${title(context, items[i])}',
+                                  onPressed: () => openYouTube(items[i]),
+                                  icon: const Icon(Icons.open_in_new, size: 18),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

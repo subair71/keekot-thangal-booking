@@ -6,16 +6,19 @@ import 'package:keekot_thangal/app/app.dart';
 import 'package:keekot_thangal/app/bootstrap/providers.dart';
 import 'package:keekot_thangal/app/router/app_router.dart';
 import 'package:keekot_thangal/core/config/app_config.dart';
+import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:keekot_thangal/core/widgets/sanctuary_mobile_shell.dart';
 import 'package:keekot_thangal/features/home/presentation/home_welcome_hero.dart';
-
 import 'package:keekot_thangal/app/app_brand.dart';
 import 'package:keekot_thangal/features/contact/presentation/sanctuary_location_card.dart';
+import 'package:keekot_thangal/features/home/presentation/media/sanctuary_video_archive.dart';
+import 'package:keekot_thangal/features/home/presentation/media/video_catalog.dart';
+import 'package:keekot_thangal/features/home/presentation/media/video_gallery.dart';
 
 import 'fixtures.dart';
 import 'navigation_drawer_test.dart'
     show NavigationNotices, drawerText, revealNavigation;
-import 'widget_test.dart' show captureKey;
+import 'widget_test.dart' show captureKey, capturePage;
 
 class _HomePreviewConfig extends AppConfig {
   @override
@@ -66,6 +69,75 @@ void main() {
       )..addFont(rootBundle.load(entry.value))).load();
     }
   });
+  for (final language in ['en', 'ml']) {
+    testWidgets(
+      'home video shortcuts open the gallery in $language',
+      (tester) async {
+        final container = await _mount(tester, 390);
+        final router = container.read(routerProvider);
+        AppLanguage.select(
+          tester.element(find.byType(HomeWelcomeHero)),
+          language,
+        );
+        await tester.pumpAndSettle();
+
+        final archive = find.byType(SanctuaryVideoArchive);
+        await tester.ensureVisible(archive);
+        await tester.pumpAndSettle();
+        final context = tester.element(archive);
+        final heading = find.text(tr(context, 'Sanctified Visual Archive'));
+        final style = tester.widget<Text>(heading).style!;
+        final themeHeading = Theme.of(context).textTheme.headlineSmall!;
+        expect(style.fontSize, themeHeading.fontSize);
+        expect(style.fontFamily, themeHeading.fontFamily);
+        expect(
+          tester.widget<SanctuaryVideoArchive>(archive).loadThumbnails,
+          isTrue,
+        );
+        await capturePage(tester, 'home-video-shortcut-$language');
+
+        final shorts = find.byKey(const ValueKey('archive-Shorts'));
+        await tester.tap(shorts);
+        await tester.pumpAndSettle();
+        expect(
+          find.byType(GalleryVideoCard),
+          findsNWidgets(maqamVideos.where((v) => v.isShort).length),
+        );
+        final link = find.text(tr(context, 'All Videos'));
+        await tester.tap(link);
+        await tester.pumpAndSettle();
+        expect(find.byType(VideoGalleryPage).hitTestable(), findsOneWidget);
+        expect(router.canPop(), isTrue);
+        router.pop();
+        await tester.pumpAndSettle();
+        expect(archive, findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+        container.dispose();
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+      }),
+    );
+  }
+  testWidgets('desktop home shortcut opens the video page and returns home', (
+    tester,
+  ) async {
+    final container = await _mount(tester, 1280);
+    final link = find.byType(VideoGalleryLink);
+    await tester.ensureVisible(link);
+    await tester.pumpAndSettle();
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    expect(find.byType(VideoGalleryPage), findsOneWidget);
+    expect(link, findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(link, findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    container.dispose();
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
   for (final width in [360.0, 390.0, 430.0]) {
     testWidgets(
       'The public-site mobile hero keeps the original photo, booking and menu at $width',
