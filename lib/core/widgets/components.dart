@@ -16,7 +16,7 @@ class Emblem extends StatelessWidget {
     label: 'Keekkott Bungalow Thibbu Nabi Society, Chavakkad logo',
     image: true,
     child: Image.asset(
-      'assets/brand/official-logo-256.webp',
+      AppBrand.officialLogoImage,
       width: size,
       height: size,
       fit: BoxFit.contain,

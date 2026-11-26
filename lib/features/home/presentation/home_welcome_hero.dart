@@ -40,7 +40,7 @@ class HomeWelcomeHero extends StatelessWidget {
           Positioned.fill(
             child: Image.asset(
               mobile
-                  ? 'assets/brand/maqam-hero-compact.webp'
+                  ? AppBrand.mobileHeroImage
                   : 'assets/brand/maqam-hero.webp',
               fit: BoxFit.cover,
               alignment: mobile ? Alignment.center : Alignment.centerRight,

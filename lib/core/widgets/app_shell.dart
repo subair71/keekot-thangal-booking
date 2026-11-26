@@ -38,7 +38,6 @@ class AppShell extends ConsumerWidget {
   ];
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    revealStartupSurface();
     final path = uri.path;
     final selected = path.startsWith('/book')
         ? 1
@@ -53,6 +52,9 @@ class AppShell extends ConsumerWidget {
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     final section = uri.queryParameters['section'];
     final home = path == '/' && section != 'guide' && section != 'remembrance';
+    revealStartupSurface(
+      photoHome: mobile && home && !missingPage ? context : null,
+    );
     final drawer = SanctuaryNavigationDrawer(uri: uri);
     final workspace = mobile
         ? MobileWorkspace.forPage(path, ref.watch(authProvider).asData?.value)
