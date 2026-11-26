@@ -86,6 +86,15 @@ void main() {
         await tester.pumpAndSettle();
         final context = tester.element(archive);
         final heading = find.text(tr(context, 'Sanctified Visual Archive'));
+        final visitHeading = find.text(tr(context, 'Before your visit'));
+        expect(
+          tester.getBottomLeft(archive).dy,
+          lessThan(tester.getTopLeft(visitHeading).dy),
+        );
+        final thumbnail = find.byKey(
+          ValueKey('long-video-${maqamVideos.first.id}'),
+        );
+        expect(tester.getSize(thumbnail), const Size(208, 117));
         final style = tester.widget<Text>(heading).style!;
         final themeHeading = Theme.of(context).textTheme.headlineSmall!;
         expect(style.fontSize, themeHeading.fontSize);
@@ -102,6 +111,10 @@ void main() {
         expect(
           find.byType(GalleryVideoCard),
           findsNWidgets(maqamVideos.where((v) => v.isShort).length),
+        );
+        expect(
+          tester.getSize(find.byType(GalleryVideoCard).first),
+          const Size(99, 176),
         );
         final link = find.text(tr(context, 'All Videos'));
         await tester.tap(link);

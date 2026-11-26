@@ -119,7 +119,7 @@ class _SanctuaryVideoArchiveState extends ConsumerState<SanctuaryVideoArchive> {
               for (var i = 0; i < items.length; i++)
                 if (shorts)
                   SizedBox(
-                    width: 132,
+                    width: 99,
                     child: AspectRatio(
                       aspectRatio: 9 / 16,
                       child: GalleryVideoCard(items[i]),
@@ -127,11 +127,10 @@ class _SanctuaryVideoArchiveState extends ConsumerState<SanctuaryVideoArchive> {
                   )
                 else
                   SizedBox(
-                    width:
-                        MediaQuery.sizeOf(
-                          context,
-                        ).width.clamp(180, 320).toDouble() *
-                        .9,
+                    width: selected == i && playing
+                        ? MediaQuery.sizeOf(context).width.clamp(180.0, 320.0) *
+                              .9
+                        : 208,
                     child: SurfaceCard(
                       padding: 0,
                       child: Column(

@@ -167,39 +167,14 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
               right: 0,
               child: IgnorePointer(child: HomeIvoryTransition()),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 30, 20, 24),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 30, 20, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const NikahHomeCard(),
-                  const SizedBox(height: 12),
-                  const HomeNoticeBanner(),
-                  AppText(
-                    'Before your visit',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 8),
-                  SurfaceCard(
-                    padding: 2,
-                    child: Column(
-                      children: [
-                        MobileInfoRow(
-                          Icons.confirmation_number_outlined,
-                          'My visitor pass',
-                          detail: 'View your next visit and entry details',
-                          onTap: () => context.go('/my-bookings'),
-                        ),
-                        const Divider(height: 1),
-                        MobileInfoRow(
-                          Icons.location_on_outlined,
-                          'Visitor information',
-                          detail: 'Directions and arrival guidance',
-                          onTap: () => context.go('/information'),
-                        ),
-                      ],
-                    ),
-                  ),
+                  NikahHomeCard(),
+                  SizedBox(height: 12),
+                  HomeNoticeBanner(),
                 ],
               ),
             ),
@@ -217,6 +192,41 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
             ),
           );
         },
+      ),
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppText(
+                'Before your visit',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 8),
+              SurfaceCard(
+                padding: 2,
+                child: Column(
+                  children: [
+                    MobileInfoRow(
+                      Icons.confirmation_number_outlined,
+                      'My visitor pass',
+                      detail: 'View your next visit and entry details',
+                      onTap: () => context.go('/my-bookings'),
+                    ),
+                    const Divider(height: 1),
+                    MobileInfoRow(
+                      Icons.location_on_outlined,
+                      'Visitor information',
+                      detail: 'Directions and arrival guidance',
+                      onTap: () => context.go('/information'),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     ],
   );

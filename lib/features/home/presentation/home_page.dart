@@ -212,7 +212,7 @@ class _HomePageState extends ConsumerState<HomePage> {
           const SizedBox(height: 56),
           KeyedSubtree(
             key: videosKey,
-            child: const VideoGallery(showPageLink: true),
+            child: const VideoGallery(homePreview: true),
           ),
           const SizedBox(height: 56),
           const Column(
