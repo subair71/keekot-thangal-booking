@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keekot_thangal/core/pdf/booking_pdf_asset.dart';
 import 'package:keekot_thangal/features/admin/data/booking_export.dart';
 import 'package:keekot_thangal/features/booking/domain/booking_models.dart';
 import 'package:keekot_thangal/features/my_bookings/data/pass_download.dart';
@@ -40,6 +41,15 @@ VisitBooking example(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('concurrent and repeat exports share bundled asset bytes', () async {
+    for (final asset in BookingPdfAsset.values) {
+      final (first, concurrent) = await (asset.load(), asset.load()).wait;
+      expect(first.lengthInBytes, greaterThan(0));
+      expect(concurrent, same(first));
+      expect(await asset.load(), same(first));
+    }
+  });
   const day = '2030-01-10';
   test(
     'self-booked visitor rows display Visitor (Self) in Booked by column',

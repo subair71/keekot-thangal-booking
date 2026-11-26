@@ -1,28 +1,29 @@
-import '../../../app/app_brand.dart';
+import 'dart:typed_data';
 
-import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
+import '../../../app/app_brand.dart';
+import '../../../core/pdf/booking_pdf_asset.dart';
 import '../../../core/pdf/booking_pdf_text.dart';
 import '../../booking/domain/booking_models.dart';
 
 class PassDownload {
   static Future<Uint8List> bytes(VisitBooking booking) async {
-    final font = pw.Font.ttf(
-      await rootBundle.load('assets/fonts/PlusJakartaSans.ttf'),
-    );
+    final (bodyBytes, headingBytes, asset) = await (
+      BookingPdfAsset.bodyFont.load(),
+      BookingPdfAsset.headingFont.load(),
+      BookingPdfAsset.emblem.load(),
+    ).wait;
+    final font = pw.Font.ttf(bodyBytes);
     final doc = pw.Document(
       theme: pw.ThemeData.withFont(base: font, bold: font),
     );
     const margin = 44.0;
     final width = PdfPageFormat.a4.width - 2 * margin;
     final ink = PdfColor.fromHex('#1B5948');
-    final serif = pw.Font.ttf(
-      await rootBundle.load('assets/fonts/Newsreader.ttf'),
-    );
-    final asset = await rootBundle.load('assets/brand/official-logo-256.webp');
+    final serif = pw.Font.ttf(headingBytes);
     final emblem = pw.MemoryImage(
       asset.buffer.asUint8List(asset.offsetInBytes, asset.lengthInBytes),
     );

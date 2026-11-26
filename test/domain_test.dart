@@ -34,6 +34,21 @@ void main() {
     expect(dates, hasLength(7));
     expect(dates.last, '2030-01-16');
   });
+  test('cached booking windows roll over and callers own their lists', () {
+    final late = DateTime.utc(2030, 1, 31, 23, 59);
+    final expected = testConfig.dates(late);
+    testConfig.dates(late).clear();
+    expect(testConfig.dates(late), expected);
+    final next = testConfig.dates(late.add(const Duration(minutes: 1)));
+    expect(next.first, '2030-02-01');
+    expect(next.last, '2030-02-07');
+    final tomorrowOnly = BookingConfiguration.fromMap({
+      ...testConfig.toMap(),
+      'allowSameDayBooking': false,
+    });
+    expect(tomorrowOnly.dates(late).first, '2030-02-01');
+  });
+
   test('capacity and IST conversion', () {
     final slot = const SlotGenerator().generate('2030-01-10', testConfig).first;
     expect(slot.accepts(12), isTrue);

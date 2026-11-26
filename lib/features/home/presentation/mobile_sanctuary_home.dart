@@ -188,7 +188,9 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
           return SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-              child: SanctuaryVideoArchive(loadThumbnails: archiveReached),
+              child: archiveReached
+                  ? const SanctuaryVideoArchive()
+                  : const SanctuaryVideoArchive(loadThumbnails: false),
             ),
           );
         },
@@ -301,6 +303,10 @@ class RemembranceProgrammes extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(7),
                           child: Image.asset(
                             artwork[index],
+                            cacheHeight:
+                                (40 * MediaQuery.devicePixelRatioOf(context))
+                                    .ceil()
+                                    .clamp(1, 360),
                             width: 40,
                             height: 40,
                             fit: BoxFit.cover,

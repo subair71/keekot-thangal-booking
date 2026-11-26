@@ -30,6 +30,11 @@ abstract final class SanctuaryNavigationColors {
   static const goldLight = Color(0xFFDFBF6B);
 }
 
+// Keep only the last variant per live base theme. An inherited theme replacement
+// gets its own entry and the old base can be garbage collected.
+final _phoneThemeCache =
+    Expando<({(String, Color, Color) variant, ThemeData theme})>();
+
 /// Scoped to phones. Desktop retains the existing theme and layout.
 ThemeData mobileSanctuaryTheme(
   ThemeData base, {
@@ -37,6 +42,10 @@ ThemeData mobileSanctuaryTheme(
   Color accent = const Color(0xff1b5948),
   Color tint = const Color(0xffdfebe1),
 }) {
+  final variant = (language, accent, tint);
+  final cached = _phoneThemeCache[base];
+  if (cached != null && cached.variant == variant) return cached.theme;
+
   const line = Color(0xffd9e1d6), paper = Color(0xfffbfbf7);
   final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(11));
   final type = mobileTypography(
@@ -44,7 +53,7 @@ ThemeData mobileSanctuaryTheme(
     accent: accent,
     malayalam: language == 'ml',
   );
-  return base.copyWith(
+  final theme = base.copyWith(
     scaffoldBackgroundColor: paper,
     materialTapTargetSize: MaterialTapTargetSize.padded,
     colorScheme: base.colorScheme.copyWith(
@@ -124,6 +133,8 @@ ThemeData mobileSanctuaryTheme(
     cardTheme: base.cardTheme.copyWith(color: Colors.white),
     dividerColor: line,
   );
+  _phoneThemeCache[base] = (variant: variant, theme: theme);
+  return theme;
 }
 
 abstract final class HomeColors {

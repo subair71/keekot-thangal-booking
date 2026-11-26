@@ -3,6 +3,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:keekot_thangal/app/theme/app_theme.dart';
 
 void main() {
+  test('reuse depends on the base theme, language and workspace colours', () {
+    final base = buildTheme();
+    final english = mobileSanctuaryTheme(base, language: 'en');
+    expect(mobileSanctuaryTheme(base, language: 'en'), same(english));
+    final ml = mobileSanctuaryTheme(base, language: 'ml');
+    expect(ml.textTheme.titleMedium!.fontFamily, 'Noto Sans Malayalam');
+    const accent = Color(0xff273c50);
+    const tint = Color(0xffddddff);
+    final staff = mobileSanctuaryTheme(
+      base,
+      language: 'ml',
+      accent: accent,
+      tint: tint,
+    );
+    expect(staff.colorScheme.primary, accent);
+    expect(staff.colorScheme.primaryContainer, tint);
+    final changed = base.copyWith(disabledColor: tint);
+    expect(mobileSanctuaryTheme(changed, language: 'en').disabledColor, tint);
+  });
+
   test(
     'phone theme matches reference type sizes, families and role colours',
     () {

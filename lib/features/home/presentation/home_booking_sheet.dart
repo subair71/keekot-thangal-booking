@@ -7,14 +7,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/bootstrap/providers.dart';
+import '../../../app/router/deferred_page.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/widgets/components.dart';
 import '../../../core/widgets/sanctuary_mobile_shell.dart';
 import '../../booking/domain/booking_models.dart';
-import 'quick_booking_card.dart';
+import 'quick_booking_card.dart' deferred as quick_booking;
 import 'mobile_quick_booking.dart';
 import '../../booking/presentation/visit_form_state.dart';
+
+Future<void> loadQuickBookingCard() => quick_booking.loadLibrary();
 
 /// Keep the home route and its scroll position beneath the booking controls.
 Future<void> showHomeBookingSheet(BuildContext context) =>
@@ -65,16 +68,19 @@ class HomeBookingSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final mobile = SanctuaryLayout.mobile(context);
     final configuration = ref.watch(configurationProvider);
-    final booking = AsyncPanel(
-      value: mobile && configuration.isLoading
-          ? const AsyncLoading<BookingConfiguration>()
-          : configuration,
-      onRetry: () => ref.invalidate(configurationProvider),
-      builder: (config) => QuickBookingCard(
-        config: config,
-        mobileDesign: mobile,
-        showViewAll: false,
-        onContinue: () => Navigator.of(context).pop('/book/confirmation'),
+    final booking = DeferredPage(
+      loadQuickBookingCard,
+      () => AsyncPanel(
+        value: mobile && configuration.isLoading
+            ? const AsyncLoading<BookingConfiguration>()
+            : configuration,
+        onRetry: () => ref.invalidate(configurationProvider),
+        builder: (config) => quick_booking.QuickBookingCard(
+          config: config,
+          mobileDesign: mobile,
+          showViewAll: false,
+          onContinue: () => Navigator.of(context).pop('/book/confirmation'),
+        ),
       ),
     );
     final close = IconButton(
