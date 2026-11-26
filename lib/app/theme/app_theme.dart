@@ -35,7 +35,7 @@ ThemeData mobileSanctuaryTheme(
   Color accent = const Color(0xff1b5948),
   Color tint = const Color(0xffdfebe1),
 }) {
-  const line = Color(0xffcbd5cc), paper = Color(0xfffcfcf8);
+  const line = Color(0xffd9e1d6), paper = Color(0xfffbfbf7);
   final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(11));
   final display = TextStyle(
     fontFamily: 'Newsreader',
@@ -58,6 +58,12 @@ ThemeData mobileSanctuaryTheme(
     textTheme: base.textTheme.copyWith(
       headlineLarge: display.copyWith(fontSize: 32),
       headlineMedium: display.copyWith(fontSize: 24),
+      titleLarge: base.textTheme.titleLarge?.copyWith(
+        fontFamily: 'Plus Jakarta Sans',
+        fontSize: 15,
+        height: 1.35,
+        fontWeight: FontWeight.w700,
+      ),
       displayLarge: display.copyWith(fontSize: 38),
       bodyMedium: base.textTheme.bodyMedium?.copyWith(
         fontSize: 14,

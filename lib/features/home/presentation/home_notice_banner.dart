@@ -120,7 +120,7 @@ class HomeNoticeCard extends StatelessWidget {
                                 ),
                               ),
                               AppText(
-                                VisitClock.dayLabel(notice.visitDate),
+                                '· ${tr(context, VisitClock.dayLabel(notice.visitDate)).replaceFirst(RegExp(r'\s*\d{4}$'), '')}',
                                 style: const TextStyle(fontSize: 12),
                               ),
                             ],
@@ -128,7 +128,7 @@ class HomeNoticeCard extends StatelessWidget {
                           const SizedBox(height: 3),
                           Text(
                             notice.reason,
-                            style: Theme.of(context).textTheme.bodyMedium,
+                            style: const TextStyle(fontSize: 11, height: 1.45),
                           ),
                         ],
                       ),

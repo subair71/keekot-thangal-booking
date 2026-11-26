@@ -12,17 +12,11 @@ class HomeLanguageButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final english = AppLanguage.of(context) == 'en';
     if (SanctuaryLayout.mobile(context)) {
-      return IconButton.outlined(
+      return MobileHeaderButton(
         key: const ValueKey('home-language-button'),
-        tooltip: english ? 'മലയാളം' : 'English',
+        label: english ? 'മലയാളം' : 'English',
+        icon: Icons.translate,
         onPressed: () => AppLanguage.select(context, english ? 'ml' : 'en'),
-        icon: const Icon(Icons.translate, size: 19),
-        style: IconButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(11),
-          ),
-          minimumSize: const Size(48, 48),
-        ),
       );
     }
     return TextButton(
@@ -49,4 +43,34 @@ class HomeLanguageButton extends StatelessWidget {
       ),
     );
   }
+}
+
+class MobileHeaderButton extends StatelessWidget {
+  const MobileHeaderButton({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+  });
+  final String label;
+  final IconData icon;
+  final VoidCallback onPressed;
+  @override
+  Widget build(BuildContext context) => IconButton(
+    onPressed: onPressed,
+    tooltip: label,
+    padding: EdgeInsets.zero,
+    constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+    icon: Container(
+      width: 32,
+      height: 32,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: const Color(0xffd9e1d6)),
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: Icon(icon, size: 16, color: Theme.of(context).colorScheme.primary),
+    ),
+  );
 }

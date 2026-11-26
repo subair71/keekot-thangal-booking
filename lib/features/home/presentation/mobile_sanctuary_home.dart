@@ -58,7 +58,7 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
   Widget build(BuildContext context) => ListView(
     controller: scroll,
     key: const PageStorageKey('sanctuary-mobile-scroll'),
-    padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
+    padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
     children: [
       const MobileVisitHero(),
       const SizedBox(height: 12),

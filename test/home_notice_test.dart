@@ -187,7 +187,11 @@ void main() {
       expect(find.byKey(const ValueKey('home-notice-banner')), findsOneWidget);
       expect(find.text(bookings.notice!.reason), findsOneWidget);
       expect(
-        find.text(VisitClock.dayLabel(bookings.notice!.visitDate)),
+        find.text(
+          width < 768
+              ? '· ${VisitClock.dayLabel(bookings.notice!.visitDate).replaceFirst(RegExp(r'\s*\d{4}$'), '')}'
+              : VisitClock.dayLabel(bookings.notice!.visitDate),
+        ),
         findsWidgets,
       );
       expect(tester.takeException(), isNull);
@@ -263,7 +267,7 @@ void main() {
       expect(admin.publishes, 1);
       expect(bookings.notice!.reason, reason);
       expect(bookings.notice!.visitDate, VisitClock.today());
-      expect(find.text('Currently visible on Home'), findsOneWidget);
+      expect(find.text('Update notice'), findsOneWidget);
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
       router.go('/');

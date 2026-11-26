@@ -46,12 +46,14 @@ class SanctuaryAppBar extends StatelessWidget {
     this.compact = true,
     this.workspace = MobileWorkspace.visitor,
     this.nikahAdmin = false,
+    this.onMenu,
   });
   final bool compact, nikahAdmin;
+  final VoidCallback? onMenu;
   final MobileWorkspace workspace;
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: const Color(0xfffcfcf9),
+    color: const Color(0xfffbfbf9),
     child: SafeArea(
       bottom: false,
       child: DecoratedBox(
@@ -59,7 +61,7 @@ class SanctuaryAppBar extends StatelessWidget {
           border: Border(bottom: BorderSide(color: Color(0xffdce2d9))),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          padding: const EdgeInsets.fromLTRB(16, 3, 8, 3),
           child: Row(
             children: [
               const Emblem(size: 32),
@@ -72,7 +74,8 @@ class SanctuaryAppBar extends StatelessWidget {
                       nikahAdmin ? 'Nikah administration' : workspace.title,
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
-                        fontSize: 14,
+                        fontSize: 13,
+                        height: 1.36,
                         color: workspace.ink,
                       ),
                     ),
@@ -81,11 +84,13 @@ class SanctuaryAppBar extends StatelessWidget {
                               workspace == MobileWorkspace.khadim ||
                               workspace == MobileWorkspace.admin
                           ? 'Staff access'
-                          : 'Chavakkad, Kerala',
+                          : 'Chavakkad · Kerala',
+                      uppercase: true,
                       style: const TextStyle(
-                        fontSize: 10,
-                        height: 1.3,
-                        letterSpacing: .4,
+                        fontSize: 9,
+                        height: 1.35,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.45,
                         color: AppColors.muted,
                       ),
                     ),
@@ -93,7 +98,15 @@ class SanctuaryAppBar extends StatelessWidget {
                 ),
               ),
               const HomeLanguageButton(),
-              const SanctuaryMenuButton(),
+              if (onMenu == null)
+                const SanctuaryMenuButton()
+              else
+                MobileHeaderButton(
+                  key: const ValueKey('header-menu'),
+                  label: tr(context, 'Menu'),
+                  icon: Icons.menu,
+                  onPressed: onMenu!,
+                ),
             ],
           ),
         ),
@@ -107,9 +120,11 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
     super.key,
     required this.uri,
     this.menuOpen = false,
+    this.onDestination,
   });
   final Uri uri;
   final bool menuOpen;
+  final ValueChanged<String>? onDestination;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).asData?.value;
@@ -181,6 +196,10 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                     child: InkWell(
                       key: ValueKey('bottom-navigation-$route'),
                       onTap: () {
+                        if (onDestination != null) {
+                          onDestination!(route);
+                          return;
+                        }
                         final host = Scaffold.of(context);
                         final navigationContext = menuOpen
                             ? host.context
@@ -261,4 +280,34 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The booking overlays retain real device insets and the visitor navigation.
+class MobileBookingFrame extends StatelessWidget {
+  const MobileBookingFrame({
+    super.key,
+    required this.child,
+    required this.onDestination,
+  });
+  final Widget child;
+  final ValueChanged<String> onDestination;
+  @override
+  Widget build(BuildContext context) => Theme(
+    data: mobileSanctuaryTheme(Theme.of(context)),
+    child: Material(
+      color: const Color(0xfffbfbf7),
+      child: Column(
+        children: [
+          SanctuaryAppBar(onMenu: () => onDestination('menu')),
+          Expanded(child: child),
+          SanctuaryMobileNavigation(
+            uri: Uri(path: '/book'),
+            onDestination: (path) {
+              if (path != '/book') onDestination(path);
+            },
+          ),
+        ],
+      ),
+    ),
+  );
 }

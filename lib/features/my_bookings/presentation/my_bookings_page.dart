@@ -35,7 +35,9 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
             SanctuaryLayout.mobile(context)
                 ? 'My bookings'
                 : 'My bookings & passes',
-            eyebrow: 'Your visits',
+            eyebrow: SanctuaryLayout.mobile(context)
+                ? 'Visitor account'
+                : 'Your visits',
             subtitle: SanctuaryLayout.mobile(context)
                 ? null
                 : 'Everything you need for your next visit.',
@@ -70,58 +72,108 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 18),
                       child: SurfaceCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Wrap(
-                              alignment: WrapAlignment.spaceBetween,
-                              spacing: 12,
-                              runSpacing: 12,
-                              children: [
-                                AppText(
-                                  b.reference,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.emerald,
+                        child: SanctuaryLayout.mobile(context)
+                            ? Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: StatusBadge(
+                                      b.status,
+                                      danger: b.status == 'cancelled',
+                                    ),
                                   ),
-                                ),
-                                StatusBadge(
-                                  b.status.toUpperCase(),
-                                  danger: b.status == 'cancelled',
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 14),
-                            AppText(
-                              VisitClock.dayLabel(b.visitDate),
-                              style: Theme.of(context).textTheme.headlineMedium,
-                            ),
-                            const SizedBox(height: 8),
-                            AppText('${b.timeLabel} · ${b.visitors} visitors'),
-                            const SizedBox(height: 8),
-                            Text(b.visitorName),
-                            const SizedBox(height: 8),
-                            InfoLine(
-                              Icons.phone_outlined,
-                              'Visitor Phone Number',
-                              b.visitorPhoneDisplay,
-                            ),
-                            const SizedBox(height: 18),
-                            OutlinedButton.icon(
-                              onPressed: () => context.go('/pass/${b.id}'),
-                              icon: const Icon(Icons.qr_code),
-                              label: AppText(
-                                b.upcoming ? 'View pass' : 'View booking',
+                                  const SizedBox(height: 8),
+                                  AppText(
+                                    VisitClock.dayLabel(b.visitDate),
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.headlineMedium,
+                                  ),
+                                  Text(
+                                    "${b.timeLabel} IST · ${b.visitors} ${tr(context, 'visitors')}",
+                                    style: const TextStyle(fontSize: 12),
+                                  ),
+                                  const Divider(height: 18),
+                                  DetailRow('Reference', b.reference),
+                                  DetailRow(
+                                    'Visitor phone',
+                                    b.visitorPhoneDisplay,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  FilledButton.icon(
+                                    onPressed: () =>
+                                        context.go('/pass/${b.id}'),
+                                    icon: const Icon(Icons.qr_code, size: 16),
+                                    label: AppText(
+                                      b.upcoming ? 'View pass' : 'View booking',
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Wrap(
+                                    alignment: WrapAlignment.spaceBetween,
+                                    spacing: 12,
+                                    runSpacing: 12,
+                                    children: [
+                                      AppText(
+                                        b.reference,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.emerald,
+                                        ),
+                                      ),
+                                      StatusBadge(
+                                        b.status.toUpperCase(),
+                                        danger: b.status == 'cancelled',
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 14),
+                                  AppText(
+                                    VisitClock.dayLabel(b.visitDate),
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.headlineMedium,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  AppText(
+                                    '${b.timeLabel} · ${b.visitors} visitors',
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(b.visitorName),
+                                  const SizedBox(height: 8),
+                                  InfoLine(
+                                    Icons.phone_outlined,
+                                    'Visitor Phone Number',
+                                    b.visitorPhoneDisplay,
+                                  ),
+                                  const SizedBox(height: 18),
+                                  OutlinedButton.icon(
+                                    onPressed: () =>
+                                        context.go('/pass/${b.id}'),
+                                    icon: const Icon(Icons.qr_code),
+                                    label: AppText(
+                                      b.upcoming ? 'View pass' : 'View booking',
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                          ],
-                        ),
                       ),
                     ),
                 ],
               );
             },
           ),
+          if (SanctuaryLayout.mobile(context))
+            OutlinedButton.icon(
+              onPressed: () => startVisitorBooking(context),
+              icon: const Icon(Icons.calendar_today_outlined, size: 16),
+              label: const AppText('Book another visit'),
+            ),
         ],
       ),
     );
@@ -186,10 +238,30 @@ class PassPage extends ConsumerWidget {
         ),
       );
     }
+    final view = GoRouterState.of(context).uri.queryParameters['view'];
+    final record = passAsync.asData?.value;
+    if (SanctuaryLayout.mobile(context) &&
+        record != null &&
+        ((view == 'print' && record.upcoming) ||
+            (view == 'options' && user != null && record.canCancel))) {
+      return PageContainer(
+        width: 660,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PageHeading(
+              view == 'print' ? 'Print preview' : 'Booking options',
+              eyebrow: view == 'print' ? 'Pass download' : 'Visitor pass',
+            ),
+            PassCard(booking: record, allowCancel: user != null, view: view),
+          ],
+        ),
+      );
+    }
     final showSuccess =
         success &&
         !(SanctuaryLayout.mobile(context) &&
-            passAsync.asData?.value?.bookingSource == 'staff');
+            passAsync.asData?.value?.staffCreated == true);
     return PageContainer(
       width: 660,
       child: Column(
@@ -254,7 +326,7 @@ class PassPage extends ConsumerWidget {
                             ),
                             DetailRow('Token', booking.tokenLabel),
                             DetailRow('Booking reference', booking.reference),
-                            if (booking.bookingSource == 'staff')
+                            if (booking.staffCreated)
                               DetailRow('Booked by', booking.bookedByDisplay),
                           ],
                         ),
@@ -264,6 +336,11 @@ class PassPage extends ConsumerWidget {
                         onPressed: () => context.go('/booking/${booking.id}'),
                         icon: const Icon(Icons.confirmation_number_outlined),
                         label: const AppText('Open visitor pass'),
+                      ),
+                      const SizedBox(height: 8),
+                      OutlinedButton(
+                        onPressed: () => context.go('/my-bookings'),
+                        child: const AppText('View all my bookings'),
                       ),
                     ],
                   )

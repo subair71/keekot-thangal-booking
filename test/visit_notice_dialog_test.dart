@@ -176,14 +176,7 @@ void main() {
     );
   }
 
-  for (final action in [
-    'cancel',
-    'close',
-    'escape',
-    'back',
-    'outside',
-    'swipe',
-  ]) {
+  for (final action in ['cancel', 'close', 'escape', 'back', 'home', 'swipe']) {
     testWidgets(
       '$action dismisses without mutation and next attempt is unchecked',
       (tester) async {
@@ -205,9 +198,10 @@ void main() {
                 tester.getRect(find.byType(BottomSheet)).topCenter +
                 const Offset(0, 18);
             await tester.flingFrom(handle, const Offset(0, 400), 1400);
-          case 'outside':
-            final top = tester.getTopLeft(find.byType(BottomSheet)).dy;
-            await tester.tapAt(Offset(20, top / 2));
+          case 'home':
+            await tester.tap(
+              find.byKey(const ValueKey('bottom-navigation-/')).hitTestable(),
+            );
           default:
             await tester.tap(find.byKey(ValueKey('visit-notice-$action')));
         }

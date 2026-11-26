@@ -947,7 +947,7 @@ class AvailabilityPage extends ConsumerStatefulWidget {
 class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
   final _dayProvider = screenValue<String>(VisitClock.today());
   final _uidProvider = screenValue<String>('');
-  final _availableProvider = screenValue<bool>(true);
+  final _availableProvider = screenValue<bool?>(null);
   final _busyProvider = screenValue<bool>(false);
   final _acknowledgeProvider = screenValue<bool>(false);
   final _errorProvider = screenValue<String?>(null);
@@ -982,7 +982,7 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
     unavailable.text = format(s['unavailable']);
   }
 
-  Future<void> save() async {
+  Future<void> save(bool available) async {
     ref.read(_busyProvider.notifier).set(true);
     ref.read(_errorProvider.notifier).set(null);
 
@@ -993,7 +993,7 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
         {
           'khadimId': widget.staff ? self : ref.read(_uidProvider),
           'visitDate': ref.read(_dayProvider),
-          'available': ref.read(_availableProvider),
+          'available': available,
           'acknowledgeConflicts': ref.read(_acknowledgeProvider),
           if (!widget.staff) ...{
             'hours': ranges(hours.text),
@@ -1023,7 +1023,7 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
   Widget build(BuildContext context) {
     final day = ref.watch(_dayProvider);
     final uid = ref.watch(_uidProvider);
-    final available = ref.watch(_availableProvider);
+    final overrideAvailable = ref.watch(_availableProvider);
     final busy = ref.watch(_busyProvider);
     final acknowledge = ref.watch(_acknowledgeProvider);
     final error = ref.watch(_errorProvider);
@@ -1049,6 +1049,22 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
     final self = widget.staff
         ? ref.watch(authProvider).asData?.value?.id
         : null;
+    final schedules = ref.watch(assignmentSchedulesProvider(self));
+    final schedule = schedules.asData?.value
+        .where(
+          (s) =>
+              s['visitDate'] == day &&
+              s['khadimId'] == (widget.staff ? self : uid),
+        )
+        .firstOrNull;
+    final available =
+        overrideAvailable ?? (schedule?['available'] as bool? ?? true);
+    String formattedRange(dynamic values) => (values as List? ?? [])
+        .map(
+          (w) =>
+              "${VisitClock.timeLabel('${w['start']}')}–${VisitClock.timeLabel('${w['end']}')}",
+        )
+        .join(', ');
     return PageContainer(
       width: 900,
       child: Column(
@@ -1111,7 +1127,9 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
                             firstDate: DateTime(2020),
                             lastDate: DateTime(2100),
                           );
-                          if (d != null) {
+                          if (d != null && mounted) {
+                            ref.read(_availableProvider.notifier).set(null);
+                            ref.read(_acknowledgeProvider.notifier).set(false);
                             ref
                                 .read(_dayProvider.notifier)
                                 .set(VisitClock.dayKey(d));
@@ -1121,6 +1139,18 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
                   label: AppText(VisitClock.dayLabel(day)),
                 ),
                 const SizedBox(height: 16),
+                if (widget.staff &&
+                    SanctuaryLayout.mobile(context) &&
+                    schedule != null) ...[
+                  DetailRow('Working hours', formattedRange(schedule['hours'])),
+                  if ((schedule['breaks'] as List? ?? []).isNotEmpty)
+                    DetailRow('Breaks', formattedRange(schedule['breaks'])),
+                  DetailRow(
+                    'Concurrent visits',
+                    "${schedule['capacity'] ?? 1}",
+                  ),
+                  const Divider(height: 18),
+                ],
                 if (!widget.staff) ...[
                   for (final item in [
                     (hours, 'Working hours'),
@@ -1191,7 +1221,7 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
                 FilledButton(
                   onPressed: busy || (!widget.staff && uid.isEmpty)
                       ? null
-                      : save,
+                      : () => save(available),
                   child: AppText(busy ? 'Saving…' : 'Save availability'),
                 ),
               ],
@@ -1199,7 +1229,7 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
           ),
           const SizedBox(height: 24),
           AsyncPanel(
-            value: ref.watch(assignmentSchedulesProvider(self)),
+            value: schedules,
             builder: (items) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

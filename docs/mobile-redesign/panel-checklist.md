@@ -28,7 +28,7 @@ Reference: the 43-page mobile design. The gallery uses fixture data. Each row id
 | V22 | 13 | Remembrance programmes | /?section=remembrance · home content | Flutter capture |
 | V23 | 14 | Notifications | /notifications | Flutter capture |
 | V24 | 14 | Unavailable date | /book · no slots | Flutter capture |
-| V25 | 15 | A4 visitor pass preview | /booking/:id · PDF output | PDF export |
+| V25 | 15 | A4 visitor pass preview | /pass/:id → Download PDF → ?view=print → Download A4 PDF | Flutter capture and PDF export |
 | V26 | 15 | Cancelled pass | /booking/:id · inactive pass | Flutter capture |
 | K01 | 16 | Khadim login | /khadim/login · /khadim-login | Flutter capture |
 | K02 | 16 | My assigned visits | /khadim | Flutter capture |
@@ -45,7 +45,7 @@ Reference: the 43-page mobile design. The gallery uses fixture data. Each row id
 | A03 | 22 | Daily booking register | /admin/bookings | Flutter capture |
 | A04 | 22 | Download bookings | /admin/bookings → Export → /admin/bookings?view=export | Flutter capture |
 | A05 | 23 | Visitor history | /admin/visitor-history | Flutter capture |
-| A06 | 23 | History document preview | /admin/visitor-history · PDF output | PDF export |
+| A06 | 23 | History document preview | /admin/visitor-history → Find bookings → Download history PDF → ?view=report | Flutter capture and PDF export |
 | A07 | 24 | Assignments queue | /admin/assignments | Flutter capture |
 | A08 | 24 | Choose an available Khadim | /admin/assignments · assignment editor | Flutter capture |
 | A09 | 25 | Staff directory | /admin/khadims | Flutter capture |

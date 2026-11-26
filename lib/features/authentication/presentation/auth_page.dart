@@ -146,182 +146,218 @@ class _AuthPageState extends ConsumerState<AuthPage> {
             subtitle: sent
                 ? 'Enter the 6-digit code sent to your mobile.'
                 : widget.admin
-                ? 'Sign in with your administrator username and password.'
+                ? (mobile
+                      ? 'Sign in to manage visits, gate entry and Maqam operations.'
+                      : 'Sign in with your administrator username and password.')
                 : 'Sign in with your mobile number to reserve a visit and keep your pass.',
           ),
-          SurfaceCard(
-            child: AutofillGroup(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (widget.admin) ...[
-                    TextField(
-                      controller: username,
-                      enabled: !busy,
-                      autocorrect: false,
-                      autofillHints: const [AutofillHints.username],
-                      textInputAction: TextInputAction.next,
-                      decoration: InputDecoration(
-                        label: const AppText('Username'),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: password,
-                      enabled: !busy,
-                      obscureText: hidePassword,
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      autofillHints: const [AutofillHints.password],
-                      textInputAction: TextInputAction.done,
-                      onSubmitted: (_) => submit(),
-                      decoration: InputDecoration(
-                        label: AppText('Password'),
-                        suffixIcon: IconButton(
-                          tooltip: hidePassword
-                              ? tr(context, 'Show password')
-                              : tr(context, 'Hide password'),
-                          onPressed: () => ref
-                              .read(_hidePasswordProvider.notifier)
-                              .set(!hidePassword),
-                          icon: Icon(
-                            hidePassword
-                                ? Icons.visibility
-                                : Icons.visibility_off,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ] else ...[
-                    if (!mobile || !sent)
+          if (mobile)
+            MobileLoginMark(
+              widget.admin
+                  ? Icons.verified_user_outlined
+                  : sent
+                  ? Icons.sms_outlined
+                  : Icons.phone_iphone_outlined,
+            ),
+          Builder(
+            builder: (context) {
+              final fields = AutofillGroup(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (widget.admin) ...[
+                      if (mobile) const MobileFieldLabel('Username'),
                       TextField(
-                        controller: phone,
-                        enabled: !sent && !busy,
-                        keyboardType: TextInputType.phone,
-                        autofillHints: const [AutofillHints.telephoneNumber],
+                        controller: username,
+                        enabled: !busy,
+                        autocorrect: false,
+                        autofillHints: const [AutofillHints.username],
+                        textInputAction: TextInputAction.next,
                         decoration: InputDecoration(
-                          label: AppText('Mobile number'),
-                          helperText: tr(
-                            context,
-                            'Include country code, for example +91',
+                          label: mobile ? null : const AppText('Username'),
+                          hintText: mobile
+                              ? tr(context, 'Administrator username')
+                              : null,
+                          prefixIcon: mobile
+                              ? const Icon(Icons.person_outline, size: 18)
+                              : null,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      if (mobile) const MobileFieldLabel('Password'),
+                      TextField(
+                        controller: password,
+                        enabled: !busy,
+                        obscureText: hidePassword,
+                        autocorrect: false,
+                        enableSuggestions: false,
+                        autofillHints: const [AutofillHints.password],
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) => submit(),
+                        decoration: InputDecoration(
+                          label: mobile ? null : const AppText('Password'),
+                          hintText: mobile
+                              ? tr(context, 'Enter password')
+                              : null,
+                          prefixIcon: mobile
+                              ? const Icon(Icons.lock_outline, size: 18)
+                              : null,
+                          suffixIcon: IconButton(
+                            tooltip: hidePassword
+                                ? tr(context, 'Show password')
+                                : tr(context, 'Hide password'),
+                            onPressed: () => ref
+                                .read(_hidePasswordProvider.notifier)
+                                .set(!hidePassword),
+                            icon: Icon(
+                              hidePassword
+                                  ? Icons.visibility
+                                  : Icons.visibility_off,
+                            ),
                           ),
                         ),
                       ),
-                    const SizedBox(height: 16),
-                    if (!sent)
-                      CheckboxListTile(
-                        contentPadding: EdgeInsets.zero,
-                        value: consent,
-                        controlAffinity: ListTileControlAffinity.leading,
-                        onChanged: busy
-                            ? null
-                            : (v) => ref
-                                  .read(_consentProvider.notifier)
-                                  .set(v ?? false),
-                        title: const AppText(
-                          'Send me a verification SMS',
-                          style: TextStyle(fontSize: 15),
-                        ),
-                        subtitle: const AppText(
-                          'Google processes your number for verification and abuse prevention.',
-                          style: TextStyle(fontSize: 13),
-                        ),
-                      ),
-                    if (sent) ...[
-                      if (mobile)
-                        _MobileOtpField(
-                          controller: code,
-                          enabled: !busy,
-                          onSubmit: submit,
-                        )
-                      else
+                    ] else ...[
+                      if (mobile && !sent)
+                        const MobileFieldLabel('Mobile number'),
+                      if (!mobile || !sent)
                         TextField(
-                          controller: code,
-                          autofocus: true,
-                          enabled: !busy,
-                          keyboardType: TextInputType.number,
-                          autofillHints: const [AutofillHints.oneTimeCode],
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                            LengthLimitingTextInputFormatter(6),
-                          ],
-                          textInputAction: TextInputAction.done,
-                          onSubmitted: (_) => busy ? null : submit(),
-                          style: const TextStyle(
-                            fontSize: 22,
-                            letterSpacing: 3,
-                          ),
+                          controller: phone,
+                          enabled: !sent && !busy,
+                          keyboardType: TextInputType.phone,
+                          autofillHints: const [AutofillHints.telephoneNumber],
                           decoration: InputDecoration(
-                            label: AppText('SMS verification code'),
-                            hintText: tr(context, '000000'),
+                            label: mobile
+                                ? null
+                                : const AppText('Mobile number'),
+                            prefixIcon: mobile
+                                ? const Icon(Icons.phone_outlined, size: 18)
+                                : null,
+                            helperText: mobile
+                                ? null
+                                : tr(
+                                    context,
+                                    'Include country code, for example +91',
+                                  ),
                           ),
                         ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 16),
+                      if (!sent)
+                        CheckboxListTile(
+                          contentPadding: EdgeInsets.zero,
+                          value: consent,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          onChanged: busy
+                              ? null
+                              : (v) => ref
+                                    .read(_consentProvider.notifier)
+                                    .set(v ?? false),
+                          title: const AppText(
+                            'Send me a verification SMS',
+                            style: TextStyle(fontSize: 15),
+                          ),
+                          subtitle: const AppText(
+                            'Google processes your number for verification and abuse prevention.',
+                            style: TextStyle(fontSize: 13),
+                          ),
+                        ),
+                      if (sent) ...[
+                        if (mobile)
+                          _MobileOtpField(
+                            controller: code,
+                            enabled: !busy,
+                            onSubmit: submit,
+                          )
+                        else
+                          TextField(
+                            controller: code,
+                            autofocus: true,
+                            enabled: !busy,
+                            keyboardType: TextInputType.number,
+                            autofillHints: const [AutofillHints.oneTimeCode],
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(6),
+                            ],
+                            textInputAction: TextInputAction.done,
+                            onSubmitted: (_) => busy ? null : submit(),
+                            style: const TextStyle(
+                              fontSize: 22,
+                              letterSpacing: 3,
+                            ),
+                            decoration: InputDecoration(
+                              label: AppText('SMS verification code'),
+                              hintText: tr(context, '000000'),
+                            ),
+                          ),
+                        const SizedBox(height: 20),
+                      ],
+                      if (busy && !sent) ...[
+                        const AppText(
+                          'Waiting for phone verification. Complete the security '
+                          'check if it appears. This can take up to 90 seconds.',
+                        ),
+                        const SizedBox(height: 16),
+                      ],
                     ],
-                    if (busy && !sent) ...[
-                      const AppText(
-                        'Waiting for phone verification. Complete the security '
-                        'check if it appears. This can take up to 90 seconds.',
+                    const SizedBox(height: 16),
+                    if (error != null) ...[
+                      Semantics(
+                        liveRegion: true,
+                        child: AppText(
+                          error,
+                          style: const TextStyle(color: AppColors.error),
+                        ),
                       ),
                       const SizedBox(height: 16),
                     ],
-                  ],
-                  const SizedBox(height: 16),
-                  if (error != null) ...[
-                    Semantics(
-                      liveRegion: true,
-                      child: AppText(
-                        error,
-                        style: const TextStyle(color: AppColors.error),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                  FilledButton(
-                    onPressed: busy ? null : submit,
-                    child: busy
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator.adaptive(
-                              strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation(
-                                AppColors.ivory,
+                    FilledButton(
+                      onPressed: busy ? null : submit,
+                      child: busy
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator.adaptive(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation(
+                                  AppColors.ivory,
+                                ),
                               ),
+                            )
+                          : AppText(
+                              widget.admin
+                                  ? 'Sign in'
+                                  : sent
+                                  ? 'Verify and continue'
+                                  : 'Send verification code',
                             ),
-                          )
-                        : AppText(
-                            widget.admin
-                                ? 'Sign in'
-                                : sent
-                                ? 'Verify and continue'
-                                : 'Send verification code',
-                          ),
-                  ),
-                  if (sent)
-                    Consumer(
-                      builder: (context, ref, _) {
-                        final seconds = ref.watch(_secondsProvider);
-                        return TextButton(
-                          onPressed: seconds > 0 || busy
-                              ? null
-                              : () {
-                                  ref.read(_sentProvider.notifier).set(false);
-                                  code.clear();
-                                },
-                          child: AppText(
-                            seconds > 0
-                                ? 'Request a new code in ${seconds}s'
-                                : 'Change number or send a new code',
-                          ),
-                        );
-                      },
                     ),
-                ],
-              ),
-            ),
+                    if (sent)
+                      Consumer(
+                        builder: (context, ref, _) {
+                          final seconds = ref.watch(_secondsProvider);
+                          return TextButton(
+                            onPressed: seconds > 0 || busy
+                                ? null
+                                : () {
+                                    ref.read(_sentProvider.notifier).set(false);
+                                    code.clear();
+                                  },
+                            child: AppText(
+                              seconds > 0
+                                  ? 'Request a new code in ${seconds}s'
+                                  : 'Change number or send a new code',
+                            ),
+                          );
+                        },
+                      ),
+                  ],
+                ),
+              );
+              return mobile ? fields : SurfaceCard(child: fields);
+            },
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: mobile ? 16 : 24),
           if (!widget.admin && mobile)
             MobileCallout(
               sent ? 'Code expired?' : 'Returning visitor?',

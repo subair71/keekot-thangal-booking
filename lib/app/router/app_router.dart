@@ -406,9 +406,15 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/admin/visitor-history',
-            builder: (_, _) => DeferredPage(
+            builder: (_, state) => DeferredPage(
               history.loadLibrary,
-              () => history.VisitorHistoryPage(),
+              () => history.VisitorHistoryPage(
+                reportPhone:
+                    state.uri.queryParameters['view'] == 'report' &&
+                        state.extra is String
+                    ? state.extra as String
+                    : null,
+              ),
             ),
           ),
           GoRoute(

@@ -1,6 +1,5 @@
 import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'dart:async';
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,7 +11,8 @@ import '../../../core/localization/app_language.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../../../core/widgets/adaptive_presentation.dart';
 import '../../../core/widgets/mobile_reference.dart';
-import '../../../core/widgets/components.dart' show PageHeading;
+import '../../../core/widgets/components.dart' show PageHeading, SurfaceCard;
+import '../../../core/widgets/sanctuary_mobile_shell.dart';
 import '../../home/presentation/home_notice_banner.dart';
 
 /// One entry operation per root navigator, including the booking sheet lifetime.
@@ -51,7 +51,24 @@ const _noticeRoute = RouteSettings(name: 'visitor-booking-notice');
 
 Future<bool?> _showVisitNotice(BuildContext context, NavigatorState navigator) {
   if (MediaQuery.sizeOf(context).width < SanctuaryLayout.mobileBreakpoint) {
-    return navigator.push(_VisitNoticeSheetRoute(context, navigator));
+    final router = GoRouter.of(context);
+    final host = Scaffold.maybeOf(context);
+    String? destination;
+    return navigator
+        .push(
+          _VisitNoticeSheetRoute(context, navigator, (path) {
+            destination = path;
+            navigator.pop(false);
+          }),
+        )
+        .then((accepted) {
+          if (destination == 'menu') {
+            if (host?.mounted == true) host!.openDrawer();
+          } else if (navigator.mounted && destination != null) {
+            router.go(destination!);
+          }
+          return accepted;
+        });
   }
   return showAdaptiveDialog<bool>(
     context: context,
@@ -76,31 +93,30 @@ Future<bool?> _showVisitNotice(BuildContext context, NavigatorState navigator) {
 }
 
 class _VisitNoticeSheetRoute extends ModalBottomSheetRoute<bool> {
-  _VisitNoticeSheetRoute(BuildContext context, NavigatorState navigator)
-    : super(
+  _VisitNoticeSheetRoute(
+    BuildContext context,
+    NavigatorState navigator,
+    ValueChanged<String> onDestination,
+  ) : super(
         settings: _noticeRoute,
         capturedThemes: InheritedTheme.capture(
           from: context,
           to: navigator.context,
         ),
-        builder: (_) => const VisitNoticeDialog(),
-        barrierLabel: tr(context, 'Close visit notice'),
-        modalBarrierColor: const Color(0x660B2118),
-        backgroundColor: Colors.white,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        builder: (_) => MobileBookingFrame(
+          onDestination: onDestination,
+          child: const VisitNoticeDialog(),
         ),
-        clipBehavior: Clip.antiAlias,
+        barrierLabel: tr(context, 'Close visit notice'),
+        modalBarrierColor: Colors.transparent,
+        backgroundColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(),
         constraints: const BoxConstraints(maxWidth: double.infinity),
         isScrollControlled: true,
         useSafeArea: true,
-        showDragHandle: true,
+        enableDrag: true,
+        showDragHandle: false,
       );
-
-  static final _backdropBlur = ImageFilter.blur(sigmaX: 3, sigmaY: 3);
-
-  @override
-  ImageFilter get filter => _backdropBlur;
 }
 
 /// Navigation within an existing attempt does not ask for acknowledgement again.
@@ -139,54 +155,85 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
     if (SanctuaryLayout.mobile(context)) {
       return Material(
         key: const ValueKey('visit-notice-dialog'),
-        color: const Color(0xfff7f6ef),
+        color: const Color(0xfffbfbf7),
         child: SafeArea(
           top: false,
           child: SingleChildScrollView(
             key: const ValueKey('visit-notice-scroll'),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Stack(
-                  alignment: Alignment.bottomLeft,
-                  children: [
-                    Image.asset(
-                      'assets/brand/maqam-hero-compact.webp',
-                      width: double.infinity,
-                      height: 174,
-                      fit: BoxFit.cover,
-                      alignment: const Alignment(0, -.12),
-                    ),
-                    Positioned.fill(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Colors.transparent, Colors.black54],
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(13),
+                  child: Stack(
+                    alignment: Alignment.bottomLeft,
+                    children: [
+                      Image.asset(
+                        'assets/brand/maqam-hero-compact.webp',
+                        width: double.infinity,
+                        height: 215,
+                        fit: BoxFit.cover,
+                        alignment: const Alignment(0, -.12),
+                      ),
+                      Positioned.fill(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Colors.transparent, Color(0xe0113329)],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: AppText(
-                        'Book a visit',
-                        style: Theme.of(context).textTheme.headlineLarge
-                            ?.copyWith(
-                              fontFamily: 'Newsreader',
-                              color: Colors.white,
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const AppText(
+                              'Book a visit',
+                              uppercase: true,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 9,
+                                letterSpacing: 1.5,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
+                            AppText(
+                              'Plan your visit',
+                              style: Theme.of(context).textTheme.headlineLarge
+                                  ?.copyWith(
+                                    fontFamily: 'Newsreader',
+                                    color: Colors.white,
+                                  ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 12, 18, 10),
+                const SizedBox(height: 8),
+                SurfaceCard(
+                  padding: 14,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      Center(
+                        child: Container(
+                          width: 32,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: const Color(0xffb5c0b5),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                      ),
                       Row(
                         children: [
                           const Expanded(
@@ -210,14 +257,6 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                       ),
                       const SizedBox(height: 10),
                       const AppText('Choose the time you plan to arrive.'),
-                      if (notice != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: AppText(
-                            notice.reason,
-                            key: const ValueKey('visit-notice-announcement'),
-                          ),
-                        ),
                       CheckboxListTile(
                         key: const ValueKey('visit-notice-acknowledge'),
                         controlAffinity: ListTileControlAffinity.leading,
@@ -243,6 +282,14 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                         onPressed: () => close(false),
                         child: const AppText('Cancel'),
                       ),
+                      if (notice != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: AppText(
+                            notice.reason,
+                            key: const ValueKey('visit-notice-announcement'),
+                          ),
+                        ),
                     ],
                   ),
                 ),

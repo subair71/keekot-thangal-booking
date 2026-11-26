@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/localization/app_language.dart';
 import '../../../core/widgets/components.dart';
+import '../../../core/widgets/mobile_reference.dart';
 import '../application/nikah_providers.dart';
 import '../domain/nikah_models.dart';
 import '../data/photo_picker.dart';
@@ -34,8 +35,11 @@ class NikahBrowsePage extends ConsumerWidget {
     }
     return NikahFrame(
       title: matches ? 'Matching Profiles' : 'Browse Profiles',
+      eyebrow: mobile ? (matches ? 'Nikah discovery' : 'Nikah') : null,
       subtitle: matches
-          ? 'Introductions based on your stated preferences. Required preferences are respected in both directions.'
+          ? mobile
+                ? null
+                : 'Introductions based on your stated preferences. Required preferences are respected in both directions.'
           : 'Explore approved profiles. Your contact details stay private.',
       children: [
         if (matches)
@@ -43,6 +47,35 @@ class NikahBrowsePage extends ConsumerWidget {
             query: nikahQuery('mine'),
             builder: (data) {
               final profile = nikahMap(data['profile']);
+              if (mobile && profile.isNotEmpty) {
+                final prefs = nikahMap(profile['preferences']);
+                final age = nikahMap(nikahMap(prefs['age'])['value']);
+                final area = nikahMap(prefs['state'])['value'];
+                final areas = area is List ? area.join(', ') : '${area ?? ''}';
+                final summary = [
+                  if (age['min'] != null && age['max'] != null)
+                    "${tr(context, 'Age')} ${age['min']}–${age['max']}",
+                  if (areas.isNotEmpty) areas,
+                ].join(' · ');
+                return SurfaceCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AppText(
+                        'Current preferences',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      if (summary.isNotEmpty) Text(summary),
+                      const SizedBox(height: 6),
+                      OutlinedButton.icon(
+                        onPressed: () => context.go('/nikah/register'),
+                        icon: const Icon(Icons.edit_outlined, size: 16),
+                        label: const AppText('Edit preferences'),
+                      ),
+                    ],
+                  ),
+                );
+              }
               return profile.isEmpty
                   ? FilledButton(
                       onPressed: () => context.go('/nikah/register'),
@@ -339,6 +372,7 @@ class NikahMyProfilePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => NikahFrame(
     title: 'My Profile',
+    eyebrow: SanctuaryLayout.mobile(context) ? 'Nikah account' : null,
     children: [
       const NikahActionError(),
       NikahData(
@@ -354,6 +388,144 @@ class NikahMyProfilePage extends ConsumerWidget {
                 onPressed: () => context.go('/nikah/register'),
                 child: const AppText('Register Profile'),
               ),
+            );
+          }
+          void edit() => context.go('/nikah/register');
+          void matches() => context.go('/nikah/matches');
+          final VoidCallback? add = ref.watch(nikahActionProvider).isLoading
+              ? null
+              : () async {
+                  try {
+                    final bytes = await pickNikahPhoto();
+                    if (bytes == null || !context.mounted) return;
+                    await ref
+                        .read(nikahActionProvider.notifier)
+                        .run('photoSave', {
+                          'profileId': p['profileId'],
+                          'expectedRevision': p['revision'],
+                          'base64': base64Encode(bytes),
+                        });
+                  } catch (e) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: AppText('$e')));
+                    }
+                  }
+                };
+          void remove() =>
+              ref.read(nikahActionProvider.notifier).run('photoSave', {
+                'profileId': p['profileId'],
+                'expectedRevision': p['revision'],
+                'remove': true,
+              });
+          void toggle() =>
+              ref.read(nikahActionProvider.notifier).run('activity', {
+                'profileId': p['profileId'],
+                'expectedRevision': p['revision'],
+                'active': p['active'] != true,
+              });
+          Future<void> delete() async {
+            final decision = await nikahDecision(
+              context,
+              title: 'Delete your Nikah profile?',
+            );
+            if (decision != null && context.mounted) {
+              await ref.read(nikahActionProvider.notifier).run('activity', {
+                'profileId': p['profileId'],
+                'expectedRevision': p['revision'],
+                'action': 'delete',
+                'confirm': true,
+              });
+            }
+          }
+
+          if (SanctuaryLayout.mobile(context)) {
+            final public = nikahMap(p['publicData']);
+            final photo = '${p['photoId'] ?? ''}'.isNotEmpty;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SurfaceCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      NikahProfileIdentity(
+                        public,
+                        profileId: '${p['profileId']}',
+                        photo: photo,
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 6,
+                        children: [
+                          StatusBadge(
+                            '${p['status']}',
+                            neutral: p['status'] != 'approved',
+                          ),
+                          StatusBadge(
+                            p['active'] == true ? 'Active' : 'Paused',
+                            neutral: p['active'] != true,
+                          ),
+                        ],
+                      ),
+                      if ('${p['moderationReason'] ?? ''}'.isNotEmpty)
+                        Text('${p['moderationReason']}'),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SurfaceCard(
+                  padding: 2,
+                  child: Column(
+                    children: [
+                      MobileInfoRow(
+                        Icons.edit_outlined,
+                        'Edit profile or preferences',
+                        onTap: edit,
+                      ),
+                      const Divider(height: 1),
+                      MobileInfoRow(
+                        Icons.add_photo_alternate_outlined,
+                        'Add or replace photo',
+                        onTap: add,
+                      ),
+                      if (photo) ...[
+                        const Divider(height: 1),
+                        MobileInfoRow(
+                          Icons.image_not_supported_outlined,
+                          'Remove photo',
+                          onTap: remove,
+                        ),
+                      ],
+                      const Divider(height: 1),
+                      MobileInfoRow(
+                        Icons.pause_circle_outline,
+                        p['active'] == true
+                            ? 'Pause visibility'
+                            : 'Resume visibility',
+                        onTap: toggle,
+                      ),
+                      const Divider(height: 1),
+                      MobileInfoRow(
+                        Icons.delete_outline,
+                        'Delete profile',
+                        onTap: delete,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const MobileCallout(
+                  'After an edit',
+                  'Changing displayed information or a photo hides the profile until it is approved again. Private preference changes do not require reapproval.',
+                  icon: Icons.visibility_outlined,
+                ),
+                TextButton(
+                  onPressed: matches,
+                  child: const AppText('Matching Profiles'),
+                ),
+              ],
             );
           }
           return Column(
@@ -390,55 +562,24 @@ class NikahMyProfilePage extends ConsumerWidget {
                 runSpacing: 12,
                 children: [
                   FilledButton(
-                    onPressed: () => context.go('/nikah/register'),
+                    onPressed: edit,
                     child: const AppText('Edit profile or preferences'),
                   ),
                   OutlinedButton(
-                    onPressed: () => context.go('/nikah/matches'),
+                    onPressed: matches,
                     child: const AppText('Matching Profiles'),
                   ),
                   OutlinedButton(
-                    onPressed: ref.watch(nikahActionProvider).isLoading
-                        ? null
-                        : () async {
-                            try {
-                              final bytes = await pickNikahPhoto();
-                              if (bytes == null || !context.mounted) return;
-                              await ref
-                                  .read(nikahActionProvider.notifier)
-                                  .run('photoSave', {
-                                    'profileId': p['profileId'],
-                                    'expectedRevision': p['revision'],
-                                    'base64': base64Encode(bytes),
-                                  });
-                            } catch (e) {
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: AppText('$e')),
-                                );
-                              }
-                            }
-                          },
+                    onPressed: add,
                     child: const AppText('Add or replace photo'),
                   ),
                   if ('${p['photoId'] ?? ''}'.isNotEmpty)
                     OutlinedButton(
-                      onPressed: () => ref
-                          .read(nikahActionProvider.notifier)
-                          .run('photoSave', {
-                            'profileId': p['profileId'],
-                            'expectedRevision': p['revision'],
-                            'remove': true,
-                          }),
+                      onPressed: remove,
                       child: const AppText('Remove photo'),
                     ),
                   OutlinedButton(
-                    onPressed: () =>
-                        ref.read(nikahActionProvider.notifier).run('activity', {
-                          'profileId': p['profileId'],
-                          'expectedRevision': p['revision'],
-                          'active': p['active'] != true,
-                        }),
+                    onPressed: toggle,
                     child: AppText(
                       p['active'] == true
                           ? 'Pause visibility'
@@ -446,22 +587,7 @@ class NikahMyProfilePage extends ConsumerWidget {
                     ),
                   ),
                   TextButton(
-                    onPressed: () async {
-                      final decision = await nikahDecision(
-                        context,
-                        title: 'Delete your Nikah profile?',
-                      );
-                      if (decision != null && context.mounted) {
-                        await ref
-                            .read(nikahActionProvider.notifier)
-                            .run('activity', {
-                              'profileId': p['profileId'],
-                              'expectedRevision': p['revision'],
-                              'action': 'delete',
-                              'confirm': true,
-                            });
-                      }
-                    },
+                    onPressed: delete,
                     child: const AppText('Delete profile'),
                   ),
                 ],
@@ -487,6 +613,9 @@ class NikahDetailPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => NikahFrame(
     title: 'Profile introduction',
+    eyebrow: SanctuaryLayout.mobile(context)
+        ? "${tr(context, 'Profile')} · $profileId"
+        : null,
     children: [
       const NikahActionError(),
       NikahData(
@@ -495,6 +624,131 @@ class NikahDetailPage extends ConsumerWidget {
           final p = nikahMap(data['profile']);
           if (p.isEmpty) {
             return const EmptyState(title: 'This profile is unavailable.');
+          }
+          final VoidCallback? request = ref.watch(nikahActionProvider).isLoading
+              ? null
+              : () async {
+                  final result = await ref
+                      .read(nikahActionProvider.notifier)
+                      .run('requestContact', {'profileId': profileId});
+                  if (result != null && context.mounted) {
+                    context.go('/nikah/contacts');
+                  }
+                };
+          Future<void> block() async {
+            final answer = await nikahDecision(
+              context,
+              title: 'Block this profile?',
+            );
+            if (answer == null || !context.mounted) return;
+            final result = await ref.read(nikahActionProvider.notifier).run(
+              'block',
+              {'profileId': profileId, 'blocked': true},
+            );
+            if (result != null && context.mounted) {
+              context.go('/nikah');
+            }
+          }
+
+          Future<void> report() async {
+            final answer = await nikahDecision(
+              context,
+              title: 'Report this profile',
+              reason: true,
+            );
+            if (answer == null || !context.mounted) return;
+            final result = await ref.read(nikahActionProvider.notifier).run(
+              'report',
+              {'profileId': profileId, 'reason': answer['reason']},
+            );
+            if (result != null && context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: AppText('Report sent to the admin queue.'),
+                ),
+              );
+            }
+          }
+
+          if (SanctuaryLayout.mobile(context)) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SurfaceCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      NikahProfileIdentity(
+                        p,
+                        profileId: profileId,
+                        photo: p['hasPhoto'] == true,
+                      ),
+                      const SizedBox(height: 8),
+                      const StatusBadge('Admin approved'),
+                      const Divider(height: 16),
+                      for (final key in ['occupation', 'education', 'district'])
+                        if ('${p[key] ?? ''}'.isNotEmpty)
+                          DetailRow(nikahFields[key]!, '${p[key]}'),
+                    ],
+                  ),
+                ),
+                if ('${p['introduction'] ?? ''}'.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  AppText(
+                    'Introduction',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 6),
+                  Text('${p['introduction']}'),
+                ],
+                const SizedBox(height: 14),
+                FilledButton.icon(
+                  onPressed: request,
+                  icon: const Icon(Icons.chat_bubble_outline, size: 16),
+                  label: const AppText('Request Contact'),
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: block,
+                        child: const AppText('Block profile'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: report,
+                        child: const AppText('Report profile'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                const AppText(
+                  'Phones and other private contacts are shared only with permission.',
+                  style: TextStyle(fontSize: 11),
+                ),
+                ExpansionTile(
+                  tilePadding: EdgeInsets.zero,
+                  title: const AppText('Profile details'),
+                  children: [
+                    for (final key in [
+                      'gender',
+                      'country',
+                      'state',
+                      'town',
+                      'maritalStatus',
+                      'height',
+                      'familyIntroduction',
+                    ])
+                      if ('${p[key] ?? ''}'.isNotEmpty)
+                        DetailRow(nikahFields[key]!, '${p[key]}'),
+                  ],
+                ),
+              ],
+            );
           }
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -543,61 +797,15 @@ class NikahDetailPage extends ConsumerWidget {
                 runSpacing: 12,
                 children: [
                   FilledButton(
-                    onPressed: ref.watch(nikahActionProvider).isLoading
-                        ? null
-                        : () async {
-                            final result = await ref
-                                .read(nikahActionProvider.notifier)
-                                .run('requestContact', {
-                                  'profileId': profileId,
-                                });
-                            if (result != null && context.mounted) {
-                              context.go('/nikah/contacts');
-                            }
-                          },
+                    onPressed: request,
                     child: const AppText('Request Contact'),
                   ),
                   OutlinedButton(
-                    onPressed: () async {
-                      final answer = await nikahDecision(
-                        context,
-                        title: 'Block this profile?',
-                      );
-                      if (answer == null || !context.mounted) return;
-                      final result = await ref
-                          .read(nikahActionProvider.notifier)
-                          .run('block', {
-                            'profileId': profileId,
-                            'blocked': true,
-                          });
-                      if (result != null && context.mounted) {
-                        context.go('/nikah');
-                      }
-                    },
+                    onPressed: block,
                     child: const AppText('Block profile'),
                   ),
                   TextButton(
-                    onPressed: () async {
-                      final answer = await nikahDecision(
-                        context,
-                        title: 'Report this profile',
-                        reason: true,
-                      );
-                      if (answer == null || !context.mounted) return;
-                      final result = await ref
-                          .read(nikahActionProvider.notifier)
-                          .run('report', {
-                            'profileId': profileId,
-                            'reason': answer['reason'],
-                          });
-                      if (result != null && context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: AppText('Report sent to the admin queue.'),
-                          ),
-                        );
-                      }
-                    },
+                    onPressed: report,
                     child: const AppText('Report profile'),
                   ),
                 ],

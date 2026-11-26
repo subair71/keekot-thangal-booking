@@ -208,7 +208,7 @@ class MobileVisitHero extends StatelessWidget {
   const MobileVisitHero({super.key});
   @override
   Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(16),
+    borderRadius: BorderRadius.circular(13),
     child: Stack(
       children: [
         Positioned.fill(
@@ -246,11 +246,12 @@ class MobileVisitHero extends StatelessWidget {
               children: [
                 const AppText(
                   'Keekkott Sayyid Attakoya Thangal Maqam',
+                  uppercase: true,
                   style: TextStyle(
                     color: Color(0xfff4eccd),
-                    fontSize: 10,
+                    fontSize: 9,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: .8,
+                    letterSpacing: 1.35,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -260,7 +261,9 @@ class MobileVisitHero extends StatelessWidget {
                     'Plan your visit to Sayyid Ali Noufal Thangal',
                     style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                       color: Colors.white,
-                      fontSize: 30,
+                      fontSize: 31,
+                      height: 1.03,
+                      letterSpacing: -.5,
                     ),
                   ),
                 ),
@@ -274,6 +277,8 @@ class MobileVisitHero extends StatelessWidget {
                   key: const ValueKey('home-hero-booking'),
                   onPressed: () => showHomeBookingSheet(context),
                   style: FilledButton.styleFrom(
+                    minimumSize: const Size(48, 40),
+                    tapTargetSize: MaterialTapTargetSize.padded,
                     backgroundColor: const Color(0xfffff6df),
                     foregroundColor: HomeColors.primary,
                   ),

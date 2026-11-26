@@ -567,36 +567,51 @@ class SanctuaryMenuButton extends StatelessWidget {
   final bool overlay;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 2),
-    child: IconButton.filledTonal(
-      key: const ValueKey('header-menu'),
-      tooltip: tr(context, 'Menu'),
-      style: IconButton.styleFrom(
-        minimumSize: const Size(44, 44),
-        padding: EdgeInsets.zero,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        backgroundColor: overlay
-            ? HomeColors.ivory
-            : SanctuaryNavigationColors.container,
-        foregroundColor: AppColors.emerald,
-        side: BorderSide(
-          color: overlay ? HomeColors.gold : SanctuaryNavigationColors.border,
+  Widget build(BuildContext context) {
+    if (SanctuaryLayout.mobile(context)) {
+      return MobileHeaderButton(
+        key: const ValueKey('header-menu'),
+        label: tr(context, 'Menu'),
+        icon: Icons.menu,
+        onPressed: () {
+          FocusManager.instance.primaryFocus?.unfocus();
+          Scaffold.of(context).openDrawer();
+        },
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: IconButton.filledTonal(
+        key: const ValueKey('header-menu'),
+        tooltip: tr(context, 'Menu'),
+        style: IconButton.styleFrom(
+          minimumSize: const Size(44, 44),
+          padding: EdgeInsets.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          backgroundColor: overlay
+              ? HomeColors.ivory
+              : SanctuaryNavigationColors.container,
+          foregroundColor: AppColors.emerald,
+          side: BorderSide(
+            color: overlay ? HomeColors.gold : SanctuaryNavigationColors.border,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        onPressed: () {
+          FocusManager.instance.primaryFocus?.unfocus();
+          final scaffold = Scaffold.of(context);
+          if (SanctuaryLayout.mobile(context)) {
+            scaffold.openDrawer();
+          } else {
+            scaffold.openEndDrawer();
+          }
+        },
+        icon: Icon(Icons.menu, size: overlay ? 24 : 20),
       ),
-      onPressed: () {
-        FocusManager.instance.primaryFocus?.unfocus();
-        final scaffold = Scaffold.of(context);
-        if (SanctuaryLayout.mobile(context)) {
-          scaffold.openDrawer();
-        } else {
-          scaffold.openEndDrawer();
-        }
-      },
-      icon: Icon(Icons.menu, size: overlay ? 24 : 20),
-    ),
-  );
+    );
+  }
 }
 
 class _NavigationHeader extends StatelessWidget {

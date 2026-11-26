@@ -1,6 +1,6 @@
 # Mobile development and review
 
-The Flutter application uses its existing Firebase repositories and role checks on Android, iOS and web. The Android application ID and the iOS bundle identifier are `com.keekkottbungalow.maqam`. The phone layout uses the existing mobile platform and width checks. The Nikah public launch provider defaults to disabled.
+The Flutter application uses its existing Firebase repositories and role checks on Android, iOS and web. The Android application ID and the iOS bundle identifier are `com.keekkottbungalow.maqam`. The phone layout uses the existing mobile platform and width checks. On this feature branch Nikah defaults to enabled. Passing `--dart-define=NIKAH_ENABLED=false` shows Coming Soon at the public entry. Server approval and contact-sharing checks apply to the enabled flow.
 
 ## Run locally
 
@@ -39,6 +39,6 @@ During this review, a separate barcode decoder successfully read the on-screen p
 
 The visitor menu, contact and enquiry pages, booking acknowledgement, compact dates and time slots, staff assignments, gate results, Nikah decisions and shared error states use separate mobile presentations. Published notices, consent and phone acknowledgement, cancellation eligibility, field validation and role checks are retained. The contact form opens from the location page via `/contact?view=enquiry`. On phones, the schedule editor opens `/admin/slots?view=hours` and enabled Nikah discovery opens `/nikah?view=filters`.
 
-The 80-panel gallery pairs the original PDF with the implemented state or generated document. Captures use fixture data. The QR codes from the visitor pass and A4 file were independently decoded. The cancelled pass contains no usable QR. Flutter tests cover English and Malayalam, enlarged text, keyboard scrolling and 360, 390 and 430 dp layouts.
+The gallery captures phone interiors at 390 × 710 logical pixels. V25 and A06 open the print and history previews through the corresponding download buttons. Each preview has a separate action to export the full A4 document. The 80-panel gallery pairs the original PDF with the implemented state or generated document. Captures use fixture data. The QR codes from the visitor pass and A4 file were independently decoded. The cancelled pass contains no usable QR. Flutter tests cover English and Malayalam, enlarged text, keyboard scrolling and 360, 390 and 430 dp layouts.
 
 Review the comparisons before visual sign-off. The native status bar, real camera, SMS delivery, iOS Safari and operating-system sharing still need physical-device verification. The gallery includes framework-rendered staff and Nikah screens.

@@ -187,12 +187,13 @@ class PageHeading extends StatelessWidget {
         if (eyebrow != null) ...[
           AppText(
             eyebrow!,
+            uppercase: mobile,
             style: TextStyle(
               color: mobile
                   ? Theme.of(context).colorScheme.primary
                   : AppColors.goldText,
-              fontSize: 10,
-              letterSpacing: 1.3,
+              fontSize: mobile ? 9 : 10,
+              letterSpacing: mobile ? 1.6 : 1.3,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -213,12 +214,13 @@ class PageHeading extends StatelessWidget {
           ),
         ),
         if (subtitle != null) ...[
-          const SizedBox(height: 10),
+          SizedBox(height: mobile ? 6 : 10),
           AppText(
             subtitle!,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: AppColors.muted,
+              fontSize: mobile ? 12 : null,
+            ),
           ),
         ],
       ],
@@ -633,7 +635,9 @@ class DetailRow extends StatelessWidget {
   final String label, value;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 6),
+    padding: EdgeInsets.symmetric(
+      vertical: SanctuaryLayout.mobile(context) ? 3 : 6,
+    ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -647,9 +651,10 @@ class DetailRow extends StatelessWidget {
           child: Text(
             value,
             textAlign: TextAlign.end,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              fontSize: SanctuaryLayout.mobile(context) ? 12 : null,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],

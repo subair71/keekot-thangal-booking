@@ -258,6 +258,7 @@ class AppText extends StatelessWidget {
     this.softWrap,
     this.semanticsLabel,
     this.textDirection,
+    this.uppercase = false,
   }) : span = null;
   const AppText.rich(
     this.span, {
@@ -269,7 +270,9 @@ class AppText extends StatelessWidget {
     this.softWrap,
     this.semanticsLabel,
     this.textDirection,
-  }) : data = null;
+  }) : data = null,
+       uppercase = false;
+  final bool uppercase;
   final String? data, semanticsLabel;
   final InlineSpan? span;
   final TextStyle? style;
@@ -314,8 +317,9 @@ class AppText extends StatelessWidget {
         textDirection: textDirection,
       );
     }
+    final value = tr(context, data!);
     return Text(
-      tr(context, data!),
+      uppercase ? value.toUpperCase() : value,
       style: localizedStyle(context, style),
       textAlign: textAlign,
       maxLines: maxLines,

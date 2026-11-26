@@ -196,6 +196,13 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       await pumpPage(tester, const BookingPage());
+      if (width < 768) {
+        expect(find.byType(SlotCard), findsNWidgets(12));
+        final more = find.text('Show more times');
+        await tester.ensureVisible(more);
+        await tester.tap(more);
+        await tester.pumpAndSettle();
+      }
       expect(find.byType(SlotCard), findsNWidgets(24));
       await tester.ensureVisible(find.byType(SlotCard).first);
       await tester.tap(find.byType(SlotCard).first);
@@ -296,7 +303,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       await pumpPage(tester, const BookingPage());
       expect(
-        tester.getTopLeft(find.text('Number of visitors')).dy,
+        tester.getTopLeft(find.text('Visitors')).dy,
         lessThan(tester.getTopLeft(find.byType(SlotCard).first).dy),
       );
       await tester.ensureVisible(find.byType(SlotCard).first);

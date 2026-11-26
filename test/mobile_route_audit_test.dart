@@ -91,6 +91,7 @@ Future<ProviderContainer> auditApp(
   String route, {
   String language = 'en',
   double width = 375,
+  double? height,
   double scale = 1,
   ValueNotifier<String>? notifier,
   AdminRepository? admin,
@@ -102,7 +103,7 @@ Future<ProviderContainer> auditApp(
   bool gallery = false,
   DateTime Function()? scheduleClock,
 }) async {
-  tester.view.physicalSize = Size(width, gallery ? 844 : 900);
+  tester.view.physicalSize = Size(width, height ?? (gallery ? 844 : 900));
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
@@ -166,6 +167,14 @@ Future<ProviderContainer> auditApp(
                 'enabled': true,
                 'permissions': ['bookings', 'slots', 'settings', 'gate'],
               },
+              if (gallery)
+                {
+                  'uid': 'staff-2',
+                  'name': 'Basheer A.',
+                  'phone': '+91 ••••• 0002',
+                  'enabled': false,
+                  'permissions': <String>[],
+                },
             ]),
           ),
         ],

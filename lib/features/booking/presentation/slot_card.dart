@@ -22,6 +22,7 @@ class SlotCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = slot.accepts(visitors);
     final limited = enabled && slot.remaining < slot.capacity;
+    final mobile = SanctuaryLayout.mobile(context);
     final label = selected
         ? 'Selected'
         : switch (slot.status) {
@@ -29,13 +30,14 @@ class SlotCard extends StatelessWidget {
               enabled
                   ? limited
                         ? '${slot.remaining} places left'
-                        : 'Open'
-                  : 'Not enough places for this group',
-            SlotStatus.full => 'Fully booked',
+                        : (mobile ? 'Available' : 'Open')
+                  : (mobile
+                        ? 'Group too large'
+                        : 'Not enough places for this group'),
+            SlotStatus.full => mobile ? 'Full' : 'Fully booked',
             SlotStatus.blocked => slot.reason.isEmpty ? 'Closed' : slot.reason,
             SlotStatus.past => 'Expired',
           };
-    final mobile = SanctuaryLayout.mobile(context);
     final ink = Theme.of(context).colorScheme.primary;
     return Semantics(
       // Keep the full time range available to assistive technology while the
@@ -49,18 +51,24 @@ class SlotCard extends StatelessWidget {
       child: OutlinedButton(
         onPressed: enabled ? onSelect : null,
         style: OutlinedButton.styleFrom(
-          padding: EdgeInsets.all(mobile ? 5 : 9),
+          padding: EdgeInsets.all(mobile ? 2 : 9),
           backgroundColor: selected
               ? (mobile ? ink : AppColors.emerald)
               : enabled
-              ? AppColors.ivory
+              ? (mobile ? Colors.white : AppColors.ivory)
               : AppColors.disabled,
           foregroundColor: selected ? AppColors.ivory : AppColors.primary,
           side: BorderSide(
-            color: selected ? AppColors.brass : AppColors.outline,
+            color: selected
+                ? (mobile ? ink : AppColors.brass)
+                : AppColors.outline,
           ),
         ),
         child: Column(
+          mainAxisSize: mobile ? MainAxisSize.min : MainAxisSize.max,
+          mainAxisAlignment: mobile
+              ? MainAxisAlignment.center
+              : MainAxisAlignment.start,
           crossAxisAlignment: mobile
               ? CrossAxisAlignment.center
               : CrossAxisAlignment.start,
@@ -94,7 +102,7 @@ class SlotCard extends StatelessWidget {
                     ),
                 ],
               ),
-            const SizedBox(height: 4),
+            SizedBox(height: mobile ? 1 : 4),
             AppText(
               label,
               textAlign: mobile ? TextAlign.center : null,

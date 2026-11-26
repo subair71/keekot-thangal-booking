@@ -12,6 +12,7 @@ import 'package:keekot_thangal/features/my_bookings/data/pass_download.dart';
 import 'package:keekot_thangal/features/nikah/domain/nikah_models.dart';
 import 'package:keekot_thangal/features/notifications/domain/notification_repository.dart';
 import 'fixtures.dart';
+import 'package:keekot_thangal/features/booking/presentation/slot_card.dart';
 import 'mobile_route_audit_test.dart'
     show auditApp, AuditAdmin, AuditNotifications;
 import 'nikah_test.dart' show FakeNikah;
@@ -92,10 +93,25 @@ class _GalleryBookings extends FakeBookings {
       );
     }
     final config = await watchConfiguration().first;
-    return Availability(
-      const SlotGenerator().generate(day, config),
-      DateTime.now().millisecondsSinceEpoch,
-    );
+    final slots = const SlotGenerator().generate(day, config);
+    final available = slots
+        .where((s) => s.status == SlotStatus.available)
+        .toList();
+    if (['V06', 'V07'].contains(panel) && available.length >= 6) {
+      final s = available[4];
+      slots[slots.indexOf(s)] = VisitSlot(
+        id: s.id,
+        visitDate: day,
+        startTime: s.startTime,
+        endTime: s.endTime,
+        startAt: s.startAt,
+        endAt: s.endAt,
+        remaining: 0,
+        capacity: s.capacity,
+        status: SlotStatus.full,
+      );
+    }
+    return Availability(slots, DateTime.now().millisecondsSinceEpoch);
   }
 
   @override
@@ -120,6 +136,9 @@ final _history = [
       date: _booking(status).visitDate,
       startTime: '09:20',
       visitorName: 'Amina M.',
+      reference:
+          'KT-0${['confirmed', 'completed', 'cancelled'].indexOf(status) + 126}',
+      visitors: status == 'confirmed' ? 2 : 1,
       status: status,
     ),
 ];
@@ -223,6 +242,7 @@ const routes = {
   'V22': '/?section=remembrance',
   'V23': '/notifications',
   'V24': '/book',
+  'V25': '/pass/sample',
   'V26': '/booking/sample',
   'K01': '/khadim/login',
   'K02': '/khadim',
@@ -239,6 +259,7 @@ const routes = {
   'A03': '/admin/bookings',
   'A04': '/admin/bookings',
   'A05': '/admin/visitor-history',
+  'A06': '/admin/visitor-history',
   'A07': '/admin/assignments',
   'A08': '/admin/assignments',
   'A09': '/admin/khadims',
@@ -307,6 +328,7 @@ void main() {
         t,
         route,
         width: 390,
+        height: 710,
         gallery: true,
         scheduleClock: () => DateTime.fromMillisecondsSinceEpoch(
           VisitClock.epoch(VisitClock.today(), '06:00'),
@@ -315,7 +337,7 @@ void main() {
         account: role,
         bookings: _GalleryBookings(id),
         admin: _GalleryAdmin(id),
-        nikahEnabled: id.startsWith('N') && id != 'N01',
+        nikahEnabled: id != 'N01',
         nikah: _Profiles(),
         notifications: _Notices(),
       );
@@ -353,7 +375,12 @@ void main() {
           if (id == 'V06') {
             await tap(key('visit-notice-acknowledge'));
             await tap(key('visit-notice-continue'));
+            await tap(find.byType(SlotCard).at(2));
+            await top();
           }
+        case 'V07':
+          await tap(find.byType(SlotCard).at(2));
+          await top();
         case 'V08':
           await tap(find.text('Calendar'));
         case 'V10':
@@ -362,6 +389,8 @@ void main() {
           await tap(find.text('Send verification code'));
         case 'V15':
           await tap(find.text('Cancel booking'));
+        case 'V25':
+          await tap(find.text('Download PDF'));
         case 'V16':
           await tap(find.text('Past bookings'));
         case 'V18':
@@ -406,8 +435,10 @@ void main() {
         case 'A04':
           await tap(key('booking-export'));
         case 'A05':
+        case 'A06':
           await t.enterText(find.byType(TextField).first, '9999900001');
           await tap(find.text('Find bookings'));
+          if (id == 'A06') await tap(find.text('Download history PDF'));
         case 'A08':
           await tap(find.text('Assign Khadim'));
         case 'A09':

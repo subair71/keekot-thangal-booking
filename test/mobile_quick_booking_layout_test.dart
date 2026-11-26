@@ -213,23 +213,14 @@ void main() {
         final proceed = find.byKey(const ValueKey('quick-continue'));
         expect(proceed.hitTestable(), findsOneWidget);
         expect(
-          tester.getRect(find.byTooltip('Add one visitor')).right,
-          lessThanOrEqualTo(tester.getRect(proceed).left),
+          tester.getRect(find.byTooltip('Add one visitor')).bottom,
+          lessThanOrEqualTo(gridRect.top),
         );
         await tester.tap(slot(expected.first));
         await tester.pumpAndSettle();
         await capturePage(
           tester,
           'booking_sheet_demo_selected_${platform.name}_393x660',
-        );
-        await tester.drag(grid, const Offset(0, -300));
-        await tester.pumpAndSettle();
-        final scroll = tester.state<ScrollableState>(
-          find.descendant(of: grid, matching: find.byType(Scrollable)).first,
-        );
-        expect(
-          scroll.position.pixels,
-          inInclusiveRange(0, scroll.position.maxScrollExtent),
         );
         expect(find.text('View all availability'), findsOneWidget);
         expect(tester.getRect(footer), footerBefore);

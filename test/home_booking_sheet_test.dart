@@ -1,6 +1,5 @@
 import 'navigation_helpers.dart';
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -127,7 +126,20 @@ void main() {
       expect(find.byType(HomeBookingSheet), findsOneWidget);
       expect(find.byType(QuickBookingCard), findsOneWidget);
       expect(router.routeInformationProvider.value.uri.path, '/');
-      expect(find.text('10:30 AM'), findsNothing);
+      expect(find.text('10:30 AM'), findsOneWidget);
+      expect(
+        tester
+            .widget<OutlinedButton>(
+              find
+                  .ancestor(
+                    of: find.text('10:30 AM'),
+                    matching: find.byType(OutlinedButton),
+                  )
+                  .first,
+            )
+            .onPressed,
+        isNull,
+      );
       await capturePage(tester, 'home_booking_sheet_${size.width.toInt()}');
       await tester.tap(find.byKey(const ValueKey('home-booking-close')));
       await tester.pumpAndSettle();
@@ -185,7 +197,7 @@ void main() {
     await finish(tester, container);
   });
 
-  testWidgets('large Malayalam keeps booking controls immediately reachable', (
+  testWidgets('large Malayalam keeps booking controls reachable by scrolling', (
     tester,
   ) async {
     final container = await mount(
@@ -199,10 +211,16 @@ void main() {
     expect(find.byTooltip(translateMalayalam('Select date')), findsOneWidget);
     final proceed = find.byKey(const ValueKey('quick-continue'));
     final footer = find.byKey(const ValueKey('mobile-booking-footer'));
+    await tester.ensureVisible(proceed);
+    await tester.pumpAndSettle();
     expect(proceed.hitTestable(), findsOneWidget);
     expect(footer, findsOneWidget);
     expect(tester.getRect(footer).bottom, lessThanOrEqualTo(667));
     expect(tester.getRect(footer).top, greaterThan(0));
+    await tester.ensureVisible(
+      find.byTooltip(translateMalayalam('Add one visitor')),
+    );
+    await tester.pumpAndSettle();
     expect(
       find.byTooltip(translateMalayalam('Add one visitor')).hitTestable(),
       findsOneWidget,
@@ -217,31 +235,33 @@ void main() {
     await finish(tester, container);
   });
 
-  testWidgets('iOS booking retains its native sheet and fixed controls', (
-    tester,
-  ) async {
-    final container = await mount(tester);
-    await open(tester);
-    final close = find.byKey(const ValueKey('home-booking-close'));
-    expect(
-      ModalRoute.of(tester.element(close)),
-      isA<CupertinoSheetRoute<String>>(),
-    );
-    expect(close.hitTestable(), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey('quick-continue')).hitTestable(),
-      findsOneWidget,
-    );
-    expect(
-      tester
-          .getRect(find.byKey(const ValueKey('mobile-booking-footer')))
-          .bottom,
-      lessThanOrEqualTo(844),
-    );
-    expect(tester.takeException(), isNull);
-    await capturePage(tester, 'booking_sheet_demo_ios_390x844');
-    await finish(tester, container);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+  testWidgets(
+    'iOS booking shows the full-height sheet and persistent navigation',
+    (tester) async {
+      final container = await mount(tester);
+      await open(tester);
+      final close = find.byKey(const ValueKey('home-booking-close'));
+      expect(
+        ModalRoute.of(tester.element(close)),
+        isA<ModalBottomSheetRoute<String>>(),
+      );
+      expect(close.hitTestable(), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('quick-continue')).hitTestable(),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .getRect(find.byKey(const ValueKey('mobile-booking-footer')))
+            .bottom,
+        lessThanOrEqualTo(844),
+      );
+      expect(tester.takeException(), isNull);
+      await capturePage(tester, 'booking_sheet_demo_ios_390x844');
+      await finish(tester, container);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
 
   testWidgets('short enlarged viewport keeps all booking controls reachable', (
     tester,

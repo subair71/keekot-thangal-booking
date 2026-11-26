@@ -276,6 +276,18 @@ class VisitBooking {
       '${VisitClock.timeLabel(startTime)} – ${VisitClock.timeLabel(endTime)}';
   bool get upcoming =>
       status == 'confirmed' && endAt > DateTime.now().millisecondsSinceEpoch;
+  bool get staffCreated => bookingSource == 'staff' || bookedByLabel.isNotEmpty;
+
+  List<(String, String)> get printableFields => [
+    ('Reference', reference),
+    ('Visitor', visitorName),
+    ('Visitor phone', visitorPhoneDisplay),
+    ('Visit date', VisitClock.dayLabel(visitDate)),
+    ('Visit time', '$timeLabel IST'),
+    ('Visitors / tokens', '$visitors / $tokenLabel'),
+    if (staffCreated || bookedByName.isNotEmpty) ('Booked by', bookedByDisplay),
+  ];
+
   bool get canCancel =>
       status == 'confirmed' && startAt > DateTime.now().millisecondsSinceEpoch;
 }

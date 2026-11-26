@@ -21,9 +21,9 @@ class MobileInfoRow extends StatelessWidget {
     final ink = Theme.of(context).colorScheme.primary;
     return ListTile(
       onTap: onTap,
-      minTileHeight: 48,
+      minTileHeight: detail == null ? 48 : 57,
       minVerticalPadding: 6,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12),
       horizontalTitleGap: 10,
       minLeadingWidth: 35,
       leading: Container(
@@ -49,7 +49,7 @@ class MobileInfoRow extends StatelessWidget {
           : AppText(
               detail!,
               style: const TextStyle(
-                fontSize: 12,
+                fontSize: 11,
                 height: 1.4,
                 color: Color(0xff5c6961),
               ),
@@ -114,6 +114,48 @@ class MobileCallout extends StatelessWidget {
           ),
         ),
       ],
+    ),
+  );
+}
+
+class MobileLoginMark extends StatelessWidget {
+  const MobileLoginMark(this.icon, {super.key});
+  final IconData icon;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 18),
+    child: Center(
+      child: Container(
+        width: 60,
+        height: 60,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.primaryContainer,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Icon(
+          icon,
+          size: 29,
+          color: Theme.of(context).colorScheme.primary,
+        ),
+      ),
+    ),
+  );
+}
+
+class MobileFieldLabel extends StatelessWidget {
+  const MobileFieldLabel(this.label, {super.key});
+  final String label;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 5),
+    child: AppText(
+      label,
+      style: const TextStyle(
+        fontSize: 12,
+        height: 1.35,
+        fontWeight: FontWeight.w700,
+      ),
     ),
   );
 }

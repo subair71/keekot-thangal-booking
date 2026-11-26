@@ -34,16 +34,31 @@ class NikahHomeCard extends ConsumerWidget {
         child: ListTile(
           key: const ValueKey('home-nikah-tile'),
           onTap: () => context.go('/nikah'),
-          leading: SvgPicture.asset(
-            'assets/brand/nikah-bands.svg',
-            width: 34,
-            height: 34,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+          horizontalTitleGap: 12,
+          minTileHeight: 62,
+          leading: Container(
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: const Color(0xffdeebe1),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: SvgPicture.asset(
+              'assets/brand/nikah-bands.svg',
+              width: 21,
+              height: 21,
+            ),
           ),
           title: const AppText(
             'Nikah',
-            style: TextStyle(fontWeight: FontWeight.w700),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
           ),
-          subtitle: const AppText('Matrimony service'),
+          subtitle: const AppText(
+            'Matrimony service',
+            style: TextStyle(fontSize: 11, height: 1.4),
+          ),
           trailing: launched
               ? const Icon(Icons.chevron_right)
               : const _ComingSoonPill(),

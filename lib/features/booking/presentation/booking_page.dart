@@ -12,6 +12,8 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../../../core/widgets/components.dart';
 import 'slot_card.dart';
+import 'mobile_visit_controls.dart';
+import '../../../core/state/screen_value.dart';
 import 'visit_form_state.dart';
 
 class BookingPage extends ConsumerStatefulWidget {
@@ -22,6 +24,7 @@ class BookingPage extends ConsumerStatefulWidget {
 }
 
 class _BookingPageState extends ConsumerState<BookingPage> {
+  final _visibleSlots = screenValue<(String, int)>(('', 12));
   final _continueKey = GlobalKey();
   final _continueFocus = FocusNode();
 
@@ -117,7 +120,11 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                     spacing: 16,
                     children: [
                       AppText(
-                        VisitClock.dayLabel(day),
+                        mobile
+                            ? DateFormat.yMMMM(
+                                AppLanguage.of(context),
+                              ).format(DateTime.parse(day))
+                            : VisitClock.dayLabel(day),
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       TextButton.icon(
@@ -156,87 +163,99 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
-                  SizedBox(
-                    height:
-                        (mobile ? 64 : 125) *
-                        MediaQuery.textScalerOf(context).scale(1),
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: dates.length,
-                      separatorBuilder: (_, _) =>
-                          SizedBox(width: mobile ? 7 : 12),
-                      itemBuilder: (context, i) {
-                        final d = dates[i],
-                            dt = DateTime.parse(d),
-                            selected = d == day;
-                        return SizedBox(
-                          width:
-                              (mobile ? 59 : 82) *
-                              MediaQuery.textScalerOf(context).scale(1),
-                          child: Semantics(
-                            selected: selected,
-                            label: VisitClock.dayLabel(d),
-                            child: OutlinedButton(
-                              onPressed: closed.contains(d)
-                                  ? null
-                                  : () => selection.chooseDate(d),
-                              style: OutlinedButton.styleFrom(
-                                padding: EdgeInsets.symmetric(
-                                  vertical: mobile ? 3 : 12,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                side: BorderSide(
-                                  color: selected
-                                      ? AppColors.gold
-                                      : AppColors.outline,
-                                  width: selected ? 2 : 1,
-                                ),
-                                backgroundColor: selected
-                                    ? AppColors.emerald
-                                    : SanctuaryLayout.mobile(context)
-                                    ? AppColors.cream
-                                    : AppColors.white,
-                                foregroundColor: selected
-                                    ? AppColors.white
-                                    : AppColors.emerald,
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  AppText(
-                                    d == VisitClock.today()
-                                        ? 'Today'
-                                        : DateFormat('EEE', 'en').format(dt),
-                                    style: const TextStyle(fontSize: 12),
+                  if (mobile)
+                    MobileVisitDays(
+                      dates: dates,
+                      day: day,
+                      closed: closed,
+                      onChanged: selection.chooseDate,
+                    )
+                  else
+                    const SizedBox(height: 14),
+                  if (!mobile)
+                    SizedBox(
+                      height:
+                          (mobile ? 64 : 125) *
+                          MediaQuery.textScalerOf(context).scale(1),
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: dates.length,
+                        separatorBuilder: (_, _) =>
+                            SizedBox(width: mobile ? 7 : 12),
+                        itemBuilder: (context, i) {
+                          final d = dates[i],
+                              dt = DateTime.parse(d),
+                              selected = d == day;
+                          return SizedBox(
+                            width:
+                                (mobile ? 59 : 82) *
+                                MediaQuery.textScalerOf(context).scale(1),
+                            child: Semantics(
+                              selected: selected,
+                              label: VisitClock.dayLabel(d),
+                              child: OutlinedButton(
+                                onPressed: closed.contains(d)
+                                    ? null
+                                    : () => selection.chooseDate(d),
+                                style: OutlinedButton.styleFrom(
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: mobile ? 3 : 12,
                                   ),
-                                  AppText(
-                                    '${dt.day}',
-                                    style: TextStyle(
-                                      fontFamily: mobile
-                                          ? 'Newsreader'
-                                          : 'Playfair Display',
-                                      fontSize: mobile ? 19 : 34,
-                                    ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
                                   ),
-                                  if (!mobile || closed.contains(d))
+                                  side: BorderSide(
+                                    color: selected
+                                        ? AppColors.gold
+                                        : AppColors.outline,
+                                    width: selected ? 2 : 1,
+                                  ),
+                                  backgroundColor: selected
+                                      ? AppColors.emerald
+                                      : SanctuaryLayout.mobile(context)
+                                      ? AppColors.cream
+                                      : AppColors.white,
+                                  foregroundColor: selected
+                                      ? AppColors.white
+                                      : AppColors.emerald,
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
                                     AppText(
-                                      closed.contains(d)
-                                          ? 'Closed'
-                                          : DateFormat('MMM', 'en').format(dt),
+                                      d == VisitClock.today()
+                                          ? 'Today'
+                                          : DateFormat('EEE', 'en').format(dt),
                                       style: const TextStyle(fontSize: 12),
                                     ),
-                                ],
+                                    AppText(
+                                      '${dt.day}',
+                                      style: TextStyle(
+                                        fontFamily: mobile
+                                            ? 'Newsreader'
+                                            : 'Playfair Display',
+                                        fontSize: mobile ? 19 : 34,
+                                      ),
+                                    ),
+                                    if (!mobile || closed.contains(d))
+                                      AppText(
+                                        closed.contains(d)
+                                            ? 'Closed'
+                                            : DateFormat(
+                                                'MMM',
+                                                'en',
+                                              ).format(dt),
+                                        style: const TextStyle(fontSize: 12),
+                                      ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 24),
+                  if (!mobile) const SizedBox(height: 24),
                   if (!mobile)
                     const Wrap(
                       spacing: 12,
@@ -247,7 +266,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                         StatusBadge('Blocked', danger: true),
                       ],
                     ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: mobile ? 6 : 24),
                   AsyncPanel(
                     value: ref.watch(availabilityProvider(day)),
                     onRetry: () => ref.invalidate(availabilityProvider(day)),
@@ -280,45 +299,24 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                                   },
                             )
                             .toList();
+                        final group = '$day/$periodFilter';
+                        final (shownGroup, limit) = ref.watch(_visibleSlots);
+                        final count = shownGroup == group ? limit : 12;
+                        final visible = availableSlots.take(count).toList();
+                        if (selected != null &&
+                            availableSlots.contains(selected) &&
+                            !visible.contains(selected)) {
+                          visible.add(selected);
+                        }
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            SurfaceCard(
-                              padding: 8,
-                              child: Row(
-                                children: [
-                                  const Expanded(
-                                    child: AppText(
-                                      'Number of visitors',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                  IconButton(
-                                    tooltip: tr(context, 'Remove one visitor'),
-                                    onPressed: visitors <= 1
-                                        ? null
-                                        : () => selection.chooseVisitors(
-                                            visitors - 1,
-                                          ),
-                                    icon: const Icon(Icons.remove),
-                                  ),
-                                  Text('$visitors'),
-                                  IconButton(
-                                    tooltip: tr(context, 'Add one visitor'),
-                                    onPressed:
-                                        visitors >= config.maxVisitorsPerBooking
-                                        ? null
-                                        : () => selection.chooseVisitors(
-                                            visitors + 1,
-                                          ),
-                                    icon: const Icon(Icons.add),
-                                  ),
-                                ],
-                              ),
+                            MobileVisitorCount(
+                              count: visitors,
+                              maximum: config.maxVisitorsPerBooking,
+                              onChanged: selection.chooseVisitors,
                             ),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 4),
                             Wrap(
                               spacing: 5,
                               children: [
@@ -329,7 +327,16 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                                   'Evening',
                                 ])
                                   ChoiceChip(
-                                    label: AppText(period),
+                                    label: AppText(
+                                      period,
+                                      style: const TextStyle(fontSize: 11),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 3,
+                                    ),
+                                    labelPadding: const EdgeInsets.symmetric(
+                                      horizontal: 2,
+                                    ),
                                     showCheckmark: false,
                                     selected: periodFilter == period,
                                     onSelected: (_) =>
@@ -337,7 +344,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                                   ),
                               ],
                             ),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: 4),
                             AppText(
                               VisitClock.dayLabel(day),
                               style: Theme.of(context).textTheme.titleMedium,
@@ -364,7 +371,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                                     spacing: 6,
                                     runSpacing: 6,
                                     children: [
-                                      for (final slot in availableSlots)
+                                      for (final slot in visible)
                                         SizedBox(
                                           width:
                                               (c.maxWidth - 6 * (cols - 1)) /
@@ -381,7 +388,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                                   );
                                 },
                               ),
-                            const SizedBox(height: 14),
+                            const SizedBox(height: 8),
                             FilledButton.icon(
                               key: _continueKey,
                               focusNode: _continueFocus,
@@ -394,12 +401,19 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                                       context.go('/book/confirmation');
                                     },
                               icon: const Icon(Icons.arrow_forward),
-                              label: const AppText('Continue'),
+                              label: AppText(
+                                selected == null
+                                    ? 'Continue'
+                                    : "${tr(context, 'Continue with')} ${VisitClock.timeLabel(selected.startTime)}",
+                              ),
                             ),
-                            const SizedBox(height: 8),
-                            const AppText(
-                              'After mobile verification, your places are held for 5 minutes while you confirm.',
-                            ),
+                            if (count < availableSlots.length)
+                              TextButton(
+                                onPressed: () => ref
+                                    .read(_visibleSlots.notifier)
+                                    .set((group, count + 12)),
+                                child: const AppText('Show more times'),
+                              ),
                           ],
                         );
                       }
