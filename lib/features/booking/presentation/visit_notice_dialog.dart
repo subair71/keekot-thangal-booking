@@ -171,7 +171,7 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                     alignment: Alignment.bottomLeft,
                     children: [
                       Image.asset(
-                        'assets/brand/maqam-hero-compact.webp',
+                        AppBrand.mobileHeroImage,
                         width: double.infinity,
                         height: 215,
                         fit: BoxFit.cover,

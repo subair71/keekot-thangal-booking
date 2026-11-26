@@ -1,3 +1,4 @@
+import {venueName} from './brand.js';
 import {Firestore, FieldValue, DocumentData} from 'firebase-admin/firestore';
 import {getMessaging} from 'firebase-admin/messaging';
 import {settingsFrom} from './domain.js';
@@ -10,7 +11,7 @@ export function noticeData(bookingId: string, kind: string, b: DocumentData) {
   const assisted=b.bookingSource==='staff';
   const body=assisted
     ? (kind==='cancelled'?'The visit you booked for a visitor has been cancelled.':`The visit you booked for a visitor ${kind==='reminder'?'begins':'is confirmed'} at ${time} on ${date}.`)
-    : kind==='cancelled'?'Your visit has been cancelled. Your places have been released.':`Your Keekkott Sayyid Attakoya Thangal Maqam visit ${kind==='reminder'?'begins':'is confirmed'} at ${time} on ${date}.`;
+    : kind==='cancelled'?'Your visit has been cancelled. Your places have been released.':`Your ${venueName} visit ${kind==='reminder'?'begins':'is confirmed'} at ${time} on ${date}.`;
   // Notify the booking creator's account. Never resolve a user or send SMS from
   // the manually entered (unverified) visitor phone number.
   return {userId:assisted?(b.bookedByUid || b.userId):b.userId,recipientRole:assisted?'booker':'visitor',bookingId,kind,title,body,read:false,delivery:'pending',attempts:0,nextAttemptAt:Date.now(),createdAt:FieldValue.serverTimestamp()};

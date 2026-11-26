@@ -354,9 +354,6 @@ class _NikahDecision extends ConsumerWidget {
           : title == 'Resolve report'
           ? 'Nikah moderation'
           : 'Profile safety',
-      pageBrand: title == 'Resolve report'
-          ? 'Nikah administration'
-          : 'Keekkott Maqam',
       pageAccent: const Color(0xff714754),
       title: AppText(title),
       content: SizedBox(

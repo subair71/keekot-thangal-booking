@@ -415,11 +415,7 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: AppText(
-                        isAdmin
-                            ? 'Maqam administration'
-                            : isKhadim
-                            ? 'Khadim workspace'
-                            : 'Keekkott Maqam',
+                        AppBrand.name,
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -480,11 +476,7 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
                             const SizedBox(width: 8),
                             Expanded(
                               child: AppText(
-                                user?.admin == true
-                                    ? 'Maqam administration'
-                                    : user?.khadim == true
-                                    ? 'Khadim workspace'
-                                    : 'Keekkott Maqam',
+                                AppBrand.name,
                                 style: Theme.of(context).textTheme.titleMedium,
                               ),
                             ),
@@ -642,7 +634,7 @@ class _NavigationHeader extends StatelessWidget {
         const SizedBox(width: 12),
         const Expanded(
           child: AppText(
-            'KEEKKOTT SAYYID ATTAKKOYA THANGAL MAQAM',
+            AppBrand.name,
             style: TextStyle(
               fontFamily: 'Playfair Display',
               fontSize: 18,

@@ -121,9 +121,7 @@ class AppShell extends ConsumerWidget {
                                               CrossAxisAlignment.start,
                                           children: [
                                             AppText(
-                                              textScale > 1.3
-                                                  ? 'Keekkott Bungalow'
-                                                  : 'KEEKKOTT SAYYID ATTAKOYA THANGAL',
+                                              AppBrand.name,
                                               maxLines: wide ? 2 : 3,
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
@@ -136,7 +134,7 @@ class AppShell extends ConsumerWidget {
                                             ),
                                             if (AppLanguage.of(context) != 'ml')
                                               AppText(
-                                                'MAQAM · CHAVAKKAD',
+                                                'Chavakkad · Kerala',
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                                 style: TextStyle(

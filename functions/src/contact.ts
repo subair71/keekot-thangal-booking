@@ -1,3 +1,4 @@
+import {venueName} from './brand.js';
 import {createHmac} from 'node:crypto';
 import {getFirestore} from 'firebase-admin/firestore';
 import {defineSecret} from 'firebase-functions/params';
@@ -28,7 +29,7 @@ export function validateContact(data: unknown) {
 
 export function contactMail(data: ReturnType<typeof validateContact>) {
   return {
-    from: {name: 'Keekkott Sayyid Attakoya Thangal Maqam Website', address: contactMailbox},
+    from: {name: `${venueName} Website`, address: contactMailbox},
     to: contactMailbox,
     replyTo: {name: data.name, address: data.email},
     subject: `[Website enquiry] ${data.subject}`,

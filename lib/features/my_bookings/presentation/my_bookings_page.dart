@@ -293,7 +293,7 @@ class PassPage extends ConsumerWidget {
                       : 'Visitor entry')
                 : showSuccess
                 ? 'We look forward to welcoming you'
-                : 'Keekkott Sayyid Attakoya Thangal Maqam',
+                : AppBrand.name,
           ),
           AsyncPanel(
             value: passAsync,

@@ -1,3 +1,5 @@
+import '../../../app/app_brand.dart';
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
@@ -73,7 +75,7 @@ Future<Uint8List> visitorHistoryPdf(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
           pw.Text(
-            'KEEKKOTT MAQAM',
+            AppBrand.name,
             style: pw.TextStyle(
               fontSize: 10,
               letterSpacing: 1.2,

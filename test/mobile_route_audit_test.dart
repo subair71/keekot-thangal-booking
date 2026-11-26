@@ -323,6 +323,16 @@ void main() {
         final bar = find.byType(SanctuaryAppBar);
         expect(bar, findsOneWidget);
         expect(tester.widget<SanctuaryAppBar>(bar).compact, route != '/');
+        expect(
+          find.descendant(of: bar, matching: find.text(AppBrand.name)),
+          findsOneWidget,
+        );
+        if (route == '/information' || route == '/contact') {
+          expect(
+            find.image(const AssetImage(AppBrand.mobileHeroImage)),
+            findsOneWidget,
+          );
+        }
         for (final key in ['header-menu', 'home-language-button']) {
           expect(
             find

@@ -1,3 +1,5 @@
+import '../../../app/app_brand.dart';
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -198,7 +200,7 @@ class BookingExport {
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
               pw.Text(
-                'Keekkott Sayyid Attakoya Thangal Maqam',
+                AppBrand.name,
                 style: pw.TextStyle(
                   fontSize: 17,
                   fontWeight: pw.FontWeight.bold,

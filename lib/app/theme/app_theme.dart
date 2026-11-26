@@ -4,14 +4,7 @@ import 'package:flutter/cupertino.dart'
 import 'presentation_platform.dart';
 import 'mobile_typography.dart';
 
-/// The web identity is also used by the mobile shell and application metadata.
-abstract final class AppBrand {
-  static const mobileHeroImage = 'assets/brand/maqam-hero-compact.webp';
-  static const officialLogoImage = 'assets/brand/official-logo-256.webp';
-  static const name = 'KEEKKOTT SAYYID ATTAKOYA THANGAL';
-  static const service = 'Online Booking';
-  static const title = '$name | $service';
-}
+export '../app_brand.dart';
 
 abstract final class SanctuaryLayout {
   static const mobileBreakpoint = 768.0;

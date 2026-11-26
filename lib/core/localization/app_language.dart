@@ -111,10 +111,11 @@ final _translationPatterns = <(RegExp, String Function(RegExpMatch))>[
   ),
   (
     RegExp(
-      r'^(Your Keekkott Sayyid Attakoya Thangal Maqam visit|The visit you booked for a visitor) (begins|is confirmed) at (.+) on (.+)\.$',
+      '^(Your ${RegExp.escape(AppBrand.name)}'
+      r' visit|The visit you booked for a visitor) (begins|is confirmed) at (.+) on (.+)\.$',
     ),
     (m) =>
-        '${m[4]}-ന് ${m[3]}-ലെ ${m[1]!.startsWith('The') ? 'നിങ്ങൾ സന്ദർശകനായി ബുക്ക് ചെയ്ത സന്ദർശനം' : 'നിങ്ങളുടെ മഖാം സന്ദർശനം'} ${m[2] == 'begins' ? 'ആരംഭിക്കും' : 'സ്ഥിരീകരിച്ചു'}. ',
+        '${m[4]}-ന് ${m[3]}-ലെ ${m[1]!.startsWith('The') ? 'നിങ്ങൾ സന്ദർശകനായി ബുക്ക് ചെയ്ത സന്ദർശനം' : 'നിങ്ങളുടെ ${AppBrand.name} സന്ദർശനം'} ${m[2] == 'begins' ? 'ആരംഭിക്കും' : 'സ്ഥിരീകരിച്ചു'}. ',
   ),
   (RegExp(r'^Token number: (.+)$'), (m) => 'ടോക്കൺ നമ്പർ: ${m[1]}'),
   (

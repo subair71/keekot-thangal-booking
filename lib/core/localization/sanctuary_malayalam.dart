@@ -199,7 +199,6 @@ const sanctuaryMalayalam = <String, String>{
       "അനുവദിച്ച സമയം കഴിഞ്ഞു. മറ്റൊരു സമയം തിരഞ്ഞെടുക്കുക.",
   'Plan your visit to Sayyid Ali Noufal Thangal':
       'സയ്യിദ് അലി നൗഫൽ തങ്ങളെ സന്ദർശിക്കാൻ',
-  'Keekkott Maqam': 'കീക്കോട്ട് മഖാം',
   'Khadim workspace': 'ഖാദിം വിഭാഗം',
   'Maqam administration': 'മഖാം അഡ്മിൻ',
   'Nikah administration': 'നിക്കാഹ് അഡ്മിൻ',
@@ -248,7 +247,6 @@ const sanctuaryMalayalam = <String, String>{
   'Active pass': 'സജീവ പാസ്',
   'Close navigation': 'മെനു അടയ്ക്കുക',
   'Choose language': 'ഭാഷ തിരഞ്ഞെടുക്കുക',
-  'KEEKKOTT MAQAM': 'കീക്കോട്ട് മഖാം',
   'Sanctuary Home': 'മഖാം ഹോം',
   'Sanctuary': 'മഖാം',
   'Book Slot': 'ബുക്കിംഗ്',
@@ -378,7 +376,6 @@ const sanctuaryMalayalam = <String, String>{
   'Open your digital pass using your verified phone number. Cancel an eligible booking from My Bookings, then choose a new slot. Releasing an unwanted slot allows waiting families to visit.':
       'സ്ഥിരീകരിച്ച മൊബൈൽ നമ്പർ ഉപയോഗിച്ച് പാസ് തുറക്കുക. എന്റെ ബുക്കിംഗുകളിൽ നിന്ന് അനുവദനീയമായ ബുക്കിംഗ് റദ്ദാക്കിയ ശേഷം പുതിയ സമയം തിരഞ്ഞെടുക്കാം. ഒഴിവാക്കുന്ന സമയം മറ്റു കുടുംബങ്ങൾക്ക് പ്രയോജനപ്പെടും.',
   'SANCTUARY LOCATION': 'മഖാമിന്റെ സ്ഥാനം',
-  'Keekkott Bungalow': 'കീക്കോട്ട് ബംഗ്ലാവ്',
   'Chavakkad, Thrissur District, Kerala 680506, India.':
       'ചാവക്കാട്, തൃശ്ശൂർ ജില്ല, കേരളം 680506, ഇന്ത്യ.',
   'Open in Google Maps': 'ഗൂഗിൾ മാപ്സിൽ തുറക്കുക',

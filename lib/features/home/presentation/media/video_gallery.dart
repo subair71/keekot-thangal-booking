@@ -56,7 +56,7 @@ class VideoGalleryPage extends StatelessWidget {
                           AspectRatio(
                             aspectRatio: 1.85,
                             child: Image.asset(
-                              'assets/brand/maqam-hero-compact.webp',
+                              AppBrand.mobileHeroImage,
                               fit: BoxFit.cover,
                             ),
                           ),

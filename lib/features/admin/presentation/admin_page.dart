@@ -125,7 +125,7 @@ class AdminPage extends ConsumerWidget {
         },
         eyebrow: SanctuaryLayout.mobile(context)
             ? 'Administration'
-            : 'Keekkott Sayyid Attakoya Thangal Maqam',
+            : AppBrand.name,
       ),
       if (user?.staff == true) ...[
         if (section != 'dashboard' &&

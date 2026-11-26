@@ -13,14 +13,14 @@ import 'home_language_button.dart';
 import 'sanctuary_navigation_drawer.dart';
 
 enum MobileWorkspace {
-  visitor(Color(0xff1b5948), Color(0xffdfebe1), 'Keekkott Maqam'),
+  visitor(Color(0xff1b5948), Color(0xffdfebe1), 'Chavakkad · Kerala'),
   khadim(Color(0xff164f58), Color(0xffdfedef), 'Khadim workspace'),
   admin(Color(0xff273c50), Color(0xffe2e8ee), 'Maqam administration'),
-  nikah(Color(0xff714754), Color(0xfff1e4e5), 'Keekkott Maqam');
+  nikah(Color(0xff714754), Color(0xfff1e4e5), 'Chavakkad · Kerala');
 
-  const MobileWorkspace(this.ink, this.tint, this.title);
+  const MobileWorkspace(this.ink, this.tint, this.subtitle);
   final Color ink, tint;
-  final String title;
+  final String subtitle;
 
   static MobileWorkspace forPage(String path, AppUser? user) {
     if (path.startsWith('/nikah') || path.startsWith('/admin/nikah')) {
@@ -52,71 +52,88 @@ class SanctuaryAppBar extends StatelessWidget {
   final VoidCallback? onMenu;
   final MobileWorkspace workspace;
   @override
-  Widget build(BuildContext context) => compact
-      ? ColoredBox(
-          color: const Color(0xfffbfbf9),
-          child: SafeArea(
-            bottom: false,
-            child: DecoratedBox(
-              decoration: const BoxDecoration(
-                border: Border(bottom: BorderSide(color: Color(0xffdce2d9))),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 3, 8, 3),
-                child: Row(
-                  children: [
-                    const Emblem(size: 32),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) {
+    if (!compact) return const _HomeHeroHeader();
+
+    final name = AppText(
+      AppBrand.name,
+      style: TextStyle(
+        fontWeight: FontWeight.w700,
+        fontSize: 13,
+        height: 1.36,
+        color: workspace.ink,
+      ),
+    );
+    final subtitle = AppText(
+      nikahAdmin ? 'Nikah administration' : workspace.subtitle,
+      uppercase: true,
+      style: const TextStyle(
+        fontSize: 9,
+        height: 1.35,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 1.45,
+        color: AppColors.muted,
+      ),
+    );
+    final controls = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const HomeLanguageButton(),
+        if (onMenu == null)
+          const SanctuaryMenuButton()
+        else
+          MobileHeaderButton(
+            key: const ValueKey('header-menu'),
+            label: tr(context, 'Menu'),
+            icon: Icons.menu,
+            onPressed: onMenu!,
+          ),
+      ],
+    );
+    final largeText = MediaQuery.textScalerOf(context).scale(13) > 19;
+    return ColoredBox(
+      color: const Color(0xfffbfbf9),
+      child: SafeArea(
+        bottom: false,
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            border: Border(bottom: BorderSide(color: Color(0xffdce2d9))),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 3, 8, 3),
+            child: largeText
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      name,
+                      Row(
                         children: [
-                          AppText(
-                            nikahAdmin
-                                ? 'Nikah administration'
-                                : workspace.title,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 13,
-                              height: 1.36,
-                              color: workspace.ink,
-                            ),
-                          ),
-                          AppText(
-                            nikahAdmin ||
-                                    workspace == MobileWorkspace.khadim ||
-                                    workspace == MobileWorkspace.admin
-                                ? 'Staff access'
-                                : 'Chavakkad · Kerala',
-                            uppercase: true,
-                            style: const TextStyle(
-                              fontSize: 9,
-                              height: 1.35,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.45,
-                              color: AppColors.muted,
-                            ),
-                          ),
+                          const Emblem(size: 32),
+                          const SizedBox(width: 10),
+                          Expanded(child: subtitle),
+                          controls,
                         ],
                       ),
-                    ),
-                    const HomeLanguageButton(),
-                    if (onMenu == null)
-                      const SanctuaryMenuButton()
-                    else
-                      MobileHeaderButton(
-                        key: const ValueKey('header-menu'),
-                        label: tr(context, 'Menu'),
-                        icon: Icons.menu,
-                        onPressed: onMenu!,
+                    ],
+                  )
+                : Row(
+                    children: [
+                      const Emblem(size: 32),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [name, subtitle],
+                        ),
                       ),
-                  ],
-                ),
-              ),
-            ),
+                      controls,
+                    ],
+                  ),
           ),
-        )
-      : const _HomeHeroHeader();
+        ),
+      ),
+    );
+  }
 }
 
 class _HomeHeroHeader extends StatelessWidget {
@@ -124,7 +141,6 @@ class _HomeHeroHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final english = AppLanguage.of(context) == 'en';
     final type = Theme.of(context).textTheme;
     final largeText = MediaQuery.textScalerOf(context).scale(14) > 20;
     final identity = Row(
@@ -135,17 +151,12 @@ class _HomeHeroHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Tooltip(
-                message: tr(context, AppBrand.name),
-                child: AppText(
-                  AppBrand.name,
-                  maxLines: largeText ? null : 2,
-                  overflow: largeText ? null : TextOverflow.ellipsis,
-                  style: type.titleSmall?.copyWith(color: HomeColors.ivory),
-                ),
+              AppText(
+                AppBrand.name,
+                style: type.titleSmall?.copyWith(color: HomeColors.ivory),
               ),
               AppText(
-                english ? 'Chavakkad Maqam' : 'Chavakkad, Kerala',
+                'Chavakkad · Kerala',
                 style: type.bodySmall?.copyWith(color: HomeColors.sand),
               ),
             ],

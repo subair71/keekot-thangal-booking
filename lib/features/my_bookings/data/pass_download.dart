@@ -1,3 +1,5 @@
+import '../../../app/app_brand.dart';
+
 import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -66,7 +68,7 @@ class PassDownload {
             ),
             pw.SizedBox(height: 12),
             pw.Text(
-              'KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM',
+              AppBrand.name,
               style: pw.TextStyle(fontSize: 10, color: ink, letterSpacing: 1.1),
             ),
             pw.SizedBox(height: 6),

@@ -40,7 +40,7 @@ class HomeFooter extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               const AppText(
-                'Find a suitable time and prepare for a peaceful ziyarat at Keekkott Sayyid Attakoya Thangal Maqam.',
+                'Find a suitable time and prepare for a peaceful ziyarat at ${AppBrand.name}.',
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
@@ -82,7 +82,7 @@ class HomeFooter extends StatelessWidget {
                 ),
                 const SizedBox(height: 18),
                 AppText(
-                  'KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM',
+                  AppBrand.name,
                   style: Theme.of(
                     context,
                   ).textTheme.headlineMedium!.copyWith(color: AppColors.ivory),

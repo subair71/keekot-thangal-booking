@@ -271,7 +271,6 @@ class MaqamAlertDialog extends StatelessWidget {
     this.scrollable = false,
     this.pageTitle,
     this.pageEyebrow,
-    this.pageBrand = 'Admin workspace',
     this.pageAccent = const Color(0xff273c50),
   });
   final Widget? icon;
@@ -280,7 +279,6 @@ class MaqamAlertDialog extends StatelessWidget {
   final Color? backgroundColor;
   final bool scrollable;
   final String? pageTitle, pageEyebrow;
-  final String pageBrand;
   final Color pageAccent;
 
   @override
@@ -305,7 +303,7 @@ class MaqamAlertDialog extends StatelessWidget {
                         const SizedBox(width: 10),
                         Expanded(
                           child: AppText(
-                            pageBrand,
+                            AppBrand.name,
                             style: TextStyle(
                               color: pageAccent,
                               fontWeight: FontWeight.w700,

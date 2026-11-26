@@ -126,7 +126,7 @@ class _PassCardState extends ConsumerState<PassCard> {
             : b.id;
         final passUrl = 'https://www.keekkottbungalow.com/#/pass/$passToken';
         final text =
-            'Keekkott Sayyid Attakoya Thangal Maqam\n'
+            '${AppBrand.name}\n'
             'Visit Confirmed: ${b.visitDate} (${b.timeLabel})\n'
             'Token: ${b.tokenLabel}\n'
             'Download Pass: $passUrl';
@@ -161,7 +161,7 @@ class _PassCardState extends ConsumerState<PassCard> {
                     ),
                     const SizedBox(height: 6),
                     const AppText(
-                      'Keekkott Maqam',
+                      AppBrand.name,
                       uppercase: true,
                       style: TextStyle(
                         fontSize: 9,
@@ -314,7 +314,7 @@ class _PassCardState extends ConsumerState<PassCard> {
             const SizedBox(height: 24),
             const InfoLine(
               Icons.location_on_outlined,
-              'Keekkott Sayyid Attakoya Thangal Maqam',
+              AppBrand.name,
               'Chavakkad, Kerala',
             ),
             const SizedBox(height: 22),

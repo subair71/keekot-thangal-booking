@@ -53,7 +53,7 @@ class SanctuaryLocationCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AppText(
-                  'Keekkott Bungalow',
+                  AppBrand.name,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const AppText(
@@ -121,11 +121,7 @@ class SanctuaryLocationCard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SanctuaryHeading(
-                        'SANCTUARY LOCATION',
-                        'Keekkott Bungalow',
-                        '',
-                      ),
+                      SanctuaryHeading('SANCTUARY LOCATION', AppBrand.name, ''),
                       AppText(
                         'Chavakkad, Thrissur District, Kerala 680506, India.',
                         style: _small,

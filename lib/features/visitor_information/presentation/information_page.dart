@@ -20,7 +20,7 @@ class InformationPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               PageHeading(
-                'Your guide to Keekkott Sayyid Attakoya Thangal Maqam',
+                'Your guide to ${AppBrand.name}',
                 eyebrow: 'Visitor information',
                 subtitle:
                     'Prepare for ziyarat with practical guidance for your journey, arrival and time at the Maqam.',
@@ -31,7 +31,7 @@ class InformationPage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AppText(
-                      'Welcome to Keekkott Sayyid Attakoya Thangal Maqam',
+                      'Welcome to ${AppBrand.name}',
                       style: TextStyle(
                         fontFamily: 'Playfair Display',
                         fontSize: 24,
@@ -40,7 +40,7 @@ class InformationPage extends StatelessWidget {
                     ),
                     SizedBox(height: 14),
                     AppText(
-                      'Located in Chavakkad, Kerala, Keekkott Sayyid Attakoya Thangal Maqam is a place to approach with respect, remembrance and quiet reflection. Plan your ziyarat around your confirmed booking and follow the guidance of the Maqam staff during your visit.',
+                      'Located in Chavakkad, Kerala, ${AppBrand.name} is a place to approach with respect, remembrance and quiet reflection. Plan your ziyarat around your confirmed booking and follow the guidance of the Maqam staff during your visit.',
                     ),
                     SizedBox(height: 16),
                     AppText(
@@ -97,7 +97,7 @@ class _MobileGuide extends ConsumerWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
             child: Image.asset(
-              'assets/brand/stitch/arrival.jpg',
+              AppBrand.mobileHeroImage,
               height: 140,
               fit: BoxFit.cover,
               excludeFromSemantics: true,
@@ -251,7 +251,7 @@ class LocationCard extends ConsumerWidget {
                 ),
                 const SizedBox(height: 20),
                 AppText(
-                  'Keekkott Sayyid Attakoya Thangal Maqam',
+                  AppBrand.name,
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
                 const SizedBox(height: 8),

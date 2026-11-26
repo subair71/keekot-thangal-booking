@@ -9,6 +9,9 @@ import 'package:keekot_thangal/core/config/app_config.dart';
 import 'package:keekot_thangal/core/widgets/sanctuary_mobile_shell.dart';
 import 'package:keekot_thangal/features/home/presentation/home_welcome_hero.dart';
 
+import 'package:keekot_thangal/app/app_brand.dart';
+import 'package:keekot_thangal/features/contact/presentation/sanctuary_location_card.dart';
+
 import 'fixtures.dart';
 import 'navigation_drawer_test.dart'
     show NavigationNotices, drawerText, revealNavigation;
@@ -304,7 +307,13 @@ void main() {
         '/contact',
       );
       expect(find.text('Find the Maqam'), findsOneWidget);
-      expect(find.text('Keekkott Bungalow'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(SanctuaryLocationCard),
+          matching: find.text(AppBrand.name),
+        ),
+        findsOneWidget,
+      );
       expect(
         find.text('Chavakkad, Thrissur District, Kerala 680506, India.'),
         findsOneWidget,

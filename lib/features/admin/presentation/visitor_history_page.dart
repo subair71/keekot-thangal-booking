@@ -414,7 +414,7 @@ class _HistoryPreview extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const AppText(
-              'Keekkott Maqam',
+              AppBrand.name,
               uppercase: true,
               style: TextStyle(
                 fontSize: 9,

@@ -1,5 +1,5 @@
 name: keekot_thangal
-description: Secure visit booking for Keekot Thangal, Chavakkad.
+description: Secure visit booking for KEEKKOTT SAYYID THALLUS THANGAL MADAM, Chavakkad.
 publish_to: none
 version: 1.0.0+1
 environment:
@@ -58,7 +58,6 @@ flutter:
     - assets/brand/programme-dhikr-thumbnail.webp
     - assets/brand/programme-mawlid-thumbnail.webp
     - assets/brand/programme-annual-thumbnail.webp
-    - assets/brand/stitch/arrival.jpg
     - assets/brand/stitch/etiquette.jpg
     - assets/brand/stitch/map.jpg
   fonts:

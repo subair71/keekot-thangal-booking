@@ -4,12 +4,17 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
+import '../../../app/app_brand.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/services/firebase_errors.dart';
 import '../../booking/data/firebase_booking_repository.dart';
 import '../domain/notification_repository.dart';
 import 'push_worker_path.dart';
+
+// Firestore and queued push messages can contain the previous display name.
+String _noticeBody(String body) =>
+    body.replaceAll('Keekkott Sayyid Attakoya Thangal Maqam', AppBrand.name);
 
 class FirebaseNotificationRepository implements NotificationRepository {
   FirebaseNotificationRepository(this.source, this.auth, this.config) {
@@ -90,7 +95,7 @@ class FirebaseNotificationRepository implements NotificationRepository {
               (d) => VisitNotice(
                 d.id,
                 d.data()['title'] as String,
-                d.data()['body'] as String,
+                _noticeBody(d.data()['body'] as String),
                 d.data()['bookingId'] as String,
                 d.data()['read'] == true,
               ),
@@ -99,7 +104,7 @@ class FirebaseNotificationRepository implements NotificationRepository {
       );
   @override
   Stream<String> get foregroundMessages => FirebaseMessaging.onMessage.map(
-    (m) => m.notification?.body ?? 'You have a booking update.',
+    (m) => _noticeBody(m.notification?.body ?? 'You have a booking update.'),
   );
   @override
   Future<bool> enable() => protect(() async {

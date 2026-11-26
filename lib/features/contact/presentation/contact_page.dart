@@ -140,7 +140,7 @@ class _ContactPageState extends ConsumerState<ContactPage> {
           else
             const PageHeading(
               'Contact us',
-              eyebrow: 'KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM',
+              eyebrow: AppBrand.name,
               subtitle: 'Have a question about your visit? Send us a message.',
             ),
           if (mobile && !enquiry)
@@ -149,7 +149,7 @@ class _ContactPageState extends ConsumerState<ContactPage> {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(14),
                 child: Image.asset(
-                  'assets/brand/stitch/arrival.jpg',
+                  AppBrand.mobileHeroImage,
                   height: 140,
                   fit: BoxFit.cover,
                   excludeFromSemantics: true,

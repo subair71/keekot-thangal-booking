@@ -284,7 +284,7 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                     const SizedBox(height: 24),
                     const InfoLine(
                       Icons.location_on_outlined,
-                      'Keekkott Sayyid Attakoya Thangal Maqam',
+                      AppBrand.name,
                       'Chavakkad, Kerala',
                     ),
                     const SizedBox(height: 24),
