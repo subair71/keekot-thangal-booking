@@ -100,7 +100,14 @@ void main() {
         final menu = find.byKey(const ValueKey('header-menu'));
         final hero = tester.getRect(find.byType(HomeWelcomeHero));
         expect(hero.width, width);
-        expect(hero.height, greaterThanOrEqualTo(384));
+        final type = Theme.of(tester.element(button)).textTheme;
+        final heading = tester.widget<Text>(
+          find.text('A peaceful place.\nA heartfelt visit.'),
+        );
+        expect(heading.style?.fontSize, type.headlineLarge?.fontSize);
+        expect(heading.style?.fontFamily, type.headlineLarge?.fontFamily);
+        expect(tester.getSize(button).height, 48);
+        expect(hero.height, lessThan(384));
         expect(hero.contains(tester.getCenter(menu.hitTestable())), isTrue);
         expect(hero.contains(tester.getCenter(button)), isTrue);
         // A shorter viewport puts the hero header fully above the visible area.

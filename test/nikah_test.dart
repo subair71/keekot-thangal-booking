@@ -443,6 +443,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            nikahLaunchedProvider.overrideWithValue(true),
             authRepositoryProvider.overrideWithValue(FakeAuth(user: null)),
             bookingRepositoryProvider.overrideWithValue(FakeBookings()),
             nikahRepositoryProvider.overrideWithValue(FakeNikah()),

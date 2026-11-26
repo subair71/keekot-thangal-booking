@@ -33,10 +33,11 @@ class NikahHomeCard extends ConsumerWidget {
         ),
         child: ListTile(
           key: const ValueKey('home-nikah-tile'),
-          onTap: () => context.go('/nikah'),
+          onTap: () => open('/nikah'),
           contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-          horizontalTitleGap: 12,
-          minTileHeight: 62,
+          horizontalTitleGap: 10,
+          minTileHeight: 57,
+          minVerticalPadding: 6,
           leading: Container(
             width: 36,
             height: 36,
@@ -51,17 +52,31 @@ class NikahHomeCard extends ConsumerWidget {
               height: 21,
             ),
           ),
-          title: const AppText(
-            'Nikah',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+          title: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AppText(
+                    'Nikah',
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  AppText(
+                    'Matrimony service',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+              if (!launched)
+                const NikahComingSoonButton(key: ValueKey('nikah-coming-soon')),
+            ],
           ),
-          subtitle: const AppText(
-            'Matrimony service',
-            style: TextStyle(fontSize: 11, height: 1.4),
-          ),
-          trailing: launched
-              ? const Icon(Icons.chevron_right)
-              : const _ComingSoonPill(),
+          trailing: launched ? const Icon(Icons.chevron_right, size: 16) : null,
         ),
       );
     }
@@ -419,26 +434,4 @@ class _IntroductionPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _IntroductionPainter oldDelegate) => false;
-}
-
-class _ComingSoonPill extends StatelessWidget {
-  const _ComingSoonPill();
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: const Color(0xfff8eccb),
-      borderRadius: BorderRadius.circular(20),
-    ),
-    child: const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-      child: AppText(
-        'Coming soon',
-        style: TextStyle(
-          color: Color(0xff74551a),
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    ),
-  );
 }

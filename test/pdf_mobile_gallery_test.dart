@@ -337,7 +337,7 @@ void main() {
         account: role,
         bookings: _GalleryBookings(id),
         admin: _GalleryAdmin(id),
-        nikahEnabled: id != 'N01',
+        nikahEnabled: id.startsWith('N') && id != 'N01',
         nikah: _Profiles(),
         notifications: _Notices(),
       );

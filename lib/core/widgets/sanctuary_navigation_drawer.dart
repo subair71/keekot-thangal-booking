@@ -563,12 +563,11 @@ class SanctuaryLoginButton extends ConsumerWidget {
 }
 
 class SanctuaryMenuButton extends StatelessWidget {
-  const SanctuaryMenuButton({super.key, this.overlay = false});
-  final bool overlay;
+  const SanctuaryMenuButton({super.key});
 
   @override
   Widget build(BuildContext context) {
-    if (!overlay && SanctuaryLayout.mobile(context)) {
+    if (SanctuaryLayout.mobile(context)) {
       return MobileHeaderButton(
         key: const ValueKey('header-menu'),
         label: tr(context, 'Menu'),
@@ -587,16 +586,10 @@ class SanctuaryMenuButton extends StatelessWidget {
         style: IconButton.styleFrom(
           minimumSize: const Size(44, 44),
           padding: EdgeInsets.zero,
-          tapTargetSize: overlay
-              ? MaterialTapTargetSize.padded
-              : MaterialTapTargetSize.shrinkWrap,
-          backgroundColor: overlay
-              ? HomeColors.ivory
-              : SanctuaryNavigationColors.container,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          backgroundColor: SanctuaryNavigationColors.container,
           foregroundColor: AppColors.emerald,
-          side: BorderSide(
-            color: overlay ? HomeColors.gold : SanctuaryNavigationColors.border,
-          ),
+          side: BorderSide(color: SanctuaryNavigationColors.border),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -610,7 +603,7 @@ class SanctuaryMenuButton extends StatelessWidget {
             scaffold.openEndDrawer();
           }
         },
-        icon: Icon(Icons.menu, size: overlay ? 24 : 20),
+        icon: const Icon(Icons.menu, size: 20),
       ),
     );
   }

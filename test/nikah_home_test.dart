@@ -37,7 +37,7 @@ void main() {
     FakeNikah repo, {
     double width = 390,
     bool signedIn = false,
-    bool comingSoon = false,
+    bool launched = false,
   }) async {
     tester.view.physicalSize = Size(width, 1450);
     tester.view.devicePixelRatio = 1;
@@ -48,7 +48,7 @@ void main() {
         key: captureKey,
         child: ProviderScope(
           overrides: [
-            if (comingSoon) nikahLaunchedProvider.overrideWithValue(false),
+            if (launched) nikahLaunchedProvider.overrideWithValue(true),
             authRepositoryProvider.overrideWithValue(
               signedIn ? FakeAuth() : FakeAuth(user: null),
             ),
@@ -73,6 +73,7 @@ void main() {
           repo,
           width: width,
           signedIn: true,
+          launched: true,
         );
         final router = container.read(routerProvider);
         await capturePage(tester, 'nikah_home_${width.toInt()}');
@@ -122,15 +123,20 @@ void main() {
       'homepage Nikah actions show coming soon at $width without login or backend calls',
       (tester) async {
         final repo = FakeNikah();
-        final container = await mount(
-          tester,
-          repo,
-          width: width,
-          comingSoon: true,
-        );
+        final container = await mount(tester, repo, width: width);
         expect(tester.takeException(), isNull);
         await capturePage(tester, 'nikah_home_${width.toInt()}');
         if (width == 390) {
+          for (final key in ['home-nikah-tile', 'nikah-coming-soon']) {
+            final target = find.byKey(ValueKey(key));
+            await tester.ensureVisible(target);
+            await tester.tap(target);
+            await tester.pumpAndSettle();
+            expect(find.text(nikahComingSoonMessage), findsOneWidget);
+            expect(repo.calls, isEmpty);
+            await tester.tap(find.text('Got it'));
+            await tester.pumpAndSettle();
+          }
           await tester.tap(
             find.byKey(const ValueKey('bottom-navigation-/nikah')),
           );
@@ -220,7 +226,7 @@ void main() {
 
   for (final signedIn in [false, true]) {
     testWidgets(
-      'visitor deep links and legacy coming-soon link resolve signedIn=$signedIn',
+      'public Nikah deep links stay closed by default signedIn=$signedIn',
       (tester) async {
         final repo = FakeNikah();
         final container = await mount(tester, repo, signedIn: signedIn);
@@ -236,15 +242,12 @@ void main() {
         ]) {
           router.go(path);
           await tester.pumpAndSettle();
-          final uri = router.routeInformationProvider.value.uri;
-          final destination = path == '/nikah/coming-soon' ? '/nikah' : path;
-          if (signedIn) {
-            expect(uri.path, destination);
-          } else {
-            expect(uri.path, '/login');
-            expect(uri.queryParameters['next'], destination);
-            expect(repo.calls, isEmpty);
-          }
+          expect(
+            router.routeInformationProvider.value.uri.path,
+            '/nikah/coming-soon',
+          );
+          expect(find.byType(NikahComingSoonPage), findsOneWidget);
+          expect(repo.calls, isEmpty);
         }
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();
@@ -256,7 +259,7 @@ void main() {
     'Malayalam coming soon and enlarged narrow layout remain readable',
     (tester) async {
       final repo = FakeNikah();
-      final container = await mount(tester, repo, width: 320, comingSoon: true);
+      final container = await mount(tester, repo, width: 320);
       AppLanguage.select(tester.element(find.byType(Scaffold).first), 'ml');
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);

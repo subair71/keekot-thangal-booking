@@ -5,19 +5,16 @@ region, English and Malayalam translations, and verified administrator claims.
 
 ## Visitor access
 
-Register Profile and Browse Profiles open registration and browsing. Signed-out
-visitors sign in first and return to their selected destination. Older links to
-`/nikah/coming-soon` now open browsing. To show the coming-soon experience in a
-specific Flutter build, pass `--dart-define=NIKAH_ENABLED=false`.
+The home tile shows the gold Coming soon button. It opens a localized dialog.
+Public Nikah links, including registration and profile links, open
+`/nikah/coming-soon` for both signed-in and signed-out visitors.
 
-The Nikah callable checks the target Firebase project's Firestore document
-`settings/nikah` before serving visitor requests. Set its `enabled` field to
-the boolean `true` in the environment being launched. A missing field or any
-other value keeps visitor operations closed. The local emulator seed sets the
-field for the demo project. Profile approval and contact-sharing consent still
-apply when visitor access is enabled.
+The Flutter launch provider keeps public access closed. The callable separately
+checks the operator-managed `settings/nikah.enabled` boolean before serving
+visitor requests. The emulator seed leaves that setting alone. Verified admins
+can continue internal review.
 
-## User journeys
+## Journeys after launch
 
 - Home and visitor dashboard expose registration, browsing and My Profile.
 - All Nikah routes require the existing visitor login and preserve the intended
@@ -41,7 +38,7 @@ apply when visitor access is enabled.
 
 | Route | Access |
 | --- | --- |
-| `/nikah/coming-soon` | Redirects to browsing in enabled builds |
+| `/nikah/coming-soon` | Public coming-soon page for all visitor Nikah links |
 | `/nikah` | Signed-in browsing |
 | `/nikah/register` | Visitor-owned editor |
 | `/nikah/my-profile` | Own status, actions and photo |

@@ -125,21 +125,12 @@ class _HomeHeroHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final english = AppLanguage.of(context) == 'en';
+    final type = Theme.of(context).textTheme;
     final largeText = MediaQuery.textScalerOf(context).scale(14) > 20;
     final identity = Row(
       children: [
-        Container(
-          width: 44,
-          height: 44,
-          padding: const EdgeInsets.all(1),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: HomeColors.ivory,
-            border: Border.all(color: HomeColors.gold),
-          ),
-          child: const ClipOval(child: Emblem(size: 42)),
-        ),
-        const SizedBox(width: 8),
+        const ClipOval(child: Emblem(size: 32)),
+        const SizedBox(width: 10),
         Flexible(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -150,21 +141,12 @@ class _HomeHeroHeader extends StatelessWidget {
                   AppBrand.name,
                   maxLines: largeText ? null : 2,
                   overflow: largeText ? null : TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: HomeColors.ivory,
-                    fontSize: english ? 15.4 : 14,
-                    letterSpacing: 0,
-                    height: 1.2,
-                  ),
+                  style: type.titleSmall?.copyWith(color: HomeColors.ivory),
                 ),
               ),
               AppText(
                 english ? 'Chavakkad Maqam' : 'Chavakkad, Kerala',
-                style: TextStyle(
-                  fontSize: english ? 12.1 : 11,
-                  height: 1.3,
-                  color: HomeColors.sand,
-                ),
+                style: type.bodySmall?.copyWith(color: HomeColors.sand),
               ),
             ],
           ),
@@ -174,15 +156,12 @@ class _HomeHeroHeader extends StatelessWidget {
     const controls = Wrap(
       spacing: 2,
       crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        HomeLanguageButton(overlay: true),
-        SanctuaryMenuButton(overlay: true),
-      ],
+      children: [HomeLanguageButton(), SanctuaryMenuButton()],
     );
     return SafeArea(
       bottom: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
+        padding: const EdgeInsets.fromLTRB(16, 3, 8, 3),
         child: LayoutBuilder(
           builder: (context, constraints) {
             if (constraints.maxWidth < 305 || largeText) {
