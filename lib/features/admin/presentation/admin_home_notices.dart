@@ -195,6 +195,7 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
           ),
           const SizedBox(height: 16),
           TextFormField(
+            style: SanctuaryLayout.inputStyle(context),
             key: const ValueKey('home-notice-reason'),
             controller: reason,
             enabled: !busy,

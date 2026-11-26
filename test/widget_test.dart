@@ -119,11 +119,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.text(
-          width < 768
-              ? 'Plan your visit to Sayyid Ali Noufal Thangal'
-              : 'A peaceful place.\nA heartfelt visit.',
-        ),
+        find.text('A peaceful place.\nA heartfelt visit.'),
         findsOneWidget,
       );
       expect(
@@ -151,7 +147,7 @@ void main() {
       await capturePage(tester, 'home_$width');
       if (width < 768) {
         final scroll = tester
-            .widget<ListView>(
+            .widget<ScrollView>(
               find.byKey(const PageStorageKey('sanctuary-mobile-scroll')),
             )
             .controller!;

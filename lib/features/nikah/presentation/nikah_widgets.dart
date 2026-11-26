@@ -368,6 +368,7 @@ class _NikahDecision extends ConsumerWidget {
             children: [
               if (reason)
                 TextFormField(
+                  style: SanctuaryLayout.inputStyle(context),
                   maxLength: 1000,
                   maxLines: 4,
                   decoration: InputDecoration(labelText: tr(context, 'Reason')),

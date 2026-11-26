@@ -207,10 +207,7 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                             AppText(
                               'Plan your visit',
                               style: Theme.of(context).textTheme.headlineLarge
-                                  ?.copyWith(
-                                    fontFamily: 'Newsreader',
-                                    color: Colors.white,
-                                  ),
+                                  ?.copyWith(color: Colors.white),
                             ),
                           ],
                         ),

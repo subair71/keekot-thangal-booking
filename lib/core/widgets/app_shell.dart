@@ -214,11 +214,11 @@ class AppShell extends ConsumerWidget {
       body: mobile
           ? Column(
               children: [
-                SanctuaryAppBar(
-                  compact: !home,
-                  workspace: workspace,
-                  nikahAdmin: path.startsWith('/admin/nikah'),
-                ),
+                if (!home || missingPage)
+                  SanctuaryAppBar(
+                    workspace: workspace,
+                    nikahAdmin: path.startsWith('/admin/nikah'),
+                  ),
                 Expanded(child: RepaintBoundary(child: child)),
               ],
             )
@@ -273,6 +273,7 @@ class AppShell extends ConsumerWidget {
     return Theme(
       data: mobileSanctuaryTheme(
         Theme.of(context),
+        language: AppLanguage.of(context),
         accent: workspace.ink,
         tint: workspace.tint,
       ),

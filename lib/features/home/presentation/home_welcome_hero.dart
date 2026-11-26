@@ -13,6 +13,21 @@ class HomeWelcomeHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mobile = header != null;
+    final english = AppLanguage.of(context) == 'en';
+    final heading = mobile
+        ? Theme.of(context).textTheme.displayMedium!.copyWith(
+            fontSize: english ? 36 : 34,
+            letterSpacing: english ? -.3 : 0,
+            height: english ? 1.1 : 1.6,
+            color: Colors.white,
+          )
+        : const TextStyle(
+            fontFamily: 'Playfair Display',
+            fontSize: 48,
+            height: 1.16,
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+          );
     final radius = mobile ? BorderRadius.zero : BorderRadius.circular(24);
     return Material(
       elevation: mobile ? 0 : 3,
@@ -81,10 +96,14 @@ class HomeWelcomeHero extends StatelessWidget {
                           spacing: 8,
                           runSpacing: 4,
                           children: [
-                            const _HeroBadge('CHAVAKKAD, KERALA'),
+                            _HeroBadge(
+                              'CHAVAKKAD, KERALA',
+                              mobileEnglish: mobile && english,
+                            ),
                             if (mobile)
-                              const _HeroBadge(
+                              _HeroBadge(
                                 '100% Free Booking',
+                                mobileEnglish: english,
                                 outlined: true,
                               ),
                           ],
@@ -95,13 +114,7 @@ class HomeWelcomeHero extends StatelessWidget {
                         header: true,
                         child: AppText(
                           'A peaceful place.\nA heartfelt visit.',
-                          style: TextStyle(
-                            fontFamily: 'Playfair Display',
-                            fontSize: mobile ? 34 : 48,
-                            height: 1.16,
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: heading,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -111,8 +124,9 @@ class HomeWelcomeHero extends StatelessWidget {
                           'Plan a reverent visit with Mr. Sayyid Ali Noufal Thangal Al-Aidrose Keekkott for spiritual counsel, guidance, and authentic dua at the sanctified family bungalow.',
                           style: TextStyle(
                             color: HomeColors.ivory,
-                            fontSize: mobile ? 14 : 15,
-                            height: 1.5,
+                            fontSize: mobile ? (english ? 15.4 : 14) : 15,
+                            letterSpacing: mobile && english ? .3 : null,
+                            height: mobile && !english ? 1.6 : 1.5,
                           ),
                         ),
                       ),
@@ -157,9 +171,14 @@ class HomeWelcomeHero extends StatelessWidget {
                             ),
                             iconAlignment: IconAlignment.end,
                             icon: const Icon(Icons.arrow_forward, size: 18),
-                            label: const AppText(
+                            label: AppText(
                               'Book a visit',
-                              style: TextStyle(fontSize: 15),
+                              style: mobile
+                                  ? TextStyle(
+                                      fontSize: english ? 16 : 15,
+                                      fontWeight: FontWeight.w600,
+                                    )
+                                  : const TextStyle(fontSize: 15),
                             ),
                           ),
                         ),
@@ -177,9 +196,13 @@ class HomeWelcomeHero extends StatelessWidget {
 }
 
 class _HeroBadge extends StatelessWidget {
-  const _HeroBadge(this.label, {this.outlined = false});
+  const _HeroBadge(
+    this.label, {
+    required this.mobileEnglish,
+    this.outlined = false,
+  });
   final String label;
-  final bool outlined;
+  final bool outlined, mobileEnglish;
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
@@ -193,103 +216,13 @@ class _HeroBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       child: AppText(
         label,
-        style: const TextStyle(
-          fontSize: 11.5,
+        style: TextStyle(
+          fontSize: mobileEnglish ? 12.65 : 11.5,
           height: 1.25,
           color: HomeColors.sand,
           letterSpacing: .5,
         ),
       ),
-    ),
-  );
-}
-
-class MobileVisitHero extends StatelessWidget {
-  const MobileVisitHero({super.key});
-  @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(13),
-    child: Stack(
-      children: [
-        Positioned.fill(
-          child: Image.asset(
-            'assets/brand/maqam-hero-compact.webp',
-            fit: BoxFit.cover,
-            alignment: Alignment.center,
-            gaplessPlayback: true,
-            excludeFromSemantics: true,
-          ),
-        ),
-        const Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0x100b271c),
-                  Color(0x800d3325),
-                  Color(0xf5093024),
-                ],
-                stops: [0, .44, 1],
-              ),
-            ),
-          ),
-        ),
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 215),
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.end,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const AppText(
-                  'Keekkott Sayyid Attakoya Thangal Maqam',
-                  uppercase: true,
-                  style: TextStyle(
-                    color: Color(0xfff4eccd),
-                    fontSize: 9,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.35,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Semantics(
-                  header: true,
-                  child: AppText(
-                    'Plan your visit to Sayyid Ali Noufal Thangal',
-                    style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                      color: Colors.white,
-                      fontSize: 31,
-                      height: 1.03,
-                      letterSpacing: -.5,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                const AppText(
-                  'Chavakkad, Kerala',
-                  style: TextStyle(color: Colors.white, fontSize: 12),
-                ),
-                const SizedBox(height: 10),
-                FilledButton.icon(
-                  key: const ValueKey('home-hero-booking'),
-                  onPressed: () => showHomeBookingSheet(context),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(48, 40),
-                    tapTargetSize: MaterialTapTargetSize.padded,
-                    backgroundColor: const Color(0xfffff6df),
-                    foregroundColor: HomeColors.primary,
-                  ),
-                  icon: const Icon(Icons.calendar_month_outlined, size: 18),
-                  label: const AppText('Book a visit'),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
     ),
   );
 }

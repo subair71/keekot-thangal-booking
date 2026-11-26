@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/widgets/components.dart';
+import '../../../core/widgets/mobile_reference.dart';
 import '../application/nikah_providers.dart';
 import '../domain/nikah_models.dart';
 import 'nikah_widgets.dart';
@@ -46,29 +47,17 @@ class NikahDashboard extends ConsumerWidget {
                 eyebrow: 'Nikah administration',
               ),
             if (SanctuaryLayout.mobile(context)) ...[
-              SurfaceCard(
-                color: const Color(0xff714754),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const AppText(
-                      'Pending review',
-                      style: TextStyle(fontSize: 12, color: Colors.white),
-                    ),
-                    if (counts['pending'] == 0)
-                      const AppText(
-                        'No profiles awaiting review',
-                        style: TextStyle(color: Colors.white),
-                      )
-                    else
-                      Text(
-                        '${counts['pending'] ?? '—'}',
-                        style: theme.headlineLarge?.copyWith(
-                          color: Colors.white,
-                        ),
-                      ),
-                  ],
-                ),
+              MobileSummaryCard(
+                eyebrow: 'Awaiting a decision',
+                title: counts['pending'] == 0
+                    ? 'No profiles awaiting review'
+                    : tr(
+                        context,
+                        counts['pending'] == 1
+                            ? '{count} pending review'
+                            : '{count} pending reviews',
+                      ).replaceFirst('{count}', "${counts['pending'] ?? '—'}"),
+                detail: 'Open the queue to view submitted revisions.',
               ),
               const SizedBox(height: 8),
               if ((counts['pending'] as int? ?? 0) > 0)
@@ -246,12 +235,14 @@ class _StatusTile extends StatelessWidget {
               children: [
                 Text(
                   '${counts[status] ?? '—'}',
-                  style: const TextStyle(
-                    fontSize: 23,
-                    height: 1.15,
-                    color: HomeColors.primary,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: SanctuaryLayout.mobile(context)
+                      ? Theme.of(context).textTheme.headlineLarge
+                      : const TextStyle(
+                          fontSize: 23,
+                          height: 1.15,
+                          color: HomeColors.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
                 ),
                 AppText(
                   nikahQueueLabels[status]!,

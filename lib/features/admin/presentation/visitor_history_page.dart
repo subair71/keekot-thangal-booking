@@ -166,6 +166,7 @@ class _VisitorHistoryPageState extends ConsumerState<VisitorHistoryPage> {
                   builder: (context, value, _) => Semantics(
                     label: tr(context, 'Visitor Phone Number'),
                     child: TextFormField(
+                      style: SanctuaryLayout.inputStyle(context),
                       controller: _input,
                       enabled: !busy,
                       keyboardType: TextInputType.phone,

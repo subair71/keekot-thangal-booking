@@ -180,6 +180,7 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
                           SizedBox(
                             width: (c.maxWidth - 20 * (cols - 1)) / cols,
                             child: TextFormField(
+                              style: SanctuaryLayout.inputStyle(context),
                               controller: fields[e.key],
                               decoration: InputDecoration(
                                 label: AppText(e.value.$1),

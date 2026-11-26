@@ -60,6 +60,7 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
               'Link the verified visitor account by its UID. A phone number alone cannot assign ownership.',
             ),
             TextFormField(
+              style: SanctuaryLayout.inputStyle(context),
               initialValue: state.ownerId,
               decoration: InputDecoration(
                 labelText: tr(context, 'Verified visitor UID'),
@@ -336,6 +337,7 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
       );
     }
     return TextFormField(
+      style: SanctuaryLayout.inputStyle(context),
       key: ValueKey(key),
       initialValue: state.field(key),
       enabled: !state.busy,
@@ -380,6 +382,7 @@ class _PreferenceField extends ConsumerWidget {
                     child: Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: TextFormField(
+                        style: SanctuaryLayout.inputStyle(context),
                         initialValue: '${nikahMap(value)[key] ?? ''}',
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
@@ -404,6 +407,7 @@ class _PreferenceField extends ConsumerWidget {
             )
           else
             TextFormField(
+              style: SanctuaryLayout.inputStyle(context),
               initialValue: '$value' == 'null' ? '' : '$value',
               maxLength: 100,
               decoration: InputDecoration(

@@ -56,7 +56,7 @@ class MobileVisitDays extends StatelessWidget {
                               DateFormat.E(
                                 AppLanguage.of(context),
                               ).format(DateTime.parse(date)),
-                              style: const TextStyle(fontSize: 10),
+                              style: const TextStyle(fontSize: 9),
                             ),
                             Text(
                               '${DateTime.parse(date).day}',
@@ -101,7 +101,7 @@ class MobileVisitorCount extends StatelessWidget {
         const Expanded(
           child: AppText(
             'Visitors',
-            style: TextStyle(fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
         ),
         IconButton(
@@ -113,7 +113,7 @@ class MobileVisitorCount extends StatelessWidget {
           liveRegion: true,
           child: Text(
             '$count',
-            style: const TextStyle(fontWeight: FontWeight.w700),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
           ),
         ),
         IconButton(

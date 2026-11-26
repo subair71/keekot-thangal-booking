@@ -53,6 +53,7 @@ void main() {
   setUpAll(() async {
     for (final entry in {
       'Playfair Display': 'assets/fonts/PlayfairDisplay.ttf',
+      'Newsreader': 'assets/fonts/Newsreader.ttf',
       'Plus Jakarta Sans': 'assets/fonts/PlusJakartaSans.ttf',
       'Noto Sans Malayalam': 'assets/fonts/NotoSansMalayalam.ttf',
       'MaterialIcons': 'fonts/MaterialIcons-Regular.otf',
@@ -64,21 +65,31 @@ void main() {
   });
   for (final width in [360.0, 390.0, 430.0]) {
     testWidgets(
-      'Mobile PDF home keeps the photo, booking action and menu reachable at $width',
+      'The public-site mobile hero keeps the original photo, booking and menu at $width',
       (tester) async {
         final container = await _mount(tester, width);
         final button = find.byKey(const ValueKey('home-hero-booking'));
         expect(button.hitTestable(), findsOneWidget);
         expect(
-          find.text('Plan your visit to Sayyid Ali Noufal Thangal'),
+          find.text('A peaceful place.\nA heartfelt visit.'),
           findsOneWidget,
         );
         final image = find.descendant(
-          of: find.byType(MobileVisitHero),
+          of: find.byType(HomeWelcomeHero),
           matching: find.byType(Image),
         );
         expect(
-          tester.widgetList<Image>(image).any((i) => i.image is AssetImage),
+          tester
+              .widgetList<Image>(image)
+              .any(
+                (i) =>
+                    i.image ==
+                        const AssetImage(
+                          'assets/brand/maqam-hero-compact.webp',
+                        ) &&
+                    i.fit == BoxFit.cover &&
+                    i.alignment == Alignment.center,
+              ),
           isTrue,
         );
         final dock = find.byType(SanctuaryMobileNavigation);
@@ -87,14 +98,29 @@ void main() {
           findsNWidgets(5),
         );
         final menu = find.byKey(const ValueKey('header-menu'));
-        final y = tester.getTopLeft(menu).dy;
+        final hero = tester.getRect(find.byType(HomeWelcomeHero));
+        expect(hero.width, width);
+        expect(hero.height, greaterThanOrEqualTo(384));
+        expect(hero.contains(tester.getCenter(menu.hitTestable())), isTrue);
+        expect(hero.contains(tester.getCenter(button)), isTrue);
+        // A shorter viewport puts the hero header fully above the visible area.
+        tester.view.physicalSize = Size(width, 590);
+        await tester.pumpAndSettle();
         await tester.drag(
           find.byKey(const PageStorageKey('sanctuary-mobile-scroll')),
           const Offset(0, -380),
         );
         await tester.pumpAndSettle();
         expect(menu.hitTestable(), findsOneWidget);
-        expect(tester.getTopLeft(menu).dy, y);
+        expect(
+          find
+              .descendant(
+                of: find.byKey(const ValueKey('home-pinned-header')),
+                matching: menu,
+              )
+              .hitTestable(),
+          findsOneWidget,
+        );
         container.read(routerProvider).go('/?section=videos');
         await tester.pumpAndSettle();
         expect(
@@ -122,7 +148,7 @@ void main() {
       final container = await _mount(tester, 390, auth: FakeAuth());
       final router = container.read(routerProvider);
       final scroll = tester
-          .widget<ListView>(
+          .widget<ScrollView>(
             find.byKey(const PageStorageKey('sanctuary-mobile-scroll')),
           )
           .controller!;

@@ -1,8 +1,11 @@
+import 'home_ivory_transition.dart';
 import 'home_welcome_hero.dart';
+import '../../../core/widgets/sanctuary_mobile_shell.dart';
 
 import '../../nikah/presentation/nikah_widgets.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderProxySliver;
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,8 +20,7 @@ import 'sanctuary_heading.dart';
 
 const _small = TextStyle(fontSize: 12, height: 1.55);
 
-/// Mobile composition follows the supplied Stitch screenshot. The existing
-/// desktop home and all authentication/booking routes remain independently intact.
+/// The public-site hero leads into the mobile visitor shortcuts.
 class MobileSanctuaryHome extends ConsumerStatefulWidget {
   const MobileSanctuaryHome({super.key, this.section});
   final String? section;
@@ -29,9 +31,15 @@ class MobileSanctuaryHome extends ConsumerStatefulWidget {
 
 class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
   final scroll = ScrollController();
+  final expandedHeader = GlobalKey();
+  final collapse = ValueNotifier(0.0);
+  final heroVisible = ValueNotifier(true);
+  final hero = GlobalKey();
+  bool headerUpdatePending = false;
   @override
   void initState() {
     super.initState();
+    scroll.addListener(scheduleHeaderUpdate);
     reveal();
   }
 
@@ -44,54 +52,203 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
   @override
   void dispose() {
     scroll.dispose();
+    collapse.dispose();
+    heroVisible.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    scheduleHeaderUpdate();
+  }
+
+  // Text scale, language and keyboard changes can resize the header while
+  // a scroll event is being delivered. Measure the new frame after layout.
+  void scheduleHeaderUpdate() {
+    if (headerUpdatePending) return;
+    headerUpdatePending = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      headerUpdatePending = false;
+      if (mounted) updateHeader();
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  void updateHeader() {
+    final height = expandedHeader.currentContext?.size?.height;
+    if (!scroll.hasClients || height == null) return;
+    final heroHeight = hero.currentContext?.size?.height;
+    if (heroHeight != null) heroVisible.value = scroll.offset < heroHeight;
+    final threshold = (height - MediaQuery.paddingOf(context).top).clamp(
+      24.0,
+      height,
+    );
+    collapse.value = ((scroll.offset - threshold + 52) / 40).clamp(0.0, 1.0);
   }
 
   void reveal() => WidgetsBinding.instance.addPostFrameCallback((_) {
     if (!mounted) return;
+    updateHeader();
     if (widget.section == 'book') {
       showHomeBookingSheet(context);
     }
     if (widget.section == 'videos') context.replace('/videos');
   });
+  Widget header(bool compact) => ValueListenableBuilder<double>(
+    valueListenable: collapse,
+    child: SanctuaryAppBar(
+      key: compact ? const ValueKey('home-pinned-header') : expandedHeader,
+      compact: compact,
+    ),
+    builder: (context, progress, child) {
+      final opacity = compact ? progress : 1 - progress;
+      final active = compact == (progress >= .35);
+      return IndexedStack(
+        index: opacity == 0 ? 0 : 1,
+        sizing: StackFit.passthrough,
+        children: [
+          const SizedBox.shrink(),
+          ExcludeFocus(
+            excluding: !active,
+            child: ExcludeSemantics(
+              excluding: !active,
+              child: IgnorePointer(
+                ignoring: !active,
+                child: compact
+                    ? ClipRect(
+                        child: FractionalTranslation(
+                          translation: Offset(
+                            0,
+                            Curves.easeOutCubic.transform(progress) - 1,
+                          ),
+                          child: child,
+                        ),
+                      )
+                    : Opacity(opacity: opacity, child: child),
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
   @override
-  Widget build(BuildContext context) => ListView(
+  Widget build(BuildContext context) => CustomScrollView(
     controller: scroll,
     key: const PageStorageKey('sanctuary-mobile-scroll'),
-    padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-    children: [
-      const MobileVisitHero(),
-      const SizedBox(height: 12),
-      const NikahHomeCard(),
-      const SizedBox(height: 12),
-      const HomeNoticeBanner(),
-      AppText(
-        'Before your visit',
-        style: Theme.of(context).textTheme.titleLarge,
+    slivers: [
+      ValueListenableBuilder<double>(
+        valueListenable: collapse,
+        child: PinnedHeaderSliver(child: header(true)),
+        builder: (_, progress, child) => _PinnedOverlay(
+          fraction: Curves.easeOutCubic.transform(progress),
+          child: child!,
+        ),
       ),
-      const SizedBox(height: 8),
-      SurfaceCard(
-        padding: 2,
-        child: Column(
+      SliverToBoxAdapter(
+        child: ValueListenableBuilder<bool>(
+          key: hero,
+          valueListenable: heroVisible,
+          child: HomeWelcomeHero(header: header(false)),
+          builder: (_, visible, child) =>
+              TickerMode(enabled: visible, child: child!),
+        ),
+      ),
+      SliverToBoxAdapter(
+        child: Stack(
           children: [
-            MobileInfoRow(
-              Icons.confirmation_number_outlined,
-              'My visitor pass',
-              detail: 'View your next visit and entry details',
-              onTap: () => context.go('/my-bookings'),
+            const Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: IgnorePointer(child: HomeIvoryTransition()),
             ),
-            const Divider(height: 1),
-            MobileInfoRow(
-              Icons.location_on_outlined,
-              'Visitor information',
-              detail: 'Directions and arrival guidance',
-              onTap: () => context.go('/information'),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 30, 20, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const NikahHomeCard(),
+                  const SizedBox(height: 12),
+                  const HomeNoticeBanner(),
+                  AppText(
+                    'Before your visit',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 8),
+                  SurfaceCard(
+                    padding: 2,
+                    child: Column(
+                      children: [
+                        MobileInfoRow(
+                          Icons.confirmation_number_outlined,
+                          'My visitor pass',
+                          detail: 'View your next visit and entry details',
+                          onTap: () => context.go('/my-bookings'),
+                        ),
+                        const Divider(height: 1),
+                        MobileInfoRow(
+                          Icons.location_on_outlined,
+                          'Visitor information',
+                          detail: 'Directions and arrival guidance',
+                          onTap: () => context.go('/information'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
       ),
     ],
   );
+}
+
+/// A pinned bar over the photograph takes no space in the scrolling column.
+/// Only its visible portion may obscure the semantics of the hero underneath.
+/// Its full height still offsets anchor and focus targets further down the page.
+class _PinnedOverlay extends SingleChildRenderObjectWidget {
+  const _PinnedOverlay({required this.fraction, required super.child});
+  final double fraction;
+  @override
+  _RenderPinnedOverlay createRenderObject(BuildContext context) =>
+      _RenderPinnedOverlay(fraction);
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderPinnedOverlay renderObject,
+  ) {
+    renderObject.fraction = fraction;
+  }
+}
+
+class _RenderPinnedOverlay extends RenderProxySliver {
+  _RenderPinnedOverlay(this._fraction);
+  double _fraction;
+  set fraction(double value) {
+    if (_fraction == value) return;
+    _fraction = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final bar = child!.geometry!;
+    final visible = bar.paintExtent * _fraction;
+    geometry = bar.copyWith(
+      scrollExtent: 0,
+      layoutExtent: 0,
+      cacheExtent: 0,
+      paintExtent: visible,
+      hitTestExtent: visible,
+      visible: visible > 0,
+    );
+  }
 }
 
 class RemembranceProgrammes extends ConsumerWidget {

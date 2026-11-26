@@ -12,7 +12,6 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:keekot_thangal/app/bootstrap/providers.dart';
 import 'package:keekot_thangal/app/router/app_router.dart';
 import 'package:keekot_thangal/app/theme/app_theme.dart';
-import 'package:keekot_thangal/app/theme/mobile_text_scaler.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:keekot_thangal/features/admin/domain/admin_repository.dart';
 import 'package:keekot_thangal/features/admin/domain/visitor_history_entry.dart';
@@ -197,15 +196,13 @@ Future<ProviderContainer> auditApp(
                           ),
                         )
                       : theme,
+                  language: ml ? 'ml' : 'en',
                 ),
                 routerConfig: ref.watch(routerProvider),
                 builder: (context, child) => MediaQuery(
-                  data: mobileEnglishTypography(
-                    MediaQuery.of(
-                      context,
-                    ).copyWith(textScaler: TextScaler.linear(scale)),
-                    ml ? 'ml' : 'en',
-                  ),
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(textScaler: TextScaler.linear(scale)),
                   child: Column(
                     children: [
                       if (!gallery)

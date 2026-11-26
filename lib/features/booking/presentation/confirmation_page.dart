@@ -328,6 +328,7 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                       ),
                     if (!mobile) const SizedBox(height: 24),
                     TextFormField(
+                      style: SanctuaryLayout.inputStyle(context),
                       controller: name,
                       enabled: !busy,
                       maxLength: 100,
@@ -344,6 +345,7 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                     ),
                     const SizedBox(height: 18),
                     TextFormField(
+                      style: SanctuaryLayout.inputStyle(context),
                       controller: address,
                       enabled: !busy,
                       minLines: mobile ? 1 : 3,
@@ -369,6 +371,7 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                     const SizedBox(height: 18),
                     if (assisted) ...[
                       TextFormField(
+                        style: SanctuaryLayout.inputStyle(context),
                         key: const ValueKey('visitor-phone'),
                         controller: phone,
                         enabled: !busy,

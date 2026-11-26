@@ -168,6 +168,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                     if (widget.admin) ...[
                       if (mobile) const MobileFieldLabel('Username'),
                       TextField(
+                        style: SanctuaryLayout.inputStyle(context),
                         controller: username,
                         enabled: !busy,
                         autocorrect: false,
@@ -186,6 +187,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                       const SizedBox(height: 16),
                       if (mobile) const MobileFieldLabel('Password'),
                       TextField(
+                        style: SanctuaryLayout.inputStyle(context),
                         controller: password,
                         enabled: !busy,
                         obscureText: hidePassword,
@@ -222,6 +224,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                         const MobileFieldLabel('Mobile number'),
                       if (!mobile || !sent)
                         TextField(
+                          style: SanctuaryLayout.inputStyle(context),
                           controller: phone,
                           enabled: !sent && !busy,
                           keyboardType: TextInputType.phone,

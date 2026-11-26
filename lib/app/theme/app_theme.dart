@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart'
     show CupertinoPageTransitionsBuilder, CupertinoThemeData;
 import 'presentation_platform.dart';
+import 'mobile_typography.dart';
 
 /// The web identity is also used by the mobile shell and application metadata.
 abstract final class AppBrand {
@@ -17,6 +18,11 @@ abstract final class SanctuaryLayout {
   static bool get phonePlatform =>
       presentationPlatform == TargetPlatform.iOS ||
       presentationPlatform == TargetPlatform.android;
+  static TextStyle? inputStyle(BuildContext context) => mobile(context)
+      ? Theme.of(
+          context,
+        ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w400)
+      : null;
   static bool mobile(BuildContext context) =>
       phonePlatform && MediaQuery.sizeOf(context).width < mobileBreakpoint;
 }
@@ -32,17 +38,16 @@ abstract final class SanctuaryNavigationColors {
 /// Scoped to phones. Desktop retains the existing theme and layout.
 ThemeData mobileSanctuaryTheme(
   ThemeData base, {
+  required String language,
   Color accent = const Color(0xff1b5948),
   Color tint = const Color(0xffdfebe1),
 }) {
   const line = Color(0xffd9e1d6), paper = Color(0xfffbfbf7);
   final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(11));
-  final display = TextStyle(
-    fontFamily: 'Newsreader',
-    fontFamilyFallback: const ['Noto Sans Malayalam'],
-    color: accent,
-    fontWeight: FontWeight.w500,
-    height: 1.12,
+  final type = mobileTypography(
+    base.textTheme,
+    accent: accent,
+    malayalam: language == 'ml',
   );
   return base.copyWith(
     scaffoldBackgroundColor: paper,
@@ -55,24 +60,10 @@ ThemeData mobileSanctuaryTheme(
       surface: paper,
       outline: line,
     ),
-    textTheme: base.textTheme.copyWith(
-      headlineLarge: display.copyWith(fontSize: 32),
-      headlineMedium: display.copyWith(fontSize: 24),
-      titleLarge: base.textTheme.titleLarge?.copyWith(
-        fontFamily: 'Plus Jakarta Sans',
-        fontSize: 15,
-        height: 1.35,
-        fontWeight: FontWeight.w700,
-      ),
-      displayLarge: display.copyWith(fontSize: 38),
-      bodyMedium: base.textTheme.bodyMedium?.copyWith(
-        fontSize: 14,
-        height: 1.48,
-      ),
-      bodyLarge: base.textTheme.bodyLarge?.copyWith(fontSize: 16, height: 1.5),
-    ),
+    textTheme: type,
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
+        textStyle: type.labelLarge,
         backgroundColor: accent,
         foregroundColor: Colors.white,
         minimumSize: const Size(48, 48),
@@ -81,6 +72,7 @@ ThemeData mobileSanctuaryTheme(
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
+        textStyle: type.labelLarge,
         backgroundColor: Colors.white,
         foregroundColor: accent,
         minimumSize: const Size(48, 48),
@@ -93,12 +85,21 @@ ThemeData mobileSanctuaryTheme(
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
+        textStyle: type.labelLarge,
         foregroundColor: accent,
         minimumSize: const Size(48, 48),
       ),
     ),
     inputDecorationTheme: base.inputDecorationTheme.copyWith(
       fillColor: Colors.white,
+      hintStyle: type.titleMedium?.copyWith(
+        color: AppColors.muted,
+        fontWeight: FontWeight.w400,
+      ),
+      labelStyle: type.labelMedium?.copyWith(color: AppColors.ink),
+      floatingLabelStyle: type.labelMedium?.copyWith(color: accent),
+      helperStyle: type.bodySmall?.copyWith(color: AppColors.muted),
+      errorStyle: type.bodySmall?.copyWith(color: base.colorScheme.error),
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
       helperMaxLines: 6,
       errorMaxLines: 6,
@@ -108,6 +109,7 @@ ThemeData mobileSanctuaryTheme(
       ),
     ),
     chipTheme: base.chipTheme.copyWith(
+      labelStyle: type.labelMedium,
       backgroundColor: Colors.white,
       selectedColor: tint,
       checkmarkColor: accent,

@@ -1,6 +1,6 @@
 # Mobile redesign panel checklist
 
-Reference: the 43-page mobile design. The gallery uses fixture data. Each row identifies the route or action that produced the capture. Visual sign-off and physical-device checks are separate from capture coverage.
+Reference: the 43-page mobile design. The gallery uses fixture data. Each row identifies the route or action that produced the capture. The English and Malayalam home screens use the public Keekkott Bungalow hero. The type scale follows page 43 and the device text-size setting.
 
 | Panel | PDF page | Screen or state | Route or action | Evidence |
 | --- | ---: | --- | --- | --- |

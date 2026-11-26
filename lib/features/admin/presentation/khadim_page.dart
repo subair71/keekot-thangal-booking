@@ -103,6 +103,7 @@ class _LoginState extends ConsumerState<KhadimLoginPage> {
                 children: [
                   if (mobile) const MobileFieldLabel('Phone number'),
                   TextField(
+                    style: SanctuaryLayout.inputStyle(context),
                     controller: phone,
                     enabled: !busy,
                     keyboardType: TextInputType.phone,
@@ -122,6 +123,7 @@ class _LoginState extends ConsumerState<KhadimLoginPage> {
                   const SizedBox(height: 16),
                   if (mobile) const MobileFieldLabel('Six-digit password'),
                   TextField(
+                    style: SanctuaryLayout.inputStyle(context),
                     controller: password,
                     enabled: !busy,
                     obscureText: true,
@@ -294,6 +296,7 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
     final enabled = ref.watch(_enabledProvider);
     final busy = ref.watch(_busyProvider);
     final phoneField = TextFormField(
+      style: SanctuaryLayout.inputStyle(context),
       controller: phone,
       enabled: !busy,
       keyboardType: TextInputType.phone,
@@ -308,6 +311,7 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
       ),
     );
     final passwordField = TextFormField(
+      style: SanctuaryLayout.inputStyle(context),
       controller: password,
       enabled: !busy,
       obscureText: true,
@@ -377,6 +381,7 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
                       if (!mobile) const SizedBox(height: 16),
                       if (mobile) const MobileFieldLabel('Name'),
                       TextFormField(
+                        style: SanctuaryLayout.inputStyle(context),
                         controller: name,
                         enabled: !busy,
                         maxLength: 100,

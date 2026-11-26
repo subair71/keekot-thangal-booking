@@ -175,23 +175,10 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (mobile && widget.staff)
-            SurfaceCard(
-              color: const Color(0xff164f58),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppText(
-                    VisitClock.dayLabel(day),
-                    style: const TextStyle(color: Colors.white70, fontSize: 12),
-                  ),
-                  AppText(
-                    "Today's visits",
-                    style: Theme.of(
-                      context,
-                    ).textTheme.headlineMedium?.copyWith(color: Colors.white),
-                  ),
-                ],
-              ),
+            MobileSummaryCard(
+              eyebrow: VisitClock.fullDayLabel(day, AppLanguage.of(context)),
+              title: "Today's visits",
+              detail: 'Your assigned bookings in India Standard Time.',
             )
           else
             PageHeading(
@@ -213,6 +200,7 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
             ),
             const SizedBox(height: 12),
             TextField(
+              style: SanctuaryLayout.inputStyle(context),
               onChanged: (v) => ref.read(_searchProvider.notifier).set(v),
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.search),
@@ -261,6 +249,7 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
               child: Column(
                 children: [
                   TextField(
+                    style: SanctuaryLayout.inputStyle(context),
                     onChanged: (v) => ref.read(_searchProvider.notifier).set(v),
                     decoration: InputDecoration(
                       prefixIcon: const Icon(Icons.search),
@@ -326,6 +315,7 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                             SizedBox(
                               width: 180,
                               child: TextField(
+                                style: SanctuaryLayout.inputStyle(context),
                                 onChanged: (v) =>
                                     ref.read(_timeProvider.notifier).set(v),
                                 decoration: InputDecoration(
@@ -397,6 +387,7 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                         SizedBox(
                           width: 180,
                           child: TextField(
+                            style: SanctuaryLayout.inputStyle(context),
                             onChanged: (v) =>
                                 ref.read(_timeProvider.notifier).set(v),
                             decoration: InputDecoration(
@@ -886,6 +877,7 @@ class _AssignDialogState extends ConsumerState<AssignDialog> {
                 ),
               if (assigned)
                 TextField(
+                  style: SanctuaryLayout.inputStyle(context),
                   controller: reason,
                   maxLength: 500,
                   decoration: InputDecoration(
@@ -1161,6 +1153,7 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 16),
                       child: TextField(
+                        style: SanctuaryLayout.inputStyle(context),
                         controller: item.$1,
                         enabled: !busy,
                         decoration: InputDecoration(

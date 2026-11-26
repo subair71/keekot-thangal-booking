@@ -524,6 +524,7 @@ class _AdminSlotsState extends ConsumerState<AdminSlots> {
                   ),
                   const SizedBox(height: 20),
                   TextFormField(
+                    style: SanctuaryLayout.inputStyle(context),
                     controller: reason,
                     enabled: !busy,
                     maxLength: 200,
@@ -540,6 +541,7 @@ class _AdminSlotsState extends ConsumerState<AdminSlots> {
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
+                    style: SanctuaryLayout.inputStyle(context),
                     controller: capacity,
                     enabled: !busy,
                     keyboardType: TextInputType.number,

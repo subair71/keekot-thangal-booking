@@ -287,7 +287,11 @@ class MaqamAlertDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     if (pageTitle != null && SanctuaryLayout.mobile(context)) {
       return Theme(
-        data: mobileSanctuaryTheme(Theme.of(context), accent: pageAccent),
+        data: mobileSanctuaryTheme(
+          Theme.of(context),
+          language: AppLanguage.of(context),
+          accent: pageAccent,
+        ),
         child: Dialog.fullscreen(
           child: Scaffold(
             body: SafeArea(

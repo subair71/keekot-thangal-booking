@@ -193,7 +193,7 @@ class PageHeading extends StatelessWidget {
                   ? Theme.of(context).colorScheme.primary
                   : AppColors.goldText,
               fontSize: mobile ? 9 : 10,
-              letterSpacing: mobile ? 1.6 : 1.3,
+              letterSpacing: mobile ? 1.8 : 1.3,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -208,8 +208,6 @@ class PageHeading extends StatelessWidget {
                   ? Theme.of(context).colorScheme.primary
                   : AppColors.primary,
               fontSize: 32,
-              height: mobile ? 1.06 : null,
-              letterSpacing: mobile ? -.45 : null,
             ),
           ),
         ),

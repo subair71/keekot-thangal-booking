@@ -87,6 +87,7 @@ class _ContactPageState extends ConsumerState<ContactPage> {
   }) => Padding(
     padding: EdgeInsets.only(bottom: SanctuaryLayout.mobile(context) ? 10 : 18),
     child: TextFormField(
+      style: SanctuaryLayout.inputStyle(context),
       controller: controller,
       enabled: !ref.read(_sendingProvider),
       keyboardType: keyboard,

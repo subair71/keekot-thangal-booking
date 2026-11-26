@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../localization/app_language.dart';
+import 'components.dart';
 
 class MobileInfoRow extends StatelessWidget {
   const MobileInfoRow(
@@ -152,10 +153,69 @@ class MobileFieldLabel extends StatelessWidget {
     child: AppText(
       label,
       style: const TextStyle(
-        fontSize: 12,
+        fontSize: 11.5,
         height: 1.35,
         fontWeight: FontWeight.w700,
       ),
     ),
   );
+}
+
+class MobileSummaryCard extends StatelessWidget {
+  const MobileSummaryCard({
+    super.key,
+    required this.eyebrow,
+    required this.title,
+    required this.detail,
+    this.action,
+  });
+  final String eyebrow, title, detail;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SurfaceCard(
+      color: theme.colorScheme.primary,
+      borderColor: theme.colorScheme.primary,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppText(
+                  eyebrow,
+                  uppercase: true,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    letterSpacing: 1.7,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Semantics(
+                  header: true,
+                  child: AppText(
+                    title,
+                    style: theme.textTheme.headlineLarge?.copyWith(
+                      fontSize: 30,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 5),
+                AppText(
+                  detail,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: const Color(0xffedf2eb),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          ?action,
+        ],
+      ),
+    );
+  }
 }

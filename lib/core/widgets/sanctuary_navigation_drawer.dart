@@ -568,7 +568,7 @@ class SanctuaryMenuButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (SanctuaryLayout.mobile(context)) {
+    if (!overlay && SanctuaryLayout.mobile(context)) {
       return MobileHeaderButton(
         key: const ValueKey('header-menu'),
         label: tr(context, 'Menu'),
@@ -587,7 +587,9 @@ class SanctuaryMenuButton extends StatelessWidget {
         style: IconButton.styleFrom(
           minimumSize: const Size(44, 44),
           padding: EdgeInsets.zero,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          tapTargetSize: overlay
+              ? MaterialTapTargetSize.padded
+              : MaterialTapTargetSize.shrinkWrap,
           backgroundColor: overlay
               ? HomeColors.ivory
               : SanctuaryNavigationColors.container,

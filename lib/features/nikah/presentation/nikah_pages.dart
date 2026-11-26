@@ -128,6 +128,7 @@ class NikahBrowsePage extends ConsumerWidget {
                             ? (c.maxWidth - 24) / 3
                             : c.maxWidth,
                         child: TextFormField(
+                          style: SanctuaryLayout.inputStyle(context),
                           key: ValueKey(
                             '${entry.key}-${values['reset'] ?? ''}',
                           ),
@@ -277,6 +278,7 @@ class _MobileDiscoveryFilters extends ConsumerWidget {
     final draft = ref.watch(nikahSearchDraftProvider);
     final filter = ref.read(nikahFiltersProvider.notifier);
     Widget field(String key, String label) => TextFormField(
+      style: SanctuaryLayout.inputStyle(context),
       key: ValueKey('$key-${values['reset'] ?? ''}'),
       initialValue: '${draft[key] ?? values[key] ?? ''}',
       decoration: InputDecoration(labelText: tr(context, label)),

@@ -1,5 +1,14 @@
 /// Mobile Sanctuary Heritage editorial and interaction copy.
 const sanctuaryMalayalam = <String, String>{
+  'Your assigned bookings in India Standard Time.':
+      'നിങ്ങൾക്ക് ഏൽപ്പിച്ച സന്ദർശനങ്ങളുടെ സമയം ഇന്ത്യൻ സ്റ്റാൻഡേർഡ് സമയത്തിലാണ്.',
+  '{count} bookings scheduled for today': 'ഇന്നത്തേക്ക് {count} ബുക്കിങ്ങുകൾ',
+  'Awaiting a decision': 'തീരുമാനത്തിനായി കാത്തിരിക്കുന്നു',
+  '{count} pending review': 'പരിശോധിക്കാൻ {count} പ്രൊഫൈൽ',
+  '{count} pending reviews': 'പരിശോധിക്കാൻ {count} പ്രൊഫൈലുകൾ',
+  'Open the queue to view submitted revisions.':
+      'സമർപ്പിച്ച തിരുത്തലുകൾ കാണാൻ പരിശോധനാ പട്ടിക തുറക്കുക.',
+
   "New password": "പുതിയ പാസ്‌വേഡ്",
   "6 digits": "6 അക്കങ്ങൾ",
   "Concurrent visits": "ഒരേ സമയത്തെ സന്ദർശനങ്ങൾ",

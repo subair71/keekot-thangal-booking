@@ -52,67 +52,157 @@ class SanctuaryAppBar extends StatelessWidget {
   final VoidCallback? onMenu;
   final MobileWorkspace workspace;
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: const Color(0xfffbfbf9),
-    child: SafeArea(
-      bottom: false,
-      child: DecoratedBox(
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: Color(0xffdce2d9))),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 3, 8, 3),
-          child: Row(
-            children: [
-              const Emblem(size: 32),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) => compact
+      ? ColoredBox(
+          color: const Color(0xfffbfbf9),
+          child: SafeArea(
+            bottom: false,
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: Color(0xffdce2d9))),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 3, 8, 3),
+                child: Row(
                   children: [
-                    AppText(
-                      nikahAdmin ? 'Nikah administration' : workspace.title,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                        height: 1.36,
-                        color: workspace.ink,
+                    const Emblem(size: 32),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AppText(
+                            nikahAdmin
+                                ? 'Nikah administration'
+                                : workspace.title,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                              height: 1.36,
+                              color: workspace.ink,
+                            ),
+                          ),
+                          AppText(
+                            nikahAdmin ||
+                                    workspace == MobileWorkspace.khadim ||
+                                    workspace == MobileWorkspace.admin
+                                ? 'Staff access'
+                                : 'Chavakkad · Kerala',
+                            uppercase: true,
+                            style: const TextStyle(
+                              fontSize: 9,
+                              height: 1.35,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1.45,
+                              color: AppColors.muted,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    AppText(
-                      nikahAdmin ||
-                              workspace == MobileWorkspace.khadim ||
-                              workspace == MobileWorkspace.admin
-                          ? 'Staff access'
-                          : 'Chavakkad · Kerala',
-                      uppercase: true,
-                      style: const TextStyle(
-                        fontSize: 9,
-                        height: 1.35,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.45,
-                        color: AppColors.muted,
+                    const HomeLanguageButton(),
+                    if (onMenu == null)
+                      const SanctuaryMenuButton()
+                    else
+                      MobileHeaderButton(
+                        key: const ValueKey('header-menu'),
+                        label: tr(context, 'Menu'),
+                        icon: Icons.menu,
+                        onPressed: onMenu!,
                       ),
-                    ),
                   ],
                 ),
               ),
-              const HomeLanguageButton(),
-              if (onMenu == null)
-                const SanctuaryMenuButton()
-              else
-                MobileHeaderButton(
-                  key: const ValueKey('header-menu'),
-                  label: tr(context, 'Menu'),
-                  icon: Icons.menu,
-                  onPressed: onMenu!,
+            ),
+          ),
+        )
+      : const _HomeHeroHeader();
+}
+
+class _HomeHeroHeader extends StatelessWidget {
+  const _HomeHeroHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final english = AppLanguage.of(context) == 'en';
+    final largeText = MediaQuery.textScalerOf(context).scale(14) > 20;
+    final identity = Row(
+      children: [
+        Container(
+          width: 44,
+          height: 44,
+          padding: const EdgeInsets.all(1),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: HomeColors.ivory,
+            border: Border.all(color: HomeColors.gold),
+          ),
+          child: const ClipOval(child: Emblem(size: 42)),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Tooltip(
+                message: tr(context, AppBrand.name),
+                child: AppText(
+                  AppBrand.name,
+                  maxLines: largeText ? null : 2,
+                  overflow: largeText ? null : TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    color: HomeColors.ivory,
+                    fontSize: english ? 15.4 : 14,
+                    letterSpacing: 0,
+                    height: 1.2,
+                  ),
                 ),
+              ),
+              AppText(
+                english ? 'Chavakkad Maqam' : 'Chavakkad, Kerala',
+                style: TextStyle(
+                  fontSize: english ? 12.1 : 11,
+                  height: 1.3,
+                  color: HomeColors.sand,
+                ),
+              ),
             ],
           ),
         ),
+      ],
+    );
+    const controls = Wrap(
+      spacing: 2,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        HomeLanguageButton(overlay: true),
+        SanctuaryMenuButton(overlay: true),
+      ],
+    );
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth < 305 || largeText) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [identity, const SizedBox(height: 6), controls],
+              );
+            }
+            return Row(
+              children: [
+                Expanded(child: identity),
+                const SizedBox(width: 4),
+                controls,
+              ],
+            );
+          },
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class SanctuaryMobileNavigation extends ConsumerWidget {
@@ -257,7 +347,7 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                                 label,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 9,
                                   height: 1.3,
                                   fontWeight: active == route
                                       ? FontWeight.w700
@@ -293,7 +383,10 @@ class MobileBookingFrame extends StatelessWidget {
   final ValueChanged<String> onDestination;
   @override
   Widget build(BuildContext context) => Theme(
-    data: mobileSanctuaryTheme(Theme.of(context)),
+    data: mobileSanctuaryTheme(
+      Theme.of(context),
+      language: AppLanguage.of(context),
+    ),
     child: Material(
       color: const Color(0xfffbfbf7),
       child: Column(

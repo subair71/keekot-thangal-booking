@@ -11,7 +11,7 @@ class HomeLanguageButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final english = AppLanguage.of(context) == 'en';
-    if (SanctuaryLayout.mobile(context)) {
+    if (!overlay && SanctuaryLayout.mobile(context)) {
       return MobileHeaderButton(
         key: const ValueKey('home-language-button'),
         label: english ? 'മലയാളം' : 'English',
@@ -37,7 +37,7 @@ class HomeLanguageButton extends StatelessWidget {
             : 'Switch to English',
         style: TextStyle(
           fontFamily: english ? 'Noto Sans Malayalam' : 'Plus Jakarta Sans',
-          fontSize: 13,
+          fontSize: overlay && english ? 14.3 : 13,
           fontWeight: FontWeight.w600,
         ),
       ),

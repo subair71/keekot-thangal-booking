@@ -3,6 +3,7 @@ import 'nikah_malayalam.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/theme/app_theme.dart';
 import 'malayalam.dart';
 import 'sanctuary_malayalam.dart';
 import 'staff_malayalam.dart';
@@ -281,16 +282,32 @@ class AppText extends StatelessWidget {
   final TextOverflow? overflow;
   final bool? softWrap;
   final TextDirection? textDirection;
-  TextStyle? localizedStyle(BuildContext context, TextStyle? value) =>
-      AppLanguage.of(context) == 'ml'
-      ? (value ?? const TextStyle()).copyWith(
-          fontFamily: 'Noto Sans Malayalam',
-          height: (value?.height ?? 1.5) < 1.6 ? 1.6 : value!.height,
-          letterSpacing: 0,
-        )
-      : (value ?? const TextStyle()).copyWith(
-          fontFamilyFallback: const ['Noto Sans Malayalam'],
-        );
+  TextStyle localizedStyle(BuildContext context, TextStyle? value) {
+    final style = value ?? const TextStyle();
+    if (AppLanguage.of(context) != 'ml') {
+      return style.copyWith(fontFamilyFallback: const ['Noto Sans Malayalam']);
+    }
+    if (!SanctuaryLayout.mobile(context)) {
+      return style.copyWith(
+        fontFamily: 'Noto Sans Malayalam',
+        height: (style.height ?? 1.5) < 1.6 ? 1.6 : style.height,
+        letterSpacing: 0,
+      );
+    }
+    final inherited = DefaultTextStyle.of(context).style;
+    final minHeight = (style.fontSize ?? inherited.fontSize ?? 14) >= 20
+        ? 1.4
+        : 1.45;
+    final height = style.height ?? inherited.height ?? minHeight;
+    return style.copyWith(
+      fontFamily: 'Noto Sans Malayalam',
+      fontFamilyFallback: const ['Plus Jakarta Sans'],
+      fontVariations: const [],
+      height: height < minHeight ? minHeight : height,
+      letterSpacing: 0,
+    );
+  }
+
   InlineSpan translatedSpan(BuildContext context, InlineSpan value) {
     if (value is! TextSpan) return value;
     return TextSpan(

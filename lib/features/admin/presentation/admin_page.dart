@@ -405,6 +405,7 @@ class _AdminBookingsState extends ConsumerState<AdminBookings> {
               ),
               const SizedBox(height: 12),
               TextField(
+                style: SanctuaryLayout.inputStyle(context),
                 key: const ValueKey('booking-search'),
                 onChanged: (v) => ref
                     .read(_searchProvider.notifier)
@@ -638,6 +639,7 @@ class _GateValidationState extends ConsumerState<GateValidation> {
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   TextField(
+                    style: SanctuaryLayout.inputStyle(context),
                     enabled: !busy,
                     controller: token,
                     onSubmitted: (_) => validate(false),
@@ -796,6 +798,7 @@ class _GateValidationState extends ConsumerState<GateValidation> {
               ),
               const SizedBox(height: 20),
               TextField(
+                style: SanctuaryLayout.inputStyle(context),
                 enabled: !busy,
                 controller: token,
                 onChanged: (_) => ref.read(_resultProvider.notifier).set(null),

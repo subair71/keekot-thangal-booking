@@ -252,7 +252,7 @@ class _DateButton extends StatelessWidget {
             ),
             const Icon(Icons.calendar_month_outlined, size: 15),
             const SizedBox(width: 4),
-            const AppText('Calendar', style: TextStyle(fontSize: 11)),
+            const AppText('Calendar', style: TextStyle(fontSize: 10)),
           ],
         ),
       ),
