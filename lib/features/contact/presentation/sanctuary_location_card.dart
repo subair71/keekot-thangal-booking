@@ -6,6 +6,7 @@ import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/widgets/components.dart';
+import '../../../core/widgets/mobile_reference.dart';
 import '../../home/data/sanctuary_content.dart';
 import '../../home/presentation/sanctuary_heading.dart';
 
@@ -43,6 +44,56 @@ class SanctuaryLocationCard extends ConsumerWidget {
       ref.watch(configurationProvider).asData?.value.locationUrl,
     );
     final content = ref.watch(sanctuaryContentProvider);
+    if (SanctuaryLayout.mobile(context)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SurfaceCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppText(
+                  AppBrand.name,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const AppText(
+                  'Chavakkad, Thrissur District, Kerala 680506, India.',
+                ),
+                const SizedBox(height: 10),
+                FilledButton.icon(
+                  onPressed: () => _openLink(context, location),
+                  icon: const Icon(Icons.near_me_outlined),
+                  label: const AppText('Open in Google Maps'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          SurfaceCard(
+            padding: 4,
+            child: Column(
+              children: [
+                MobileInfoRow(
+                  Icons.mail_outline,
+                  'Email the Maqam',
+                  detail: 'Open email app',
+                  onTap: () => _openLink(
+                    context,
+                    Uri(scheme: 'mailto', path: content.email),
+                  ),
+                ),
+                const Divider(height: 1),
+                MobileInfoRow(
+                  Icons.support_agent,
+                  'Khadim desk',
+                  detail: content.assistanceHours,
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
     return DecoratedBox(
       decoration: HomeColors.card(),
       child: Padding(
@@ -70,11 +121,7 @@ class SanctuaryLocationCard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SanctuaryHeading(
-                        'SANCTUARY LOCATION',
-                        'Keekkott Bungalow',
-                        '',
-                      ),
+                      SanctuaryHeading('SANCTUARY LOCATION', AppBrand.name, ''),
                       AppText(
                         'Chavakkad, Thrissur District, Kerala 680506, India.',
                         style: _small,

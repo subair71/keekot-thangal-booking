@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../../core/widgets/mobile_reference.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -38,7 +39,16 @@ class HomeNoticeBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notice = ref.watch(activeHomeNoticeProvider);
-    if (notice == null) return const SizedBox.shrink();
+    if (notice == null) {
+      if (!SanctuaryLayout.mobile(context)) return const SizedBox.shrink();
+      return const Padding(
+        padding: EdgeInsets.only(bottom: 12),
+        child: MobileCallout(
+          'Visit notice',
+          'Check the date and time on your pass before you travel.',
+        ),
+      );
+    }
     return Padding(
       key: const ValueKey('home-notice-banner'),
       padding: const EdgeInsets.only(bottom: 12),
@@ -76,6 +86,71 @@ class HomeNoticeCard extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final compact = constraints.maxWidth < 600;
+            if (compact && SanctuaryLayout.mobile(context)) {
+              return Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xffeef3e9),
+                  borderRadius: BorderRadius.circular(10),
+                  border: const Border(
+                    left: BorderSide(color: Color(0xff92a985), width: 3),
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.info_outline,
+                      size: 18,
+                      color: HomeColors.primary,
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Wrap(
+                            spacing: 6,
+                            children: [
+                              const AppText(
+                                'Visit notice',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              AppText(
+                                '· ${tr(context, VisitClock.dayLabel(notice.visitDate)).replaceFirst(RegExp(r'\s*\d{4}$'), '')}',
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            notice.reason,
+                            style: const TextStyle(fontSize: 11, height: 1.45),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Consumer(
+                      builder: (context, ref, _) =>
+                          ref.watch(authProvider).asData?.value?.admin == true
+                          ? IconButton(
+                              key: const ValueKey('home-notice-edit-button'),
+                              tooltip: tr(context, 'Edit notice'),
+                              style: IconButton.styleFrom(
+                                fixedSize: const Size(48, 48),
+                              ),
+                              onPressed: () => context.go('/admin/notices'),
+                              icon: const Icon(Icons.edit_outlined, size: 18),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ),
+              );
+            }
             return _NoticeHighlight(
               animate: animate && !reduceMotion,
               restingColor: compact

@@ -7,6 +7,8 @@ abstract final class VisitClock {
   static String dayKey(DateTime date) => DateFormat('yyyy-MM-dd').format(date);
   static String dayLabel(String day) =>
       DateFormat('EEE, d MMM yyyy').format(DateTime.parse(day));
+  static String fullDayLabel(String day, String locale) =>
+      DateFormat('EEEE · d MMMM', locale).format(DateTime.parse(day));
   static String timeLabel(String time) {
     final parts = time.split(':');
     final value = DateTime(

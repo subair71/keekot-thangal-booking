@@ -1,3 +1,4 @@
+import '../../../core/widgets/components.dart' show SurfaceCard;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -8,6 +9,7 @@ import '../../../core/localization/app_language.dart';
 import '../application/nikah_providers.dart';
 import '../domain/nikah_models.dart';
 import 'nikah_widgets.dart';
+import '../../../app/theme/app_theme.dart';
 
 class NikahEditorPage extends ConsumerStatefulWidget {
   const NikahEditorPage({super.key, this.profileId, this.adminCreate = false});
@@ -34,12 +36,21 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
   Widget build(BuildContext context) {
     final state = ref.watch(nikahEditorProvider),
         controller = ref.read(nikahEditorProvider.notifier);
+    final mobile = SanctuaryLayout.mobile(context);
     return NikahFrame(
+      eyebrow: mobile
+          ? 'Nikah · ${state.step + 1} / ${nikahSteps.length}'
+          : null,
       title: widget.adminCreate
           ? 'Create a profile for a visitor'
+          : widget.profileId != null && mobile
+          ? 'Edit profile'
+          : SanctuaryLayout.mobile(context)
+          ? nikahSteps[state.step]
           : 'Your Nikah profile',
-      subtitle:
-          'Save a draft at any step. Your profile appears only after approval.',
+      subtitle: mobile
+          ? null
+          : 'Save a draft at any step. Your profile appears only after approval.',
       children: [
         if (state.loading)
           const Center(child: CircularProgressIndicator.adaptive())
@@ -49,6 +60,7 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
               'Link the verified visitor account by its UID. A phone number alone cannot assign ownership.',
             ),
             TextFormField(
+              style: SanctuaryLayout.inputStyle(context),
               initialValue: state.ownerId,
               decoration: InputDecoration(
                 labelText: tr(context, 'Verified visitor UID'),
@@ -65,30 +77,118 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
                   : (v) => controller.ownerConsent(v == true),
             ),
           ],
-          LinearProgressIndicator(value: (state.step + 1) / nikahSteps.length),
+          if (mobile)
+            Row(
+              children: [
+                for (var i = 0; i < nikahSteps.length; i++)
+                  Expanded(
+                    child: Container(
+                      height: 5,
+                      margin: const EdgeInsets.only(right: 4),
+                      decoration: BoxDecoration(
+                        color: i <= state.step
+                            ? const Color(0xff714754)
+                            : const Color(0xffe6dce0),
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                    ),
+                  ),
+              ],
+            )
+          else
+            LinearProgressIndicator(
+              value: (state.step + 1) / nikahSteps.length,
+            ),
           const SizedBox(height: 16),
-          AppText(
-            nikahSteps[state.step],
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
+          if (!SanctuaryLayout.mobile(context) || widget.adminCreate)
+            AppText(
+              nikahSteps[state.step],
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
           const SizedBox(height: 20),
           if (state.step < 3) ...[
-            for (final key in nikahStepFields[state.step])
-              Padding(
-                padding: const EdgeInsets.only(bottom: 18),
-                child: _field(context, state, controller, key),
-              ),
+            if (mobile)
+              LayoutBuilder(
+                builder: (context, c) {
+                  final compact =
+                      c.maxWidth >= 280 &&
+                      MediaQuery.textScalerOf(context).scale(14) < 18;
+                  return Wrap(
+                    spacing: 10,
+                    runSpacing: 12,
+                    children: [
+                      for (final key in nikahStepFields[state.step].where(
+                        (k) => !['height', 'familyIntroduction'].contains(k),
+                      ))
+                        SizedBox(
+                          width:
+                              compact &&
+                                  [
+                                    'country',
+                                    'state',
+                                    'district',
+                                    'town',
+                                    'education',
+                                    'occupation',
+                                    'gender',
+                                    'partnerType',
+                                  ].contains(key)
+                              ? (c.maxWidth - 10) / 2
+                              : c.maxWidth,
+                          child: _field(context, state, controller, key),
+                        ),
+                      if (state.step == 1)
+                        ExpansionTile(
+                          title: const AppText('Optional details'),
+                          children: [
+                            for (final key in ['height', 'familyIntroduction'])
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: _field(context, state, controller, key),
+                              ),
+                          ],
+                        ),
+                    ],
+                  );
+                },
+              )
+            else
+              for (final key in nikahStepFields[state.step])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 18),
+                  child: _field(context, state, controller, key),
+                ),
           ],
           if (state.step == 2)
             const AppText(
               'Phone numbers and full date of birth stay private. Contact details are disclosed only after you accept a request.',
             ),
           if (state.step == 3) ...[
-            const AppText(
-              'Leave a preference empty for No preference. Required preferences are never relaxed automatically.',
-            ),
-            for (final entry in nikahPreferenceFields.entries)
-              _PreferenceField(field: entry.key, label: entry.value),
+            if (mobile) ...[
+              for (final key in ['age', 'district'])
+                _PreferenceField(
+                  field: key,
+                  label: nikahPreferenceFields[key]!,
+                ),
+              SurfaceCard(
+                padding: 0,
+                child: ExpansionTile(
+                  title: const AppText('Other preferences'),
+                  children: [
+                    for (final e in nikahPreferenceFields.entries.where(
+                      (v) => !['age', 'district'].contains(v.key),
+                    ))
+                      _PreferenceField(field: e.key, label: e.value),
+                  ],
+                ),
+              ),
+            ] else ...[
+              const AppText(
+                'Leave a preference empty for No preference. Required preferences are never relaxed automatically.',
+              ),
+              for (final e in nikahPreferenceFields.entries)
+                _PreferenceField(field: e.key, label: e.value),
+            ],
           ],
           if (state.step == 4) ...[
             NikahProfileCard({
@@ -97,17 +197,20 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
               'age': nikahAge(state.field('dob')),
             }, preview: true),
             const SizedBox(height: 16),
-            for (final key in [
-              'country',
-              'state',
-              'town',
-              'gender',
-              'partnerType',
-              'maritalStatus',
-              'height',
-              'introduction',
-              'familyIntroduction',
-            ])
+            for (final key
+                in mobile
+                    ? ['occupation', 'education', 'town']
+                    : [
+                        'country',
+                        'state',
+                        'town',
+                        'gender',
+                        'partnerType',
+                        'maritalStatus',
+                        'height',
+                        'introduction',
+                        'familyIntroduction',
+                      ])
               if (state.field(key).isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
@@ -199,6 +302,8 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
     );
   }
 
+  String? mobileCounter(BuildContext context) =>
+      SanctuaryLayout.mobile(context) ? '' : null;
   Widget _field(
     BuildContext context,
     NikahEditorState state,
@@ -212,6 +317,7 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
     };
     final decoration = InputDecoration(
       labelText: tr(context, nikahFields[key]!),
+      counterText: mobileCounter(context),
       errorText: state.errors[key] == null
           ? null
           : tr(context, state.errors[key]!),
@@ -231,6 +337,7 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
       );
     }
     return TextFormField(
+      style: SanctuaryLayout.inputStyle(context),
       key: ValueKey(key),
       initialValue: state.field(key),
       enabled: !state.busy,
@@ -275,6 +382,7 @@ class _PreferenceField extends ConsumerWidget {
                     child: Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: TextFormField(
+                        style: SanctuaryLayout.inputStyle(context),
                         initialValue: '${nikahMap(value)[key] ?? ''}',
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
@@ -299,6 +407,7 @@ class _PreferenceField extends ConsumerWidget {
             )
           else
             TextFormField(
+              style: SanctuaryLayout.inputStyle(context),
               initialValue: '$value' == 'null' ? '' : '$value',
               maxLength: 100,
               decoration: InputDecoration(

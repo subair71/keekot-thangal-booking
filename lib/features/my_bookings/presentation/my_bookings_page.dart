@@ -12,6 +12,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/components.dart';
 import '../../../core/utils/visit_clock.dart';
 import 'pass_card.dart';
+import '../../../core/widgets/mobile_reference.dart';
 import '../../notifications/presentation/notifications_page.dart';
 
 class MyBookingsPage extends ConsumerStatefulWidget {
@@ -30,12 +31,18 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const PageHeading(
-            'My bookings & passes',
-            eyebrow: 'Your visits',
-            subtitle: 'Everything you need for your next visit.',
+          PageHeading(
+            SanctuaryLayout.mobile(context)
+                ? 'My bookings'
+                : 'My bookings & passes',
+            eyebrow: SanctuaryLayout.mobile(context)
+                ? 'Visitor account'
+                : 'Your visits',
+            subtitle: SanctuaryLayout.mobile(context)
+                ? null
+                : 'Everything you need for your next visit.',
           ),
-          const NikahHomeCard(),
+          if (!SanctuaryLayout.mobile(context)) const NikahHomeCard(),
           SanctuaryChoices<bool>(
             options: const {false: 'Upcoming', true: 'Past bookings'},
             value: past,
@@ -65,58 +72,108 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 18),
                       child: SurfaceCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Wrap(
-                              alignment: WrapAlignment.spaceBetween,
-                              spacing: 12,
-                              runSpacing: 12,
-                              children: [
-                                AppText(
-                                  b.reference,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.emerald,
+                        child: SanctuaryLayout.mobile(context)
+                            ? Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: StatusBadge(
+                                      b.status,
+                                      danger: b.status == 'cancelled',
+                                    ),
                                   ),
-                                ),
-                                StatusBadge(
-                                  b.status.toUpperCase(),
-                                  danger: b.status == 'cancelled',
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 14),
-                            AppText(
-                              VisitClock.dayLabel(b.visitDate),
-                              style: Theme.of(context).textTheme.headlineMedium,
-                            ),
-                            const SizedBox(height: 8),
-                            AppText('${b.timeLabel} · ${b.visitors} visitors'),
-                            const SizedBox(height: 8),
-                            Text(b.visitorName),
-                            const SizedBox(height: 8),
-                            InfoLine(
-                              Icons.phone_outlined,
-                              'Visitor Phone Number',
-                              b.visitorPhoneDisplay,
-                            ),
-                            const SizedBox(height: 18),
-                            OutlinedButton.icon(
-                              onPressed: () => context.go('/pass/${b.id}'),
-                              icon: const Icon(Icons.qr_code),
-                              label: AppText(
-                                b.upcoming ? 'View pass' : 'View booking',
+                                  const SizedBox(height: 8),
+                                  AppText(
+                                    VisitClock.dayLabel(b.visitDate),
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.headlineMedium,
+                                  ),
+                                  Text(
+                                    "${b.timeLabel} IST · ${b.visitors} ${tr(context, 'visitors')}",
+                                    style: const TextStyle(fontSize: 12),
+                                  ),
+                                  const Divider(height: 18),
+                                  DetailRow('Reference', b.reference),
+                                  DetailRow(
+                                    'Visitor phone',
+                                    b.visitorPhoneDisplay,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  FilledButton.icon(
+                                    onPressed: () =>
+                                        context.go('/pass/${b.id}'),
+                                    icon: const Icon(Icons.qr_code, size: 16),
+                                    label: AppText(
+                                      b.upcoming ? 'View pass' : 'View booking',
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Wrap(
+                                    alignment: WrapAlignment.spaceBetween,
+                                    spacing: 12,
+                                    runSpacing: 12,
+                                    children: [
+                                      AppText(
+                                        b.reference,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.emerald,
+                                        ),
+                                      ),
+                                      StatusBadge(
+                                        b.status.toUpperCase(),
+                                        danger: b.status == 'cancelled',
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 14),
+                                  AppText(
+                                    VisitClock.dayLabel(b.visitDate),
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.headlineMedium,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  AppText(
+                                    '${b.timeLabel} · ${b.visitors} visitors',
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(b.visitorName),
+                                  const SizedBox(height: 8),
+                                  InfoLine(
+                                    Icons.phone_outlined,
+                                    'Visitor Phone Number',
+                                    b.visitorPhoneDisplay,
+                                  ),
+                                  const SizedBox(height: 18),
+                                  OutlinedButton.icon(
+                                    onPressed: () =>
+                                        context.go('/pass/${b.id}'),
+                                    icon: const Icon(Icons.qr_code),
+                                    label: AppText(
+                                      b.upcoming ? 'View pass' : 'View booking',
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                          ],
-                        ),
                       ),
                     ),
                 ],
               );
             },
           ),
+          if (SanctuaryLayout.mobile(context))
+            OutlinedButton.icon(
+              onPressed: () => startVisitorBooking(context),
+              icon: const Icon(Icons.calendar_today_outlined, size: 16),
+              label: const AppText('Book another visit'),
+            ),
         ],
       ),
     );
@@ -135,16 +192,108 @@ class PassPage extends ConsumerWidget {
         ? publicAsync
         : ref.watch(bookingProvider(id));
 
+    final cancelled = passAsync.asData?.value;
+    if (SanctuaryLayout.mobile(context) &&
+        cancelled != null &&
+        cancelled.status == 'cancelled') {
+      return PageContainer(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const PageHeading('Cancelled booking', eyebrow: 'Booking details'),
+            SurfaceCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  StatusBadge(cancelled.status),
+                  const SizedBox(height: 12),
+                  Text(
+                    VisitClock.dayLabel(cancelled.visitDate),
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  Text(cancelled.timeLabel),
+                  const Divider(),
+                  DetailRow('Reference', cancelled.reference),
+                  if (cancelled.visitorName.isNotEmpty)
+                    DetailRow('Visitor', cancelled.visitorName),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            const MobileCallout(
+              'Pass no longer valid',
+              'This booking was cancelled. It cannot be used at the entry desk.',
+              warning: true,
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: () => context.go('/my-bookings'),
+              child: const AppText('Back to bookings'),
+            ),
+            OutlinedButton(
+              onPressed: () => startVisitorBooking(context),
+              child: const AppText('Book another visit'),
+            ),
+          ],
+        ),
+      );
+    }
+    final view = GoRouterState.of(context).uri.queryParameters['view'];
+    final record = passAsync.asData?.value;
+    if (SanctuaryLayout.mobile(context) &&
+        record != null &&
+        ((view == 'print' && record.upcoming) ||
+            (view == 'options' && user != null && record.canCancel))) {
+      return PageContainer(
+        width: 660,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PageHeading(
+              view == 'print' ? 'Print preview' : 'Booking options',
+              eyebrow: view == 'print' ? 'Pass download' : 'Visitor pass',
+            ),
+            PassCard(booking: record, allowCancel: user != null, view: view),
+          ],
+        ),
+      );
+    }
+    final showSuccess =
+        success &&
+        !(SanctuaryLayout.mobile(context) &&
+            passAsync.asData?.value?.staffCreated == true);
     return PageContainer(
       width: 660,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (showSuccess && SanctuaryLayout.mobile(context))
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Icon(
+                Icons.check_circle_outline,
+                size: 40,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
           PageHeading(
-            success ? 'Your visit is confirmed' : 'Your visitor pass',
-            eyebrow: success
+            showSuccess
+                ? 'Your visit is confirmed'
+                : success
+                ? 'Visitor pass'
+                : 'Your visitor pass',
+            subtitle: showSuccess && SanctuaryLayout.mobile(context)
+                ? 'Keep your pass ready for the entry desk.'
+                : null,
+            eyebrow: SanctuaryLayout.mobile(context)
+                ? (showSuccess
+                      ? null
+                      : success
+                      ? 'Booking confirmed'
+                      : 'Visitor entry')
+                : showSuccess
                 ? 'We look forward to welcoming you'
-                : 'Keekkott Sayyid Attakoya Thangal Maqam',
+                : AppBrand.name,
           ),
           AsyncPanel(
             value: passAsync,
@@ -154,9 +303,50 @@ class PassPage extends ConsumerWidget {
             },
             builder: (booking) => booking == null
                 ? const EmptyState(title: 'Booking not found')
+                : showSuccess && SanctuaryLayout.mobile(context)
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SurfaceCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            StatusBadge(booking.status),
+                            const SizedBox(height: 10),
+                            AppText(
+                              VisitClock.dayLabel(booking.visitDate),
+                              style: Theme.of(context).textTheme.headlineMedium,
+                            ),
+                            Text('${booking.timeLabel} IST'),
+                            const Divider(),
+                            DetailRow('Visitor', booking.visitorName),
+                            DetailRow(
+                              'Visitor Phone Number',
+                              booking.visitorPhoneDisplay,
+                            ),
+                            DetailRow('Token', booking.tokenLabel),
+                            DetailRow('Booking reference', booking.reference),
+                            if (booking.staffCreated)
+                              DetailRow('Booked by', booking.bookedByDisplay),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
+                        onPressed: () => context.go('/booking/${booking.id}'),
+                        icon: const Icon(Icons.confirmation_number_outlined),
+                        label: const AppText('Open visitor pass'),
+                      ),
+                      const SizedBox(height: 8),
+                      OutlinedButton(
+                        onPressed: () => context.go('/my-bookings'),
+                        child: const AppText('View all my bookings'),
+                      ),
+                    ],
+                  )
                 : PassCard(booking: booking, allowCancel: user != null),
           ),
-          if (success) ...[
+          if (success && !SanctuaryLayout.mobile(context)) ...[
             const SizedBox(height: 24),
             const NotificationOptIn(),
           ],

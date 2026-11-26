@@ -6,6 +6,7 @@ import '../../../core/widgets/components.dart';
 import '../application/nikah_providers.dart';
 import '../domain/nikah_models.dart';
 import 'nikah_widgets.dart';
+import '../../../app/theme/app_theme.dart';
 import 'nikah_dashboard.dart';
 
 class NikahAdminPage extends ConsumerWidget {
@@ -119,6 +120,7 @@ class NikahReviewPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => NikahFrame(
     title: 'Review profile',
+    insetHeading: true,
     children: [
       const NikahActionError(),
       NikahData(
@@ -128,82 +130,190 @@ class NikahReviewPage extends ConsumerWidget {
           if (p.isEmpty) {
             return const EmptyState(title: 'This profile is unavailable.');
           }
+          final mobile = SanctuaryLayout.mobile(context);
+          final public = nikahMap(p['publicData']);
+          final private = nikahMap(p['privateData']);
+          Future<void> moderate(String action, String label) async {
+            final decision = await nikahDecision(
+              context,
+              title: label,
+              reason: action != 'approve',
+            );
+            if (decision != null && context.mounted) {
+              await ref.read(nikahActionProvider.notifier).run('moderate', {
+                'profileId': profileId,
+                'expectedRevision': p['revision'],
+                'action': action,
+                'reason': decision['reason'] ?? '',
+              });
+            }
+          }
+
+          final busy = ref.watch(nikahActionProvider).isLoading;
           return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: mobile
+                ? CrossAxisAlignment.stretch
+                : CrossAxisAlignment.start,
             children: [
-              Text(profileId, style: Theme.of(context).textTheme.titleLarge),
-              Wrap(
-                spacing: 8,
-                children: [
-                  const AppText('Revision'),
-                  Text('${p['revision']}'),
-                  AppText('${p['status']}'),
-                  AppText(p['active'] == true ? 'Active' : 'Paused'),
-                ],
-              ),
-              Text('Owner UID: ${p['ownerId']}'),
-              Text('Creator UID: ${p['creatorId']}'),
-              if ('${p['moderationReason'] ?? ''}'.isNotEmpty)
-                Text('${p['moderationReason']}'),
-              if ('${p['photoId'] ?? ''}'.isNotEmpty)
-                NikahPhoto(profileId, size: 200),
-              const SizedBox(height: 20),
-              for (final group in ['publicData', 'privateData']) ...[
-                AppText(
-                  group == 'publicData'
-                      ? 'Discovery information'
-                      : 'Private information',
-                  style: Theme.of(context).textTheme.titleLarge,
+              if (mobile) ...[
+                PageHeading(
+                  '${public['displayName'] ?? profileId}',
+                  eyebrow: 'Review profile',
                 ),
-                for (final entry in nikahMap(p[group]).entries)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AppText(nikahFields[entry.key] ?? 'Consent'),
-                        SelectableText('${entry.value}'),
-                      ],
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    Chip(
+                      label: AppText(
+                        nikahQueueLabels[p['status']] ?? '${p['status'] ?? ''}',
+                      ),
                     ),
+                    Chip(
+                      label: AppText(p['active'] == true ? 'Active' : 'Paused'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                SurfaceCard(
+                  padding: 0,
+                  child: Column(
+                    children: [
+                      for (final section in [
+                        ('Discovery information', public, Icons.badge_outlined),
+                        (
+                          'Private information',
+                          Map<String, dynamic>.of(private)..remove('consent'),
+                          Icons.lock_outline,
+                        ),
+                        (
+                          'Consent',
+                          <String, dynamic>{
+                            if (private.containsKey('consent'))
+                              'consent': private['consent'],
+                          },
+                          Icons.fact_check_outlined,
+                        ),
+                      ])
+                        ExpansionTile(
+                          key: PageStorageKey('${profileId}_${section.$1}'),
+                          leading: Icon(section.$3),
+                          title: AppText(section.$1),
+                          childrenPadding: const EdgeInsets.fromLTRB(
+                            16,
+                            0,
+                            16,
+                            12,
+                          ),
+                          children: [
+                            if (section.$1 == 'Discovery information' &&
+                                '${p['photoId'] ?? ''}'.isNotEmpty)
+                              NikahPhoto(profileId, size: 120),
+                            for (final field in section.$2.entries)
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: AppText(
+                                  nikahFields[field.key] ?? 'Consent',
+                                ),
+                                subtitle: SelectableText('${field.value}'),
+                              ),
+                          ],
+                        ),
+                    ],
                   ),
+                ),
+                const SizedBox(height: 12),
+                ExpansionTile(
+                  leading: const Icon(Icons.manage_accounts_outlined),
+                  title: const AppText('Profile details'),
+                  children: [
+                    ListTile(
+                      title: Text(profileId),
+                      subtitle: Text(
+                        '${tr(context, 'Revision')} ${p['revision']}',
+                      ),
+                    ),
+                    ListTile(
+                      title: const AppText('Owner'),
+                      subtitle: SelectableText('${p['ownerId'] ?? ''}'),
+                    ),
+                    ListTile(
+                      title: const AppText('Created by'),
+                      subtitle: SelectableText('${p['creatorId'] ?? ''}'),
+                    ),
+                    if ('${p['moderationReason'] ?? ''}'.isNotEmpty)
+                      ListTile(title: Text('${p['moderationReason']}')),
+                  ],
+                ),
+              ] else ...[
+                Text(profileId, style: Theme.of(context).textTheme.titleLarge),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    const AppText('Revision'),
+                    Text('${p['revision']}'),
+                    AppText('${p['status']}'),
+                    AppText(p['active'] == true ? 'Active' : 'Paused'),
+                  ],
+                ),
+                Text('Owner UID: ${p['ownerId']}'),
+                Text('Creator UID: ${p['creatorId']}'),
+                if ('${p['moderationReason'] ?? ''}'.isNotEmpty)
+                  Text('${p['moderationReason']}'),
+                if ('${p['photoId'] ?? ''}'.isNotEmpty)
+                  NikahPhoto(profileId, size: 200),
+                const SizedBox(height: 20),
+                for (final group in ['publicData', 'privateData']) ...[
+                  AppText(
+                    group == 'publicData'
+                        ? 'Discovery information'
+                        : 'Private information',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  for (final entry in nikahMap(p[group]).entries)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AppText(nikahFields[entry.key] ?? 'Consent'),
+                          SelectableText('${entry.value}'),
+                        ],
+                      ),
+                    ),
+                ],
               ],
               const SizedBox(height: 20),
-              const AppText(
-                'Approval applies only to this revision. If the owner edits it, review the updated information before approving.',
-              ),
+              if (!mobile)
+                const AppText(
+                  'Approval applies only to this revision. If the owner edits it, review the updated information before approving.',
+                ),
               Wrap(
                 spacing: 12,
                 runSpacing: 12,
                 children: [
                   for (final action in [
                     ('approve', 'Approve'),
-                    ('reject', 'Reject'),
                     ('corrections', 'Request corrections'),
+                    ('reject', 'Reject'),
                     ('suspend', 'Suspend'),
                   ])
                     if (action.$1 != 'approve' || p['status'] == 'pending')
-                      OutlinedButton(
-                        onPressed: ref.watch(nikahActionProvider).isLoading
-                            ? null
-                            : () async {
-                                final decision = await nikahDecision(
-                                  context,
-                                  title: action.$2,
-                                  reason: action.$1 != 'approve',
-                                );
-                                if (decision != null && context.mounted) {
-                                  await ref
-                                      .read(nikahActionProvider.notifier)
-                                      .run('moderate', {
-                                        'profileId': profileId,
-                                        'expectedRevision': p['revision'],
-                                        'action': action.$1,
-                                        'reason': decision['reason'] ?? '',
-                                      });
-                                }
-                              },
-                        child: AppText(action.$2),
-                      ),
+                      if (mobile && action.$1 == 'approve')
+                        FilledButton.icon(
+                          onPressed: busy
+                              ? null
+                              : () => moderate(action.$1, action.$2),
+                          icon: const Icon(Icons.check, size: 18),
+                          label: AppText(action.$2),
+                        )
+                      else
+                        OutlinedButton(
+                          onPressed: busy
+                              ? null
+                              : () => moderate(action.$1, action.$2),
+                          child: AppText(action.$2),
+                        ),
                   TextButton(
                     onPressed: () => context.go('/admin/nikah/edit/$profileId'),
                     child: const AppText('Edit profile'),
@@ -222,6 +332,12 @@ class NikahReviewPage extends ConsumerWidget {
                   ),
                 ],
               ),
+              if (mobile) ...[
+                const SizedBox(height: 12),
+                const AppText(
+                  'Approval applies only to this revision. If the owner edits it, review the updated information before approving.',
+                ),
+              ],
               const SizedBox(height: 24),
               ExpansionTile(
                 title: const AppText('Audit trail'),

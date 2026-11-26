@@ -6,9 +6,12 @@ class VisitorHistoryEntry {
     required this.startTime,
     required this.visitorName,
     required this.status,
+    this.reference = '',
+    this.visitors,
   });
 
-  final String id, date, startTime, visitorName, status;
+  final String id, date, startTime, visitorName, status, reference;
+  final int? visitors;
 
   factory VisitorHistoryEntry.fromBooking(
     String id,
@@ -19,6 +22,8 @@ class VisitorHistoryEntry {
     startTime: data['startTime'] as String,
     visitorName: data['visitorName'] as String,
     status: data['status'] as String? ?? '',
+    reference: data['reference'] as String? ?? '',
+    visitors: (data['visitors'] as num?)?.toInt(),
   );
 
   String get statusLabel => switch (status) {

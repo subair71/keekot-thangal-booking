@@ -187,7 +187,11 @@ void main() {
       expect(find.byKey(const ValueKey('home-notice-banner')), findsOneWidget);
       expect(find.text(bookings.notice!.reason), findsOneWidget);
       expect(
-        find.text(VisitClock.dayLabel(bookings.notice!.visitDate)),
+        find.text(
+          width < 768
+              ? '· ${VisitClock.dayLabel(bookings.notice!.visitDate).replaceFirst(RegExp(r'\s*\d{4}$'), '')}'
+              : VisitClock.dayLabel(bookings.notice!.visitDate),
+        ),
         findsWidgets,
       );
       expect(tester.takeException(), isNull);
@@ -244,7 +248,8 @@ void main() {
       final router = container.read(routerProvider);
       router.go('/admin');
       await tester.pumpAndSettle();
-      await tapNoticeAction(tester, 'admin-destination-notices');
+      await tapNoticeAction(tester, 'header-menu');
+      await tapNoticeAction(tester, 'navigation-route-/admin/notices');
       await tapNoticeAction(tester, 'home-notice-publish');
       expect(
         find.text('Enter the reason visitors should see.'),
@@ -262,7 +267,7 @@ void main() {
       expect(admin.publishes, 1);
       expect(bookings.notice!.reason, reason);
       expect(bookings.notice!.visitDate, VisitClock.today());
-      expect(find.text('Currently visible on Home'), findsOneWidget);
+      expect(find.text('Update notice'), findsOneWidget);
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
       router.go('/');
@@ -333,7 +338,7 @@ void main() {
     );
     container.read(routerProvider).go('/admin/notices');
     await tester.pumpAndSettle();
-    expect(find.text('Staff access is required'), findsOneWidget);
+    expect(find.text('Staff access required'), findsOneWidget);
     expect(find.byKey(const ValueKey('home-notice-publish')), findsNothing);
   });
 }

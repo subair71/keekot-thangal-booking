@@ -3,6 +3,7 @@ import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/bootstrap/providers.dart';
@@ -13,7 +14,13 @@ import '../../booking/domain/booking_models.dart';
 import '../data/pass_download.dart' deferred as pass_download;
 
 class PassCard extends ConsumerStatefulWidget {
-  const PassCard({super.key, required this.booking, this.allowCancel = true});
+  const PassCard({
+    super.key,
+    required this.booking,
+    this.allowCancel = true,
+    this.view,
+  });
+  final String? view;
   final VisitBooking booking;
   final bool allowCancel;
   @override
@@ -22,13 +29,20 @@ class PassCard extends ConsumerStatefulWidget {
 
 class _PassCardState extends ConsumerState<PassCard> {
   final _busyProvider = screenValue<bool>(false);
-  Future<void> cancel() async {
-    final yes = await confirmDialog(
-      context,
-      'Cancel this visit?',
-      'Your places will become available to other visitors.',
-      confirmLabel: 'Cancel visit',
-    );
+  Future<void> cancel({bool confirmed = false}) async {
+    if (ref.read(_busyProvider) ||
+        !widget.allowCancel ||
+        !widget.booking.canCancel) {
+      return;
+    }
+    final yes =
+        confirmed ||
+        await confirmDialog(
+          context,
+          'Cancel this visit?',
+          'Your places will become available to other visitors.',
+          confirmLabel: 'Cancel visit',
+        );
     if (!yes || !mounted) return;
     ref.read(_busyProvider.notifier).set(true);
     try {
@@ -51,9 +65,167 @@ class _PassCardState extends ConsumerState<PassCard> {
     final busy = ref.watch(_busyProvider);
 
     final b = widget.booking;
-    return SurfaceCard(
-      color: AppColors.ivory,
-      borderColor: AppColors.brass,
+    final mobile = SanctuaryLayout.mobile(context);
+    Future<void> download() async {
+      if (ref.read(_busyProvider)) return;
+      ref.read(_busyProvider.notifier).set(true);
+      try {
+        await pass_download.loadLibrary();
+        await pass_download.PassDownload.download(b);
+      } catch (e) {
+        if (context.mounted) {
+          showMessage(context, failureMessage(e));
+        }
+      } finally {
+        if (mounted) {
+          ref.read(_busyProvider.notifier).set(false);
+        }
+      }
+    }
+
+    void openView(String name) {
+      final uri = GoRouterState.of(context).uri;
+      context.push(
+        uri
+            .replace(queryParameters: {...uri.queryParameters, 'view': name})
+            .toString(),
+      );
+    }
+
+    void closeView() {
+      if (context.canPop()) {
+        context.pop();
+        return;
+      }
+      final uri = GoRouterState.of(context).uri;
+      context.go(
+        uri
+            .replace(
+              queryParameters: Map<String, String>.of(uri.queryParameters)
+                ..remove('view'),
+            )
+            .toString(),
+      );
+    }
+
+    final downloadButton = FilledButton.icon(
+      onPressed: busy
+          ? null
+          : (mobile && widget.view != 'print'
+                ? () => openView('print')
+                : download),
+      icon: const Icon(Icons.download_outlined),
+      label: AppText(mobile ? 'Download PDF' : 'Download pass (PDF)'),
+    );
+    final shareButton = FilledButton.tonalIcon(
+      onPressed: () {
+        final cleanPhone = b.visitorPhone.replaceAll(RegExp(r'[^\d]'), '');
+        final passToken =
+            (b.passViewToken != null && b.passViewToken!.isNotEmpty)
+            ? b.passViewToken!
+            : b.id;
+        final passUrl = 'https://www.keekkottbungalow.com/#/pass/$passToken';
+        final text =
+            '${AppBrand.name}\n'
+            'Visit Confirmed: ${b.visitDate} (${b.timeLabel})\n'
+            'Token: ${b.tokenLabel}\n'
+            'Download Pass: $passUrl';
+        final waUrl = cleanPhone.isNotEmpty
+            ? 'https://wa.me/$cleanPhone?text=${Uri.encodeComponent(text)}'
+            : 'https://wa.me/?text=${Uri.encodeComponent(text)}';
+        launchUrl(Uri.parse(waUrl), mode: LaunchMode.externalApplication);
+      },
+      icon: const Icon(Icons.share_outlined),
+      label: AppText(mobile ? 'WhatsApp' : 'Share pass via WhatsApp'),
+    );
+    if (mobile && widget.view == 'print') {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SurfaceCard(
+            color: const Color(0xfff6f5ee),
+            child: Center(
+              child: Container(
+                width: 245,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(color: AppColors.outline),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: Emblem(size: 30),
+                    ),
+                    const SizedBox(height: 6),
+                    const AppText(
+                      AppBrand.name,
+                      uppercase: true,
+                      style: TextStyle(
+                        fontSize: 9,
+                        letterSpacing: 1.4,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    AppText(
+                      'Visitor entry pass',
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
+                    const Divider(),
+                    for (final field in b.printableFields)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 2),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: AppText(
+                                field.$1,
+                                style: const TextStyle(fontSize: 10),
+                              ),
+                            ),
+                            Expanded(
+                              child: Text(
+                                field.$2,
+                                textAlign: TextAlign.end,
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    if (b.qrToken.isNotEmpty)
+                      Center(
+                        child: QrImageView(
+                          data: b.qrToken,
+                          size: 78,
+                          backgroundColor: Colors.white,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: busy ? null : download,
+            icon: const Icon(Icons.download_outlined),
+            label: const AppText('Download A4 PDF'),
+          ),
+        ],
+      );
+    }
+    final options =
+        mobile && widget.view == 'options' && b.canCancel && widget.allowCancel;
+    final summary = SurfaceCard(
+      color: mobile ? Colors.white : AppColors.ivory,
+      borderColor: mobile ? AppColors.outline : AppColors.brass,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -63,66 +235,121 @@ class _PassCardState extends ConsumerState<PassCard> {
             spacing: 12,
             runSpacing: 12,
             children: [
+              if (mobile)
+                const AppText(
+                  'Maqam visitor pass',
+                  uppercase: true,
+                  style: TextStyle(
+                    fontSize: 9,
+                    letterSpacing: 1.3,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               StatusBadge(
-                b.status.toUpperCase(),
+                mobile ? b.status : b.status.toUpperCase(),
                 danger: b.status == 'cancelled',
                 neutral: b.status == 'expired',
               ),
-              const Emblem(size: 44),
+              if (!mobile) const Emblem(size: 44),
             ],
           ),
-          const SizedBox(height: 20),
-          AppText('Booking reference: ${b.reference}'),
-          const SizedBox(height: 16),
-          InfoLine(
-            Icons.support_agent,
-            b.khadimName ?? 'Khadim assignment pending',
-            switch (b.serviceStatus) {
-              'assigned' => 'Assigned',
-              'inProgress' => 'In progress',
-              'completed' => 'Completed',
-              'cancelled' => 'Cancelled',
-              _ => 'Unassigned',
-            },
-          ),
-          const SizedBox(height: 24),
-          const InfoLine(
-            Icons.location_on_outlined,
-            'Keekkott Sayyid Attakoya Thangal Maqam',
-            'Chavakkad, Kerala',
-          ),
-          const SizedBox(height: 22),
-          InfoLine(
-            Icons.calendar_today_outlined,
-            VisitClock.dayLabel(b.visitDate),
-            '${b.timeLabel}\nIndia Standard Time',
-          ),
-          const SizedBox(height: 22),
-          InfoLine(
-            Icons.confirmation_number_outlined,
-            'Token number: ${b.tokenLabel}',
-            'For your scheduled visit time',
-          ),
-          const SizedBox(height: 22),
-          InfoLine(
-            Icons.person_outline,
-            b.visitorName,
-            '${b.visitors} ${b.visitors == 1 ? 'visitor' : 'visitors'}',
-          ),
-          const SizedBox(height: 22),
-          InfoLine(
-            Icons.phone_outlined,
-            'Visitor Phone Number',
-            b.visitorPhoneDisplay,
-          ),
-          if (b.bookedByDisplay.isNotEmpty) ...[
+          if (mobile) ...[
+            const SizedBox(height: 10),
+            AppText(
+              VisitClock.dayLabel(b.visitDate),
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            Text(
+              '${b.timeLabel} IST · ${b.visitors} ${tr(context, 'visitors')}',
+            ),
+            const Divider(height: 18),
+            for (final item in [
+              ('Visitor', b.visitorName),
+              ('Visitor Phone Number', b.visitorPhoneDisplay),
+              ('Token', b.tokenLabel),
+              ('Booking reference', b.reference),
+              if (b.bookedByDisplay.isNotEmpty)
+                if (b.staffCreated) ('Booked by', b.bookedByDisplay),
+            ])
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: AppText(
+                        item.$1,
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        item.$2,
+                        textAlign: TextAlign.end,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            const Divider(height: 16),
+          ] else ...[
+            const SizedBox(height: 20),
+            AppText('Booking reference: ${b.reference}'),
+            const SizedBox(height: 16),
+            InfoLine(
+              Icons.support_agent,
+              b.khadimName ?? 'Khadim assignment pending',
+              switch (b.serviceStatus) {
+                'assigned' => 'Assigned',
+                'inProgress' => 'In progress',
+                'completed' => 'Completed',
+                'cancelled' => 'Cancelled',
+                _ => 'Unassigned',
+              },
+            ),
+            const SizedBox(height: 24),
+            const InfoLine(
+              Icons.location_on_outlined,
+              AppBrand.name,
+              'Chavakkad, Kerala',
+            ),
             const SizedBox(height: 22),
-            InfoLine(Icons.support_agent, 'Booked by', b.bookedByDisplay),
+            InfoLine(
+              Icons.calendar_today_outlined,
+              VisitClock.dayLabel(b.visitDate),
+              '${b.timeLabel}\nIndia Standard Time',
+            ),
+            const SizedBox(height: 22),
+            InfoLine(
+              Icons.confirmation_number_outlined,
+              'Token number: ${b.tokenLabel}',
+              'For your scheduled visit time',
+            ),
+            const SizedBox(height: 22),
+            InfoLine(
+              Icons.person_outline,
+              b.visitorName,
+              '${b.visitors} ${b.visitors == 1 ? 'visitor' : 'visitors'}',
+            ),
+            const SizedBox(height: 22),
+            InfoLine(
+              Icons.phone_outlined,
+              'Visitor Phone Number',
+              b.visitorPhoneDisplay,
+            ),
+            if (b.bookedByDisplay.isNotEmpty) ...[
+              const SizedBox(height: 22),
+              InfoLine(Icons.support_agent, 'Booked by', b.bookedByDisplay),
+            ],
+            const SizedBox(height: 28),
+            const Divider(),
+            const SizedBox(height: 24),
           ],
-          const SizedBox(height: 28),
-          const Divider(),
-          const SizedBox(height: 24),
-          if (b.upcoming) ...[
+          if (!options && b.upcoming) ...[
             Center(
               child: Semantics(
                 label: tr(context, 'Private QR pass for entry staff'),
@@ -132,9 +359,11 @@ class _PassCardState extends ConsumerState<PassCard> {
                   padding: const EdgeInsets.all(12),
                   child: QrImageView(
                     data: b.qrToken,
-                    size: (MediaQuery.sizeOf(context).width - 110)
-                        .clamp(120, 210)
-                        .toDouble(),
+                    size: mobile
+                        ? 150
+                        : (MediaQuery.sizeOf(context).width - 110)
+                              .clamp(120, 210)
+                              .toDouble(),
                     backgroundColor: AppColors.white,
                     eyeStyle: const QrEyeStyle(
                       eyeShape: QrEyeShape.square,
@@ -158,72 +387,91 @@ class _PassCardState extends ConsumerState<PassCard> {
               ),
             ),
             const SizedBox(height: 20),
-            FilledButton.icon(
-              onPressed: busy
-                  ? null
-                  : () async {
-                      ref.read(_busyProvider.notifier).set(true);
-                      try {
-                        await pass_download.loadLibrary();
-                        await pass_download.PassDownload.download(b);
-                      } catch (e) {
-                        if (context.mounted) {
-                          showMessage(context, failureMessage(e));
-                        }
-                      } finally {
-                        if (mounted) {
-                          ref.read(_busyProvider.notifier).set(false);
-                        }
-                      }
-                    },
-              icon: const Icon(Icons.download_outlined),
-              label: const AppText('Download pass (PDF)'),
-            ),
-            const SizedBox(height: 12),
-            FilledButton.tonalIcon(
-              onPressed: () {
-                final cleanPhone = b.visitorPhone.replaceAll(
-                  RegExp(r'[^\d]'),
-                  '',
-                );
-                final passToken =
-                    (b.passViewToken != null && b.passViewToken!.isNotEmpty)
-                    ? b.passViewToken!
-                    : b.id;
-                final passUrl =
-                    'https://www.keekkottbungalow.com/#/pass/$passToken';
-                final text =
-                    'Keekkott Sayyid Attakoya Thangal Maqam\n'
-                    'Visit Confirmed: ${b.visitDate} (${b.timeLabel})\n'
-                    'Token: ${b.tokenLabel}\n'
-                    'Download Pass: $passUrl';
-                final waUrl = cleanPhone.isNotEmpty
-                    ? 'https://wa.me/$cleanPhone?text=${Uri.encodeComponent(text)}'
-                    : 'https://wa.me/?text=${Uri.encodeComponent(text)}';
-                launchUrl(
-                  Uri.parse(waUrl),
-                  mode: LaunchMode.externalApplication,
+            LayoutBuilder(
+              builder: (context, c) {
+                final actions = [downloadButton, shareButton];
+                if (mobile &&
+                    c.maxWidth > MediaQuery.textScalerOf(context).scale(225)) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: actions.first),
+                      const SizedBox(width: 8),
+                      Expanded(child: actions.last),
+                    ],
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    actions.first,
+                    const SizedBox(height: 12),
+                    actions.last,
+                  ],
                 );
               },
-              icon: const Icon(Icons.share_outlined),
-              label: const AppText('Share pass via WhatsApp'),
             ),
-          ] else
+          ] else if (!options)
             const AppText(
               'This pass is no longer valid for entry.',
               textAlign: TextAlign.center,
             ),
-          if (b.canCancel && widget.allowCancel) ...[
+          if (!options && b.canCancel && widget.allowCancel) ...[
             const SizedBox(height: 12),
             TextButton.icon(
-              onPressed: busy ? null : cancel,
+              onPressed: busy
+                  ? null
+                  : (mobile ? () => openView('options') : cancel),
               style: TextButton.styleFrom(foregroundColor: AppColors.error),
               icon: const Icon(Icons.cancel_outlined),
               label: const AppText('Cancel booking'),
             ),
           ],
+          if (mobile && !options)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: InfoLine(
+                Icons.support_agent,
+                b.khadimName ?? 'Khadim assignment pending',
+                b.serviceStatus,
+              ),
+            ),
         ],
       ),
+    );
+    if (!options) return summary;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        summary,
+        const SizedBox(height: 12),
+        SurfaceCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppText(
+                'Cancel this visit?',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 6),
+              const AppText(
+                'Your places will become available to other visitors.',
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: busy ? null : closeView,
+                child: const AppText('Keep my booking'),
+              ),
+              const SizedBox(height: 8),
+              FilledButton(
+                onPressed: busy ? null : () => cancel(confirmed: true),
+                style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+                child: const AppText('Cancel visit'),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

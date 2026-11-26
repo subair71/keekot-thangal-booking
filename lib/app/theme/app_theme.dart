@@ -2,13 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart'
     show CupertinoPageTransitionsBuilder, CupertinoThemeData;
 import 'presentation_platform.dart';
+import 'mobile_typography.dart';
 
-/// The web identity is also used by the mobile shell and application metadata.
-abstract final class AppBrand {
-  static const name = 'KEEKKOTT SAYYID ATTAKOYA THANGAL';
-  static const service = 'Online Booking';
-  static const title = '$name | $service';
-}
+export '../app_brand.dart';
 
 abstract final class SanctuaryLayout {
   static const mobileBreakpoint = 768.0;
@@ -17,6 +13,11 @@ abstract final class SanctuaryLayout {
   static bool get phonePlatform =>
       presentationPlatform == TargetPlatform.iOS ||
       presentationPlatform == TargetPlatform.android;
+  static TextStyle? inputStyle(BuildContext context) => mobile(context)
+      ? Theme.of(
+          context,
+        ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w400)
+      : null;
   static bool mobile(BuildContext context) =>
       phonePlatform && MediaQuery.sizeOf(context).width < mobileBreakpoint;
 }
@@ -30,65 +31,100 @@ abstract final class SanctuaryNavigationColors {
 }
 
 /// Scoped to phones. Desktop retains the existing theme and layout.
-ThemeData mobileSanctuaryTheme(ThemeData base) => base.copyWith(
-  scaffoldBackgroundColor: AppColors.canvas,
-  textTheme: base.textTheme.copyWith(
-    headlineLarge: base.textTheme.headlineLarge?.copyWith(fontSize: 28),
-    headlineMedium: base.textTheme.headlineMedium?.copyWith(
-      fontSize: 23,
-      height: 1.35,
+ThemeData mobileSanctuaryTheme(
+  ThemeData base, {
+  required String language,
+  Color accent = const Color(0xff1b5948),
+  Color tint = const Color(0xffdfebe1),
+}) {
+  const line = Color(0xffd9e1d6), paper = Color(0xfffbfbf7);
+  final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(11));
+  final type = mobileTypography(
+    base.textTheme,
+    accent: accent,
+    malayalam: language == 'ml',
+  );
+  return base.copyWith(
+    scaffoldBackgroundColor: paper,
+    materialTapTargetSize: MaterialTapTargetSize.padded,
+    colorScheme: base.colorScheme.copyWith(
+      primary: accent,
+      secondary: accent,
+      primaryContainer: tint,
+      secondaryContainer: tint,
+      surface: paper,
+      outline: line,
     ),
-    bodyLarge: base.textTheme.bodyLarge?.copyWith(fontSize: 14, height: 1.65),
-    bodyMedium: base.textTheme.bodyMedium?.copyWith(fontSize: 14, height: 1.65),
-    titleMedium: base.textTheme.titleMedium?.copyWith(
-      fontSize: 14,
-      fontWeight: FontWeight.w600,
-    ),
-  ),
-  inputDecorationTheme: base.inputDecorationTheme.copyWith(
-    fillColor: AppColors.ivory,
-    labelStyle: const TextStyle(fontSize: 14, color: AppColors.muted),
-    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
-    helperMaxLines: 6,
-    errorMaxLines: 6,
-  ),
-  cardTheme: base.cardTheme.copyWith(color: AppColors.cream),
-  chipTheme: base.chipTheme.copyWith(
-    backgroundColor: AppColors.ivory,
-    selectedColor: AppColors.emerald,
-    checkmarkColor: AppColors.brass,
-    labelStyle: base.textTheme.labelLarge?.copyWith(
-      color: WidgetStateColor.resolveWith(
-        (states) => states.contains(WidgetState.selected)
-            ? AppColors.ivory
-            : AppColors.primary,
+    textTheme: type,
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        textStyle: type.labelLarge,
+        backgroundColor: accent,
+        foregroundColor: Colors.white,
+        minimumSize: const Size(48, 48),
+        shape: shape,
       ),
-      fontSize: 12,
-      fontWeight: FontWeight.w600,
     ),
-    side: const BorderSide(color: AppColors.outline),
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-  ),
-  iconButtonTheme: IconButtonThemeData(
-    style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
-  ),
-  listTileTheme: base.listTileTheme.copyWith(
-    iconColor: AppColors.secondary,
-    titleTextStyle: base.textTheme.titleMedium?.copyWith(
-      color: AppColors.primary,
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        textStyle: type.labelLarge,
+        backgroundColor: Colors.white,
+        foregroundColor: accent,
+        minimumSize: const Size(48, 48),
+        shape: shape,
+        side: const BorderSide(color: line),
+      ),
     ),
-    subtitleTextStyle: base.textTheme.bodySmall?.copyWith(
-      height: 1.65,
-      color: AppColors.muted,
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
     ),
-    minVerticalPadding: 12,
-  ),
-  dialogTheme: base.dialogTheme.copyWith(
-    insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-    titleTextStyle: base.textTheme.headlineMedium?.copyWith(fontSize: 23),
-  ),
-  dividerTheme: const DividerThemeData(color: AppColors.outline, thickness: 1),
-);
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        textStyle: type.labelLarge,
+        foregroundColor: accent,
+        minimumSize: const Size(48, 48),
+      ),
+    ),
+    inputDecorationTheme: base.inputDecorationTheme.copyWith(
+      fillColor: Colors.white,
+      hintStyle: type.titleMedium?.copyWith(
+        color: AppColors.muted,
+        fontWeight: FontWeight.w400,
+      ),
+      labelStyle: type.labelMedium?.copyWith(color: AppColors.ink),
+      floatingLabelStyle: type.labelMedium?.copyWith(color: accent),
+      helperStyle: type.bodySmall?.copyWith(color: AppColors.muted),
+      errorStyle: type.bodySmall?.copyWith(color: base.colorScheme.error),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+      helperMaxLines: 6,
+      errorMaxLines: 6,
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: accent, width: 2),
+      ),
+    ),
+    chipTheme: base.chipTheme.copyWith(
+      labelStyle: type.labelMedium,
+      backgroundColor: Colors.white,
+      selectedColor: tint,
+      checkmarkColor: accent,
+      side: const BorderSide(color: line),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+    ),
+    dialogTheme: base.dialogTheme.copyWith(
+      backgroundColor: Colors.white,
+      insetPadding: const EdgeInsets.all(18),
+    ),
+    bottomSheetTheme: base.bottomSheetTheme.copyWith(
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+    ),
+    cardTheme: base.cardTheme.copyWith(color: Colors.white),
+    dividerColor: line,
+  );
+}
 
 abstract final class HomeColors {
   static const page = Color(0xFFF8FAF6);

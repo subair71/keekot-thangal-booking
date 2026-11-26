@@ -1,3 +1,4 @@
+import '../../../app/theme/app_theme.dart';
 import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 import 'package:flutter/material.dart';
@@ -147,12 +148,13 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
     final current = widget.notice;
     final visible =
         current?.visibleAt(ref.read(homeNoticeClockProvider)()) == true;
-    return SurfaceCard(
-      child: LocalizedForm(
-        formKey: form,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+    final mobile = SanctuaryLayout.mobile(context);
+    final fields = LocalizedForm(
+      formKey: form,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!mobile) ...[
             AppText(
               'Important visit notice',
               style: Theme.of(context).textTheme.headlineMedium,
@@ -179,65 +181,72 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
               HomeNoticeCard(notice: current!, animate: false),
             ],
             const SizedBox(height: 24),
-            const AppText('Affected visit date'),
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                key: const ValueKey('home-notice-date'),
-                onPressed: busy ? null : chooseDate,
-                icon: const Icon(Icons.calendar_today_outlined),
-                label: AppText(VisitClock.dayLabel(day)),
-              ),
+          ],
+          const AppText('Affected visit date'),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              key: const ValueKey('home-notice-date'),
+              onPressed: busy ? null : chooseDate,
+              icon: const Icon(Icons.calendar_today_outlined),
+              label: AppText(VisitClock.dayLabel(day)),
             ),
-            const SizedBox(height: 16),
-            TextFormField(
-              key: const ValueKey('home-notice-reason'),
-              controller: reason,
-              enabled: !busy,
-              maxLines: 4,
-              maxLength: 500,
-              decoration: InputDecoration(
-                label: AppText('Reason / notice for visitors'),
-                alignLabelWithHint: true,
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            style: SanctuaryLayout.inputStyle(context),
+            key: const ValueKey('home-notice-reason'),
+            controller: reason,
+            enabled: !busy,
+            maxLines: mobile ? 3 : 4,
+            maxLength: 500,
+            decoration: InputDecoration(
+              label: AppText(
+                mobile
+                    ? 'Reason shown to visitors'
+                    : 'Reason / notice for visitors',
               ),
-              validator: (value) => value == null || value.trim().isEmpty
-                  ? 'Enter the reason visitors should see.'
-                  : null,
+              counterText: mobile ? '' : null,
+              alignLabelWithHint: true,
             ),
-            const SizedBox(height: 12),
+            validator: (value) => value == null || value.trim().isEmpty
+                ? 'Enter the reason visitors should see.'
+                : null,
+          ),
+          const SizedBox(height: 12),
+          if (!mobile)
             const AppText(
               'Visible immediately after publishing, until the end of the affected date in India time. You can hide it earlier.',
             ),
-            ValueListenableBuilder<TextEditingValue>(
-              valueListenable: reason,
-              builder: (context, value, _) => value.text.trim().isEmpty
-                  ? const SizedBox.shrink()
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const SizedBox(height: 24),
-                        AppText(
-                          'Banner preview',
-                          style: Theme.of(context).textTheme.titleMedium,
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: reason,
+            builder: (context, value, _) => value.text.trim().isEmpty
+                ? const SizedBox.shrink()
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 24),
+                      AppText(
+                        'Banner preview',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 12),
+                      HomeNoticeCard(
+                        notice: HomeNotice(
+                          visitDate: day,
+                          reason: value.text.trim(),
+                          active: true,
                         ),
-                        const SizedBox(height: 12),
-                        HomeNoticeCard(
-                          notice: HomeNotice(
-                            visitDate: day,
-                            reason: value.text.trim(),
-                            active: true,
-                          ),
-                          animate: false,
-                        ),
-                      ],
-                    ),
-            ),
-            const SizedBox(height: 24),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
+                        animate: false,
+                      ),
+                    ],
+                  ),
+          ),
+          const SizedBox(height: 24),
+          Builder(
+            builder: (context) {
+              final actions = <Widget>[
                 FilledButton.icon(
                   key: const ValueKey('home-notice-publish'),
                   onPressed: busy ? null : () => save(true),
@@ -258,11 +267,27 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
                   icon: const Icon(Icons.visibility_off_outlined),
                   label: const AppText('Hide notice'),
                 ),
-              ],
-            ),
-          ],
-        ),
+              ];
+              return mobile
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        actions.first,
+                        const SizedBox(height: 6),
+                        actions.last,
+                        const SizedBox(height: 8),
+                        const AppText(
+                          'Visible immediately after publishing, until the end of the affected date in India time. You can hide it earlier.',
+                          style: TextStyle(fontSize: 11),
+                        ),
+                      ],
+                    )
+                  : Wrap(spacing: 12, runSpacing: 12, children: actions);
+            },
+          ),
+        ],
       ),
     );
+    return mobile ? fields : SurfaceCard(child: fields);
   }
 }

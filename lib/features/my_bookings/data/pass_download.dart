@@ -1,10 +1,11 @@
+import '../../../app/app_brand.dart';
+
 import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 import '../../../core/pdf/booking_pdf_text.dart';
-import '../../../core/utils/visit_clock.dart';
 import '../../booking/domain/booking_models.dart';
 
 class PassDownload {
@@ -15,77 +16,93 @@ class PassDownload {
     final doc = pw.Document(
       theme: pw.ThemeData.withFont(base: font, bold: font),
     );
-    const margin = 20.0;
-    final width = PdfPageFormat.a5.width - 2 * margin;
-    final pdfText = BookingPdfText();
-    final visitor = await pdfText.field(
-      booking.visitorName,
-      size: 12,
-      maxWidth: width,
+    const margin = 44.0;
+    final width = PdfPageFormat.a4.width - 2 * margin;
+    final ink = PdfColor.fromHex('#1B5948');
+    final serif = pw.Font.ttf(
+      await rootBundle.load('assets/fonts/Newsreader.ttf'),
     );
-    final bookedBy = await pdfText.field(
-      'Booked by: ${booking.bookedByDisplay}',
-      size: 10,
-      maxWidth: width,
+    final asset = await rootBundle.load('assets/brand/official-logo-256.webp');
+    final emblem = pw.MemoryImage(
+      asset.buffer.asUint8List(asset.offsetInBytes, asset.lengthInBytes),
     );
+    final text = BookingPdfText();
+    final rows = <pw.Widget>[];
+    for (final (label, value) in booking.printableFields) {
+      final rendered = await text.field(value, size: 13, maxWidth: width * .6);
+      rows.add(
+        pw.Container(
+          padding: const pw.EdgeInsets.symmetric(vertical: 9),
+          decoration: const pw.BoxDecoration(
+            border: pw.Border(bottom: pw.BorderSide(color: PdfColors.grey300)),
+          ),
+          child: pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Expanded(
+                flex: 2,
+                child: pw.Text(label, style: const pw.TextStyle(fontSize: 11)),
+              ),
+              pw.Expanded(
+                flex: 3,
+                child: pw.Align(
+                  alignment: pw.Alignment.centerRight,
+                  child: rendered,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     doc.addPage(
       pw.Page(
-        pageFormat: PdfPageFormat.a5,
+        pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(margin),
-        build: (context) => pw.Column(
+        build: (_) => pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.stretch,
           children: [
-            pw.Text(
-              'KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM',
-              style: pw.TextStyle(
-                fontSize: 16,
-                fontWeight: pw.FontWeight.bold,
-                color: PdfColor.fromHex('#13382D'),
-              ),
-            ),
-            pw.Text('Chavakkad, Kerala | Visitor pass'),
-            pw.SizedBox(height: 10),
-            pw.Text(booking.status.toUpperCase()),
-            pw.SizedBox(height: 8),
-            pw.Text('Valid for the date and slot below only.'),
-            pw.SizedBox(height: 8),
-            pw.Text(
-              booking.reference,
-              style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold),
+            pw.Align(
+              alignment: pw.Alignment.centerLeft,
+              child: pw.Image(emblem, width: 44, height: 44),
             ),
             pw.SizedBox(height: 12),
-            pw.Text(VisitClock.dayLabel(booking.visitDate)),
             pw.Text(
-              '${VisitClock.timeLabel(booking.startTime)} - ${VisitClock.timeLabel(booking.endTime)} (India time)',
+              AppBrand.name,
+              style: pw.TextStyle(fontSize: 10, color: ink, letterSpacing: 1.1),
             ),
-            pw.SizedBox(height: 10),
+            pw.SizedBox(height: 6),
             pw.Text(
-              'Token number: ${booking.tokenLabel}',
-              style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
+              'Visitor entry pass',
+              style: pw.TextStyle(font: serif, fontSize: 29, color: ink),
             ),
-            pw.SizedBox(height: 8),
-            visitor,
-            pw.SizedBox(height: 8),
-            pw.Text('${booking.visitors} visitor(s)'),
-            pw.SizedBox(height: 8),
             pw.Text(
-              'Visitor Phone Number: ${booking.visitorPhoneDisplay}',
+              'Chavakkad, Kerala  |  ${booking.status.toUpperCase()}',
               style: const pw.TextStyle(fontSize: 10),
             ),
-            pw.SizedBox(height: 8),
-            bookedBy,
-            pw.SizedBox(height: 10),
-            pw.Center(
-              child: pw.BarcodeWidget(
-                barcode: pw.Barcode.qrCode(),
-                data: booking.qrToken,
-                width: 112,
-                height: 112,
+            pw.Divider(color: ink),
+            ...rows,
+            if (booking.upcoming && booking.qrToken.isNotEmpty) ...[
+              pw.SizedBox(height: 18),
+              pw.Center(
+                child: pw.BarcodeWidget(
+                  barcode: pw.Barcode.qrCode(),
+                  data: booking.qrToken,
+                  width: 120,
+                  height: 120,
+                ),
               ),
-            ),
-            pw.SizedBox(height: 10),
+              pw.SizedBox(height: 12),
+              pw.Text(
+                'Show this pass to entry staff. Keep this QR private.',
+                textAlign: pw.TextAlign.center,
+                style: const pw.TextStyle(fontSize: 10),
+              ),
+            ],
+            pw.SizedBox(height: 12),
             pw.Text(
-              'Show this pass to entry staff. Keep this QR private. Entry staff verify current booking status when you arrive.',
+              'Valid for the scheduled date and time. Entry staff verify the current booking status on arrival.',
+              textAlign: pw.TextAlign.center,
               style: const pw.TextStyle(fontSize: 9),
             ),
           ],

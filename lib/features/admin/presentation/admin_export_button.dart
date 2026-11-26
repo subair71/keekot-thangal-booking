@@ -6,6 +6,7 @@ import '../../../core/localization/app_language.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/bootstrap/providers.dart';
@@ -15,12 +16,14 @@ import '../data/booking_export.dart' deferred as booking_export;
 import '../data/export_download.dart';
 
 class AdminExportButton extends ConsumerStatefulWidget {
-  const AdminExportButton({super.key});
+  const AdminExportButton({super.key, this.fullPage = false});
+  final bool fullPage;
   @override
   ConsumerState<AdminExportButton> createState() => _AdminExportButtonState();
 }
 
 class _AdminExportButtonState extends ConsumerState<AdminExportButton> {
+  final _format = screenValue('pdf');
   final _busyProvider = screenValue<bool>(false);
   final _selectedDateProvider = screenValue<DateTime>(
     DateTime.parse(VisitClock.today()),
@@ -134,6 +137,113 @@ class _AdminExportButtonState extends ConsumerState<AdminExportButton> {
     final allDay = ref.watch(_allDayProvider);
     final start = ref.watch(_startProvider);
     final end = ref.watch(_endProvider);
+    if (widget.fullPage) {
+      final format = ref.watch(_format);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Expanded(
+                child: PageHeading('Export bookings', eyebrow: 'Data export'),
+              ),
+              IconButton(
+                tooltip: tr(context, 'Close'),
+                icon: const Icon(Icons.close),
+                onPressed: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go('/admin/bookings');
+                  }
+                },
+              ),
+            ],
+          ),
+          SurfaceCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const AppText('Visit date'),
+                OutlinedButton.icon(
+                  onPressed: busy ? null : pickDate,
+                  icon: const Icon(Icons.calendar_month_outlined),
+                  label: AppText(
+                    VisitClock.dayLabel(VisitClock.dayKey(selectedDate)),
+                  ),
+                ),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  title: const AppText('All day'),
+                  value: allDay,
+                  onChanged: busy
+                      ? null
+                      : (v) => ref.read(_allDayProvider.notifier).set(v),
+                ),
+                if (!allDay) ...[
+                  OutlinedButton.icon(
+                    onPressed: busy ? null : () => pickTime(true),
+                    icon: const Icon(Icons.schedule),
+                    label: AppText('Start: ${timeLabel(start)}'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: busy ? null : () => pickTime(false),
+                    icon: const Icon(Icons.schedule),
+                    label: AppText('End: ${timeLabel(end)}'),
+                  ),
+                  if (minutes(start) >= minutes(end))
+                    const AppText('End time must be after start time.'),
+                ],
+                const SizedBox(height: 12),
+                const AppText('File format'),
+                const SizedBox(height: 4),
+                MaqamSegments<String>(
+                  children: {
+                    'pdf': AppText('PDF document'),
+                    'xlsx': AppText('Excel workbook'),
+                  },
+                  value: format,
+                  onChanged: (v) {
+                    if (!busy) ref.read(_format.notifier).set(v);
+                  },
+                ),
+                const SizedBox(height: 12),
+                SurfaceCard(
+                  padding: 10,
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.primary.withValues(alpha: .06),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const AppText('Selected period'),
+                      Text(
+                        '${VisitClock.dayLabel(VisitClock.dayKey(selectedDate))} · ${allDay ? tr(context, 'All day') : "${timeLabel(start)} – ${timeLabel(end)}"}',
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: busy || (!allDay && minutes(start) >= minutes(end))
+                      ? null
+                      : () => download(format),
+                  icon: const Icon(Icons.download_outlined),
+                  label: AppText(
+                    busy
+                        ? 'Preparing report…'
+                        : format == 'pdf'
+                        ? 'Download PDF'
+                        : 'Download Excel',
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
     return SurfaceCard(
       padding: 16,
       child: Column(

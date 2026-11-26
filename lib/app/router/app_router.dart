@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../bootstrap/providers.dart';
+import '../theme/app_theme.dart';
 import 'deferred_page.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/components.dart';
@@ -231,6 +232,16 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ),
           GoRoute(
+            path: '/khadim/visits/:id',
+            builder: (_, state) => DeferredPage(
+              assignments.loadLibrary,
+              () => assignments.AssignmentPage(
+                staff: true,
+                bookingId: state.pathParameters['id'],
+              ),
+            ),
+          ),
+          GoRoute(
             path: '/khadim/availability',
             builder: (_, _) => DeferredPage(
               assignments.loadLibrary,
@@ -239,8 +250,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/contact',
-            builder: (_, _) =>
-                DeferredPage(contact.loadLibrary, () => contact.ContactPage()),
+            builder: (_, state) => DeferredPage(
+              contact.loadLibrary,
+              () => contact.ContactPage(
+                enquiry: state.uri.queryParameters['view'] == 'enquiry',
+              ),
+            ),
           ),
           GoRoute(
             path: '/login',
@@ -252,8 +267,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/book',
-            builder: (_, _) =>
-                DeferredPage(booking.loadLibrary, () => booking.BookingPage()),
+            builder: (_, state) => DeferredPage(
+              booking.loadLibrary,
+              () => booking.BookingPage(
+                calendar: state.uri.queryParameters['view'] == 'calendar',
+              ),
+            ),
           ),
           GoRoute(path: '/book/select-slot', redirect: (_, _) => '/book'),
           GoRoute(
@@ -309,8 +328,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/nikah',
-            builder: (_, _) =>
-                DeferredPage(nikah.loadLibrary, () => nikah.NikahBrowsePage()),
+            builder: (_, state) => DeferredPage(
+              nikah.loadLibrary,
+              () => nikah.NikahBrowsePage(
+                filters: state.uri.queryParameters['view'] == 'filters',
+              ),
+            ),
           ),
           GoRoute(
             path: '/nikah/register',
@@ -383,9 +406,15 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/admin/visitor-history',
-            builder: (_, _) => DeferredPage(
+            builder: (_, state) => DeferredPage(
               history.loadLibrary,
-              () => history.VisitorHistoryPage(),
+              () => history.VisitorHistoryPage(
+                reportPhone:
+                    state.uri.queryParameters['view'] == 'report' &&
+                        state.extra is String
+                    ? state.extra as String
+                    : null,
+              ),
             ),
           ),
           GoRoute(
@@ -402,35 +431,50 @@ final routerProvider = Provider<GoRouter>((ref) {
           ])
             GoRoute(
               path: '/admin/$section',
-              builder: (_, _) => DeferredPage(
+              builder: (_, state) => DeferredPage(
                 admin.loadLibrary,
-                () => admin.AdminPage(section: section),
+                () => admin.AdminPage(
+                  section: section,
+                  dateHours: state.uri.queryParameters['view'] == 'hours',
+                  export: state.uri.queryParameters['view'] == 'export',
+                ),
               ),
             ),
           GoRoute(
             path: '/access-denied',
-            builder: (_, _) => const PageContainer(
-              child: EmptyState(
-                title: 'Staff access is required',
-                detail: 'Use an authorized staff account to continue.',
-              ),
-            ),
+            builder: (context, _) => SanctuaryLayout.mobile(context)
+                ? const _MobileRouteError(staff: true)
+                : PageContainer(
+                    child: EmptyState(
+                      icon: Icons.shield_outlined,
+                      action: FilledButton(
+                        onPressed: () => context.go('/'),
+                        child: const AppText('Return home'),
+                      ),
+                      title: 'Staff access is required',
+                      detail: 'Use an authorized staff account to continue.',
+                    ),
+                  ),
           ),
         ],
       ),
     ],
     errorBuilder: (context, state) => AppShell(
+      missingPage: true,
       uri: state.uri,
-      child: PageContainer(
-        child: EmptyState(
-          title: 'Page not found',
-          detail: 'This page could not be found',
-          action: FilledButton(
-            onPressed: () => context.go('/'),
-            child: const AppText('Return home'),
-          ),
-        ),
-      ),
+      child: SanctuaryLayout.mobile(context)
+          ? const _MobileRouteError(staff: false)
+          : PageContainer(
+              child: EmptyState(
+                icon: Icons.wrong_location_outlined,
+                title: 'Page not found',
+                detail: 'This page could not be found',
+                action: FilledButton(
+                  onPressed: () => context.go('/'),
+                  child: const AppText('Return home'),
+                ),
+              ),
+            ),
     ),
   );
   ref.onDispose(() {
@@ -439,3 +483,62 @@ final routerProvider = Provider<GoRouter>((ref) {
   });
   return router;
 });
+
+class _MobileRouteError extends StatelessWidget {
+  const _MobileRouteError({required this.staff});
+  final bool staff;
+  @override
+  Widget build(BuildContext context) => PageContainer(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PageHeading(
+          staff ? 'Staff access required' : 'Page not found',
+          eyebrow: staff ? 'Account access' : 'Navigation',
+        ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Container(
+            width: 76,
+            height: 76,
+            decoration: BoxDecoration(
+              color: const Color(0xffe6eee6),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Icon(
+              staff ? Icons.shield_outlined : Icons.wrong_location_outlined,
+              size: 38,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        SurfaceCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppText(
+                staff
+                    ? 'Use an authorised staff account'
+                    : 'This link could not be found',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 6),
+              AppText(
+                staff
+                    ? 'Your current account cannot open this staff workspace.'
+                    : 'Return to the Maqam home screen to find visits, bookings or help.',
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        FilledButton.icon(
+          onPressed: () => context.go('/'),
+          icon: const Icon(Icons.home_outlined),
+          label: const AppText('Return home'),
+        ),
+      ],
+    ),
+  );
+}

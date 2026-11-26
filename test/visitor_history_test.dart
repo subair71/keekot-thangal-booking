@@ -150,6 +150,10 @@ void main() {
     final download = find.text('Download history PDF');
     await tester.ensureVisible(download);
     await tester.tap(download);
+    await tester.pumpAndSettle();
+    expect(find.text('Document contents'), findsOneWidget);
+    await tester.ensureVisible(download);
+    await tester.tap(download);
     // The button uses widget frames, while PDF serialization runs in a real isolate.
     final elapsed = Stopwatch()..start();
     while (!shared.isCompleted &&

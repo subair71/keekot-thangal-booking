@@ -1,5 +1,6 @@
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/bootstrap/providers.dart';
@@ -42,37 +43,40 @@ class AdminBookingsHeader extends ConsumerWidget {
               FilledButton.icon(
                 key: const ValueKey('booking-export'),
                 style: FilledButton.styleFrom(
-                  minimumSize: const Size(44, 44),
+                  minimumSize: const Size(48, 48),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 10,
                   ),
                 ),
-                onPressed: () => showMaqamSheet<void>(
-                  context: context,
-                  builder: (context) => Padding(
-                    padding: EdgeInsets.only(
-                      bottom: MediaQuery.viewInsetsOf(context).bottom,
-                    ),
-                    child: SingleChildScrollView(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: IconButton(
-                              tooltip: tr(context, 'Close'),
-                              onPressed: () => Navigator.of(context).pop(),
-                              icon: const Icon(Icons.close),
+                onPressed: SanctuaryLayout.mobile(context)
+                    ? () => context.push<void>('/admin/bookings?view=export')
+                    : () => showMaqamSheet<void>(
+                        context: context,
+                        builder: (context) => Padding(
+                          padding: EdgeInsets.only(
+                            bottom: MediaQuery.viewInsetsOf(context).bottom,
+                          ),
+                          child: SingleChildScrollView(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Align(
+                                  alignment: Alignment.centerRight,
+                                  child: IconButton(
+                                    tooltip: tr(context, 'Close'),
+                                    onPressed: () =>
+                                        Navigator.of(context).pop(),
+                                    icon: const Icon(Icons.close),
+                                  ),
+                                ),
+                                const AdminExportButton(),
+                              ],
                             ),
                           ),
-                          const AdminExportButton(),
-                        ],
+                        ),
                       ),
-                    ),
-                  ),
-                ),
                 icon: const Icon(Icons.file_download_outlined, size: 18),
                 label: const AppText('Export'),
               ),

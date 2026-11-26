@@ -1,30 +1,27 @@
-import 'package:keekot_thangal/core/state/screen_value.dart';
-import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
-
-import 'home_welcome_hero.dart';
 import 'home_ivory_transition.dart';
+import 'home_welcome_hero.dart';
+import 'media/sanctuary_video_archive.dart';
 import '../../../core/widgets/sanctuary_mobile_shell.dart';
+
 import '../../nikah/presentation/nikah_widgets.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderProxySliver;
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/widgets/components.dart';
 import '../data/sanctuary_content.dart';
 import 'home_booking_sheet.dart';
 import 'home_notice_banner.dart';
-import 'media/sanctuary_video_archive.dart';
+import '../../../core/widgets/mobile_reference.dart';
 import 'sanctuary_heading.dart';
 
 const _small = TextStyle(fontSize: 12, height: 1.55);
-const _body = TextStyle(fontSize: 14, height: 1.6);
 
-/// Mobile composition follows the supplied Stitch screenshot. The existing
-/// desktop home and all authentication/booking routes remain independently intact.
+/// The public-site hero leads into the mobile visitor shortcuts.
 class MobileSanctuaryHome extends ConsumerStatefulWidget {
   const MobileSanctuaryHome({super.key, this.section});
   final String? section;
@@ -38,12 +35,13 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
   final expandedHeader = GlobalKey();
   final collapse = ValueNotifier(0.0);
   final heroVisible = ValueNotifier(true);
+  final hero = GlobalKey();
+  bool headerUpdatePending = false;
   bool archiveReached = false;
-  final anchors = {'heritage': GlobalKey(), 'videos': GlobalKey()};
   @override
   void initState() {
     super.initState();
-    scroll.addListener(updateHeader);
+    scroll.addListener(scheduleHeaderUpdate);
     reveal();
   }
 
@@ -61,10 +59,28 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
     super.dispose();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    scheduleHeaderUpdate();
+  }
+
+  // Text scale, language and keyboard changes can resize the header while
+  // a scroll event is being delivered. Measure the new frame after layout.
+  void scheduleHeaderUpdate() {
+    if (headerUpdatePending) return;
+    headerUpdatePending = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      headerUpdatePending = false;
+      if (mounted) updateHeader();
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
   void updateHeader() {
     final height = expandedHeader.currentContext?.size?.height;
     if (!scroll.hasClients || height == null) return;
-    final heroHeight = anchors['heritage']?.currentContext?.size?.height;
+    final heroHeight = hero.currentContext?.size?.height;
     if (heroHeight != null) heroVisible.value = scroll.offset < heroHeight;
     final threshold = (height - MediaQuery.paddingOf(context).top).clamp(
       24.0,
@@ -74,24 +90,13 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
   }
 
   void reveal() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (!mounted || !scroll.hasClients) return;
+    if (!mounted) return;
     updateHeader();
     if (widget.section == 'book') {
       showHomeBookingSheet(context);
-      return;
     }
-    final target = anchors[widget.section]?.currentContext;
-    if (target != null) {
-      Scrollable.ensureVisible(
-        target,
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 300),
-        curve: Curves.easeOut,
-      );
-    }
+    if (widget.section == 'videos') context.replace('/videos');
   });
-
   Widget header(bool compact) => ValueListenableBuilder<double>(
     valueListenable: collapse,
     child: SanctuaryAppBar(
@@ -130,87 +135,101 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
       );
     },
   );
-  Widget section(String name, Widget child) =>
-      KeyedSubtree(key: anchors[name], child: child);
+
   @override
-  Widget build(BuildContext context) {
-    return CustomScrollView(
-      controller: scroll,
-      key: const PageStorageKey('sanctuary-mobile-scroll'),
-      slivers: [
-        ValueListenableBuilder<double>(
-          valueListenable: collapse,
-          child: PinnedHeaderSliver(child: header(true)),
-          builder: (_, progress, child) => _PinnedOverlay(
-            fraction: Curves.easeOutCubic.transform(progress),
-            child: child!,
-          ),
+  Widget build(BuildContext context) => CustomScrollView(
+    controller: scroll,
+    key: const PageStorageKey('sanctuary-mobile-scroll'),
+    slivers: [
+      ValueListenableBuilder<double>(
+        valueListenable: collapse,
+        child: PinnedHeaderSliver(child: header(true)),
+        builder: (_, progress, child) => _PinnedOverlay(
+          fraction: Curves.easeOutCubic.transform(progress),
+          child: child!,
         ),
-        SliverToBoxAdapter(
+      ),
+      SliverToBoxAdapter(
+        child: ValueListenableBuilder<bool>(
+          key: hero,
+          valueListenable: heroVisible,
+          child: HomeWelcomeHero(header: header(false)),
+          builder: (_, visible, child) =>
+              TickerMode(enabled: visible, child: child!),
+        ),
+      ),
+      SliverToBoxAdapter(
+        child: Stack(
+          children: [
+            const Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: IgnorePointer(child: HomeIvoryTransition()),
+            ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 30, 20, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  NikahHomeCard(),
+                  SizedBox(height: 12),
+                  HomeNoticeBanner(),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+      SliverLayoutBuilder(
+        builder: (context, constraints) {
+          // Defer thumbnail requests until the home archive reaches the viewport.
+          if (constraints.remainingPaintExtent > 0) archiveReached = true;
+          return SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+              child: SanctuaryVideoArchive(loadThumbnails: archiveReached),
+            ),
+          );
+        },
+      ),
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              section(
-                'heritage',
-                ValueListenableBuilder<bool>(
-                  valueListenable: heroVisible,
-                  child: HomeWelcomeHero(header: header(false)),
-                  builder: (_, visible, child) =>
-                      TickerMode(enabled: visible, child: child!),
-                ),
+              AppText(
+                'Before your visit',
+                style: Theme.of(context).textTheme.titleLarge,
               ),
-              Stack(
-                children: [
-                  const Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    child: IgnorePointer(child: HomeIvoryTransition()),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 30, 16, 0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const NikahHomeCard(),
-                        const SizedBox(height: 18),
-                        const HomeNoticeBanner(),
-                        const _VisitSteps(),
-                        const SizedBox(height: 24),
-                      ],
+              const SizedBox(height: 8),
+              SurfaceCard(
+                padding: 2,
+                child: Column(
+                  children: [
+                    MobileInfoRow(
+                      Icons.confirmation_number_outlined,
+                      'My visitor pass',
+                      detail: 'View your next visit and entry details',
+                      onTap: () => context.go('/my-bookings'),
                     ),
-                  ),
-                ],
+                    const Divider(height: 1),
+                    MobileInfoRow(
+                      Icons.location_on_outlined,
+                      'Visitor information',
+                      detail: 'Directions and arrival guidance',
+                      onTap: () => context.go('/information'),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
         ),
-        SliverLayoutBuilder(
-          builder: (context, constraints) {
-            // Keep the anchor and card sizes available for deep links. Start
-            // thumbnail requests on the first approach and retain them on return.
-            if (constraints.remainingPaintExtent > 0) archiveReached = true;
-            return SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  0,
-                  16,
-                  MediaQuery.paddingOf(context).bottom + 16,
-                ),
-                child: section(
-                  'videos',
-                  archiveReached
-                      ? const SanctuaryVideoArchive()
-                      : const SanctuaryVideoArchive(loadThumbnails: false),
-                ),
-              ),
-            );
-          },
-        ),
-      ],
-    );
-  }
+      ),
+    ],
+  );
 }
 
 /// A pinned bar over the photograph takes no space in the scrolling column.
@@ -256,176 +275,85 @@ class _RenderPinnedOverlay extends RenderProxySliver {
   }
 }
 
-class _VisitSteps extends ConsumerStatefulWidget {
-  const _VisitSteps();
-  @override
-  ConsumerState<_VisitSteps> createState() => _VisitStepsState();
-}
-
-class _VisitStepsState extends ConsumerState<_VisitSteps> {
-  final _selectedProvider = screenValue<int>(0);
-  @override
-  Widget build(BuildContext context) {
-    final selected = ref.watch(_selectedProvider);
-
-    final duration = ref
-        .watch(configurationProvider)
-        .asData
-        ?.value
-        .slotDurationMinutes;
-    final steps = [
-      (
-        duration == null
-            ? 'Select Date & Visit Slot'
-            : 'Select Date & $duration-Minute Slot',
-        'Choose your preferred date and convenient time window. Each pilgrim family receives dedicated consultation without crowd pressure.',
-        'സൗകര്യപ്രദമായ തീയതിയും സമയവും തിരഞ്ഞെടുക്കുക',
-      ),
-      (
-        'Quick Mobile Verification',
-        'Enter your mobile number to receive an OTP. No personal document uploads or fee payments are ever required.',
-        'മൊബൈൽ നമ്പർ നൽകി വേരിഫിക്കേഷൻ പൂർത്തിയാക്കുക',
-      ),
-      (
-        'Receive Digital Entry Pass',
-        'Your high-contrast QR entry pass is generated after confirmation for scanning at the Khadim desk. Save the PDF to your phone.',
-        'ഡിജിറ്റൽ ക്യുആർ പാസ് ഗേറ്റിൽ കാണിക്കുക',
-      ),
-    ];
-    final step = steps[selected];
-    return DecoratedBox(
-      decoration: HomeColors.card(accented: true),
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SanctuaryHeading(
-              'SEAMLESS PILGRIM PATH',
-              '3 Simple Steps to Visit',
-              'സന്ദർശനം 3 ലളിതമായ ഘട്ടങ്ങളിൽ',
-            ),
-            const SizedBox(height: 16),
-            MaqamSegments<int>(
-              value: selected,
-              onChanged: (value) =>
-                  ref.read(_selectedProvider.notifier).set(value),
-              children: {
-                for (var i = 0; i < steps.length; i++)
-                  i: AppText(
-                    const ['01 · Time', '02 · OTP', '03 · Pass'][i],
-                    key: ValueKey('visit-step-${i + 1}'),
-                    semanticsLabel: steps[i].$1,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 11, height: 1.35),
-                  ),
-              },
-            ),
-            const SizedBox(height: 14),
-            Semantics(
-              liveRegion: true,
-              child: AppText(
-                step.$1,
-                style: _body.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: HomeColors.primary,
-                ),
-              ),
-            ),
-            const SizedBox(height: 4),
-            AppText(step.$2, style: _small),
-            if (AppLanguage.of(context) == 'ml')
-              AppText(step.$3, style: _small),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class RemembranceProgrammes extends ConsumerWidget {
   const RemembranceProgrammes({super.key});
   @override
-  Widget build(BuildContext context, WidgetRef ref) => SurfaceCard(
-    color: AppColors.forest,
-    padding: 16,
-    borderColor: Colors.transparent,
-    child: Column(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final programmes = ref.watch(sanctuaryContentProvider).programmes;
+    const artwork = [
+      'assets/brand/programme-dhikr-thumbnail.webp',
+      'assets/brand/programme-mawlid-thumbnail.webp',
+      'assets/brand/programme-annual-thumbnail.webp',
+    ];
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SanctuaryHeading(
-          'SPIRITUAL CALENDAR',
-          'Programmes & Gatherings',
-          'ആത്മീയ സംഗമങ്ങളുടെ വിവരങ്ങൾ',
-          dark: true,
-        ),
-        const SizedBox(height: 14),
-        for (final p in ref.watch(sanctuaryContentProvider).programmes)
-          Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.ivory.withValues(alpha: .10),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
+        const PageHeading('Remembrance', eyebrow: 'Spiritual gatherings'),
+        for (final (index, item) in programmes.indexed)
+          if (index > 0)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: SurfaceCard(
+                padding: 0,
+                child: ExpansionTile(
+                  leading: index < artwork.length
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(7),
+                          child: Image.asset(
+                            artwork[index],
+                            width: 40,
+                            height: 40,
+                            fit: BoxFit.cover,
+                          ),
+                        )
+                      : null,
+                  title: AppText(item.$1),
+                  subtitle: AppText(item.$3),
+                  childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                  expandedCrossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    AppText(
-                      p.$1,
-                      style: _small.copyWith(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.mintStrong,
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.mintStrong,
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      child: AppText(
-                        p.$3,
-                        style: const TextStyle(
-                          fontSize: 10,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ),
+                    if (AppLanguage.of(context) == 'ml') Text(item.$2),
+                    AppText(item.$4),
+                    AppText(item.$5),
                   ],
                 ),
-                if (AppLanguage.of(context) == 'ml')
-                  AppText(
-                    p.$2,
-                    style: _small.copyWith(
-                      fontFamily: 'Noto Sans Malayalam',
-                      fontSize: 10,
-                      color: AppColors.mintStrong,
+              ),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: SurfaceCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (index < artwork.length)
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.asset(
+                          artwork[index],
+                          height: index == 0 ? 142 : 88,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    const SizedBox(height: 10),
+                    AppText(
+                      item.$3,
+                      style: Theme.of(context).textTheme.labelSmall,
                     ),
-                  ),
-                const SizedBox(height: 6),
-                AppText(
-                  p.$4,
-                  style: _small.copyWith(
-                    color: AppColors.ivory,
-                    fontWeight: FontWeight.w600,
-                  ),
+                    AppText(
+                      item.$1,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    if (AppLanguage.of(context) == 'ml') Text(item.$2),
+                    AppText(item.$4),
+                    AppText(item.$5),
+                  ],
                 ),
-                AppText(p.$5, style: _small.copyWith(color: AppColors.ivory)),
-              ],
+              ),
             ),
-          ),
       ],
-    ),
-  );
+    );
+  }
 }
 
 class VisitingEtiquetteGrid extends StatelessWidget {

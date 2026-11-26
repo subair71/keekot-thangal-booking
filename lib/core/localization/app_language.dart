@@ -3,6 +3,7 @@ import 'nikah_malayalam.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/theme/app_theme.dart';
 import 'malayalam.dart';
 import 'sanctuary_malayalam.dart';
 import 'staff_malayalam.dart';
@@ -110,10 +111,11 @@ final _translationPatterns = <(RegExp, String Function(RegExpMatch))>[
   ),
   (
     RegExp(
-      r'^(Your Keekkott Sayyid Attakoya Thangal Maqam visit|The visit you booked for a visitor) (begins|is confirmed) at (.+) on (.+)\.$',
+      '^(Your ${RegExp.escape(AppBrand.name)}'
+      r' visit|The visit you booked for a visitor) (begins|is confirmed) at (.+) on (.+)\.$',
     ),
     (m) =>
-        '${m[4]}-ന് ${m[3]}-ലെ ${m[1]!.startsWith('The') ? 'നിങ്ങൾ സന്ദർശകനായി ബുക്ക് ചെയ്ത സന്ദർശനം' : 'നിങ്ങളുടെ മഖാം സന്ദർശനം'} ${m[2] == 'begins' ? 'ആരംഭിക്കും' : 'സ്ഥിരീകരിച്ചു'}. ',
+        '${m[4]}-ന് ${m[3]}-ലെ ${m[1]!.startsWith('The') ? 'നിങ്ങൾ സന്ദർശകനായി ബുക്ക് ചെയ്ത സന്ദർശനം' : 'നിങ്ങളുടെ ${AppBrand.name} സന്ദർശനം'} ${m[2] == 'begins' ? 'ആരംഭിക്കും' : 'സ്ഥിരീകരിച്ചു'}. ',
   ),
   (RegExp(r'^Token number: (.+)$'), (m) => 'ടോക്കൺ നമ്പർ: ${m[1]}'),
   (
@@ -258,6 +260,7 @@ class AppText extends StatelessWidget {
     this.softWrap,
     this.semanticsLabel,
     this.textDirection,
+    this.uppercase = false,
   }) : span = null;
   const AppText.rich(
     this.span, {
@@ -269,7 +272,9 @@ class AppText extends StatelessWidget {
     this.softWrap,
     this.semanticsLabel,
     this.textDirection,
-  }) : data = null;
+  }) : data = null,
+       uppercase = false;
+  final bool uppercase;
   final String? data, semanticsLabel;
   final InlineSpan? span;
   final TextStyle? style;
@@ -278,16 +283,32 @@ class AppText extends StatelessWidget {
   final TextOverflow? overflow;
   final bool? softWrap;
   final TextDirection? textDirection;
-  TextStyle? localizedStyle(BuildContext context, TextStyle? value) =>
-      AppLanguage.of(context) == 'ml'
-      ? (value ?? const TextStyle()).copyWith(
-          fontFamily: 'Noto Sans Malayalam',
-          height: (value?.height ?? 1.5) < 1.6 ? 1.6 : value!.height,
-          letterSpacing: 0,
-        )
-      : (value ?? const TextStyle()).copyWith(
-          fontFamilyFallback: const ['Noto Sans Malayalam'],
-        );
+  TextStyle localizedStyle(BuildContext context, TextStyle? value) {
+    final style = value ?? const TextStyle();
+    if (AppLanguage.of(context) != 'ml') {
+      return style.copyWith(fontFamilyFallback: const ['Noto Sans Malayalam']);
+    }
+    if (!SanctuaryLayout.mobile(context)) {
+      return style.copyWith(
+        fontFamily: 'Noto Sans Malayalam',
+        height: (style.height ?? 1.5) < 1.6 ? 1.6 : style.height,
+        letterSpacing: 0,
+      );
+    }
+    final inherited = DefaultTextStyle.of(context).style;
+    final minHeight = (style.fontSize ?? inherited.fontSize ?? 14) >= 20
+        ? 1.4
+        : 1.45;
+    final height = style.height ?? inherited.height ?? minHeight;
+    return style.copyWith(
+      fontFamily: 'Noto Sans Malayalam',
+      fontFamilyFallback: const ['Plus Jakarta Sans'],
+      fontVariations: const [],
+      height: height < minHeight ? minHeight : height,
+      letterSpacing: 0,
+    );
+  }
+
   InlineSpan translatedSpan(BuildContext context, InlineSpan value) {
     if (value is! TextSpan) return value;
     return TextSpan(
@@ -314,8 +335,9 @@ class AppText extends StatelessWidget {
         textDirection: textDirection,
       );
     }
+    final value = tr(context, data!);
     return Text(
-      tr(context, data!),
+      uppercase ? value.toUpperCase() : value,
       style: localizedStyle(context, style),
       textAlign: textAlign,
       maxLines: maxLines,

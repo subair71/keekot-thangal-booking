@@ -1,3 +1,4 @@
+import '../../../app/theme/app_theme.dart';
 import 'package:keekot_thangal/core/state/screen_value.dart';
 import '../../../core/localization/app_language.dart';
 import 'admin_date_hours.dart';
@@ -118,7 +119,9 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (config != null && user?.can('slots') == true) ...[
+        if (!SanctuaryLayout.mobile(context) &&
+            config != null &&
+            user?.can('slots') == true) ...[
           AdminDateHours(config: config),
           const SizedBox(height: 24),
         ],
@@ -128,7 +131,8 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (ref.watch(authProvider).asData?.value?.admin == true) ...[
+                if (!SanctuaryLayout.mobile(context) &&
+                    ref.watch(authProvider).asData?.value?.admin == true) ...[
                   Wrap(
                     spacing: 12,
                     runSpacing: 12,
@@ -148,18 +152,26 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
                   ),
                   const SizedBox(height: 16),
                 ],
-                AppText(
-                  'Default booking configuration',
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 12),
-                const AppText(
-                  'These defaults apply to dates without custom hours. Use Hours for a specific date to change one day without changing these defaults. Changes that conflict with confirmed bookings or active reservations are blocked. Default capacity applies to new slots; use Slots & closures to update existing slots.',
-                ),
-                const SizedBox(height: 24),
+                if (!SanctuaryLayout.mobile(context)) ...[
+                  AppText(
+                    'Default booking configuration',
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 12),
+                  const AppText(
+                    'These defaults apply to dates without custom hours. Use Hours for a specific date to change one day without changing these defaults. Changes that conflict with confirmed bookings or active reservations are blocked. Default capacity applies to new slots; use Slots & closures to update existing slots.',
+                  ),
+                  const SizedBox(height: 24),
+                ],
                 LayoutBuilder(
                   builder: (context, c) {
-                    final cols = c.maxWidth > 700 ? 2 : 1;
+                    final cols =
+                        c.maxWidth > 700 ||
+                            (SanctuaryLayout.mobile(context) &&
+                                c.maxWidth >=
+                                    MediaQuery.textScalerOf(context).scale(260))
+                        ? 2
+                        : 1;
                     return Wrap(
                       spacing: 20,
                       runSpacing: 20,
@@ -168,6 +180,7 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
                           SizedBox(
                             width: (c.maxWidth - 20 * (cols - 1)) / cols,
                             child: TextFormField(
+                              style: SanctuaryLayout.inputStyle(context),
                               controller: fields[e.key],
                               decoration: InputDecoration(
                                 label: AppText(e.value.$1),
@@ -250,6 +263,12 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
             ),
           ),
         ),
+        if (SanctuaryLayout.mobile(context) &&
+            config != null &&
+            user?.can('slots') == true) ...[
+          const SizedBox(height: 16),
+          AdminDateHours(config: config),
+        ],
       ],
     );
   }

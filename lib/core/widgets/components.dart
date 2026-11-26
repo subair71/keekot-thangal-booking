@@ -16,7 +16,7 @@ class Emblem extends StatelessWidget {
     label: 'Keekkott Bungalow Thibbu Nabi Society, Chavakkad logo',
     image: true,
     child: Image.asset(
-      'assets/brand/official-logo-256.webp',
+      AppBrand.officialLogoImage,
       width: size,
       height: size,
       fit: BoxFit.contain,
@@ -71,9 +71,7 @@ class PageContainer extends StatelessWidget {
   final double width;
   @override
   Widget build(BuildContext context) => Theme(
-    data: SanctuaryLayout.mobile(context)
-        ? mobileSanctuaryTheme(Theme.of(context))
-        : Theme.of(context),
+    data: Theme.of(context),
     child: SingleChildScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       child: Center(
@@ -108,9 +106,7 @@ class SliverPageContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Theme(
-    data: SanctuaryLayout.mobile(context)
-        ? mobileSanctuaryTheme(Theme.of(context))
-        : Theme.of(context),
+    data: Theme.of(context),
     child: LayoutBuilder(
       builder: (context, constraints) {
         final margin = SanctuaryLayout.mobile(context)
@@ -152,17 +148,16 @@ class SurfaceCard extends StatelessWidget {
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(16),
       boxShadow: [
-        BoxShadow(
-          color: AppColors.emerald.withValues(alpha: .045),
-          blurRadius: 28,
-          offset: const Offset(0, 8),
-        ),
+        if (!SanctuaryLayout.mobile(context))
+          BoxShadow(
+            color: AppColors.emerald.withValues(alpha: .045),
+            blurRadius: 28,
+            offset: const Offset(0, 8),
+          ),
       ],
     ),
     child: Material(
-      color:
-          color ??
-          (SanctuaryLayout.mobile(context) ? AppColors.cream : AppColors.white),
+      color: color ?? AppColors.white,
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
@@ -171,7 +166,7 @@ class SurfaceCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: EdgeInsets.all(
-          SanctuaryLayout.mobile(context) && padding == 20 ? 16 : padding,
+          SanctuaryLayout.mobile(context) && padding == 20 ? 14 : padding,
         ),
         child: child,
       ),
@@ -192,54 +187,45 @@ class PageHeading extends StatelessWidget {
         if (eyebrow != null) ...[
           AppText(
             eyebrow!,
+            uppercase: mobile,
             style: TextStyle(
-              color: mobile ? AppColors.brass : AppColors.goldText,
-              fontSize: 10,
-              letterSpacing: 1.3,
+              color: mobile
+                  ? Theme.of(context).colorScheme.primary
+                  : AppColors.goldText,
+              fontSize: mobile ? 9 : 10,
+              letterSpacing: mobile ? 1.8 : 1.3,
               fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: mobile ? 6 : 10),
         ],
         Semantics(
           header: true,
           child: AppText(
             title,
             style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-              color: mobile ? AppColors.ivory : AppColors.primary,
-              fontSize: mobile ? 27 : 32,
+              color: mobile
+                  ? Theme.of(context).colorScheme.primary
+                  : AppColors.primary,
+              fontSize: 32,
             ),
           ),
         ),
         if (subtitle != null) ...[
-          const SizedBox(height: 10),
+          SizedBox(height: mobile ? 6 : 10),
           AppText(
             subtitle!,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: mobile
-                  ? AppColors.ivory.withValues(alpha: .83)
-                  : AppColors.muted,
+              color: AppColors.muted,
+              fontSize: mobile ? 12 : null,
             ),
           ),
         ],
       ],
     );
     return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
-      child: mobile
-          ? Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: AppColors.forest,
-                borderRadius: BorderRadius.circular(SanctuaryLayout.cardRadius),
-                border: Border.all(
-                  color: AppColors.brass.withValues(alpha: .35),
-                ),
-              ),
-              child: heading,
-            )
-          : heading,
+      padding: EdgeInsets.only(bottom: mobile ? 16 : 24),
+      child: heading,
     );
   }
 }
@@ -639,4 +625,37 @@ class _StickyAsideLayoutState extends State<StickyAsideLayout> {
       },
     );
   }
+}
+
+/// Two wrapping columns for short booking and profile facts on phones.
+class DetailRow extends StatelessWidget {
+  const DetailRow(this.label, this.value, {super.key});
+  final String label, value;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.symmetric(
+      vertical: SanctuaryLayout.mobile(context) ? 3 : 6,
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: AppText(label, style: Theme.of(context).textTheme.bodySmall),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          flex: 2,
+          fit: FlexFit.tight,
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              fontSize: SanctuaryLayout.mobile(context) ? 12 : null,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }

@@ -179,7 +179,7 @@ void main() {
         }).toList();
         expect(
           visible.length,
-          greaterThanOrEqualTo(21),
+          equals(6),
           reason:
               '${platform.name}: ${visible.length} fully visible slots in $gridRect',
         );
@@ -188,7 +188,7 @@ void main() {
             .map((value) => tester.getRect(slot(value)));
         expect(firstRow.map((rect) => rect.top).toSet(), hasLength(1));
         for (final rect in firstRow) {
-          expect(rect.height, inInclusiveRange(44, 48));
+          expect(rect.height, greaterThanOrEqualTo(48));
         }
         expect(
           tester.getRect(slot(expected[3])).top,
@@ -213,8 +213,8 @@ void main() {
         final proceed = find.byKey(const ValueKey('quick-continue'));
         expect(proceed.hitTestable(), findsOneWidget);
         expect(
-          tester.getRect(find.byTooltip('Add one visitor')).right,
-          lessThanOrEqualTo(tester.getRect(proceed).left),
+          tester.getRect(find.byTooltip('Add one visitor')).bottom,
+          lessThanOrEqualTo(gridRect.top),
         );
         await tester.tap(slot(expected.first));
         await tester.pumpAndSettle();
@@ -222,12 +222,7 @@ void main() {
           tester,
           'booking_sheet_demo_selected_${platform.name}_393x660',
         );
-        await tester.drag(grid, const Offset(0, -300));
-        await tester.pumpAndSettle();
-        final scroll = tester.state<ScrollableState>(
-          find.descendant(of: grid, matching: find.byType(Scrollable)).first,
-        );
-        expect(scroll.position.pixels, greaterThan(0));
+        expect(find.text('View all availability'), findsOneWidget);
         expect(tester.getRect(footer), footerBefore);
         expect(tester.getRect(date), dateBefore);
         expect(tester.takeException(), isNull);

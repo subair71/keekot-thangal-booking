@@ -35,85 +35,223 @@ class VideoGalleryPage extends StatelessWidget {
   const VideoGalleryPage({super.key});
 
   @override
-  Widget build(BuildContext context) => PageContainer(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            BackButton(
-              onPressed: () {
-                if (context.canPop()) {
-                  context.pop();
-                } else {
-                  context.go('/?section=videos');
-                }
-              },
-            ),
-            Expanded(
-              child: AppText(
-                'Videos',
-                style: Theme.of(context).textTheme.titleLarge,
+  Widget build(BuildContext context) => SanctuaryLayout.mobile(context)
+      ? PageContainer(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const PageHeading('Videos', eyebrow: 'Maqam archive'),
+              if (maqamVideos.isNotEmpty) ...[
+                Semantics(
+                  button: true,
+                  label: tr(context, 'Play recording'),
+                  child: InkWell(
+                    onTap: () =>
+                        GalleryVideoCard(maqamVideos.first)._play(context),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(13),
+                      child: Stack(
+                        alignment: Alignment.bottomLeft,
+                        children: [
+                          AspectRatio(
+                            aspectRatio: 1.85,
+                            child: Image.asset(
+                              AppBrand.mobileHeroImage,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          Positioned.fill(
+                            child: DecoratedBox(
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.center,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.transparent,
+                                    Color(0xd9102e23),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Text(
+                              maqamVideos.first.localizedTitle(
+                                AppLanguage.of(context),
+                              ),
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(color: Colors.white),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                FilledButton.icon(
+                  onPressed: () =>
+                      GalleryVideoCard(maqamVideos.first)._play(context),
+                  icon: const Icon(Icons.play_arrow),
+                  label: const AppText('Play recording'),
+                ),
+                const SizedBox(height: 12),
+                SurfaceCard(
+                  padding: 2,
+                  child: Column(
+                    children: [
+                      for (final v in maqamVideos.skip(1))
+                        ListTile(
+                          leading: ClipRRect(
+                            borderRadius: BorderRadius.circular(7),
+                            child: Image.network(
+                              v.thumbnailUrl,
+                              width: 55,
+                              height: 44,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) => const SizedBox(
+                                width: 55,
+                                height: 44,
+                                child: Icon(Icons.play_circle_outline),
+                              ),
+                            ),
+                          ),
+                          title: Text(
+                            v.localizedTitle(AppLanguage.of(context)),
+                          ),
+                          onTap: () => GalleryVideoCard(v)._play(context),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: () => context.go('/?section=remembrance'),
+                icon: const Icon(Icons.menu_book_outlined),
+                label: const AppText('Remembrance'),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        const VideoGallery(),
-      ],
+              TextButton(
+                onPressed: () => _openYouTube(context, _channel),
+                child: const AppText('Watch on YouTube'),
+              ),
+            ],
+          ),
+        )
+      : PageContainer(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  BackButton(
+                    onPressed: () {
+                      if (context.canPop()) {
+                        context.pop();
+                      } else {
+                        context.go('/');
+                      }
+                    },
+                  ),
+                  Expanded(
+                    child: AppText(
+                      'Videos',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              const VideoGallery(),
+            ],
+          ),
+        );
+}
+
+class VideoGalleryLink extends StatelessWidget {
+  const VideoGalleryLink({super.key, this.onOpen});
+  final VoidCallback? onOpen;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: tr(context, 'Browse sanctuary recordings'),
+    child: TextButton.icon(
+      onPressed: () {
+        onOpen?.call();
+        context.push('/videos');
+      },
+      iconAlignment: IconAlignment.end,
+      icon: const Icon(Icons.arrow_forward, size: 16),
+      label: const AppText('All Videos'),
     ),
   );
 }
 
 class VideoGallery extends StatelessWidget {
-  const VideoGallery({super.key});
+  const VideoGallery({super.key, this.homePreview = false});
+  final bool homePreview;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const AppText(
-        'KEEKKOTT BUNGALOW ONLINE',
-        style: TextStyle(
-          color: AppColors.emerald,
-          letterSpacing: 2,
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final columns =
+        (width >= 1024 ? 4 : 2) + (homePreview && width >= 600 ? 1 : 0);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const AppText(
+          'KEEKKOTT BUNGALOW ONLINE',
+          style: TextStyle(
+            color: AppColors.emerald,
+            letterSpacing: 2,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
         ),
-      ),
-      const SizedBox(height: 12),
-      AppText(
-        'Moments of faith.\nStories that bring us together.',
-        style: Theme.of(context).textTheme.headlineLarge,
-      ),
-      const SizedBox(height: 14),
-      const AppText(
-        'Watch glimpses of the Maqam, gatherings and moments of remembrance from our YouTube channel.',
-      ),
-      const SizedBox(height: 32),
-      _heading(context, 'Videos', 'Watch, reflect and reconnect'),
-      const SizedBox(height: 16),
-      if (SanctuaryLayout.mobile(context))
-        for (final video in maqamVideos.where((video) => !video.isShort))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: SurfaceCard(child: GalleryVideoCard(video)),
-          )
-      else
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final columns = MediaQuery.sizeOf(context).width >= 1024 ? 4 : 2;
-            return _LongVideoCarousel(
-              key: ValueKey(columns),
-              columns: columns,
-              width: constraints.maxWidth,
-            );
-          },
+        const SizedBox(height: 12),
+        AppText(
+          'Moments of faith.\nStories that bring us together.',
+          style: Theme.of(context).textTheme.headlineLarge,
         ),
-      const SizedBox(height: 32),
-      const _ShortsSection(),
-    ],
-  );
+        const SizedBox(height: 14),
+        const AppText(
+          'Watch glimpses of the Maqam, gatherings and moments of remembrance from our YouTube channel.',
+        ),
+        const SizedBox(height: 32),
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              _heading(context, 'Videos', 'Watch, reflect and reconnect'),
+              if (homePreview) const VideoGalleryLink(),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        if (SanctuaryLayout.mobile(context))
+          for (final video in maqamVideos.where((video) => !video.isShort))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: SurfaceCard(child: GalleryVideoCard(video)),
+            )
+        else
+          LayoutBuilder(
+            builder: (context, constraints) {
+              return _LongVideoCarousel(
+                key: ValueKey(columns),
+                columns: columns,
+                width: constraints.maxWidth,
+              );
+            },
+          ),
+        const SizedBox(height: 32),
+        _ShortsSection(columns: columns),
+      ],
+    );
+  }
 
   Widget _heading(BuildContext context, String title, String subtitle) =>
       Column(
@@ -126,7 +264,8 @@ class VideoGallery extends StatelessWidget {
 }
 
 class _ShortsSection extends StatelessWidget {
-  const _ShortsSection();
+  const _ShortsSection({required this.columns});
+  final int columns;
 
   @override
   Widget build(BuildContext context) {
@@ -156,7 +295,6 @@ class _ShortsSection extends StatelessWidget {
         const SizedBox(height: 12),
         LayoutBuilder(
           builder: (context, constraints) {
-            final columns = MediaQuery.sizeOf(context).width >= 1024 ? 4 : 2;
             final gap = constraints.maxWidth < 600 ? 12.0 : 20.0;
             final width =
                 (constraints.maxWidth - gap * columns) / (columns + 0.25);
@@ -533,12 +671,9 @@ class GalleryVideoCard extends StatelessWidget {
               video.localizedTitle(AppLanguage.of(context)),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                height: 1.4,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall?.copyWith(color: Colors.white),
             ),
           ),
         ],

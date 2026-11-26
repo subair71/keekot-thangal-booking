@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
+import '../../../core/utils/visit_clock.dart';
 import '../../booking/domain/booking_models.dart';
 
 /// A compact booking record; actions stay with the booking they affect.
@@ -17,10 +18,109 @@ class AdminBookingListRow extends StatelessWidget {
   final bool busy;
   final ValueChanged<String> onAction;
 
+  Widget _actionMenu(BuildContext context) => PopupMenuButton<String>(
+    tooltip: tr(context, 'Booking actions'),
+    enabled: !busy,
+    padding: EdgeInsets.zero,
+    icon: const Icon(Icons.more_vert, color: AppColors.emerald),
+    position: PopupMenuPosition.under,
+    constraints: const BoxConstraints(minWidth: 220, maxWidth: 280),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12),
+      side: const BorderSide(color: AppColors.outline),
+    ),
+    onSelected: onAction,
+    itemBuilder: (context) => [
+      for (final action in [
+        ('completed', 'Mark attended', Icons.check_circle_outline),
+        ('noShow', 'Mark no-show', Icons.person_off_outlined),
+        ('cancelled', 'Cancel booking', Icons.cancel_outlined),
+      ])
+        PopupMenuItem<String>(
+          value: action.$1,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Row(
+              children: [
+                Icon(
+                  action.$3,
+                  size: 20,
+                  color: action.$1 == 'cancelled'
+                      ? AppColors.error
+                      : AppColors.emerald,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: AppText(
+                    action.$2,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: action.$1 == 'cancelled'
+                          ? AppColors.error
+                          : AppColors.emerald,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final b = booking;
-
+    if (SanctuaryLayout.mobile(context)) {
+      return Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          key: PageStorageKey(b.id),
+          tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+          childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+          title: Text(
+            b.visitorName,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+          ),
+          subtitle: Text(
+            '${VisitClock.timeLabel(b.startTime)}  ·  ${b.reference}',
+            style: const TextStyle(fontSize: 11),
+          ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _BookingStatus(b.status),
+              if (b.status == 'confirmed') _actionMenu(context),
+            ],
+          ),
+          children: [
+            _BookingDetail(
+              icon: Icons.people_outline,
+              text:
+                  "${b.visitors} ${tr(context, b.visitors == 1 ? 'visitor' : 'visitors')}",
+            ),
+            _BookingDetail(
+              icon: Icons.phone_outlined,
+              label: 'Visitor Phone Number',
+              text: b.visitorPhoneDisplay,
+            ),
+            if (b.visitorAddress.isNotEmpty)
+              _BookingDetail(
+                icon: Icons.home_outlined,
+                label: 'Address',
+                text: b.visitorAddress,
+              ),
+            if (b.bookedByDisplay.isNotEmpty)
+              _BookingDetail(
+                icon: Icons.support_agent,
+                label: 'Booked by',
+                text: b.bookedByDisplay,
+              ),
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 12, 16),
       child: Column(
@@ -59,63 +159,7 @@ class AdminBookingListRow extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               _BookingStatus(b.status),
-              if (b.status == 'confirmed')
-                PopupMenuButton<String>(
-                  tooltip: tr(context, 'Booking actions'),
-                  enabled: !busy,
-                  padding: EdgeInsets.zero,
-                  icon: const Icon(Icons.more_vert, color: AppColors.emerald),
-                  position: PopupMenuPosition.under,
-                  constraints: const BoxConstraints(
-                    minWidth: 220,
-                    maxWidth: 280,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: const BorderSide(color: AppColors.outline),
-                  ),
-                  onSelected: onAction,
-                  itemBuilder: (context) => [
-                    for (final action in [
-                      (
-                        'completed',
-                        'Mark attended',
-                        Icons.check_circle_outline,
-                      ),
-                      ('noShow', 'Mark no-show', Icons.person_off_outlined),
-                      ('cancelled', 'Cancel booking', Icons.cancel_outlined),
-                    ])
-                      PopupMenuItem<String>(
-                        value: action.$1,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Row(
-                            children: [
-                              Icon(
-                                action.$3,
-                                size: 20,
-                                color: action.$1 == 'cancelled'
-                                    ? AppColors.error
-                                    : AppColors.emerald,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: AppText(
-                                  action.$2,
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: action.$1 == 'cancelled'
-                                        ? AppColors.error
-                                        : AppColors.emerald,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+              if (b.status == 'confirmed') _actionMenu(context),
             ],
           ),
           const SizedBox(height: 10),

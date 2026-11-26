@@ -232,7 +232,12 @@ void main() {
     expect(repo.calls, isNot(contains('queue')));
     await capturePage(tester, 'nikah_dashboard_393');
     for (final (label, queue) in [
-      ('Review', 'pending'),
+      (
+        SanctuaryLayout.mobile(tester.element(find.byType(NikahDashboard)))
+            ? 'Open pending reviews'
+            : 'Review',
+        'pending',
+      ),
       ('Draft', 'draft'),
       ('Approved', 'approved'),
       ('Rejected', 'rejected'),
@@ -260,7 +265,9 @@ void main() {
     }
     for (final (label, path) in [
       ('Create a profile for a visitor', '/admin/nikah/new'),
-      for (final shortcut in nikahProfileShortcuts) (shortcut.$1, shortcut.$2),
+      if (!SanctuaryLayout.mobile(tester.element(find.byType(NikahDashboard))))
+        for (final shortcut in nikahProfileShortcuts)
+          (shortcut.$1, shortcut.$2),
     ]) {
       await tap(label);
       expect(router.routeInformationProvider.value.uri.path, path);

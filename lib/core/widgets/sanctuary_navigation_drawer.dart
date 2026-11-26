@@ -11,8 +11,10 @@ import 'package:go_router/go_router.dart';
 import '../../app/bootstrap/providers.dart';
 import '../../app/theme/app_theme.dart';
 import '../localization/app_language.dart';
-import '../utils/visit_clock.dart';
 import 'components.dart';
+import 'mobile_reference.dart';
+import 'home_language_button.dart';
+import 'sanctuary_mobile_shell.dart';
 
 /// Full-screen navigation, using the shell's animated drawer lifecycle.
 /// Closing removes only the menu and preserves the mounted page beneath it.
@@ -47,9 +49,10 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
 
     Widget link(String label, Widget icon, String route, {Widget? badge}) =>
         _NavigationItem(
+          key: ValueKey('navigation-route-$route'),
           label: label,
           icon: icon,
-          primary: route == '/book',
+          primary: !mobile && route == '/book',
           selected: selected(route),
           badge: badge,
           onTap: () {
@@ -68,8 +71,36 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
     Widget loginLink(String label, IconData icon, String route) =>
         link(label, Icon(icon), uri.path == route ? uri.toString() : route);
 
+    final signOut = _NavigationItem(
+      label: 'Sign out',
+      icon: const Icon(Icons.logout),
+      onTap: () async {
+        // Capture dependencies before closing the sheet disposes its ref.
+        final auth = ref.read(authRepositoryProvider);
+        final draft = ref.read(draftProvider.notifier);
+        final router = GoRouter.of(context);
+        final shellContext = Scaffold.of(context).context;
+        final notificationCleanup = () async {
+          try {
+            await ref.read(notificationRepositoryProvider).disable();
+          } catch (_) {
+            // Notification failure must not prevent local sign-out.
+          }
+        }();
+        Navigator.of(context).pop();
+        try {
+          await notificationCleanup;
+          await auth.signOut();
+          draft.clear();
+          router.go('/');
+        } catch (error) {
+          if (shellContext.mounted) {
+            showMessage(shellContext, failureMessage(error));
+          }
+        }
+      },
+    );
     final entries = <Widget>[
-      if (mobile) const _SanctuaryGateStatus(),
       _NavigationCard(
         children: [
           link(
@@ -78,21 +109,20 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
             '/book',
           ),
           link('Nikah', const _WeddingRingIcon(), '/nikah'),
-          if (!mobile)
-            link(
-              'Remembrance',
-              const Icon(Icons.auto_stories_outlined),
-              '/?section=remembrance',
-            ),
+          link(
+            'Remembrance',
+            const Icon(Icons.auto_stories_outlined),
+            '/?section=remembrance',
+          ),
           link(
             'Visitor guide',
             const Icon(Icons.menu_book_outlined),
-            '/?section=guide',
+            mobile ? '/information' : '/?section=guide',
           ),
           link(
             'Videos',
             const Icon(Icons.play_circle_outline),
-            '/?section=videos',
+            mobile ? '/videos' : '/?section=videos',
           ),
           link('FAQ', const Icon(Icons.help_outline), '/faq'),
           link('Contact us', const Icon(Icons.mail_outline), '/contact'),
@@ -172,38 +202,250 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 6),
-        _NavigationItem(
-          label: 'Sign out',
-          icon: const Icon(Icons.logout),
-          onTap: () async {
-            // Capture dependencies before closing the sheet disposes its ref.
-            final auth = ref.read(authRepositoryProvider);
-            final draft = ref.read(draftProvider.notifier);
-            final router = GoRouter.of(context);
-            final shellContext = Scaffold.of(context).context;
-            final notificationCleanup = () async {
-              try {
-                await ref.read(notificationRepositoryProvider).disable();
-              } catch (_) {
-                // Notification failure must not prevent local sign-out.
-              }
-            }();
-            Navigator.of(context).pop();
-            try {
-              await notificationCleanup;
-              await auth.signOut();
-              draft.clear();
-              router.go('/');
-            } catch (error) {
-              if (shellContext.mounted) {
-                showMessage(shellContext, failureMessage(error));
-              }
-            }
-          },
-        ),
+        signOut,
       ],
     ];
 
+    if (mobile) {
+      final isAdmin = user?.admin == true;
+      final isKhadim = user?.khadim == true && !isAdmin;
+      final staff = isAdmin || isKhadim;
+      Widget group(List<Widget> links) => SurfaceCard(
+        padding: 5,
+        child: Column(
+          children: [
+            for (final (i, item) in links.indexed) ...[
+              if (i > 0) const Divider(height: 1),
+              item,
+            ],
+          ],
+        ),
+      );
+      Widget grid(List<(String, String, IconData)> links) => LayoutBuilder(
+        builder: (context, c) {
+          final cols = c.maxWidth >= MediaQuery.textScalerOf(context).scale(235)
+              ? 2
+              : 1;
+          return Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final item in links)
+                SizedBox(
+                  width: (c.maxWidth - (cols - 1) * 8) / cols,
+                  child: link(item.$1, Icon(item.$3), item.$2),
+                ),
+            ],
+          );
+        },
+      );
+      final body = <Widget>[
+        PageHeading(
+          isAdmin
+              ? 'Admin tools'
+              : isKhadim
+              ? 'My tools'
+              : 'Menu',
+          eyebrow: isAdmin
+              ? 'Administration'
+              : isKhadim
+              ? 'Khadim workspace'
+              : 'Navigation',
+        ),
+        if (!staff) ...[
+          MaqamSegments<String>(
+            value: AppLanguage.of(context),
+            onChanged: (v) => AppLanguage.select(context, v),
+            children: const {
+              'en': Text('English', key: ValueKey('navigation-language-en')),
+              'ml': Text('മലയാളം', key: ValueKey('navigation-language-ml')),
+            },
+          ),
+          const SizedBox(height: 12),
+          group([
+            link(
+              'Book a visit',
+              const Icon(Icons.calendar_month_outlined),
+              '/book',
+            ),
+            link('Nikah', const _WeddingRingIcon(), '/nikah'),
+            link(
+              'Visitor guide',
+              const Icon(Icons.menu_book_outlined),
+              '/information',
+            ),
+            link('Videos', const Icon(Icons.play_circle_outline), '/videos'),
+            link(
+              'Frequently asked questions',
+              const Icon(Icons.help_outline),
+              '/faq',
+            ),
+            link('Contact us', const Icon(Icons.mail_outline), '/contact'),
+          ]),
+          const SizedBox(height: 12),
+          group([
+            link(
+              'My pass',
+              const Icon(Icons.confirmation_number_outlined),
+              '/my-bookings',
+            ),
+            link(
+              'Notifications',
+              const Icon(Icons.notifications_none),
+              '/notifications',
+            ),
+            if (user == null) loginLink('Visitor login', Icons.login, '/login'),
+            if (user == null && uri.path == '/admin/login')
+              loginLink(
+                'Admin login',
+                Icons.admin_panel_settings_outlined,
+                '/admin/login',
+              ),
+            if (user == null && uri.path == '/khadim/login')
+              loginLink('Khadim login', Icons.badge_outlined, '/khadim/login'),
+            if (user?.gate == true)
+              link(
+                'Validate visitor pass',
+                const Icon(Icons.qr_code_scanner),
+                '/admin/gate',
+              ),
+            if (user != null &&
+                user.staff &&
+                !(user.gate && user.staffHome == '/admin/gate'))
+              link(
+                'Administration',
+                const Icon(Icons.admin_panel_settings_outlined),
+                user.staffHome,
+              ),
+            if (user != null) signOut,
+          ]),
+        ] else if (isKhadim) ...[
+          group([
+            link('My assigned visits', const Icon(Icons.checklist), '/khadim'),
+            link(
+              'My availability',
+              const Icon(Icons.event_available),
+              '/khadim/availability',
+            ),
+          ]),
+          if (user!.canBookForVisitor ||
+              user.can('gate') ||
+              user.can('slots') ||
+              user.can('settings')) ...[
+            const _NavigationSection('Additional permissions'),
+            group([
+              if (user.canBookForVisitor)
+                link(
+                  'Book for a visitor',
+                  const Icon(Icons.calendar_today_outlined),
+                  '/book',
+                ),
+              if (user.can('gate'))
+                link(
+                  'Gate verification',
+                  const Icon(Icons.qr_code_scanner),
+                  '/admin/gate',
+                ),
+              if (user.can('slots'))
+                link(
+                  'Slots & closures',
+                  const Icon(Icons.event_busy),
+                  '/admin/slots',
+                ),
+              if (user.can('settings'))
+                link(
+                  'Booking settings',
+                  const Icon(Icons.settings),
+                  '/admin/settings',
+                ),
+            ]),
+          ],
+          const SizedBox(height: 12),
+          MobileCallout(
+            user.maskedPhone,
+            'Access is set by the Maqam administrator.',
+            icon: Icons.account_circle_outlined,
+          ),
+          signOut,
+        ] else ...[
+          const _NavigationSection('Visitor operations'),
+          grid([
+            ('Dashboard', '/admin', Icons.dashboard_outlined),
+            ('Bookings', '/admin/bookings', Icons.calendar_month),
+            ('Visitor history', '/admin/visitor-history', Icons.history),
+            ('Gate entry', '/admin/gate', Icons.qr_code_scanner),
+          ]),
+          const _NavigationSection('Schedule & staff'),
+          grid([
+            ('Slots & closures', '/admin/slots', Icons.event_busy),
+            ('Assignments', '/admin/assignments', Icons.people_outline),
+            ('Khadim accounts', '/admin/khadims', Icons.badge_outlined),
+            (
+              'Staff availability',
+              '/admin/availability',
+              Icons.event_available,
+            ),
+          ]),
+          const _NavigationSection('Maqam services'),
+          grid([
+            ('Booking settings', '/admin/settings', Icons.settings),
+            ('Visit notice', '/admin/notices', Icons.campaign_outlined),
+            ('Nikah dashboard', '/admin/nikah', Icons.favorite_border),
+            ('Book a visit', '/book', Icons.calendar_today_outlined),
+          ]),
+          const SizedBox(height: 12),
+          signOut,
+        ],
+      ];
+      return Drawer(
+        width: MediaQuery.sizeOf(context).width,
+        backgroundColor: const Color(0xfffcfcf8),
+        shape: const RoundedRectangleBorder(),
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 17,
+                  vertical: 3,
+                ),
+                child: Row(
+                  children: [
+                    const Emblem(size: 31),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: AppText(
+                        AppBrand.name,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    if (staff) const HomeLanguageButton(),
+                    IconButton(
+                      key: const ValueKey('close-navigation'),
+                      tooltip: tr(context, 'Close'),
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close, size: 18),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1),
+              Expanded(
+                child: ListView(
+                  key: const ValueKey('navigation-links'),
+                  padding: const EdgeInsets.fromLTRB(19, 16, 19, 12),
+                  children: body,
+                ),
+              ),
+              SanctuaryMobileNavigation(uri: uri, menuOpen: true),
+            ],
+          ),
+        ),
+      );
+    }
     return Drawer(
       width: MediaQuery.sizeOf(context).width,
       backgroundColor: AppColors.canvas,
@@ -222,7 +464,33 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
                     MediaQuery.textScalerOf(context).scale(1) <= 1.4;
                 return Column(
                   children: [
-                    const _NavigationHeader(),
+                    if (mobile)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 4,
+                        ),
+                        child: Row(
+                          children: [
+                            const Emblem(size: 32),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: AppText(
+                                AppBrand.name,
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                            ),
+                            IconButton(
+                              key: const ValueKey('close-navigation'),
+                              tooltip: tr(context, 'Close'),
+                              onPressed: () => Navigator.of(context).pop(),
+                              icon: const Icon(Icons.close),
+                            ),
+                          ],
+                        ),
+                      )
+                    else
+                      const _NavigationHeader(),
                     Expanded(
                       child: ListView(
                         key: const ValueKey('navigation-links'),
@@ -240,71 +508,6 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _SanctuaryGateStatus extends ConsumerWidget {
-  const _SanctuaryGateStatus();
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final config = ref.watch(configurationProvider);
-    final day = VisitClock.today();
-    final availability = ref.watch(availabilityProvider(day));
-    final c = config.asData?.value;
-    final a = availability.asData?.value;
-    String label = 'Checking visiting hours…';
-    if (config.hasError || availability.hasError) {
-      label = 'Visiting hours unavailable';
-    } else if (c != null && a != null) {
-      // Use server time to avoid an incorrect gate status from the device clock.
-      final custom = c.dateHours[day] as Map?;
-      final open = VisitClock.epoch(
-        day,
-        custom?['openingTime'] as String? ?? c.openingTime,
-      );
-      final close = VisitClock.epoch(
-        day,
-        custom?['closingTime'] as String? ?? c.closingTime,
-      );
-      final inHours = !a.closed && a.serverNow >= open && a.serverNow < close;
-      label =
-          '${tr(context, a.closed
-              ? 'No visits today'
-              : inHours
-              ? 'Within visiting hours'
-              : 'Outside visiting hours')} · ${c.hoursForDate(day)}';
-    }
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-      decoration: const BoxDecoration(
-        color: AppColors.ivory,
-        border: Border(top: BorderSide(color: AppColors.outline)),
-      ),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        spacing: 8,
-        runSpacing: 2,
-        children: [
-          AppText(
-            label,
-            style: const TextStyle(
-              fontSize: 10,
-              height: 1.4,
-              color: AppColors.muted,
-            ),
-          ),
-          const AppText(
-            'Free entry',
-            style: TextStyle(
-              fontSize: 9,
-              height: 1.6,
-              color: AppColors.secondary,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -335,7 +538,9 @@ class SanctuaryLoginButton extends ConsumerWidget {
         if (path != route) context.go(route);
       },
       style: TextButton.styleFrom(
-        minimumSize: const Size(44, 44),
+        minimumSize: SanctuaryLayout.mobile(context)
+            ? const Size(48, 48)
+            : const Size(44, 44),
         maximumSize: Size(maxWidth, double.infinity),
         foregroundColor: AppColors.emerald,
         padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -350,40 +555,50 @@ class SanctuaryLoginButton extends ConsumerWidget {
 }
 
 class SanctuaryMenuButton extends StatelessWidget {
-  const SanctuaryMenuButton({super.key, this.overlay = false});
-  final bool overlay;
+  const SanctuaryMenuButton({super.key});
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 2),
-    child: IconButton.filledTonal(
-      key: const ValueKey('header-menu'),
-      tooltip: tr(context, 'Menu'),
-      style: IconButton.styleFrom(
-        minimumSize: const Size(44, 44),
-        padding: EdgeInsets.zero,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        backgroundColor: overlay
-            ? HomeColors.ivory
-            : SanctuaryNavigationColors.container,
-        foregroundColor: AppColors.emerald,
-        side: BorderSide(
-          color: overlay ? HomeColors.gold : SanctuaryNavigationColors.border,
+  Widget build(BuildContext context) {
+    if (SanctuaryLayout.mobile(context)) {
+      return MobileHeaderButton(
+        key: const ValueKey('header-menu'),
+        label: tr(context, 'Menu'),
+        icon: Icons.menu,
+        onPressed: () {
+          FocusManager.instance.primaryFocus?.unfocus();
+          Scaffold.of(context).openDrawer();
+        },
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: IconButton.filledTonal(
+        key: const ValueKey('header-menu'),
+        tooltip: tr(context, 'Menu'),
+        style: IconButton.styleFrom(
+          minimumSize: const Size(44, 44),
+          padding: EdgeInsets.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          backgroundColor: SanctuaryNavigationColors.container,
+          foregroundColor: AppColors.emerald,
+          side: BorderSide(color: SanctuaryNavigationColors.border),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        onPressed: () {
+          FocusManager.instance.primaryFocus?.unfocus();
+          final scaffold = Scaffold.of(context);
+          if (SanctuaryLayout.mobile(context)) {
+            scaffold.openDrawer();
+          } else {
+            scaffold.openEndDrawer();
+          }
+        },
+        icon: const Icon(Icons.menu, size: 20),
       ),
-      onPressed: () {
-        FocusManager.instance.primaryFocus?.unfocus();
-        final scaffold = Scaffold.of(context);
-        if (SanctuaryLayout.mobile(context)) {
-          scaffold.openDrawer();
-        } else {
-          scaffold.openEndDrawer();
-        }
-      },
-      icon: Icon(Icons.menu, size: overlay ? 24 : 20),
-    ),
-  );
+    );
+  }
 }
 
 class _NavigationHeader extends StatelessWidget {
@@ -419,7 +634,7 @@ class _NavigationHeader extends StatelessWidget {
         const SizedBox(width: 12),
         const Expanded(
           child: AppText(
-            'KEEKKOTT SAYYID ATTAKKOYA THANGAL MAQAM',
+            AppBrand.name,
             style: TextStyle(
               fontFamily: 'Playfair Display',
               fontSize: 18,
@@ -475,6 +690,7 @@ class _WeddingRingIcon extends StatelessWidget {
 
 class _NavigationItem extends StatelessWidget {
   const _NavigationItem({
+    super.key,
     required this.label,
     required this.icon,
     required this.onTap,
@@ -489,104 +705,147 @@ class _NavigationItem extends StatelessWidget {
   final Widget? badge;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.zero,
-    child: Semantics(
-      selected: selected,
-      child: Container(
-        decoration: primary
-            ? BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.emerald.withValues(alpha: .16),
-                    blurRadius: 16,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              )
-            : null,
-        child: Material(
-          color: primary
-              ? AppColors.emerald
-              : selected
-              ? SanctuaryNavigationColors.container
-              : AppColors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(primary ? 16 : 12),
-            side: BorderSide(
-              color: selected && !primary
-                  ? SanctuaryNavigationColors.border
-                  : Colors.transparent,
-            ),
-          ),
-          clipBehavior: Clip.antiAlias,
+  Widget build(BuildContext context) => SanctuaryLayout.mobile(context)
+      ? Material(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(9),
           child: ListTile(
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: primary ? 4 : 0,
-            ),
-            minTileHeight: 44,
-            minLeadingWidth: 24,
-            horizontalTitleGap: 12,
+            onTap: onTap,
+            selected: selected,
+            minTileHeight: 48,
+            minLeadingWidth: 26,
+            horizontalTitleGap: 8,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 8),
             leading: Container(
-              width: 24,
-              height: 24,
+              width: 27,
+              height: 27,
+              alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: primary
-                    ? AppColors.white.withValues(alpha: .08)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
+                color: Theme.of(
+                  context,
+                ).colorScheme.primary.withValues(alpha: .075),
+                borderRadius: BorderRadius.circular(7),
               ),
-              child: IconTheme.merge(
+              child: IconTheme(
                 data: IconThemeData(
-                  size: 22,
-                  color: primary
-                      ? SanctuaryNavigationColors.goldLight
-                      : AppColors.emerald,
+                  size: 16,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
                 child: icon,
               ),
             ),
-            title: Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                AppText(
-                  label,
-                  style: TextStyle(
-                    fontSize: 17,
-                    height: 1.4,
-                    fontWeight: primary ? FontWeight.w600 : FontWeight.w400,
-                    color: primary ? AppColors.ivory : AppColors.primary,
-                  ),
-                ),
-                if (primary) const _NavigationBadge('Free Pass', gold: true),
-                ?badge,
-              ],
-            ),
-            trailing: Container(
-              width: primary ? 24 : 18,
-              height: primary ? 24 : 18,
-              decoration: primary
-                  ? BoxDecoration(
-                      color: AppColors.white.withValues(alpha: .1),
-                      shape: BoxShape.circle,
-                    )
-                  : null,
-              child: Icon(
-                Icons.chevron_right,
-                size: 18,
-                color: primary ? AppColors.ivory : AppColors.muted,
+            title: AppText(
+              label,
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.3,
+                fontWeight: FontWeight.w600,
               ),
             ),
-            onTap: onTap,
+            trailing: const Icon(Icons.chevron_right, size: 14),
           ),
-        ),
-      ),
-    ),
-  );
+        )
+      : Padding(
+          padding: EdgeInsets.zero,
+          child: Semantics(
+            selected: selected,
+            child: Container(
+              decoration: primary
+                  ? BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.emerald.withValues(alpha: .16),
+                          blurRadius: 16,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    )
+                  : null,
+              child: Material(
+                color: primary
+                    ? AppColors.emerald
+                    : selected
+                    ? SanctuaryNavigationColors.container
+                    : AppColors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(primary ? 16 : 12),
+                  side: BorderSide(
+                    color: selected && !primary
+                        ? SanctuaryNavigationColors.border
+                        : Colors.transparent,
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: ListTile(
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: primary ? 4 : 0,
+                  ),
+                  minTileHeight: 44,
+                  minLeadingWidth: 24,
+                  horizontalTitleGap: 12,
+                  leading: Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      color: primary
+                          ? AppColors.white.withValues(alpha: .08)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: IconTheme.merge(
+                      data: IconThemeData(
+                        size: 22,
+                        color: primary
+                            ? SanctuaryNavigationColors.goldLight
+                            : AppColors.emerald,
+                      ),
+                      child: icon,
+                    ),
+                  ),
+                  title: Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      AppText(
+                        label,
+                        style: TextStyle(
+                          fontSize: 17,
+                          height: 1.4,
+                          fontWeight: primary
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                          color: primary ? AppColors.ivory : AppColors.primary,
+                        ),
+                      ),
+                      if (primary)
+                        const _NavigationBadge('Free Pass', gold: true),
+                      ?badge,
+                    ],
+                  ),
+                  trailing: Container(
+                    width: primary ? 24 : 18,
+                    height: primary ? 24 : 18,
+                    decoration: primary
+                        ? BoxDecoration(
+                            color: AppColors.white.withValues(alpha: .1),
+                            shape: BoxShape.circle,
+                          )
+                        : null,
+                    child: Icon(
+                      Icons.chevron_right,
+                      size: 18,
+                      color: primary ? AppColors.ivory : AppColors.muted,
+                    ),
+                  ),
+                  onTap: onTap,
+                ),
+              ),
+            ),
+          ),
+        );
 }
 
 class _NavigationBadge extends StatelessWidget {

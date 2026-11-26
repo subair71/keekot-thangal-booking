@@ -38,7 +38,9 @@ class SanctuaryHeading extends StatelessWidget {
           title,
           textAlign: center ? TextAlign.center : null,
           style: TextStyle(
-            fontFamily: 'Playfair Display',
+            fontFamily: SanctuaryLayout.mobile(context)
+                ? Theme.of(context).textTheme.headlineMedium?.fontFamily
+                : 'Playfair Display',
             fontSize: 26,
             height: 1.3,
             color: dark ? AppColors.ivory : AppColors.primary,

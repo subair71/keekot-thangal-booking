@@ -1,0 +1,1 @@
+export const venueName = 'KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM';

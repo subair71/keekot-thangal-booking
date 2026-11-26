@@ -1,3 +1,5 @@
+import '../../../../app/app_brand.dart';
+
 import 'package:flutter/widgets.dart';
 import 'package:web/web.dart' as web;
 
@@ -26,7 +28,7 @@ Widget youtubePlayer(
     frame.src =
         'https://www.youtube-nocookie.com/embed/$id?${params.join('&')}';
     frame.loading = 'lazy';
-    frame.title = 'Keekkott Bungalow video player';
+    frame.title = '${AppBrand.name} video player';
     frame.allow =
         'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
     frame.referrerPolicy = 'strict-origin-when-cross-origin';

@@ -1,3 +1,4 @@
+import {venueName} from './brand.js';
 import {Firestore} from 'firebase-admin/firestore';
 import {logger} from 'firebase-functions';
 
@@ -95,7 +96,7 @@ export function formatBookingSmsText(b: {
     : '';
 
   return [
-    `Keekkott Sayyid Attakoya Thangal Maqam`,
+    venueName,
     `Visit Confirmed: ${b.visitDate} (${b.startTime} - ${b.endTime})`,
     tokens ? `${tokens} | Visitors: ${b.visitorCount}` : `Visitors: ${b.visitorCount}`,
     `Download your pass: ${passUrl}`

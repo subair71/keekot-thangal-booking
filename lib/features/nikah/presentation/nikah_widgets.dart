@@ -3,6 +3,7 @@ import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 export 'nikah_home_card.dart' show NikahHomeCard;
 
 import 'dart:convert';
+import '../../../app/theme/app_theme.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,9 +29,13 @@ class NikahFrame extends StatelessWidget {
     super.key,
     required this.title,
     required this.children,
-    this.subtitle = '',
+    this.subtitle,
+    this.eyebrow,
+    this.insetHeading = false,
   });
-  final String title, subtitle;
+  final bool insetHeading;
+  final String title;
+  final String? subtitle, eyebrow;
   final List<Widget> children;
   @override
   Widget build(BuildContext context) => PageContainer(
@@ -38,22 +43,73 @@ class NikahFrame extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PageHeading(title, eyebrow: 'Nikah / നിക്കാഹ്', subtitle: subtitle),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final item in nikahProfileShortcuts)
-              TextButton(
-                onPressed: () => context.go(item.$2),
-                child: AppText(item.$1),
-              ),
-          ],
-        ),
-        const SizedBox(height: 20),
+        if (!insetHeading || !SanctuaryLayout.mobile(context))
+          PageHeading(
+            title,
+            eyebrow: eyebrow ?? 'Nikah / നിക്കാഹ്',
+            subtitle: subtitle,
+          ),
+        if (SanctuaryLayout.mobile(context) && title == 'Browse Profiles')
+          LayoutBuilder(
+            builder: (context, c) {
+              final columns =
+                  c.maxWidth < MediaQuery.textScalerOf(context).scale(240)
+                  ? 1
+                  : 2;
+              final items = [
+                (
+                  'Register Profile',
+                  '/nikah/register',
+                  Icons.person_add_outlined,
+                ),
+                ...nikahProfileShortcuts.skip(1),
+              ];
+              return Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final item in items)
+                    SizedBox(
+                      width: (c.maxWidth - (columns - 1) * 8) / columns,
+                      child: OutlinedButton(
+                        onPressed: () => context.go(item.$2),
+                        child: Row(
+                          children: [
+                            Icon(item.$3, size: 18),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: AppText(
+                                item.$1,
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          )
+        else if (!SanctuaryLayout.mobile(context))
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final item in nikahProfileShortcuts)
+                TextButton(
+                  onPressed: () => context.go(item.$2),
+                  child: AppText(item.$1),
+                ),
+            ],
+          ),
+        if (!insetHeading || !SanctuaryLayout.mobile(context))
+          const SizedBox(height: 20),
         ...children,
-        const SizedBox(height: 24),
-        const AppText(nikahApprovalNotice),
+        if (!SanctuaryLayout.mobile(context)) ...[
+          const SizedBox(height: 24),
+          const AppText(nikahApprovalNotice),
+        ],
       ],
     ),
   );
@@ -145,55 +201,116 @@ class NikahProfileCard extends StatelessWidget {
   final NikahMap profile;
   final bool preview;
   @override
-  Widget build(BuildContext context) => SurfaceCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) {
+    if (!preview && SanctuaryLayout.mobile(context)) {
+      return SurfaceCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (profile['hasPhoto'] == true && !preview)
-              NikahPhoto('${profile['profileId']}', size: 64)
-            else
-              const CircleAvatar(radius: 28, child: Icon(Icons.person_outline)),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            NikahProfileIdentity(
+              profile,
+              profileId: '${profile['profileId']}',
+              photo: profile['hasPhoto'] == true,
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              children: [
+                const StatusBadge('Admin approved'),
+                if ('${profile['state'] ?? ''}'.isNotEmpty)
+                  StatusBadge('${profile['state']}', neutral: true),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              [
+                profile['occupation'],
+                [
+                  profile['state'],
+                  profile['country'],
+                ].whereType<String>().where((v) => v.isNotEmpty).join(', '),
+              ].whereType<String>().where((v) => v.isNotEmpty).join(' · '),
+              style: const TextStyle(fontSize: 12),
+            ),
+            if (profile['reasons'] is List &&
+                (profile['reasons'] as List).isNotEmpty)
+              ExpansionTile(
+                dense: true,
+                tilePadding: EdgeInsets.zero,
+                title: const AppText('Matching details'),
                 children: [
-                  Text(
-                    '${profile['displayName'] ?? ''}',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  Text(
-                    '${profile['profileId'] ?? ''}',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  if (!preview) const AppText('Admin approved'),
+                  for (final reason in profile['reasons'] as List)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: AppText('$reason'),
+                    ),
                 ],
               ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () =>
+                  context.go('/nikah/profiles/${profile['profileId']}'),
+              child: const AppText('View profile'),
             ),
           ],
         ),
-        const SizedBox(height: 16),
-        Text('${profile['age'] ?? ''} · ${profile['district'] ?? ''}'),
-        const SizedBox(height: 6),
-        Text('${profile['education'] ?? ''} · ${profile['occupation'] ?? ''}'),
-        if (profile['reasons'] is List) ...[
-          const SizedBox(height: 12),
-          for (final reason in profile['reasons'] as List) AppText('$reason'),
-        ],
-        if (!preview) ...[
-          const SizedBox(height: 16),
-          OutlinedButton(
-            onPressed: () =>
-                context.go('/nikah/profiles/${profile['profileId']}'),
-            child: const AppText('View profile'),
+      );
+    }
+    return SurfaceCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (profile['hasPhoto'] == true && !preview)
+                NikahPhoto('${profile['profileId']}', size: 64)
+              else
+                const CircleAvatar(
+                  radius: 28,
+                  child: Icon(Icons.person_outline),
+                ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${profile['displayName'] ?? ''}',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    Text(
+                      '${profile['profileId'] ?? ''}',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    if (!preview) const AppText('Admin approved'),
+                  ],
+                ),
+              ),
+            ],
           ),
+          const SizedBox(height: 16),
+          Text('${profile['age'] ?? ''} · ${profile['district'] ?? ''}'),
+          const SizedBox(height: 6),
+          Text(
+            '${profile['education'] ?? ''} · ${profile['occupation'] ?? ''}',
+          ),
+          if (profile['reasons'] is List) ...[
+            const SizedBox(height: 12),
+            for (final reason in profile['reasons'] as List) AppText('$reason'),
+          ],
+          if (!preview) ...[
+            const SizedBox(height: 16),
+            OutlinedButton(
+              onPressed: () =>
+                  context.go('/nikah/profiles/${profile['profileId']}'),
+              child: const AppText('View profile'),
+            ),
+          ],
         ],
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 Future<NikahMap?> nikahDecision(
@@ -227,6 +344,17 @@ class _NikahDecision extends ConsumerWidget {
       'guardianPhone',
     ].where((key) => values[key] == true).toList();
     return MaqamAlertDialog(
+      pageTitle: share
+          ? 'Share selected details'
+          : reason
+          ? (title == 'Report this profile' ? 'Report profile' : title)
+          : null,
+      pageEyebrow: share
+          ? 'Contact request'
+          : title == 'Resolve report'
+          ? 'Nikah moderation'
+          : 'Profile safety',
+      pageAccent: const Color(0xff714754),
       title: AppText(title),
       content: SizedBox(
         width: 420,
@@ -237,6 +365,7 @@ class _NikahDecision extends ConsumerWidget {
             children: [
               if (reason)
                 TextFormField(
+                  style: SanctuaryLayout.inputStyle(context),
                   maxLength: 1000,
                   maxLines: 4,
                   decoration: InputDecoration(labelText: tr(context, 'Reason')),
@@ -275,7 +404,71 @@ class _NikahDecision extends ConsumerWidget {
                   'fields': fields,
                   'confirm': true,
                 }),
-          child: const AppText('Confirm'),
+          child: AppText(
+            !SanctuaryLayout.mobile(context)
+                ? 'Confirm'
+                : share
+                ? 'Accept and share'
+                : title == 'Resolve report'
+                ? 'Resolve report'
+                : title == 'Report this profile'
+                ? 'Send report'
+                : 'Confirm',
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class NikahProfileIdentity extends StatelessWidget {
+  const NikahProfileIdentity(
+    this.profile, {
+    super.key,
+    required this.profileId,
+    required this.photo,
+  });
+  final NikahMap profile;
+  final String profileId;
+  final bool photo;
+  @override
+  Widget build(BuildContext context) {
+    final name = '${profile['displayName'] ?? ''}'.trim();
+    final age =
+        int.tryParse('${profile['age'] ?? ''}') ??
+        nikahAge('${profile['dob'] ?? ''}');
+    return Row(
+      children: [
+        if (photo)
+          ClipOval(child: NikahPhoto(profileId, size: 46))
+        else
+          CircleAvatar(
+            radius: 23,
+            backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+            child: Text(name.isEmpty ? '•' : name.characters.first),
+          ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                name.isEmpty ? profileId : name,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                [
+                  if (age > 0) '$age ${tr(context, 'years')}',
+                  if ('${profile['district'] ?? ''}'.isNotEmpty)
+                    '${profile['district']}',
+                ].join(' · '),
+                style: const TextStyle(fontSize: 12),
+              ),
+            ],
+          ),
         ),
       ],
     );

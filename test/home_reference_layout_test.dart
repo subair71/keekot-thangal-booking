@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,13 +8,14 @@ import 'package:keekot_thangal/app/router/app_router.dart';
 import 'package:keekot_thangal/core/config/app_config.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:keekot_thangal/core/widgets/sanctuary_mobile_shell.dart';
-import 'package:keekot_thangal/features/home/presentation/home_hero_foliage.dart';
 import 'package:keekot_thangal/features/home/presentation/home_welcome_hero.dart';
+import 'package:keekot_thangal/app/app_brand.dart';
+import 'package:keekot_thangal/features/contact/presentation/sanctuary_location_card.dart';
+import 'package:keekot_thangal/features/home/presentation/media/sanctuary_video_archive.dart';
 import 'package:keekot_thangal/features/home/presentation/media/video_catalog.dart';
 import 'package:keekot_thangal/features/home/presentation/media/video_gallery.dart';
 
 import 'fixtures.dart';
-import 'navigation_helpers.dart';
 import 'navigation_drawer_test.dart'
     show NavigationNotices, drawerText, revealNavigation;
 import 'widget_test.dart' show captureKey, capturePage;
@@ -60,6 +59,7 @@ void main() {
   setUpAll(() async {
     for (final entry in {
       'Playfair Display': 'assets/fonts/PlayfairDisplay.ttf',
+      'Newsreader': 'assets/fonts/Newsreader.ttf',
       'Plus Jakarta Sans': 'assets/fonts/PlusJakartaSans.ttf',
       'Noto Sans Malayalam': 'assets/fonts/NotoSansMalayalam.ttf',
       'MaterialIcons': 'fonts/MaterialIcons-Regular.otf',
@@ -69,246 +69,169 @@ void main() {
       )..addFont(rootBundle.load(entry.value))).load();
     }
   });
-  testWidgets('mobile Home loads recording images on reaching the archive', (
+  for (final language in ['en', 'ml']) {
+    testWidgets(
+      'home video shortcuts open the gallery in $language',
+      (tester) async {
+        final container = await _mount(tester, 390);
+        final router = container.read(routerProvider);
+        AppLanguage.select(
+          tester.element(find.byType(HomeWelcomeHero)),
+          language,
+        );
+        await tester.pumpAndSettle();
+
+        final archive = find.byType(SanctuaryVideoArchive);
+        await tester.ensureVisible(archive);
+        await tester.pumpAndSettle();
+        final context = tester.element(archive);
+        final heading = find.text(tr(context, 'Sanctified Visual Archive'));
+        final visitHeading = find.text(tr(context, 'Before your visit'));
+        expect(
+          tester.getBottomLeft(archive).dy,
+          lessThan(tester.getTopLeft(visitHeading).dy),
+        );
+        final thumbnail = find.byKey(
+          ValueKey('long-video-${maqamVideos.first.id}'),
+        );
+        expect(tester.getSize(thumbnail), const Size(208, 117));
+        final style = tester.widget<Text>(heading).style!;
+        final themeHeading = Theme.of(context).textTheme.headlineSmall!;
+        expect(style.fontSize, themeHeading.fontSize);
+        expect(style.fontFamily, themeHeading.fontFamily);
+        expect(
+          tester.widget<SanctuaryVideoArchive>(archive).loadThumbnails,
+          isTrue,
+        );
+        await capturePage(tester, 'home-video-shortcut-$language');
+
+        final shorts = find.byKey(const ValueKey('archive-Shorts'));
+        await tester.tap(shorts);
+        await tester.pumpAndSettle();
+        expect(
+          find.byType(GalleryVideoCard),
+          findsNWidgets(maqamVideos.where((v) => v.isShort).length),
+        );
+        expect(
+          tester.getSize(find.byType(GalleryVideoCard).first),
+          const Size(99, 176),
+        );
+        final link = find.text(tr(context, 'All Videos'));
+        await tester.tap(link);
+        await tester.pumpAndSettle();
+        expect(find.byType(VideoGalleryPage).hitTestable(), findsOneWidget);
+        expect(router.canPop(), isTrue);
+        router.pop();
+        await tester.pumpAndSettle();
+        expect(archive, findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+        container.dispose();
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+      }),
+    );
+  }
+  testWidgets('desktop home shortcut opens the video page and returns home', (
     tester,
   ) async {
-    final container = await _mount(tester, 390);
-    final thumbnails = find.byWidgetPredicate((widget) {
-      if (widget is! Image) return false;
-      final provider = widget.image;
-      return provider is NetworkImage &&
-          Uri.parse(provider.url).host == 'i.ytimg.com';
-    }, skipOffstage: false);
-    expect(thumbnails, findsNothing);
-    container.read(routerProvider).go('/?section=videos');
+    final container = await _mount(tester, 1280);
+    final link = find.byType(VideoGalleryLink);
+    await tester.ensureVisible(link);
     await tester.pumpAndSettle();
-    expect(
-      thumbnails,
-      findsNWidgets(maqamVideos.where((v) => !v.isShort).length),
-    );
-    expect(
-      find.byKey(ValueKey('long-video-${maqamVideos.first.id}')).hitTestable(),
-      findsOneWidget,
-    );
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    expect(find.byType(VideoGalleryPage), findsOneWidget);
+    expect(link, findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(link, findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     container.dispose();
-  });
-
-  testWidgets('hero foliage loops behind the CTA and rests offscreen', (
-    tester,
-  ) async {
-    await _mount(tester, 390);
-    final foliage = find.byType(HomeHeroFoliage);
-    final transform = find.descendant(
-      of: foliage,
-      matching: find.byType(Transform),
-    );
-    Matrix4 position() => tester.widget<Transform>(transform).transform;
-    final button = find.byKey(const ValueKey('home-hero-booking'));
-    final heading = find.text('A peaceful place.\nA heartfelt visit.');
-    final buttonBounds = tester.getRect(button);
-    final headingBounds = tester.getRect(heading);
-    final start = position();
-    await tester.pump(const Duration(milliseconds: 800));
-    expect(position(), isNot(start));
-    expect(tester.getRect(button), buttonBounds);
-    expect(tester.getRect(heading), headingBounds);
-    expect(button.hitTestable(), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 6200));
-    expect(position(), start);
-
-    final scroll = tester
-        .widget<CustomScrollView>(
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+  for (final width in [360.0, 390.0, 430.0]) {
+    testWidgets(
+      'The public-site mobile hero keeps the original photo, booking and menu at $width',
+      (tester) async {
+        final container = await _mount(tester, width);
+        final button = find.byKey(const ValueKey('home-hero-booking'));
+        expect(button.hitTestable(), findsOneWidget);
+        expect(
+          find.text('A peaceful place.\nA heartfelt visit.'),
+          findsOneWidget,
+        );
+        final image = find.descendant(
+          of: find.byType(HomeWelcomeHero),
+          matching: find.byType(Image),
+        );
+        expect(
+          tester
+              .widgetList<Image>(image)
+              .any(
+                (i) =>
+                    i.image ==
+                        const AssetImage(
+                          'assets/brand/maqam-hero-compact.webp',
+                        ) &&
+                    i.fit == BoxFit.cover &&
+                    i.alignment == Alignment.center,
+              ),
+          isTrue,
+        );
+        final dock = find.byType(SanctuaryMobileNavigation);
+        expect(
+          find.descendant(of: dock, matching: find.byType(InkWell)),
+          findsNWidgets(5),
+        );
+        final menu = find.byKey(const ValueKey('header-menu'));
+        final hero = tester.getRect(find.byType(HomeWelcomeHero));
+        expect(hero.width, width);
+        final type = Theme.of(tester.element(button)).textTheme;
+        final heading = tester.widget<Text>(
+          find.text('A peaceful place.\nA heartfelt visit.'),
+        );
+        expect(heading.style?.fontSize, type.headlineLarge?.fontSize);
+        expect(heading.style?.fontFamily, type.headlineLarge?.fontFamily);
+        expect(tester.getSize(button).height, 48);
+        expect(hero.height, lessThan(384));
+        expect(hero.contains(tester.getCenter(menu.hitTestable())), isTrue);
+        expect(hero.contains(tester.getCenter(button)), isTrue);
+        // A shorter viewport puts the hero header fully above the visible area.
+        tester.view.physicalSize = Size(width, 590);
+        await tester.pumpAndSettle();
+        await tester.drag(
           find.byKey(const PageStorageKey('sanctuary-mobile-scroll')),
-        )
-        .controller!;
-    scroll.jumpTo(tester.getSize(find.byType(HomeWelcomeHero)).height + 40);
-    await tester.pump();
-    final paused = position();
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(position(), paused);
-    scroll.jumpTo(0);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(position(), isNot(paused));
-
-    tester.platformDispatcher.accessibilityFeaturesTestValue =
-        const FakeAccessibilityFeatures(disableAnimations: true);
-    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    await tester.pumpAndSettle();
-    expect(foliage, findsNothing);
-    expect(button.hitTestable(), findsOneWidget);
-  });
-  for (final width in [360.0, 390.0]) {
-    for (final lang in ['en', 'ml']) {
-      testWidgets(
-        'Home overlay, dock and steps at ${width.toInt()} dp in $lang',
-        (tester) async {
-          final container = await _mount(tester, width);
-          AppLanguage.select(tester.element(find.byType(Scaffold).first), lang);
-          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-          for (final scale in [1.0, 1.6]) {
-            tester.platformDispatcher.textScaleFactorTestValue = scale;
-            await tester.pumpAndSettle();
-            final router = container.read(routerProvider);
-            router.go('/?section=heritage');
-            await tester.pumpAndSettle();
-            final hero = tester.getRect(find.byType(HomeWelcomeHero));
-            expect(hero.width, width);
-            expect(hero.top, closeTo(0, 1));
-            expect(hero.height, greaterThanOrEqualTo(384));
-            expect(find.byType(SanctuaryAppBar), findsOneWidget);
-            expect(
-              hero.contains(
-                tester.getCenter(find.byKey(const ValueKey('header-menu'))),
-              ),
-              isTrue,
-            );
-            expect(tester.takeException(), isNull);
-            final platform = defaultTargetPlatform.name;
-            final preview =
-                'maqam_${platform}_${lang}_${width.toInt()}_${scale == 1 ? 'regular' : 'large'}';
-            await capturePage(tester, '${preview}_expanded');
-            final scroll = tester
-                .widget<CustomScrollView>(
-                  find.byKey(const PageStorageKey('sanctuary-mobile-scroll')),
-                )
-                .controller!;
-            final menu = find.byKey(const ValueKey('header-menu'));
-            final surface = tester
-                .widget<Material>(
-                  find.descendant(of: menu, matching: find.byType(Material)),
-                )
-                .color!;
-            final icon = find.descendant(
-              of: menu,
-              matching: find.byIcon(Icons.menu),
-            );
-            final ink = IconTheme.of(tester.element(icon)).color!;
-            expect(surface.a, 1.0);
-            final luminances = [
-              surface.computeLuminance(),
-              ink.computeLuminance(),
-            ]..sort();
-            expect(
-              (luminances.last + 0.05) / (luminances.first + 0.05),
-              greaterThanOrEqualTo(3.0),
-            );
-            final dock = find.byType(SanctuaryMobileNavigation);
-            final dockRect = tester.getRect(dock);
-            final expandedHeight = tester
-                .getSize(find.byType(SanctuaryAppBar))
-                .height;
-            scroll.jumpTo(expandedHeight - 32);
-            await tester.pumpAndSettle();
-            expect(menu.hitTestable(), findsOneWidget);
-            final menuLabel = tr(tester.element(dock), 'Menu');
-            expect(
-              find.semantics.byPredicate(
-                (node) => node.tooltip == menuLabel || node.label == menuLabel,
-              ),
-              findsOne,
-            );
-            await capturePage(tester, '${preview}_transition');
-            scroll.jumpTo(hero.height + 28);
-            await tester.pumpAndSettle();
-            scroll.jumpTo(scroll.offset - 14);
-            await tester.pumpAndSettle();
-            final pinned = find.byKey(const ValueKey('home-pinned-header'));
-            expect(tester.getTopLeft(pinned).dy, 0);
-            if (scale == 1) {
-              expect(tester.getSize(pinned).height, inInclusiveRange(48, 56));
-            }
-            expect(menu.hitTestable(), findsOneWidget);
-            await capturePage(tester, '${preview}_pinned');
-            final previousOffset = scroll.offset;
-            await tester.tap(menu.hitTestable());
-            await tester.pumpAndSettle();
-            await tester.tap(find.byKey(const ValueKey('close-navigation')));
-            await tester.pumpAndSettle();
-            expect(scroll.offset, previousOffset);
-            await tester.tap(
-              find.byKey(const ValueKey('bottom-navigation-/book')),
-            );
-            await tester.pumpAndSettle();
-            await acknowledgeVisitNotice(tester);
-            final sheet = find.byKey(const ValueKey('home-booking-close'));
-            final sheetRoute = ModalRoute.of(tester.element(sheet));
-            if (defaultTargetPlatform == TargetPlatform.iOS) {
-              expect(sheetRoute, isA<CupertinoSheetRoute<String>>());
-            } else {
-              expect(sheetRoute, isA<ModalBottomSheetRoute<String>>());
-            }
-            await tester.binding.handlePopRoute();
-            await tester.pumpAndSettle();
-            expect(scroll.offset, previousOffset);
-            final step = find.byKey(const ValueKey('visit-step-2'));
-            await tester.ensureVisible(step);
-            await tester.pumpAndSettle();
-            await tester.tap(step);
-            await tester.pumpAndSettle();
-            expect(
-              find.text(tr(tester.element(step), 'Quick Mobile Verification')),
-              findsOneWidget,
-            );
-            final faqTitle = tr(
-              tester.element(step),
-              'Frequently Asked Questions',
-            );
-            expect(find.text(faqTitle), findsNothing);
-            if (scale == 1) {
-              final menu = find.byKey(const ValueKey('header-menu'));
-              final link = find.widgetWithText(
-                ListTile,
-                tr(tester.element(step), 'FAQ'),
-              );
-              await tester.ensureVisible(menu);
-              await tester.tap(menu);
-              await tester.pumpAndSettle();
-              await tester.ensureVisible(link);
-              await tester.tap(link);
-            } else {
-              router.go('/?section=questions');
-            }
-            await tester.pumpAndSettle();
-            expect(router.routeInformationProvider.value.uri.path, '/faq');
-            expect(find.text(faqTitle).hitTestable(), findsOneWidget);
-            expect(tester.getRect(dock), dockRect);
-            await capturePage(tester, '${preview}_faq');
-            router.go('/?section=videos');
-            await tester.pumpAndSettle();
-            final heading = find.text(
-              tr(tester.element(dock), 'Sanctified Visual Archive'),
-            );
-            expect(
-              tester.getTopLeft(heading).dy,
-              greaterThanOrEqualTo(tester.getBottomLeft(pinned).dy),
-            );
-            expect(
-              tester.getTopLeft(heading).dy,
-              lessThan(tester.view.physicalSize.height / 2),
-            );
-            final shorts = find.byKey(const ValueKey('archive-Shorts'));
-            await tester.ensureVisible(shorts);
-            await tester.pumpAndSettle();
-            await tester.tap(shorts);
-            await tester.pumpAndSettle();
-            expect(
-              find.byType(GalleryVideoCard),
-              findsNWidgets(maqamVideos.where((v) => v.isShort).length),
-            );
-            expect(tester.takeException(), isNull);
-          }
-          await tester.pumpWidget(const SizedBox.shrink());
-          container.dispose();
-          await tester.pump();
-        },
-        variant: const TargetPlatformVariant({
-          TargetPlatform.android,
-          TargetPlatform.iOS,
-        }),
-      );
-    }
+          const Offset(0, -380),
+        );
+        await tester.pumpAndSettle();
+        expect(menu.hitTestable(), findsOneWidget);
+        expect(
+          find
+              .descendant(
+                of: find.byKey(const ValueKey('home-pinned-header')),
+                matching: menu,
+              )
+              .hitTestable(),
+          findsOneWidget,
+        );
+        container.read(routerProvider).go('/?section=videos');
+        await tester.pumpAndSettle();
+        expect(
+          container
+              .read(routerProvider)
+              .routeInformationProvider
+              .value
+              .uri
+              .path,
+          '/videos',
+        );
+        expect(find.text('Play recording'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox.shrink());
+        container.dispose();
+      },
+    );
   }
   testWidgets(
     'Home shortcuts live in the menu before and after scrolling',
@@ -320,7 +243,7 @@ void main() {
       final container = await _mount(tester, 390, auth: FakeAuth());
       final router = container.read(routerProvider);
       final scroll = tester
-          .widget<CustomScrollView>(
+          .widget<ScrollView>(
             find.byKey(const PageStorageKey('sanctuary-mobile-scroll')),
           )
           .controller!;
@@ -343,7 +266,7 @@ void main() {
       }
       for (final (label, path) in [
         ('Notifications', '/notifications'),
-        ('My Pass', '/my-bookings'),
+        ('My pass', '/my-bookings'),
       ]) {
         await tester.tap(menu);
         await tester.pumpAndSettle();
@@ -369,7 +292,7 @@ void main() {
   );
 
   testWidgets(
-    'visitor login hides the dock while the keyboard is open',
+    'visitor login keeps the PDF authentication layout while the keyboard opens and closes',
     (tester) async {
       final container = await _mount(tester, 360);
       await tester.tap(find.byKey(const ValueKey('header-menu')).hitTestable());
@@ -387,6 +310,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(SanctuaryMobileNavigation), findsNothing);
       tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(find.byType(SanctuaryMobileNavigation), findsNothing);
+      container.read(routerProvider).go('/');
       await tester.pumpAndSettle();
       expect(find.byType(SanctuaryMobileNavigation), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
@@ -465,8 +391,14 @@ void main() {
         container.read(routerProvider).routeInformationProvider.value.uri.path,
         '/contact',
       );
-      expect(find.text('SANCTUARY LOCATION'), findsOneWidget);
-      expect(find.text('Keekkott Bungalow'), findsOneWidget);
+      expect(find.text('Find the Maqam'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(SanctuaryLocationCard),
+          matching: find.text(AppBrand.name),
+        ),
+        findsOneWidget,
+      );
       expect(
         find.text('Chavakkad, Thrissur District, Kerala 680506, India.'),
         findsOneWidget,
@@ -475,7 +407,7 @@ void main() {
         find.text('Khadim Desk Assistance available daily 8:30 AM – 8:30 PM'),
         findsOneWidget,
       );
-      expect(find.text('Your message'), findsOneWidget);
+      expect(find.text('Send an enquiry'), findsOneWidget);
       final maps = find.text('Open in Google Maps');
       await tester.ensureVisible(maps);
       await tester.tap(maps);
@@ -483,12 +415,17 @@ void main() {
       expect(Uri.parse(opened.single).scheme, 'https');
 
       const email = 'keekkottbungalowonline@gmail.com';
-      expect(find.text(email), findsOneWidget);
+      expect(find.text('Email the Maqam'), findsOneWidget);
       final openEmail = find.text('Open email app');
       await tester.ensureVisible(openEmail);
       await tester.tap(openEmail);
       await tester.pumpAndSettle();
       expect(opened.last, 'mailto:$email');
+      final enquiry = find.text('Send an enquiry');
+      await tester.ensureVisible(enquiry);
+      await tester.tap(enquiry);
+      await tester.pumpAndSettle();
+      expect(find.text('Your message'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       container.dispose();

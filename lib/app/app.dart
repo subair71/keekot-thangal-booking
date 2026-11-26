@@ -9,7 +9,6 @@ import 'router/app_router.dart';
 import 'bootstrap/providers.dart';
 import 'theme/app_theme.dart';
 import 'theme/presentation_platform.dart';
-import 'theme/mobile_text_scaler.dart';
 
 final _baseTheme = Provider.family<ThemeData, TargetPlatform>(
   (ref, platform) => buildTheme(),
@@ -57,19 +56,15 @@ class KeekotApp extends ConsumerWidget {
           ),
           routerConfig: router,
           builder: (context, child) {
-            final themedContent = SanctuaryLayout.mobile(context)
+            final content = SanctuaryLayout.mobile(context)
                 ? Theme(
-                    data: mobileSanctuaryTheme(Theme.of(context)),
+                    data: mobileSanctuaryTheme(
+                      Theme.of(context),
+                      language: AppLanguage.of(context),
+                    ),
                     child: child!,
                   )
                 : child!;
-            final content = MediaQuery(
-              data: mobileEnglishTypography(
-                MediaQuery.of(context),
-                AppLanguage.of(context),
-              ),
-              child: themedContent,
-            );
             if (config.environment == 'production') return content;
             return Column(
               children: [

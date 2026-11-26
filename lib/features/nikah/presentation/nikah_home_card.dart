@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -23,6 +24,62 @@ class NikahHomeCard extends ConsumerWidget {
     }
 
     final mobile = SanctuaryLayout.mobile(context);
+    if (mobile) {
+      return Material(
+        color: Colors.white,
+        shape: RoundedRectangleBorder(
+          side: const BorderSide(color: HomeColors.outline),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: ListTile(
+          key: const ValueKey('home-nikah-tile'),
+          onTap: () => open('/nikah'),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+          horizontalTitleGap: 10,
+          minTileHeight: 57,
+          minVerticalPadding: 6,
+          leading: Container(
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: const Color(0xffdeebe1),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: SvgPicture.asset(
+              'assets/brand/nikah-bands.svg',
+              width: 21,
+              height: 21,
+            ),
+          ),
+          title: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AppText(
+                    'Nikah',
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  AppText(
+                    'Matrimony service',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+              if (!launched)
+                const NikahComingSoonButton(key: ValueKey('nikah-coming-soon')),
+            ],
+          ),
+          trailing: launched ? const Icon(Icons.chevron_right, size: 16) : null,
+        ),
+      );
+    }
     final badge = launched
         ? Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),

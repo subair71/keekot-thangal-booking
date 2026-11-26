@@ -6,15 +6,18 @@ import 'package:keekot_thangal/app/app.dart';
 import 'package:keekot_thangal/app/bootstrap/providers.dart';
 import 'package:keekot_thangal/app/router/app_router.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
+import 'package:keekot_thangal/features/nikah/application/nikah_launch.dart';
 import 'package:keekot_thangal/features/nikah/application/nikah_providers.dart';
 import 'package:keekot_thangal/features/nikah/presentation/nikah_coming_soon.dart';
 import 'package:keekot_thangal/features/nikah/presentation/nikah_coming_soon_button.dart';
+
 import 'fixtures.dart';
 import 'nikah_test.dart' show FakeNikah;
 import 'widget_test.dart' show captureKey, capturePage;
 
 void main() {
   setUpAll(() async {
+    await loadDeferredRouteLibraries();
     for (final font in {
       'Playfair Display': 'PlayfairDisplay.ttf',
       'Plus Jakarta Sans': 'PlusJakartaSans.ttf',
@@ -34,6 +37,7 @@ void main() {
     FakeNikah repo, {
     double width = 390,
     bool signedIn = false,
+    bool launched = false,
   }) async {
     tester.view.physicalSize = Size(width, 1450);
     tester.view.devicePixelRatio = 1;
@@ -44,6 +48,7 @@ void main() {
         key: captureKey,
         child: ProviderScope(
           overrides: [
+            if (launched) nikahLaunchedProvider.overrideWithValue(true),
             authRepositoryProvider.overrideWithValue(
               signedIn ? FakeAuth() : FakeAuth(user: null),
             ),
@@ -60,27 +65,82 @@ void main() {
 
   for (final width in [390.0, 1440.0]) {
     testWidgets(
+      'homepage registration and browsing open the signed-in journeys at $width',
+      (tester) async {
+        final repo = FakeNikah();
+        final container = await mount(
+          tester,
+          repo,
+          width: width,
+          signedIn: true,
+          launched: true,
+        );
+        final router = container.read(routerProvider);
+        await capturePage(tester, 'nikah_home_${width.toInt()}');
+        if (width == 390) {
+          await tester.tap(
+            find.byKey(const ValueKey('bottom-navigation-/nikah')),
+          );
+          await tester.pumpAndSettle();
+          expect(router.routeInformationProvider.value.uri.path, '/nikah');
+          expect(repo.calls, contains('browse'));
+          final register = find.widgetWithText(
+            OutlinedButton,
+            'Register Profile',
+          );
+          await tester.ensureVisible(register);
+          await tester.tap(register);
+          await tester.pumpAndSettle();
+          expect(
+            router.routeInformationProvider.value.uri.path,
+            '/nikah/register',
+          );
+          expect(repo.calls, contains('mine'));
+          expect(tester.takeException(), isNull);
+        } else {
+          for (final (action, path, operation) in [
+            ('nikah-register', '/nikah/register', 'mine'),
+            ('nikah-browse', '/nikah', 'browse'),
+          ]) {
+            final button = find.byKey(ValueKey(action));
+            await tester.ensureVisible(button);
+            await tester.pumpAndSettle();
+            await tester.tap(button);
+            await tester.pumpAndSettle();
+            expect(router.routeInformationProvider.value.uri.path, path);
+            expect(repo.calls, contains(operation));
+            expect(tester.takeException(), isNull);
+            router.go('/');
+            await tester.pumpAndSettle();
+          }
+        }
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+      },
+    );
+
+    testWidgets(
       'homepage Nikah actions show coming soon at $width without login or backend calls',
       (tester) async {
         final repo = FakeNikah();
         final container = await mount(tester, repo, width: width);
         expect(tester.takeException(), isNull);
         await capturePage(tester, 'nikah_home_${width.toInt()}');
-        for (final action in [
-          'nikah-coming-soon',
-          'nikah-register',
-          'nikah-browse',
-        ]) {
-          final button = find.byKey(ValueKey(action));
-          await tester.ensureVisible(button);
-          await tester.pumpAndSettle();
-          await tester.tap(button);
-          await tester.pumpAndSettle();
-          expect(
-            find.byKey(const ValueKey('nikah-coming-soon-dialog')),
-            findsOneWidget,
+        if (width == 390) {
+          for (final key in ['home-nikah-tile', 'nikah-coming-soon']) {
+            final target = find.byKey(ValueKey(key));
+            await tester.ensureVisible(target);
+            await tester.tap(target);
+            await tester.pumpAndSettle();
+            expect(find.text(nikahComingSoonMessage), findsOneWidget);
+            expect(repo.calls, isEmpty);
+            await tester.tap(find.text('Got it'));
+            await tester.pumpAndSettle();
+          }
+          await tester.tap(
+            find.byKey(const ValueKey('bottom-navigation-/nikah')),
           );
-          expect(find.text(nikahComingSoonMessage), findsOneWidget);
+          await tester.pumpAndSettle();
           expect(
             container
                 .read(routerProvider)
@@ -88,17 +148,46 @@ void main() {
                 .value
                 .uri
                 .path,
-            '/',
+            '/nikah/coming-soon',
           );
           expect(repo.calls, isEmpty);
-          if (action == 'nikah-register') {
-            await capturePage(tester, 'nikah_coming_soon_${width.toInt()}');
-            await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-          } else {
-            await tester.tap(find.text('Got it'));
-          }
+          await tester.tap(find.text('Return home'));
           await tester.pumpAndSettle();
-          expect(find.byType(AlertDialog), findsNothing);
+        } else {
+          for (final action in [
+            'nikah-coming-soon',
+            'nikah-register',
+            'nikah-browse',
+          ]) {
+            final button = find.byKey(ValueKey(action));
+            await tester.ensureVisible(button);
+            await tester.pumpAndSettle();
+            await tester.tap(button);
+            await tester.pumpAndSettle();
+            expect(
+              find.byKey(const ValueKey('nikah-coming-soon-dialog')),
+              findsOneWidget,
+            );
+            expect(find.text(nikahComingSoonMessage), findsOneWidget);
+            expect(
+              container
+                  .read(routerProvider)
+                  .routeInformationProvider
+                  .value
+                  .uri
+                  .path,
+              '/',
+            );
+            expect(repo.calls, isEmpty);
+            if (action == 'nikah-register') {
+              await capturePage(tester, 'nikah_coming_soon_${width.toInt()}');
+              await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+            } else {
+              await tester.tap(find.text('Got it'));
+            }
+            await tester.pumpAndSettle();
+            expect(find.byType(AlertDialog), findsNothing);
+          }
         }
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();
@@ -137,12 +226,13 @@ void main() {
 
   for (final signedIn in [false, true]) {
     testWidgets(
-      'unreleased public Nikah deep links stay closed signedIn=$signedIn',
+      'public Nikah deep links stay closed by default signedIn=$signedIn',
       (tester) async {
         final repo = FakeNikah();
         final container = await mount(tester, repo, signedIn: signedIn);
         final router = container.read(routerProvider);
         for (final path in [
+          '/nikah/coming-soon',
           '/nikah',
           '/nikah/register',
           '/nikah/my-profile',
@@ -159,9 +249,6 @@ void main() {
           expect(find.byType(NikahComingSoonPage), findsOneWidget);
           expect(repo.calls, isEmpty);
         }
-        await tester.tap(find.text('Return home'));
-        await tester.pumpAndSettle();
-        expect(router.routeInformationProvider.value.uri.path, '/');
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();
       },
@@ -172,12 +259,12 @@ void main() {
     'Malayalam coming soon and enlarged narrow layout remain readable',
     (tester) async {
       final repo = FakeNikah();
-      await mount(tester, repo, width: 320);
+      final container = await mount(tester, repo, width: 320);
       AppLanguage.select(tester.element(find.byType(Scaffold).first), 'ml');
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await tester.pumpAndSettle();
-      final button = find.byKey(const ValueKey('nikah-register'));
+      final button = find.byKey(const ValueKey('bottom-navigation-/nikah'));
       await tester.ensureVisible(button);
       await tester.pumpAndSettle();
       await tester.tap(button);
@@ -188,8 +275,16 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       expect(repo.calls, isEmpty);
-      await tester.tap(find.text('ശരി'));
+      await tester.tap(find.text(translateMalayalam('Return home')));
       await tester.pumpAndSettle();
+      final router = container.read(routerProvider);
+      router.go('/nikah/register');
+      await tester.pumpAndSettle();
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        '/nikah/coming-soon',
+      );
+      expect(repo.calls, isEmpty);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
     },

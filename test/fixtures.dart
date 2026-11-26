@@ -26,6 +26,8 @@ class FakeAuth implements AuthRepository {
   @override
   Stream<AppUser?> get userChanges => Stream.value(user);
   @override
+  Future<void> preparePhoneVerification() async {}
+  @override
   Future<void> sendCode(String phone) async {
     sent = true;
   }

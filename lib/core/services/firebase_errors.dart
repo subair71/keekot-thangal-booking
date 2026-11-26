@@ -37,11 +37,13 @@ AppFailure friendlyFailure(Object e) {
     'operation-not-allowed' =>
       'Phone sign-in is not enabled for this Firebase project.',
     'unauthorized-domain' || 'app-not-authorized' =>
-      'This website domain is not authorized for phone verification. Please add keekkottbungalow.com to Firebase Authentication authorized domains.',
-    'captcha-check-failed' =>
-      'The reCAPTCHA verification failed. Check that keekkottbungalow.com is allowed in the reCAPTCHA/App Check configuration, then refresh and try again.',
-    'invalid-app-credential' =>
-      'Firebase could not validate the verification request. Check the authorized domain, reCAPTCHA configuration, and Firebase web app settings.',
+      'Phone verification is unavailable on this website address. Please contact the booking office.',
+    'captcha-check-failed' ||
+    'invalid-app-credential' ||
+    'invalid-recaptcha-token' =>
+      'The security check failed. Tap Send verification code to start a new check.',
+    'recaptcha-expired' =>
+      'The security check expired. Tap Send verification code to try again.',
     'missing-client-type' || 'missing-app-credential' =>
       'The phone verification configuration is incomplete. Please check the Firebase web authentication setup.',
     'billing-not-enabled' =>

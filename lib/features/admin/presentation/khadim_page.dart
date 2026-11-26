@@ -1,3 +1,4 @@
+import '../../../app/theme/app_theme.dart';
 import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 
@@ -12,6 +13,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/bootstrap/providers.dart';
 import '../../../core/widgets/components.dart';
+import '../../../core/widgets/mobile_reference.dart';
 
 // The query is unchanged; a provider makes loading/error/mobile states testable.
 final khadimAccountsProvider =
@@ -78,65 +80,94 @@ class _LoginState extends ConsumerState<KhadimLoginPage> {
   Widget build(BuildContext context) {
     final busy = ref.watch(_busyProvider);
     final error = ref.watch(_errorProvider);
+    final mobile = SanctuaryLayout.mobile(context);
     return PageContainer(
       width: 560,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Center(child: Emblem(size: 64)),
-          const SizedBox(height: 24),
-          const PageHeading(
-            'Khadim login',
-            subtitle:
-                'Use the phone number and six-digit password provided by the administrator.',
+          if (!mobile) const Center(child: Emblem(size: 64)),
+          if (!mobile) const SizedBox(height: 24),
+          PageHeading(
+            mobile ? 'Khadim sign-in' : 'Khadim login',
+            eyebrow: mobile ? 'Staff entrance' : null,
+            subtitle: mobile
+                ? 'Use the credentials provided by the administrator.'
+                : 'Use the phone number and six-digit password provided by the administrator.',
           ),
-          SurfaceCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextField(
-                  controller: phone,
-                  enabled: !busy,
-                  keyboardType: TextInputType.phone,
-                  decoration: InputDecoration(
-                    label: AppText('Phone number'),
-                    helperText: tr(
-                      context,
-                      'Include country code, for example +91',
+          if (mobile) const MobileLoginMark(Icons.verified_user_outlined),
+          Builder(
+            builder: (context) {
+              final fields = Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (mobile) const MobileFieldLabel('Phone number'),
+                  TextField(
+                    style: SanctuaryLayout.inputStyle(context),
+                    controller: phone,
+                    enabled: !busy,
+                    keyboardType: TextInputType.phone,
+                    decoration: InputDecoration(
+                      label: mobile ? null : const AppText('Phone number'),
+                      prefixIcon: mobile
+                          ? const Icon(Icons.phone_outlined, size: 18)
+                          : null,
+                      helperText: mobile
+                          ? null
+                          : tr(
+                              context,
+                              'Include country code, for example +91',
+                            ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: password,
-                  enabled: !busy,
-                  obscureText: true,
-                  keyboardType: TextInputType.number,
-                  maxLength: 6,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  onSubmitted: (_) => login(),
-                  decoration: InputDecoration(
-                    label: AppText('Six-digit password'),
-                  ),
-                ),
-                if (error != null)
-                  AppText(
-                    error,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
+                  const SizedBox(height: 16),
+                  if (mobile) const MobileFieldLabel('Six-digit password'),
+                  TextField(
+                    style: SanctuaryLayout.inputStyle(context),
+                    controller: password,
+                    enabled: !busy,
+                    obscureText: true,
+                    keyboardType: TextInputType.number,
+                    maxLength: 6,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    onSubmitted: (_) => login(),
+                    decoration: InputDecoration(
+                      label: mobile
+                          ? null
+                          : const AppText('Six-digit password'),
+                      counterText: mobile ? '' : null,
+                      prefixIcon: mobile
+                          ? const Icon(Icons.lock_outline, size: 18)
+                          : null,
                     ),
                   ),
-                const SizedBox(height: 16),
-                FilledButton(
-                  onPressed: busy ? null : login,
-                  child: AppText(busy ? 'Signing in…' : 'Sign in'),
-                ),
-                TextButton(
-                  onPressed: () => context.go('/login'),
-                  child: const AppText('Visitor login'),
-                ),
-              ],
-            ),
+                  if (error != null)
+                    AppText(
+                      error,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: busy ? null : login,
+                    child: AppText(busy ? 'Signing in…' : 'Sign in'),
+                  ),
+                  if (mobile) ...[
+                    const SizedBox(height: 8),
+                    OutlinedButton(
+                      onPressed: () => context.go('/login'),
+                      child: const AppText('Visitor login'),
+                    ),
+                  ] else
+                    TextButton(
+                      onPressed: () => context.go('/login'),
+                      child: const AppText('Visitor login'),
+                    ),
+                ],
+              );
+              return mobile ? fields : SurfaceCard(child: fields);
+            },
           ),
         ],
       ),
@@ -155,6 +186,7 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
   final name = TextEditingController(),
       phone = TextEditingController(text: '+91'),
       password = TextEditingController();
+  final _editorProvider = screenValue<bool>(false);
   final _uidProvider = screenValue<String?>(null);
   final _selectedProvider = screenValue<Set<String>>({});
   final _enabledProvider = screenValue<bool>(true);
@@ -168,12 +200,25 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
   }
 
   void reset() {
+    ref.read(_editorProvider.notifier).set(false);
     ref.read(_uidProvider.notifier).set(null);
     name.clear();
     phone.text = '+91';
     password.clear();
     ref.read(_selectedProvider.notifier).set({});
     ref.read(_enabledProvider.notifier).set(true);
+  }
+
+  void edit(Map<String, dynamic> doc) {
+    ref.read(_uidProvider.notifier).set(doc['uid']);
+    ref.read(_editorProvider.notifier).set(true);
+    name.text = doc['name'];
+    phone.text = doc['phone'];
+    password.clear();
+    ref.read(_enabledProvider.notifier).set(doc['enabled'] == true);
+    ref
+        .read(_selectedProvider.notifier)
+        .set(Set<String>.from(doc['permissions']));
   }
 
   Future<void> save() async {
@@ -244,222 +289,394 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
 
   @override
   Widget build(BuildContext context) {
+    final mobile = SanctuaryLayout.mobile(context),
+        editing = ref.watch(_editorProvider);
     final uid = ref.watch(_uidProvider);
     final selected = ref.watch(_selectedProvider);
     final enabled = ref.watch(_enabledProvider);
     final busy = ref.watch(_busyProvider);
+    final phoneField = TextFormField(
+      style: SanctuaryLayout.inputStyle(context),
+      controller: phone,
+      enabled: !busy,
+      keyboardType: TextInputType.phone,
+      validator: (v) => v == null || v.trim().isEmpty
+          ? tr(context, 'Enter a phone number')
+          : null,
+      decoration: InputDecoration(
+        label: mobile ? null : const AppText('Phone number'),
+        helperText: mobile
+            ? null
+            : tr(context, 'Include country code, for example +91'),
+      ),
+    );
+    final passwordField = TextFormField(
+      style: SanctuaryLayout.inputStyle(context),
+      controller: password,
+      enabled: !busy,
+      obscureText: true,
+      maxLength: 6,
+      keyboardType: TextInputType.number,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      validator: (v) => uid != null && (v ?? '').isEmpty
+          ? null
+          : RegExp(r'^\d{6}$').hasMatch(v ?? '')
+          ? null
+          : tr(context, 'Enter exactly six digits'),
+      decoration: InputDecoration(
+        label: mobile
+            ? null
+            : AppText(
+                uid == null ? 'Six-digit password' : 'New six-digit password',
+              ),
+        counterText: mobile ? '' : null,
+        hintText: mobile ? tr(context, '6 digits') : null,
+        helperText: mobile
+            ? null
+            : uid == null
+            ? tr(context, 'Keep this password private')
+            : tr(context, 'Leave blank to keep the current password'),
+      ),
+    );
     return PageContainer(
       width: 800,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextButton(
-            onPressed: () => context.go('/admin/settings'),
-            child: const AppText('Back to settings'),
-          ),
-          const PageHeading(
-            'Khadim accounts',
-            subtitle:
-                'Every enabled Khadim can view their own visits. Choose additional operational permissions below. Booking reports and assignments are administrator-only.',
-          ),
-          SurfaceCard(
-            child: LocalizedForm(
-              formKey: form,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppText(
-                    uid == null ? 'Create Khadim' : 'Edit Khadim',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: name,
-                    enabled: !busy,
-                    maxLength: 100,
-                    validator: (v) => v == null || v.trim().isEmpty
-                        ? tr(context, 'Enter a name')
-                        : null,
-                    decoration: InputDecoration(label: const AppText('Name')),
-                  ),
-                  TextFormField(
-                    controller: phone,
-                    enabled: !busy,
-                    keyboardType: TextInputType.phone,
-                    validator: (v) => v == null || v.trim().isEmpty
-                        ? tr(context, 'Enter a phone number')
-                        : null,
-                    decoration: InputDecoration(
-                      label: AppText('Phone number'),
-                      helperText: tr(
-                        context,
-                        'Include country code, for example +91',
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: password,
-                    enabled: !busy,
-                    obscureText: true,
-                    maxLength: 6,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    validator: (v) => uid != null && (v ?? '').isEmpty
-                        ? null
-                        : RegExp(r'^\d{6}$').hasMatch(v ?? '')
-                        ? null
-                        : tr(context, 'Enter exactly six digits'),
-                    decoration: InputDecoration(
-                      label: AppText(
-                        uid == null
-                            ? 'Six-digit password'
-                            : 'New six-digit password',
-                      ),
-                      helperText: uid == null
-                          ? tr(context, 'Keep this password private')
-                          : tr(
-                              context,
-                              'Leave blank to keep the current password',
-                            ),
-                    ),
-                  ),
-                  for (final item in _permissions.entries)
-                    CheckboxListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: AppText(item.value),
-                      value: selected.contains(item.key),
-                      onChanged: busy
-                          ? null
-                          : (v) {
-                              if (v == true) {
-                                ref.read(_selectedProvider.notifier).set({
-                                  ...selected,
-                                  item.key,
-                                });
-                              } else {
-                                ref
-                                    .read(_selectedProvider.notifier)
-                                    .set(selected.difference({item.key}));
-                              }
-                            },
-                    ),
-                  SwitchListTile.adaptive(
-                    contentPadding: EdgeInsets.zero,
-                    title: const AppText('Account enabled'),
-                    value: enabled,
-                    onChanged: busy
-                        ? null
-                        : (v) => ref.read(_enabledProvider.notifier).set(v),
-                  ),
-                  const AppText(
-                    'Changes invalidate the current staff session. The Khadim must sign in again.',
-                  ),
-                  const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: busy ? null : save,
-                    child: AppText(
-                      busy
-                          ? 'Saving…'
-                          : uid == null
-                          ? 'Create Khadim'
-                          : 'Save changes',
-                    ),
-                  ),
-                  if (uid != null)
-                    TextButton(
-                      onPressed: busy ? null : reset,
-                      child: const AppText('Cancel editing'),
-                    ),
-                ],
-              ),
+          if (!mobile)
+            TextButton(
+              onPressed: () => context.go('/admin/settings'),
+              child: const AppText('Back to settings'),
             ),
+          PageHeading(
+            mobile && editing
+                ? (uid == null ? 'Create Khadim' : 'Edit Khadim')
+                : 'Khadim accounts',
+            eyebrow: mobile
+                ? (editing ? 'Staff account' : 'Administration')
+                : null,
+            subtitle: mobile
+                ? null
+                : 'Every enabled Khadim can view their own visits. Choose additional operational permissions below. Booking reports and assignments are administrator-only.',
           ),
-          const SizedBox(height: 24),
-          AsyncPanel(
-            value: ref.watch(khadimAccountsProvider),
-            onRetry: () => ref.invalidate(khadimAccountsProvider),
-            builder: (accounts) {
-              if (accounts.isEmpty) {
-                return const EmptyState(title: 'No Khadim accounts yet.');
-              }
-              return Column(
-                children: [
-                  for (final doc in accounts)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: SurfaceCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            AppText(
-                              doc['name'] as String,
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
-                            const SizedBox(height: 8),
-                            Text('${doc['phone']}'),
-                            const SizedBox(height: 8),
-                            StatusBadge(
-                              doc['enabled'] == true ? 'Enabled' : 'Disabled',
-                              neutral: doc['enabled'] != true,
-                            ),
-                            const SizedBox(height: 8),
-                            AppText(
-                              (doc['permissions'] as List)
-                                  .map((p) => tr(context, _permissions[p] ?? p))
-                                  .join(', '),
-                            ),
-                            const SizedBox(height: 12),
-                            Wrap(
-                              alignment: WrapAlignment.end,
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                TextButton.icon(
-                                  onPressed: busy
-                                      ? null
-                                      : () => deleteKhadim(
-                                          doc['uid'] as String,
-                                          doc['name'] as String,
-                                        ),
-                                  icon: const Icon(Icons.delete_outline),
-                                  label: const AppText('Delete'),
-                                ),
-                                const SizedBox(width: 8),
-                                TextButton.icon(
-                                  onPressed: busy
-                                      ? null
-                                      : () {
-                                          ref
-                                              .read(_uidProvider.notifier)
-                                              .set(doc['uid']);
-                                          name.text = doc['name'];
-                                          phone.text = doc['phone'];
-                                          password.clear();
-                                          ref
-                                              .read(_enabledProvider.notifier)
-                                              .set(doc['enabled'] == true);
-                                          ref
-                                              .read(_selectedProvider.notifier)
-                                              .set(
-                                                Set<String>.from(
-                                                  doc['permissions'],
-                                                ),
-                                              );
-                                        },
-                                  icon: const Icon(Icons.edit_outlined),
-                                  label: const AppText('Edit Khadim'),
-                                ),
-                              ],
-                            ),
-                          ],
+          if (mobile && !editing)
+            FilledButton.icon(
+              onPressed: () => ref.read(_editorProvider.notifier).set(true),
+              icon: const Icon(Icons.person_add_outlined),
+              label: const AppText('Create Khadim'),
+            ),
+          if (!mobile || editing)
+            Builder(
+              builder: (context) {
+                final fields = LocalizedForm(
+                  formKey: form,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (!mobile)
+                        AppText(
+                          uid == null ? 'Create Khadim' : 'Edit Khadim',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                      if (!mobile) const SizedBox(height: 16),
+                      if (mobile) const MobileFieldLabel('Name'),
+                      TextFormField(
+                        style: SanctuaryLayout.inputStyle(context),
+                        controller: name,
+                        enabled: !busy,
+                        maxLength: 100,
+                        validator: (v) => v == null || v.trim().isEmpty
+                            ? tr(context, 'Enter a name')
+                            : null,
+                        decoration: InputDecoration(
+                          label: mobile ? null : const AppText('Name'),
+                          counterText: mobile ? '' : null,
                         ),
                       ),
-                    ),
-                ],
-              );
-            },
-          ),
+                      if (mobile) ...[
+                        const SizedBox(height: 12),
+                        LayoutBuilder(
+                          builder: (context, c) {
+                            final left = Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                const MobileFieldLabel('Phone number'),
+                                phoneField,
+                              ],
+                            );
+                            final right = Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                MobileFieldLabel(
+                                  uid == null
+                                      ? 'Six-digit password'
+                                      : 'New password',
+                                ),
+                                passwordField,
+                              ],
+                            );
+                            if (c.maxWidth <
+                                MediaQuery.textScalerOf(context).scale(260)) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  left,
+                                  const SizedBox(height: 12),
+                                  right,
+                                ],
+                              );
+                            }
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(child: left),
+                                const SizedBox(width: 8),
+                                Expanded(child: right),
+                              ],
+                            );
+                          },
+                        ),
+                      ] else ...[
+                        phoneField,
+                        const SizedBox(height: 16),
+                        passwordField,
+                      ],
+                      if (mobile) ...[
+                        const SizedBox(height: 12),
+                        const MobileFieldLabel('Permissions'),
+                      ],
+                      for (final item in _permissions.entries)
+                        if (mobile)
+                          SwitchListTile.adaptive(
+                            contentPadding: EdgeInsets.zero,
+                            dense: true,
+                            title: AppText(
+                              item.value,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            value: selected.contains(item.key),
+                            onChanged: busy
+                                ? null
+                                : (value) => ref
+                                      .read(_selectedProvider.notifier)
+                                      .set(
+                                        value
+                                            ? {...selected, item.key}
+                                            : selected.difference({item.key}),
+                                      ),
+                          )
+                        else
+                          CheckboxListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: AppText(item.value),
+                            value: selected.contains(item.key),
+                            onChanged: busy
+                                ? null
+                                : (v) {
+                                    if (v == true) {
+                                      ref.read(_selectedProvider.notifier).set({
+                                        ...selected,
+                                        item.key,
+                                      });
+                                    } else {
+                                      ref
+                                          .read(_selectedProvider.notifier)
+                                          .set(selected.difference({item.key}));
+                                    }
+                                  },
+                          ),
+                      SwitchListTile.adaptive(
+                        contentPadding: EdgeInsets.zero,
+                        title: const AppText('Account enabled'),
+                        value: enabled,
+                        onChanged: busy
+                            ? null
+                            : (v) => ref.read(_enabledProvider.notifier).set(v),
+                      ),
+                      if (mobile && uid != null)
+                        const AppText(
+                          'Leave blank to keep the current password',
+                          style: TextStyle(fontSize: 11),
+                        ),
+                      const AppText(
+                        'Changes invalidate the current staff session. The Khadim must sign in again.',
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton(
+                        onPressed: busy ? null : save,
+                        child: AppText(
+                          busy
+                              ? 'Saving…'
+                              : uid == null
+                              ? 'Create Khadim'
+                              : 'Save changes',
+                        ),
+                      ),
+                      if (mobile && uid != null)
+                        OutlinedButton.icon(
+                          onPressed: busy
+                              ? null
+                              : () => deleteKhadim(uid, name.text),
+                          icon: const Icon(Icons.delete_outline),
+                          label: const AppText('Delete account'),
+                        ),
+                      if (mobile || uid != null)
+                        TextButton(
+                          onPressed: busy ? null : reset,
+                          child: const AppText('Cancel editing'),
+                        ),
+                    ],
+                  ),
+                );
+                return mobile ? fields : SurfaceCard(child: fields);
+              },
+            ),
+          const SizedBox(height: 24),
+          if (!mobile || !editing)
+            AsyncPanel(
+              value: ref.watch(khadimAccountsProvider),
+              onRetry: () => ref.invalidate(khadimAccountsProvider),
+              builder: (accounts) {
+                if (accounts.isEmpty) {
+                  return const EmptyState(title: 'No Khadim accounts yet.');
+                }
+                return Column(
+                  children: [
+                    for (final doc in accounts)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: mobile
+                            ? SurfaceCard(
+                                padding: 12,
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        const Icon(
+                                          Icons.badge_outlined,
+                                          size: 22,
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              AppText(
+                                                doc['name'] as String,
+                                                style: const TextStyle(
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                              Text(
+                                                '${doc['phone']}',
+                                                style: const TextStyle(
+                                                  fontSize: 11,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        StatusBadge(
+                                          doc['enabled'] == true
+                                              ? 'Enabled'
+                                              : 'Disabled',
+                                          neutral: doc['enabled'] != true,
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 8),
+                                    OutlinedButton.icon(
+                                      onPressed: busy ? null : () => edit(doc),
+                                      icon: const Icon(
+                                        Icons.edit_outlined,
+                                        size: 16,
+                                      ),
+                                      label: const AppText('Edit Khadim'),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            : SurfaceCard(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    AppText(
+                                      doc['name'] as String,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.titleLarge,
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text('${doc['phone']}'),
+                                    const SizedBox(height: 8),
+                                    StatusBadge(
+                                      doc['enabled'] == true
+                                          ? 'Enabled'
+                                          : 'Disabled',
+                                      neutral: doc['enabled'] != true,
+                                    ),
+                                    const SizedBox(height: 8),
+                                    AppText(
+                                      (doc['permissions'] as List)
+                                          .map(
+                                            (p) => tr(
+                                              context,
+                                              _permissions[p] ?? p,
+                                            ),
+                                          )
+                                          .join(', '),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Wrap(
+                                      alignment: WrapAlignment.end,
+                                      spacing: 8,
+                                      runSpacing: 8,
+                                      children: [
+                                        TextButton.icon(
+                                          onPressed: busy
+                                              ? null
+                                              : () => deleteKhadim(
+                                                  doc['uid'] as String,
+                                                  doc['name'] as String,
+                                                ),
+                                          icon: const Icon(
+                                            Icons.delete_outline,
+                                          ),
+                                          label: const AppText('Delete'),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        TextButton.icon(
+                                          onPressed: busy
+                                              ? null
+                                              : () => edit(doc),
+                                          icon: const Icon(Icons.edit_outlined),
+                                          label: const AppText('Edit Khadim'),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          if (mobile && !editing)
+            const MobileCallout(
+              'Delete account',
+              'Reassign active visits before deleting a Khadim account.',
+              icon: Icons.person_remove_outlined,
+              warning: true,
+            ),
         ],
       ),
     );

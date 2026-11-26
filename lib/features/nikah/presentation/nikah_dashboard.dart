@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/widgets/components.dart';
+import '../../../core/widgets/mobile_reference.dart';
 import '../application/nikah_providers.dart';
 import '../domain/nikah_models.dart';
 import 'nikah_widgets.dart';
@@ -40,7 +41,33 @@ class NikahDashboard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _ReviewHeader(pending: counts['pending'] as int?),
+            if (SanctuaryLayout.mobile(context))
+              const PageHeading(
+                'Profile moderation',
+                eyebrow: 'Nikah administration',
+              ),
+            if (SanctuaryLayout.mobile(context)) ...[
+              MobileSummaryCard(
+                eyebrow: 'Awaiting a decision',
+                title: counts['pending'] == 0
+                    ? 'No profiles awaiting review'
+                    : tr(
+                        context,
+                        counts['pending'] == 1
+                            ? '{count} pending review'
+                            : '{count} pending reviews',
+                      ).replaceFirst('{count}', "${counts['pending'] ?? '—'}"),
+                detail: 'Open the queue to view submitted revisions.',
+              ),
+              const SizedBox(height: 8),
+              if ((counts['pending'] as int? ?? 0) > 0)
+                FilledButton.icon(
+                  onPressed: () => context.go(nikahQueueLocation('pending')),
+                  icon: const Icon(Icons.fact_check_outlined),
+                  label: const AppText('Open pending reviews'),
+                ),
+            ] else
+              _ReviewHeader(pending: counts['pending'] as int?),
             const SizedBox(height: 12),
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
@@ -128,36 +155,38 @@ class NikahDashboard extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 16),
-            _SectionTitle('Profile shortcuts'),
-            const SizedBox(height: 8),
-            SurfaceCard(
-              padding: 0,
-              color: Colors.white,
-              child: Column(
-                children: [
-                  for (final shortcut in nikahProfileShortcuts) ...[
-                    if (shortcut != nikahProfileShortcuts.first)
-                      const Divider(height: 1, indent: 14, endIndent: 14),
-                    ListTile(
-                      leading: Icon(shortcut.$3, color: HomeColors.emerald),
-                      title: AppText(shortcut.$1),
-                      trailing: const Icon(Icons.chevron_right, size: 20),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14,
+            if (!SanctuaryLayout.mobile(context)) ...[
+              _SectionTitle('Profile shortcuts'),
+              const SizedBox(height: 8),
+              SurfaceCard(
+                padding: 0,
+                color: Colors.white,
+                child: Column(
+                  children: [
+                    for (final shortcut in nikahProfileShortcuts) ...[
+                      if (shortcut != nikahProfileShortcuts.first)
+                        const Divider(height: 1, indent: 14, endIndent: 14),
+                      ListTile(
+                        leading: Icon(shortcut.$3, color: HomeColors.emerald),
+                        title: AppText(shortcut.$1),
+                        trailing: const Icon(Icons.chevron_right, size: 20),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                        ),
+                        minVerticalPadding: 8,
+                        minTileHeight: 48,
+                        onTap: () => context.go(shortcut.$2),
                       ),
-                      minVerticalPadding: 8,
-                      minTileHeight: 48,
-                      onTap: () => context.go(shortcut.$2),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-            const SizedBox(height: 14),
-            AppText(
-              nikahApprovalNotice,
-              style: theme.bodySmall?.copyWith(color: AppColors.muted),
-            ),
+              const SizedBox(height: 14),
+              AppText(
+                nikahApprovalNotice,
+                style: theme.bodySmall?.copyWith(color: AppColors.muted),
+              ),
+            ],
           ],
         ),
       ),
@@ -206,12 +235,14 @@ class _StatusTile extends StatelessWidget {
               children: [
                 Text(
                   '${counts[status] ?? '—'}',
-                  style: const TextStyle(
-                    fontSize: 23,
-                    height: 1.15,
-                    color: HomeColors.primary,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: SanctuaryLayout.mobile(context)
+                      ? Theme.of(context).textTheme.headlineLarge
+                      : const TextStyle(
+                          fontSize: 23,
+                          height: 1.15,
+                          color: HomeColors.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
                 ),
                 AppText(
                   nikahQueueLabels[status]!,
@@ -241,8 +272,10 @@ class _ReviewHeader extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        gradient: const LinearGradient(
-          colors: [AppColors.forest, HomeColors.primary],
+        gradient: LinearGradient(
+          colors: SanctuaryLayout.mobile(context)
+              ? const [Color(0xff714754), Color(0xff65414d)]
+              : const [AppColors.forest, HomeColors.primary],
         ),
       ),
       child: Padding(

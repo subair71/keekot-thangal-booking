@@ -174,12 +174,12 @@ class _HomePageState extends ConsumerState<HomePage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _SectionTitle(
-                  'WELCOME TO KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM',
+                  'WELCOME TO ${AppBrand.name}',
                   'A place for remembrance.\nA moment for yourself.',
                 ),
                 SizedBox(height: 20),
                 AppText(
-                  'Assalamu alaikum. Welcome to Keekkott Sayyid Attakoya Thangal Maqam in Chavakkad, Kerala. Make time for ziyarat, dua and quiet reflection, and approach your visit with a spirit of respect and consideration.',
+                  'Assalamu alaikum. Welcome to ${AppBrand.name} in Chavakkad, Kerala. Make time for ziyarat, dua and quiet reflection, and approach your visit with a spirit of respect and consideration.',
                   style: TextStyle(
                     fontSize: 15,
                     height: 1.5,
@@ -210,7 +210,10 @@ class _HomePageState extends ConsumerState<HomePage> {
             aside: const LocationCard(),
           ),
           const SizedBox(height: 56),
-          KeyedSubtree(key: videosKey, child: const VideoGallery()),
+          KeyedSubtree(
+            key: videosKey,
+            child: const VideoGallery(homePreview: true),
+          ),
           const SizedBox(height: 56),
           const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -221,7 +224,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               ),
               SizedBox(height: 18),
               AppText(
-                'Take a moment to review your reservation before travelling to Keekkott Sayyid Attakoya Thangal Maqam. Keep your booking details accessible, allow time for the journey and follow the guidance of the staff when you arrive.',
+                'Take a moment to review your reservation before travelling to ${AppBrand.name}. Keep your booking details accessible, allow time for the journey and follow the guidance of the staff when you arrive.',
               ),
               SizedBox(height: 16),
               InfoLine(
@@ -393,7 +396,7 @@ class _HomeFeaturedVideo extends StatelessWidget {
           const SizedBox(height: 14),
           AppText(
             ml
-                ? 'ചാവക്കാട്ടെ കീക്കോട്ട് സയ്യിദ് ആറ്റക്കോയ തങ്ങൾ മഖാമും അതിന്റെ ശാന്തമായ പരിസരവും അടുത്തറിയാം.'
+                ? 'ചാവക്കാട്ടെ ${AppBrand.name}-ഉം അതിന്റെ ശാന്തമായ പരിസരവും അടുത്തറിയാം.'
                 : 'Discover the Maqam and its peaceful surroundings in Chavakkad. A moment for reflection before your journey.',
             style: const TextStyle(
               color: AppColors.muted,

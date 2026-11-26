@@ -1,3 +1,5 @@
+import '../../../../app/app_brand.dart';
+
 // Curated from @keekkott_bungalow_online on 2026-10-10.
 // Add verified channel video IDs here to refresh the gallery.
 class MaqamVideo {
@@ -14,12 +16,7 @@ class MaqamVideo {
 
 const maqamVideos = <MaqamVideo>[
   // The first full-length recording is the home archive's featured video.
-  MaqamVideo(
-    "xrsTvpbTsO0",
-    "കീക്കോട്ട് സയ്യിദ് ആറ്റക്കോയ തങ്ങൾ മഖാം |കീക്കോട്ട് ബംഗ്ലാവ്",
-    false,
-    englishTitle: "Keekkott Attakoya Thangal Maqam",
-  ),
+  MaqamVideo("xrsTvpbTsO0", AppBrand.name, false),
   MaqamVideo(
     "JYaokXAxFYs",
     "ശൈഖ് അബ്ദുൽ ഖാദർ ജീലാനി (റ) ആണ്ട് നേർച്ച, റബീഉൽ ആഖിർ 11",
@@ -70,13 +67,13 @@ const maqamVideos = <MaqamVideo>[
   ),
   MaqamVideo(
     "mQ9lQkqI2MA",
-    "CHAL CHAL KEEKKOTTE | Keekkott Sayyid Attakoya Thangal Maqam | azhar rabbani kalloor",
+    "CHAL CHAL KEEKKOTTE | ${AppBrand.name} | azhar rabbani kalloor",
     false,
     englishTitle: "Chal Chal Keekkotte · Azhar Rabbani Kalloor",
   ),
   MaqamVideo(
     "MjukZONIVlo",
-    "Ahlunnabiyore veed | Keekkott Sayyid Attakoya Thangal Maqam | azhar rabbani kalloor",
+    "Ahlunnabiyore veed | ${AppBrand.name} | azhar rabbani kalloor",
     false,
     englishTitle: "Ahlunnabiyore Veed · Azhar Rabbani Kalloor",
   ),

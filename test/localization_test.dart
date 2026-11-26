@@ -65,10 +65,12 @@ void main() {
           .byKey(const ValueKey('home-language-button'))
           .hitTestable();
       for (final (label, locale) in [('മലയാളം', 'ml'), ('English', 'en')]) {
-        expect(
-          find.descendant(of: button, matching: find.text(label)),
-          findsOneWidget,
-        );
+        if (width >= 768) {
+          expect(
+            find.descendant(of: button, matching: find.text(label)),
+            findsOneWidget,
+          );
+        }
         expect(tester.getSize(button).shortestSide, greaterThanOrEqualTo(48));
         await tester.tap(button);
         await tester.pumpAndSettle();
@@ -81,8 +83,7 @@ void main() {
           );
           await tester.drag(scroll, const Offset(0, -500));
           await tester.pumpAndSettle();
-          final pinned = find.byKey(const ValueKey('home-pinned-header'));
-          expect(find.descendant(of: pinned, matching: button), findsOneWidget);
+          expect(button.hitTestable(), findsOneWidget);
         }
       }
       await tester.pumpWidget(const SizedBox());
@@ -113,9 +114,9 @@ void main() {
       );
       expect(Localizations.localeOf(tester.element(menu)), const Locale('ml'));
       expect(tester.takeException(), isNull);
-      final booking = find
-          .text(width < 768 ? 'ബുക്കിംഗ്' : 'സന്ദർശനം ബുക്ക് ചെയ്യുക')
-          .first;
+      final booking = width < 768
+          ? find.byKey(const ValueKey('bottom-navigation-/book'))
+          : find.text('സന്ദർശനം ബുക്ക് ചെയ്യുക').first;
       await tester.ensureVisible(booking);
       await tester.tap(booking);
       await tester.pumpAndSettle();
@@ -123,7 +124,7 @@ void main() {
       final mobile = width < 768;
       final bookingView = find.byType(mobile ? HomeBookingSheet : BookingPage);
       final bookingForm = find.byType(mobile ? QuickBookingCard : BookingPage);
-      final title = mobile ? 'Book a visit' : 'Select your visit';
+      final title = mobile ? 'Choose your visit' : 'Select your visit';
       expect(bookingView, findsOneWidget);
       expect(
         find.descendant(
@@ -164,10 +165,10 @@ void main() {
       GoRouter.of(tester.element(menu)).go('/information');
       await tester.pumpAndSettle();
       // Header shortcuts must work from a different page and within Home.
-      for (final item in const [
-        ('Videos', '/?section=videos'),
-        ('Visitor guide', '/?section=guide'),
-        ('FAQ', '/faq'),
+      for (final item in [
+        ('Videos', width < 768 ? '/videos' : '/?section=videos'),
+        ('Visitor guide', width < 768 ? '/information' : '/?section=guide'),
+        (width < 768 ? 'Frequently asked questions' : 'FAQ', '/faq'),
       ]) {
         // The Home header scrolls with the photograph.
         await tester.ensureVisible(menu);

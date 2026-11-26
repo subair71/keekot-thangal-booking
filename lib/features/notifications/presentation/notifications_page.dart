@@ -1,3 +1,4 @@
+import '../../../app/theme/app_theme.dart';
 import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:flutter/material.dart';
@@ -15,12 +16,23 @@ class NotificationsPage extends ConsumerWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const PageHeading(
+        PageHeading(
           'Notifications',
-          subtitle: 'Booking confirmations, changes, and visit reminders.',
+          eyebrow: SanctuaryLayout.mobile(context) ? 'Visitor account' : null,
+          subtitle: SanctuaryLayout.mobile(context)
+              ? null
+              : 'Booking confirmations, changes, and visit reminders.',
         ),
         const NotificationOptIn(),
         const SizedBox(height: 24),
+        if (SanctuaryLayout.mobile(context))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: AppText(
+              'Recent updates',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
         AsyncPanel(
           value: ref.watch(noticesProvider),
           onRetry: () => ref.invalidate(noticesProvider),
@@ -93,17 +105,23 @@ class _NotificationOptInState extends ConsumerState<NotificationOptIn> {
           AppText(
             enabled
                 ? 'Booking notifications enabled'
+                : SanctuaryLayout.mobile(context)
+                ? 'Booking notifications'
                 : 'Get your booking confirmation',
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 10),
-          const AppText(
-            'Enable notifications before confirming your booking to receive an alert on this device. Updates also appear in Notifications.',
-          ),
+          if (SanctuaryLayout.mobile(context))
+            const AppText('Receive updates about your visitor pass.')
+          else
+            const AppText(
+              'Enable notifications before confirming your booking to receive an alert on this device. Updates also appear in Notifications.',
+            ),
           const SizedBox(height: 8),
-          const AppText(
-            'On iPhone, add this app to your Home Screen and open it there to enable notifications.',
-          ),
+          if (!SanctuaryLayout.mobile(context))
+            const AppText(
+              'On iPhone, add this app to your Home Screen and open it there to enable notifications.',
+            ),
           const SizedBox(height: 16),
           OutlinedButton.icon(
             onPressed: busy || enabled

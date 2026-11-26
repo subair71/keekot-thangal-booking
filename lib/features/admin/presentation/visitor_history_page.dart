@@ -27,7 +27,8 @@ String? _searchNumber(String input) {
 }
 
 class VisitorHistoryPage extends ConsumerStatefulWidget {
-  const VisitorHistoryPage({super.key});
+  const VisitorHistoryPage({super.key, this.reportPhone});
+  final String? reportPhone;
 
   @override
   ConsumerState<VisitorHistoryPage> createState() => _VisitorHistoryPageState();
@@ -61,7 +62,7 @@ class _VisitorHistoryPageState extends ConsumerState<VisitorHistoryPage> {
       final bytes = await report.visitorHistoryPdf(phone, visits);
       if (!mounted ||
           ref.read(authProvider).asData?.value?.admin != true ||
-          ref.read(_number) != phone) {
+          (widget.reportPhone ?? ref.read(_number)) != phone) {
         return;
       }
       final lastFour = phone.substring(phone.length - 4);
@@ -83,11 +84,57 @@ class _VisitorHistoryPageState extends ConsumerState<VisitorHistoryPage> {
     if (ref.watch(authProvider).asData?.value?.admin != true) {
       return const SizedBox.shrink();
     }
-    final phone = ref.watch(_number);
+    final mobile = SanctuaryLayout.mobile(context);
+    final phone = widget.reportPhone ?? ref.watch(_number);
     final result = phone == null ? null : ref.watch(_history(phone));
     final busy = ref.watch(_exporting);
     final visits = result?.asData?.value;
     final style = Theme.of(context).textTheme;
+    if (widget.reportPhone != null && result != null) {
+      return PageContainer(
+        width: 720,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const PageHeading('Booking history', eyebrow: 'PDF output'),
+            AsyncPanel(
+              value: result,
+              onRetry: () => ref.invalidate(_history(phone!)),
+              builder: (rows) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _HistoryPreview(phone: phone!, visits: rows),
+                  const SizedBox(height: 12),
+                  SurfaceCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AppText('Document contents', style: style.titleLarge),
+                        const SizedBox(height: 6),
+                        const AppText(
+                          'Each row pairs a dated booking with its recorded visit status.',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: busy || rows.isEmpty
+                        ? null
+                        : () => _download(phone, rows),
+                    icon: const Icon(Icons.file_download_outlined),
+                    label: AppText(
+                      busy ? 'Preparing PDF…' : 'Download history PDF',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return SliverPageContainer(
       width: 720,
       slivers: [
@@ -95,16 +142,21 @@ class _VisitorHistoryPageState extends ConsumerState<VisitorHistoryPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: () => context.go('/admin'),
-                  icon: const Icon(Icons.arrow_back),
-                  label: const AppText('Dashboard'),
+              if (mobile)
+                const PageHeading('Visitor history', eyebrow: 'Administration')
+              else
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () => context.go('/admin'),
+                    icon: const Icon(Icons.arrow_back),
+                    label: const AppText('Dashboard'),
+                  ),
                 ),
-              ),
-              AppText('Visitor history', style: style.headlineLarge),
-              const SizedBox(height: 18),
+              if (!mobile) ...[
+                AppText('Visitor history', style: style.headlineLarge),
+                const SizedBox(height: 18),
+              ],
               AppText('Visitor Phone Number', style: style.titleMedium),
               const SizedBox(height: 6),
               LocalizedForm(
@@ -114,6 +166,7 @@ class _VisitorHistoryPageState extends ConsumerState<VisitorHistoryPage> {
                   builder: (context, value, _) => Semantics(
                     label: tr(context, 'Visitor Phone Number'),
                     child: TextFormField(
+                      style: SanctuaryLayout.inputStyle(context),
                       controller: _input,
                       enabled: !busy,
                       keyboardType: TextInputType.phone,
@@ -192,7 +245,18 @@ class _VisitorHistoryPageState extends ConsumerState<VisitorHistoryPage> {
             child: Padding(
               padding: const EdgeInsets.only(top: 14),
               child: OutlinedButton.icon(
-                onPressed: busy ? null : () => _download(phone!, visits),
+                onPressed: busy
+                    ? null
+                    : () {
+                        if (mobile) {
+                          context.push(
+                            '/admin/visitor-history?view=report',
+                            extra: phone!,
+                          );
+                        } else {
+                          _download(phone!, visits);
+                        }
+                      },
                 icon: const Icon(Icons.file_download_outlined),
                 label: AppText(
                   busy ? 'Preparing PDF…' : 'Download history PDF',
@@ -222,6 +286,51 @@ class _VisitRow extends StatelessWidget {
       AppLanguage.of(context),
     ).format(date).toUpperCase();
     final style = Theme.of(context).textTheme;
+    if (SanctuaryLayout.mobile(context)) {
+      final quantity = visit.visitors;
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: SurfaceCard(
+          padding: 12,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      visit.reference.isEmpty
+                          ? visit.visitorName
+                          : visit.reference,
+                      style: style.titleMedium,
+                    ),
+                  ),
+                  StatusBadge(
+                    visit.statusLabel,
+                    neutral: ![
+                      'completed',
+                      'visited',
+                      'confirmed',
+                    ].contains(visit.status),
+                    danger: visit.status == 'cancelled',
+                  ),
+                ],
+              ),
+              const SizedBox(height: 5),
+              Text(
+                [
+                  DateFormat.MMMd(AppLanguage.of(context)).format(date),
+                  VisitClock.timeLabel(visit.startTime),
+                  if (quantity != null)
+                    '$quantity ${tr(context, quantity == 1 ? 'visitor' : 'visitors')}',
+                ].join(' · '),
+                style: style.bodySmall,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     const radius = Radius.circular(14);
     const edge = BorderSide(color: AppColors.outline);
     return Container(
@@ -282,4 +391,81 @@ class _VisitRow extends StatelessWidget {
       ),
     );
   }
+}
+
+class _HistoryPreview extends StatelessWidget {
+  const _HistoryPreview({required this.phone, required this.visits});
+  final String phone;
+  final List<VisitorHistoryEntry> visits;
+  @override
+  Widget build(BuildContext context) => SurfaceCard(
+    color: const Color(0xfff6f5ee),
+    padding: 16,
+    child: Center(
+      child: Container(
+        width: 234,
+        constraints: const BoxConstraints(minHeight: 250),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: const Color(0xffd9e1d6)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const AppText(
+              AppBrand.name,
+              uppercase: true,
+              style: TextStyle(
+                fontSize: 9,
+                letterSpacing: 1.3,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            AppText(
+              'Visitor history',
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            Text(
+              "${tr(context, 'Visitor phone')} · $phone",
+              style: const TextStyle(fontSize: 10),
+            ),
+            const SizedBox(height: 10),
+            for (final visit in visits.take(6)) ...[
+              const Divider(height: 1),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        DateFormat.yMMMd(
+                          AppLanguage.of(context),
+                        ).format(DateTime.parse(visit.date)),
+                        style: const TextStyle(fontSize: 10),
+                      ),
+                    ),
+                    Flexible(
+                      child: AppText(
+                        visit.statusLabel,
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: 8),
+            Text(
+              "${visits.length} ${tr(context, visits.length == 1 ? 'booking' : 'bookings')} · IST",
+              style: const TextStyle(fontSize: 10),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

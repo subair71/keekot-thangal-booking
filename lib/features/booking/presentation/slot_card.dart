@@ -22,6 +22,7 @@ class SlotCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = slot.accepts(visitors);
     final limited = enabled && slot.remaining < slot.capacity;
+    final mobile = SanctuaryLayout.mobile(context);
     final label = selected
         ? 'Selected'
         : switch (slot.status) {
@@ -29,12 +30,15 @@ class SlotCard extends StatelessWidget {
               enabled
                   ? limited
                         ? '${slot.remaining} places left'
-                        : 'Open'
-                  : 'Not enough places for this group',
-            SlotStatus.full => 'Fully booked',
+                        : (mobile ? 'Available' : 'Open')
+                  : (mobile
+                        ? 'Group too large'
+                        : 'Not enough places for this group'),
+            SlotStatus.full => mobile ? 'Full' : 'Fully booked',
             SlotStatus.blocked => slot.reason.isEmpty ? 'Closed' : slot.reason,
             SlotStatus.past => 'Expired',
           };
+    final ink = Theme.of(context).colorScheme.primary;
     return Semantics(
       // Keep the full time range available to assistive technology while the
       // visible tile uses the same compact start-time design as the home sheet.
@@ -47,42 +51,61 @@ class SlotCard extends StatelessWidget {
       child: OutlinedButton(
         onPressed: enabled ? onSelect : null,
         style: OutlinedButton.styleFrom(
-          padding: const EdgeInsets.all(9),
+          padding: EdgeInsets.all(mobile ? 2 : 9),
           backgroundColor: selected
-              ? AppColors.emerald
+              ? (mobile ? ink : AppColors.emerald)
               : enabled
-              ? AppColors.ivory
+              ? (mobile ? Colors.white : AppColors.ivory)
               : AppColors.disabled,
           foregroundColor: selected ? AppColors.ivory : AppColors.primary,
           side: BorderSide(
-            color: selected ? AppColors.brass : AppColors.outline,
+            color: selected
+                ? (mobile ? ink : AppColors.brass)
+                : AppColors.outline,
           ),
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: mobile ? MainAxisSize.min : MainAxisSize.max,
+          mainAxisAlignment: mobile
+              ? MainAxisAlignment.center
+              : MainAxisAlignment.start,
+          crossAxisAlignment: mobile
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: AppText(
-                    VisitClock.timeLabel(slot.startTime),
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+            if (mobile)
+              AppText(
+                VisitClock.timeLabel(slot.startTime),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+              )
+            else
+              Row(
+                children: [
+                  Expanded(
+                    child: AppText(
+                      VisitClock.timeLabel(slot.startTime),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                ),
-                if (selected)
-                  const Icon(
-                    Icons.check_circle,
-                    size: 16,
-                    color: AppColors.mintStrong,
-                  ),
-              ],
-            ),
-            const SizedBox(height: 4),
+                  if (selected)
+                    const Icon(
+                      Icons.check_circle,
+                      size: 16,
+                      color: AppColors.mintStrong,
+                    ),
+                ],
+              ),
+            SizedBox(height: mobile ? 1 : 4),
             AppText(
               label,
+              textAlign: mobile ? TextAlign.center : null,
               style: TextStyle(
                 fontSize: 10,
                 color: selected

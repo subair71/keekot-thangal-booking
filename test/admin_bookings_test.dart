@@ -185,6 +185,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('booking-export')));
     await tester.pumpAndSettle();
     expect(find.text('Download PDF'), findsOneWidget);
+    await tester.tap(find.text('Excel workbook'));
+    await tester.pumpAndSettle();
     expect(find.text('Download Excel'), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
@@ -214,16 +216,13 @@ void main() {
     tester.view.physicalSize = const Size(393, 852);
     await tester.pumpAndSettle();
     final overview = find.text('Bookings today');
-    final nikah = find.byKey(const ValueKey('admin-destination-nikah'));
+    final gate = find.byKey(const ValueKey('admin-destination-gate'));
     final bookings = find.byKey(const ValueKey('admin-destination-bookings'));
     expect(
       tester.getTopLeft(overview).dy,
-      lessThan(tester.getTopLeft(nikah).dy),
+      lessThan(tester.getTopLeft(gate).dy),
     );
-    expect(
-      tester.getSize(nikah).width,
-      greaterThan(tester.getSize(bookings).width * 2),
-    );
+    expect(tester.getSize(gate).width, equals(tester.getSize(bookings).width));
     expect(find.text('31'), findsOneWidget);
     await capturePage(tester, 'admin_dashboard_phone');
     admin.bookingsToday = 42;
@@ -277,7 +276,13 @@ void main() {
         'availability',
         'settings',
       ]) {
-        final link = find.byKey(ValueKey('admin-destination-$destination'));
+        var link = find.byKey(ValueKey('admin-destination-$destination'));
+        if (link.evaluate().isEmpty) {
+          await tester.tap(find.byKey(const ValueKey('header-menu')));
+          await tester.pumpAndSettle();
+          link = find.byKey(ValueKey('navigation-route-/admin/$destination'));
+          await revealNavigation(tester, link);
+        }
         await tester.ensureVisible(link);
         await tester.pumpAndSettle();
         await tester.tap(link);
