@@ -10,6 +10,39 @@ import 'package:keekot_thangal/features/home/presentation/media/video_gallery.da
 import 'package:keekot_thangal/features/home/presentation/media/video_catalog.dart';
 
 void main() {
+  testWidgets(
+    'mobile gallery builds thumbnails as recordings scroll into view',
+    (tester) async {
+      tester.view.devicePixelRatio = 2;
+      tester.view.physicalSize = const Size(720, 960);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(),
+          home: const Scaffold(body: VideoGalleryPage()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final rows = find.byType(ListTile);
+      final last = find.text(maqamVideos.last.localizedTitle('en'));
+      expect(
+        rows.evaluate().length,
+        inInclusiveRange(1, maqamVideos.length - 2),
+      );
+      expect(last, findsNothing);
+      final thumbnail = tester.widget<Image>(
+        find.descendant(of: rows.first, matching: find.byType(Image)),
+      );
+      expect((thumbnail.image as ResizeImage).height, 88);
+      await tester.scrollUntilVisible(last, 200);
+      await tester.tap(last);
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Close video'), findsOneWidget);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
+
   for (final language in ['en', 'ml']) {
     testWidgets(
       'Home archive omits marked labels and opens gallery in $language',

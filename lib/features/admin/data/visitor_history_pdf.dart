@@ -1,11 +1,12 @@
-import '../../../app/app_brand.dart';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
+import '../../../app/app_brand.dart';
+import '../../../core/pdf/booking_pdf_asset.dart';
 import '../../../core/pdf/booking_pdf_text.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../domain/visitor_history_entry.dart';
@@ -15,16 +16,16 @@ Future<Uint8List> visitorHistoryPdf(
   String phone,
   List<VisitorHistoryEntry> visits,
 ) async {
-  final font = pw.Font.ttf(
-    await rootBundle.load('assets/fonts/PlusJakartaSans.ttf'),
-  );
+  final (bodyBytes, headingBytes) = await (
+    BookingPdfAsset.bodyFont.load(),
+    BookingPdfAsset.headingFont.load(),
+  ).wait;
+  final font = pw.Font.ttf(bodyBytes);
   final document = pw.Document(
     theme: pw.ThemeData.withFont(base: font, bold: font),
   );
   final text = BookingPdfText();
-  final serif = pw.Font.ttf(
-    await rootBundle.load('assets/fonts/Newsreader.ttf'),
-  );
+  final serif = pw.Font.ttf(headingBytes);
   const margin = 40.0;
   final width = PdfPageFormat.a4.width - 2 * margin;
   final rows = <pw.Widget>[];

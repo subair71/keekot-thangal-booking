@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 import '../../notifications/domain/home_notice.dart';
 import '../../../core/utils/visit_clock.dart';
 
@@ -65,13 +67,24 @@ class BookingConfiguration {
     'locationUrl': locationUrl,
     'contactPhone': contactPhone,
   };
+  static final _windows =
+      Expando<({DateTime day, String locale, List<String> dates})>();
+
   List<String> dates([DateTime? clock]) {
     final n = clock ?? VisitClock.now();
     final today = DateTime.utc(n.year, n.month, n.day);
-    return [
+    final locale = Intl.getCurrentLocale();
+    final cached = _windows[this];
+    if (cached != null && cached.day == today && cached.locale == locale) {
+      return List.of(cached.dates);
+    }
+    final dates = [
       for (var i = allowSameDayBooking ? 0 : 1; i < bookingWindowDays; i++)
         VisitClock.dayKey(today.add(Duration(days: i))),
     ];
+    _windows[this] = (day: today, locale: locale, dates: dates);
+    // Callers own their copy. Slot availability and closures stay live.
+    return List.of(dates);
   }
 
   String hoursForDate(String day) {

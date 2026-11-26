@@ -245,6 +245,10 @@ class _YouTubeThumbnail extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Image.network(
     video.thumbnailUrl,
+    cacheWidth: (208 * MediaQuery.devicePixelRatioOf(context)).ceil().clamp(
+      1,
+      480,
+    ),
     fit: BoxFit.cover,
     excludeFromSemantics: true,
     webHtmlElementStrategy: WebHtmlElementStrategy.fallback,

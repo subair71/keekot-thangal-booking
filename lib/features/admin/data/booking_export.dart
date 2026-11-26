@@ -4,10 +4,10 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../../../core/pdf/booking_pdf_asset.dart';
 import '../../../core/pdf/booking_pdf_text.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../../booking/domain/booking_models.dart';
@@ -164,9 +164,7 @@ class BookingExport {
     int endMinute = 1440,
   }) async {
     final selected = _selectedBookings(day, bookings, startMinute, endMinute);
-    final font = pw.Font.ttf(
-      await rootBundle.load('assets/fonts/PlusJakartaSans.ttf'),
-    );
+    final font = pw.Font.ttf(await BookingPdfAsset.bodyFont.load());
     final doc = pw.Document(
       theme: pw.ThemeData.withFont(base: font, bold: font),
     );
