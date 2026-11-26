@@ -13,8 +13,9 @@ import '../domain/notification_repository.dart';
 import 'push_worker_path.dart';
 
 // Firestore and queued push messages can contain the previous display name.
-String _noticeBody(String body) =>
-    body.replaceAll('Keekkott Sayyid Attakoya Thangal Maqam', AppBrand.name);
+String _noticeBody(String body) => body
+    .replaceAll('Keekkott Sayyid Attakoya Thangal Maqam', AppBrand.name)
+    .replaceAll('KEEKKOTT SAYYID THALLUS THANGAL MADAM', AppBrand.name);
 
 class FirebaseNotificationRepository implements NotificationRepository {
   FirebaseNotificationRepository(this.source, this.auth, this.config) {

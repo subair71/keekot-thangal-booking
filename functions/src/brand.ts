@@ -1,1 +1,1 @@
-export const venueName = 'KEEKKOTT SAYYID THALLUS THANGAL MADAM';
+export const venueName = 'KEEKKOTT SAYYID ATTAKOYA THANGAL MAQAM';
