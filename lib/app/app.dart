@@ -1,6 +1,7 @@
 import '../core/localization/app_language.dart';
 
 import '../core/localization/maqam_localizations.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -65,35 +66,39 @@ class KeekotApp extends ConsumerWidget {
                     child: child!,
                   )
                 : child!;
-            if (config.environment == 'production') return content;
-            return Column(
-              children: [
-                Material(
-                  color: AppColors.gold,
-                  child: SafeArea(
-                    bottom: false,
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 6,
-                        ),
-                        child: Text(
-                          '${config.environment.toUpperCase()} · Test bookings only',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: AppColors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
+            return AppTextScaler.wrap(
+              context,
+              config.environment == 'production'
+                  ? content
+                  : Column(
+                      children: [
+                        Material(
+                          color: AppColors.gold,
+                          child: SafeArea(
+                            bottom: false,
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 6,
+                                ),
+                                child: Text(
+                                  '${config.environment.toUpperCase()} · Test bookings only',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: AppColors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
+                        Expanded(child: content),
+                      ],
                     ),
-                  ),
-                ),
-                Expanded(child: content),
-              ],
             );
           },
         ),

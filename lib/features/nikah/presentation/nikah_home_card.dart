@@ -26,7 +26,7 @@ class NikahHomeCard extends ConsumerWidget {
     final mobile = SanctuaryLayout.mobile(context);
     if (mobile) {
       return Material(
-        color: Colors.white,
+        color: HomeColors.ivory,
         shape: RoundedRectangleBorder(
           side: const BorderSide(color: HomeColors.outline),
           borderRadius: BorderRadius.circular(14),
@@ -38,19 +38,10 @@ class NikahHomeCard extends ConsumerWidget {
           horizontalTitleGap: 10,
           minTileHeight: 57,
           minVerticalPadding: 6,
-          leading: Container(
-            width: 36,
-            height: 36,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: const Color(0xffdeebe1),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: SvgPicture.asset(
-              'assets/brand/nikah-bands.svg',
-              width: 21,
-              height: 21,
-            ),
+          leading: SvgPicture.asset(
+            'assets/brand/nikah-bands.svg',
+            width: 30,
+            height: 30,
           ),
           title: Wrap(
             alignment: WrapAlignment.spaceBetween,
@@ -73,7 +64,25 @@ class NikahHomeCard extends ConsumerWidget {
                 ],
               ),
               if (!launched)
-                const NikahComingSoonButton(key: ValueKey('nikah-coming-soon')),
+                DecoratedBox(
+                  key: const ValueKey('nikah-coming-soon'),
+                  decoration: BoxDecoration(
+                    color: const Color(0xfff4dfab),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 5,
+                    ),
+                    child: AppText(
+                      'Coming soon',
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: const Color(0xff533d14),
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
           trailing: launched ? const Icon(Icons.chevron_right, size: 16) : null,

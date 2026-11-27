@@ -287,6 +287,11 @@ const sanctuaryMalayalam = <String, String>{
   'Within visiting hours': 'സന്ദർശന സമയമാണ്',
   'Outside visiting hours': 'സന്ദർശന സമയത്തിന് പുറത്ത്',
   'MEDIA SANCTUARY ARCHIVE': 'മഖാമിന്റെ ദൃശ്യശേഖരം',
+  'Sanctuary videos': 'മഖാമിലെ വീഡിയോകൾ',
+  'View all': 'എല്ലാം കാണുക',
+  'Visit for spiritual counsel, guidance and dua.':
+      'ആത്മീയ ഉപദേശത്തിനും മാർഗനിർദേശത്തിനും ദുആയ്ക്കുമായി സന്ദർശിക്കാം.',
+  'Booking is free': 'ബുക്കിംഗ് സൗജന്യമാണ്',
   'Sanctified Visual Archive': 'ദൃശ്യാവിഷ്കാരം',
   'Official Visitor Walkthrough & Sanctum Etiquette':
       'സന്ദർശന മാർഗനിർദേശങ്ങളും മര്യാദകളും',

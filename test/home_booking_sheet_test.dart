@@ -228,8 +228,8 @@ void main() {
     final slots = IrregularMobileBookings().slotsFor(testConfig.dates().first);
     Rect slotRect(int index) =>
         tester.getRect(find.byKey(ValueKey('mobile-slot-${slots[index].id}')));
-    expect(slotRect(0).top, slotRect(1).top);
-    expect(slotRect(2).top, greaterThan(slotRect(0).top));
+    expect(slotRect(1).top, greaterThanOrEqualTo(slotRect(0).bottom));
+    expect(slotRect(2).top, greaterThanOrEqualTo(slotRect(1).bottom));
     expect(tester.takeException(), isNull);
     await capturePage(tester, 'booking_sheet_demo_ml_375x667_large');
     await finish(tester, container);
