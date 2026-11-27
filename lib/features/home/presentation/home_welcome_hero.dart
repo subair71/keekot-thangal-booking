@@ -21,10 +21,9 @@ class HomeWelcomeHero extends StatelessWidget {
             color: Colors.white,
             fontWeight: FontWeight.w600,
           );
-    // Keep the building visible above the copy, including at large text sizes.
-    final photoHeight = (MediaQuery.sizeOf(context).width * .56).clamp(
-      180.0,
-      260.0,
+    final photoHeight = (MediaQuery.sizeOf(context).width * .40).clamp(
+      132.0,
+      184.0,
     );
     return Material(
       elevation: mobile ? 0 : 3,
@@ -77,7 +76,7 @@ class HomeWelcomeHero extends StatelessWidget {
             constraints: BoxConstraints(minHeight: mobile ? 0 : 320),
             child: Padding(
               padding: mobile
-                  ? EdgeInsets.fromLTRB(18, photoHeight * .69, 18, 14)
+                  ? EdgeInsets.fromLTRB(18, photoHeight * .60, 18, 10)
                   : const EdgeInsets.symmetric(horizontal: 44, vertical: 38),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,7 +122,7 @@ class HomeWelcomeHero extends StatelessWidget {
                         ),
                       ),
                     ),
-                  SizedBox(height: mobile ? 8 : 14),
+                  SizedBox(height: mobile ? 6 : 14),
                   Semantics(
                     header: true,
                     child: AppText(
@@ -145,7 +144,7 @@ class HomeWelcomeHero extends StatelessWidget {
                             ),
                     ),
                   ),
-                  SizedBox(height: mobile ? 14 : 18),
+                  SizedBox(height: mobile ? 10 : 18),
                   SizedBox(
                     width: mobile ? double.infinity : null,
                     child: FilledButton.icon(
@@ -179,7 +178,7 @@ class HomeWelcomeHero extends StatelessWidget {
                     ),
                   ),
                   if (mobile) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
                     Center(
                       child: AppText(
                         'Booking is free',

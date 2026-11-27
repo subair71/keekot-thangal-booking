@@ -212,6 +212,7 @@ void main() {
         final menu = find.byKey(const ValueKey('header-menu'));
         final hero = tester.getRect(find.byType(HomeWelcomeHero));
         expect(hero.width, width - 24);
+        expect(hero.height, lessThanOrEqualTo(420));
         final type = Theme.of(tester.element(button)).textTheme;
         final heading = tester.widget<Text>(
           find.text('A peaceful place.\nA heartfelt visit.'),
