@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
-/// A clipped, single-line announcement moving from right to left.
+/// A single-line announcement. Reduced motion and static previews allow
+/// visitors to scroll the text themselves.
 class NoticeReasonTicker extends StatefulWidget {
   const NoticeReasonTicker({
     super.key,
@@ -19,63 +22,76 @@ class NoticeReasonTicker extends StatefulWidget {
 
 class _NoticeReasonTickerState extends State<NoticeReasonTicker>
     with SingleTickerProviderStateMixin {
-  late final AnimationController motion = AnimationController(vsync: this);
+  late final motion = AnimationController(vsync: this)
+    ..addStatusListener((status) {
+      if (status == AnimationStatus.completed) pauseBeforePass();
+    });
+  Timer? pause;
   double distance = 0;
   String message = '';
-  bool enabled = false, hovered = false;
+  bool hovered = false;
 
-  @override
-  void dispose() {
-    motion.dispose();
-    super.dispose();
+  void pauseBeforePass() {
+    pause?.cancel();
+    if (hovered || distance == 0) return;
+    pause = Timer(const Duration(seconds: 2), () => motion.forward(from: 0));
   }
 
-  void configure(double nextDistance, bool nextEnabled) {
-    if (distance == nextDistance &&
-        enabled == nextEnabled &&
-        message == widget.text) {
-      return;
-    }
-    distance = nextDistance;
-    enabled = nextEnabled;
-    message = widget.text;
+  void configure(double travel, String line) {
+    if (distance == travel && message == line) return;
+    if (travel == 0) hovered = false;
+    distance = travel;
+    message = line;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || distance != nextDistance || enabled != nextEnabled) {
-        return;
-      }
+      if (!mounted || distance != travel || message != line) return;
+      pause?.cancel();
       motion.stop();
       motion.value = 0;
-      if (enabled) {
-        // Constant speed keeps long Malayalam and English notices readable.
-        motion.duration = Duration(milliseconds: (distance / 45 * 1000).ceil());
-        if (!hovered) motion.repeat();
-      }
+      if (travel == 0) return;
+      motion.duration = Duration(milliseconds: (travel / 45 * 1000).ceil());
+      pauseBeforePass();
     });
   }
 
   void hover(bool value) {
     hovered = value;
-    if (hovered) {
+    if (value) {
+      pause?.cancel();
       motion.stop();
-    } else if (enabled && motion.duration != null) {
-      motion.repeat();
+    } else if (distance > 0 && motion.duration != null) {
+      if (motion.value == 1) {
+        pauseBeforePass();
+      } else {
+        motion.forward();
+      }
     }
   }
 
   @override
+  void dispose() {
+    pause?.cancel();
+    motion.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final reduceMotion =
-        !widget.animate ||
-        MediaQuery.disableAnimationsOf(context) ||
-        MediaQuery.accessibleNavigationOf(context);
     final style = DefaultTextStyle.of(context).style.merge(widget.style);
-    if (reduceMotion) {
-      configure(0, false);
-      return Text(widget.text, style: style);
-    }
     final line = widget.text.replaceAll(RegExp(r'\s+'), ' ').trim();
+    final text = Text(line, style: style, maxLines: 1, softWrap: false);
+    if (!widget.animate ||
+        !TickerMode.valuesOf(context).enabled ||
+        MediaQuery.disableAnimationsOf(context) ||
+        MediaQuery.accessibleNavigationOf(context)) {
+      configure(0, line);
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: text,
+      );
+    }
+
     return Semantics(
-      label: widget.text,
+      label: line,
       child: ExcludeSemantics(
         child: MouseRegion(
           onEnter: (_) => hover(true),
@@ -90,32 +106,32 @@ class _NoticeReasonTickerState extends State<NoticeReasonTicker>
                 maxLines: 1,
               )..layout();
               final height = painter.height.ceilToDouble() + 2;
-              final travel = constraints.maxWidth + painter.width + 24;
+              final width = painter.width;
               painter.dispose();
-              configure(travel, true);
-              return ClipRect(
-                child: SizedBox(
-                  height: height,
-                  child: AnimatedBuilder(
-                    animation: motion,
-                    builder: (context, child) => Transform.translate(
-                      key: const ValueKey('notice-reason-motion'),
-                      offset: Offset(
-                        constraints.maxWidth - travel * motion.value,
-                        0,
-                      ),
-                      child: child,
-                    ),
-                    child: OverflowBox(
-                      alignment: Alignment.centerLeft,
-                      minWidth: 0,
-                      maxWidth: double.infinity,
-                      child: Text(
-                        line,
-                        style: style,
-                        maxLines: 1,
-                        softWrap: false,
-                        overflow: TextOverflow.visible,
+              final travel = constraints.maxWidth + width;
+              configure(travel, line);
+              return RepaintBoundary(
+                child: ClipRect(
+                  child: SizedBox(
+                    height: height,
+                    child: AnimatedBuilder(
+                      animation: motion,
+                      builder: (context, child) {
+                        final offset = -travel * motion.value;
+                        return Transform.translate(
+                          key: const ValueKey('notice-reason-motion'),
+                          offset: Offset(
+                            offset <= -width ? offset + travel : offset,
+                            0,
+                          ),
+                          child: child,
+                        );
+                      },
+                      child: OverflowBox(
+                        alignment: Alignment.centerLeft,
+                        minWidth: 0,
+                        maxWidth: double.infinity,
+                        child: text,
                       ),
                     ),
                   ),

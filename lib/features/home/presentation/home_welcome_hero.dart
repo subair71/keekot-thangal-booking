@@ -135,9 +135,7 @@ class HomeWelcomeHero extends StatelessWidget {
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 460),
                     child: AppText(
-                      mobile
-                          ? 'Visit for spiritual counsel, guidance and dua.'
-                          : 'Plan a reverent visit with Mr. Sayyid Ali Noufal Thangal Al-Aidrose Keekkott for spiritual counsel, guidance, and authentic dua at the sanctified family bungalow.',
+                      'Plan a reverent visit with Mr. Sayyid Ali Noufal Thangal Al-Aidrose Keekkott for spiritual counsel, guidance, and authentic dua at the sanctified family bungalow.',
                       style: mobile
                           ? type.bodyMedium?.copyWith(color: HomeColors.ivory)
                           : const TextStyle(

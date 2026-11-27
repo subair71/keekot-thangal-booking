@@ -289,8 +289,6 @@ const sanctuaryMalayalam = <String, String>{
   'MEDIA SANCTUARY ARCHIVE': 'മഖാമിന്റെ ദൃശ്യശേഖരം',
   'Sanctuary videos': 'മഖാമിലെ വീഡിയോകൾ',
   'View all': 'എല്ലാം കാണുക',
-  'Visit for spiritual counsel, guidance and dua.':
-      'ആത്മീയ ഉപദേശത്തിനും മാർഗനിർദേശത്തിനും ദുആയ്ക്കുമായി സന്ദർശിക്കാം.',
   'Booking is free': 'ബുക്കിംഗ് സൗജന്യമാണ്',
   'Sanctified Visual Archive': 'ദൃശ്യാവിഷ്കാരം',
   'Official Visitor Walkthrough & Sanctum Etiquette':
