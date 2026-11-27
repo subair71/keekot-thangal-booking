@@ -81,6 +81,20 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        final heroContext = tester.element(find.byType(HomeWelcomeHero));
+        final paragraph = tr(
+          heroContext,
+          'Plan a reverent visit with Mr. Sayyid Ali Noufal Thangal Al-Aidrose Keekkott for spiritual counsel, guidance, and authentic dua at the sanctified family bungalow.',
+        );
+        expect(find.text(paragraph), findsOneWidget);
+        final noticeTitle = tr(heroContext, 'Visit notice');
+        final reminder = tr(
+          heroContext,
+          'Check the date and time on your pass before you travel.',
+        );
+        final noticeLine = find.text('$noticeTitle · $reminder');
+        expect(tester.widget<Text>(noticeLine).maxLines, 1);
+
         final archive = find.byType(SanctuaryVideoArchive);
         await tester.scrollUntilVisible(
           archive,
@@ -210,7 +224,16 @@ void main() {
           lessThanOrEqualTo(hero.top),
         );
         expect(hero.contains(tester.getCenter(button)), isTrue);
-        final notice = find.text('Visit notice');
+        expect(
+          find.text(
+            'Plan a reverent visit with Mr. Sayyid Ali Noufal Thangal Al-Aidrose Keekkott for spiritual counsel, guidance, and authentic dua at the sanctified family bungalow.',
+          ),
+          findsOneWidget,
+        );
+        final notice = find.text(
+          'Visit notice · Check the date and time on your pass before you travel.',
+        );
+        expect(tester.widget<Text>(notice).maxLines, 1);
         final nikah = find.byKey(const ValueKey('home-nikah-tile'));
         expect(tester.getTopLeft(notice).dy, greaterThan(hero.bottom));
         expect(

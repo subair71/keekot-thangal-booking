@@ -107,6 +107,8 @@ void main() {
     await tester.pumpWidget(tickerApp());
     await tester.pump();
     final initial = position(tester);
+    expect(initial, 0);
+    await tester.pump(const Duration(seconds: 2));
     await tester.pump(const Duration(seconds: 2));
     expect(position(tester), lessThan(initial));
     final text = tester.widget<Text>(find.text(reason));
@@ -126,6 +128,7 @@ void main() {
     await tester.pumpWidget(tickerApp());
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 1));
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: Offset.zero);
     await mouse.moveTo(tester.getCenter(find.byType(NoticeReasonTicker)));
@@ -151,7 +154,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('notice-reason-motion')), findsNothing);
       expect(find.text(longReason), findsOneWidget);
-      expect(tester.widget<Text>(find.text(longReason)).maxLines, isNull);
+      expect(tester.widget<Text>(find.text(longReason)).maxLines, 1);
+      final viewport = find.descendant(
+        of: find.byType(NoticeReasonTicker),
+        matching: find.byType(Scrollable),
+      );
+      await tester.drag(viewport, const Offset(-150, 0));
+      await tester.pumpAndSettle();
+      expect(
+        tester.state<ScrollableState>(viewport).position.pixels,
+        greaterThan(0),
+      );
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     },
@@ -162,7 +175,7 @@ void main() {
 
   for (final scale in [1.0, 2.0]) {
     testWidgets(
-      'Mobile notice wraps Malayalam and keeps editing accessible at scale $scale',
+      'Mobile notice scrolls Malayalam on one line and keeps editing accessible at scale $scale',
       (tester) async {
         await tester.pumpWidget(
           noticeCardApp(
@@ -174,14 +187,13 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.text('Visit notice'), findsOneWidget);
-        expect(
-          tester.widget<Text>(find.text(malayalamReason)).maxLines,
-          isNull,
-        );
+        final text = tester.widget<Text>(find.textContaining(malayalamReason));
+        expect(text.data, startsWith('Visit notice · '));
+        expect(text.maxLines, 1);
+        expect(text.softWrap, isFalse);
         expect(
           find.byKey(const ValueKey('notice-reason-motion')),
-          findsNothing,
+          findsOneWidget,
         );
         final edit = find.byTooltip('Edit notice');
         expect(edit.hitTestable(), findsOneWidget);
@@ -191,13 +203,18 @@ void main() {
       },
     );
   }
-  testWidgets('wide cards retain the large announcement style', (tester) async {
-    await tester.pumpWidget(noticeCardApp(width: 740));
-    final style = tester
-        .widget<NoticeReasonTicker>(find.byType(NoticeReasonTicker))
-        .style;
-    expect(style.fontSize, 48);
-    expect(style.fontWeight, FontWeight.w700);
+  testWidgets('wide notice keeps the date and the reason on one line', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      noticeCardApp(width: 740, text: 'First line.\nSecond line.'),
+    );
+    final text = tester.widget<Text>(
+      find.textContaining('First line. Second line.'),
+    );
+    expect(text.data, startsWith('Important visit notice · '));
+    expect(text.maxLines, 1);
+    expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
 

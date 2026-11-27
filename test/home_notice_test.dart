@@ -185,20 +185,20 @@ void main() {
         );
       await noticeApp(tester, bookings, width: width);
       expect(find.byKey(const ValueKey('home-notice-banner')), findsOneWidget);
-      expect(find.text(bookings.notice!.reason), findsOneWidget);
+      final label = width < 768 ? 'Visit notice' : 'Important visit notice';
+      final day = VisitClock.dayLabel(bookings.notice!.visitDate);
       expect(
-        find.text(
-          width < 768
-              ? '· ${VisitClock.dayLabel(bookings.notice!.visitDate).replaceFirst(RegExp(r'\s*\d{4}$'), '')}'
-              : VisitClock.dayLabel(bookings.notice!.visitDate),
-        ),
-        findsWidgets,
+        find.text('$label · $day · ${bookings.notice!.reason}'),
+        findsOneWidget,
       );
       expect(tester.takeException(), isNull);
       await capturePage(tester, 'home_notice_${width.toInt()}');
       bookings.setNotice(noticeFor('Updated reason for visitors'));
       await tester.pumpAndSettle();
-      expect(find.text('Updated reason for visitors'), findsOneWidget);
+      expect(
+        find.textContaining('Updated reason for visitors'),
+        findsOneWidget,
+      );
       bookings.setNotice(null);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('home-notice-banner')), findsNothing);
@@ -272,7 +272,7 @@ void main() {
       await tester.pumpAndSettle();
       router.go('/');
       await tester.pumpAndSettle();
-      expect(find.text(reason), findsOneWidget);
+      expect(find.textContaining(reason), findsOneWidget);
       expect(
         find.byKey(const ValueKey('home-notice-edit-button')),
         findsOneWidget,
