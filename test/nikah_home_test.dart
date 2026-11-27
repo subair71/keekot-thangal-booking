@@ -275,9 +275,12 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       expect(repo.calls, isEmpty);
-      await tester.tap(find.text(translateMalayalam('Return home')));
+      final returnHome = find.text(translateMalayalam('Return home'));
+      await tester.ensureVisible(returnHome);
+      await tester.tap(returnHome);
       await tester.pumpAndSettle();
       final router = container.read(routerProvider);
+      expect(router.routeInformationProvider.value.uri.path, '/');
       router.go('/nikah/register');
       await tester.pumpAndSettle();
       expect(

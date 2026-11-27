@@ -200,9 +200,9 @@ Future<ProviderContainer> auditApp(
                 ),
                 routerConfig: ref.watch(routerProvider),
                 builder: (context, child) => MediaQuery(
-                  data: MediaQuery.of(
-                    context,
-                  ).copyWith(textScaler: TextScaler.linear(scale)),
+                  data: MediaQuery.of(context).copyWith(
+                    textScaler: AppTextScaler(TextScaler.linear(scale)),
+                  ),
                   child: Column(
                     children: [
                       if (!gallery)
@@ -322,7 +322,7 @@ void main() {
         );
         final bar = find.byType(SanctuaryAppBar);
         expect(bar, findsOneWidget);
-        expect(tester.widget<SanctuaryAppBar>(bar).compact, route != '/');
+        expect(tester.widget<SanctuaryAppBar>(bar).home, route == '/');
         expect(
           find.descendant(of: bar, matching: find.text(AppBrand.name)),
           findsOneWidget,

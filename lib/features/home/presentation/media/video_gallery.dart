@@ -196,7 +196,8 @@ class VideoGalleryPage extends StatelessWidget {
 }
 
 class VideoGalleryLink extends StatelessWidget {
-  const VideoGalleryLink({super.key, this.onOpen});
+  const VideoGalleryLink({super.key, this.onOpen, this.label = 'All Videos'});
+  final String label;
   final VoidCallback? onOpen;
 
   @override
@@ -209,7 +210,7 @@ class VideoGalleryLink extends StatelessWidget {
       },
       iconAlignment: IconAlignment.end,
       icon: const Icon(Icons.arrow_forward, size: 16),
-      label: const AppText('All Videos'),
+      label: AppText(label),
     ),
   );
 }

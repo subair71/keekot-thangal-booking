@@ -82,10 +82,19 @@ void main() {
         await tester.pumpAndSettle();
 
         final archive = find.byType(SanctuaryVideoArchive);
-        await tester.ensureVisible(archive);
+        await tester.scrollUntilVisible(
+          archive,
+          200,
+          scrollable: find
+              .descendant(
+                of: find.byKey(const PageStorageKey('sanctuary-mobile-scroll')),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
         await tester.pumpAndSettle();
         final context = tester.element(archive);
-        final heading = find.text(tr(context, 'Sanctified Visual Archive'));
+        final heading = find.text(tr(context, 'Sanctuary videos'));
         final visitHeading = find.text(tr(context, 'Before your visit'));
         expect(
           tester.getBottomLeft(archive).dy,
@@ -94,7 +103,8 @@ void main() {
         final thumbnail = find.byKey(
           ValueKey('long-video-${maqamVideos.first.id}'),
         );
-        expect(tester.getSize(thumbnail), const Size(208, 117));
+        final cardWidth = (tester.getSize(archive).width - 12) / 2;
+        expect(tester.getSize(thumbnail), Size(cardWidth, cardWidth * 9 / 16));
         final style = tester.widget<Text>(heading).style!;
         final themeHeading = Theme.of(context).textTheme.headlineSmall!;
         expect(style.fontSize, themeHeading.fontSize);
@@ -116,7 +126,7 @@ void main() {
           tester.getSize(find.byType(GalleryVideoCard).first),
           const Size(99, 176),
         );
-        final link = find.text(tr(context, 'All Videos'));
+        final link = find.text(tr(context, 'View all'));
         await tester.tap(link);
         await tester.pumpAndSettle();
         expect(find.byType(VideoGalleryPage).hitTestable(), findsOneWidget);
@@ -187,17 +197,28 @@ void main() {
         );
         final menu = find.byKey(const ValueKey('header-menu'));
         final hero = tester.getRect(find.byType(HomeWelcomeHero));
-        expect(hero.width, width);
+        expect(hero.width, width - 24);
         final type = Theme.of(tester.element(button)).textTheme;
         final heading = tester.widget<Text>(
           find.text('A peaceful place.\nA heartfelt visit.'),
         );
         expect(heading.style?.fontSize, type.headlineLarge?.fontSize);
         expect(heading.style?.fontFamily, type.headlineLarge?.fontFamily);
-        expect(tester.getSize(button).height, 48);
-        expect(hero.height, lessThan(384));
-        expect(hero.contains(tester.getCenter(menu.hitTestable())), isTrue);
+        expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+        expect(
+          tester.getBottomLeft(menu.hitTestable()).dy,
+          lessThanOrEqualTo(hero.top),
+        );
         expect(hero.contains(tester.getCenter(button)), isTrue);
+        final notice = find.text('Visit notice');
+        final nikah = find.byKey(const ValueKey('home-nikah-tile'));
+        expect(tester.getTopLeft(notice).dy, greaterThan(hero.bottom));
+        expect(
+          tester.getTopLeft(nikah).dy,
+          greaterThan(tester.getBottomLeft(notice).dy),
+        );
+        expect(MediaQuery.textScalerOf(tester.element(button)).scale(16), 18);
+        await capturePage(tester, 'home-original-photos-${width.toInt()}');
         // A shorter viewport puts the hero header fully above the visible area.
         tester.view.physicalSize = Size(width, 590);
         await tester.pumpAndSettle();

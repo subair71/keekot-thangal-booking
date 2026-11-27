@@ -6,6 +6,34 @@ import 'mobile_typography.dart';
 
 export '../app_brand.dart';
 
+/// Enlarge both theme text and explicit widget sizes before applying the
+/// platform's accessibility curve. Dialogs inherit this from the navigator.
+class AppTextScaler extends TextScaler {
+  const AppTextScaler(this.platform);
+  final TextScaler platform;
+
+  static Widget wrap(BuildContext context, Widget child) {
+    final media = MediaQuery.of(context);
+    return MediaQuery(
+      data: media.copyWith(textScaler: AppTextScaler(media.textScaler)),
+      child: child,
+    );
+  }
+
+  @override
+  double scale(double fontSize) => platform.scale(fontSize * 1.125);
+
+  @override
+  double get textScaleFactor => scale(14) / 14;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AppTextScaler && other.platform == platform;
+
+  @override
+  int get hashCode => platform.hashCode;
+}
+
 abstract final class SanctuaryLayout {
   static const mobileBreakpoint = 768.0;
   static const pageMargin = 20.0;

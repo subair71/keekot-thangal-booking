@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../app/bootstrap/providers.dart';
 import '../../app/theme/app_theme.dart';
 import '../../features/authentication/domain/auth_repository.dart';
@@ -43,23 +44,21 @@ enum MobileWorkspace {
 class SanctuaryAppBar extends StatelessWidget {
   const SanctuaryAppBar({
     super.key,
-    this.compact = true,
+    this.home = false,
     this.workspace = MobileWorkspace.visitor,
     this.nikahAdmin = false,
     this.onMenu,
   });
-  final bool compact, nikahAdmin;
+  final bool home, nikahAdmin;
   final VoidCallback? onMenu;
   final MobileWorkspace workspace;
   @override
   Widget build(BuildContext context) {
-    if (!compact) return const _HomeHeroHeader();
-
     final name = AppText(
       AppBrand.name,
       style: TextStyle(
         fontWeight: FontWeight.w700,
-        fontSize: 13,
+        fontSize: home ? 14 : 13,
         height: 1.36,
         color: workspace.ink,
       ),
@@ -92,7 +91,7 @@ class SanctuaryAppBar extends StatelessWidget {
     );
     final largeText = MediaQuery.textScalerOf(context).scale(13) > 19;
     return ColoredBox(
-      color: const Color(0xfffbfbf9),
+      color: home ? HomeColors.ivory : const Color(0xfffbfbf9),
       child: SafeArea(
         bottom: false,
         child: DecoratedBox(
@@ -100,7 +99,7 @@ class SanctuaryAppBar extends StatelessWidget {
             border: Border(bottom: BorderSide(color: Color(0xffdce2d9))),
           ),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 3, 8, 3),
+            padding: EdgeInsets.fromLTRB(16, home ? 6 : 3, 8, home ? 6 : 3),
             child: largeText
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -110,7 +109,10 @@ class SanctuaryAppBar extends StatelessWidget {
                         children: [
                           const Emblem(size: 32),
                           const SizedBox(width: 10),
-                          Expanded(child: subtitle),
+                          if (home)
+                            const Spacer()
+                          else
+                            Expanded(child: subtitle),
                           controls,
                         ],
                       ),
@@ -123,72 +125,13 @@ class SanctuaryAppBar extends StatelessWidget {
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [name, subtitle],
+                          children: [name, if (!home) subtitle],
                         ),
                       ),
                       controls,
                     ],
                   ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _HomeHeroHeader extends StatelessWidget {
-  const _HomeHeroHeader();
-
-  @override
-  Widget build(BuildContext context) {
-    final type = Theme.of(context).textTheme;
-    final largeText = MediaQuery.textScalerOf(context).scale(14) > 20;
-    final identity = Row(
-      children: [
-        const ClipOval(child: Emblem(size: 32)),
-        const SizedBox(width: 10),
-        Flexible(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AppText(
-                AppBrand.name,
-                style: type.titleSmall?.copyWith(color: HomeColors.ivory),
-              ),
-              AppText(
-                'Chavakkad · Kerala',
-                style: type.bodySmall?.copyWith(color: HomeColors.sand),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-    const controls = Wrap(
-      spacing: 2,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [HomeLanguageButton(), SanctuaryMenuButton()],
-    );
-    return SafeArea(
-      bottom: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 3, 8, 3),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            if (constraints.maxWidth < 305 || largeText) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [identity, const SizedBox(height: 6), controls],
-              );
-            }
-            return Row(
-              children: [
-                Expanded(child: identity),
-                const SizedBox(width: 4),
-                controls,
-              ],
-            );
-          },
         ),
       ),
     );
@@ -335,9 +278,11 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                               const SizedBox(height: 2),
                               AppText(
                                 label,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  fontSize: 9,
+                                  fontSize: 11,
                                   height: 1.3,
                                   fontWeight: active == route
                                       ? FontWeight.w700

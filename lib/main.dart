@@ -44,6 +44,7 @@ Future<void> main() async {
       MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
+        builder: (context, child) => AppTextScaler.wrap(context, child!),
         home: Builder(
           builder: (context) {
             revealStartupSurface();

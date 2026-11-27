@@ -124,7 +124,7 @@ void main() {
       );
       expect(
         find.byType(width < 768 ? SanctuaryMobileNavigation : NavigationBar),
-        width <= 1200 ? findsOneWidget : findsNothing,
+        width <= 1350 ? findsOneWidget : findsNothing,
       );
       expect(tester.takeException(), isNull);
       expect(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../localization/app_language.dart';
 import 'components.dart';
 
@@ -99,18 +100,9 @@ class MobileCallout extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AppText(
-                title,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+              AppText(title, style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 3),
-              AppText(
-                detail,
-                style: const TextStyle(fontSize: 12, height: 1.45),
-              ),
+              AppText(detail, style: Theme.of(context).textTheme.bodyMedium),
             ],
           ),
         ),

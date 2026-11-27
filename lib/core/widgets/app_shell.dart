@@ -47,7 +47,9 @@ class AppShell extends ConsumerWidget {
         ? 3
         : 0;
     final textScale = MediaQuery.textScalerOf(context).scale(1);
-    final wide = MediaQuery.sizeOf(context).width > 1200 && textScale <= 1.15;
+    final wide =
+        MediaQuery.sizeOf(context).width > 1200 * textScale.clamp(1.0, 2.5) &&
+        textScale <= 1.15;
     final mobile = SanctuaryLayout.mobile(context);
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     final section = uri.queryParameters['section'];
@@ -89,7 +91,9 @@ class AppShell extends ConsumerWidget {
                 child: SafeArea(
                   child: Center(
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1280),
+                      constraints: BoxConstraints(
+                        maxWidth: 1280 * textScale.clamp(1.0, 2.5),
+                      ),
                       child: Padding(
                         padding: EdgeInsets.symmetric(
                           horizontal: wide ? 32 : 12,

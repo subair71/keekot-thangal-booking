@@ -87,10 +87,7 @@ void main() {
           expect(find.text(tr(context, label)), findsNothing);
         }
         final videos = maqamVideos.where((v) => !v.isShort);
-        expect(
-          find.text('${videos.length} ${tr(context, 'Videos')}'),
-          findsOneWidget,
-        );
+        expect(find.text(tr(context, 'Sanctuary videos')), findsOneWidget);
         expect(
           find.byTooltip(
             '${tr(context, 'Watch on YouTube')}: ${videos.first.localizedTitle(language)}',
