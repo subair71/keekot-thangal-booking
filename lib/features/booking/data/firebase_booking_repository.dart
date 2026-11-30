@@ -80,12 +80,14 @@ class FirebaseBookingRepository implements BookingRepository {
     String name,
     String address, {
     String? visitorPhone,
+    String? confirmationCode,
   }) async =>
       (await call('createBooking', {
             'holdId': holdId,
             'visitorName': name,
             'visitorAddress': address,
             'visitorPhone': ?visitorPhone,
+            'confirmationCode': ?confirmationCode,
           }))['bookingId']
           as String;
   @override

@@ -33,26 +33,32 @@ class TrackedBookings extends HomeBookings {
     String name,
     String address, {
     String? visitorPhone,
+    String? confirmationCode,
   }) {
     confirmations++;
-    return super.confirm(holdId, name, address, visitorPhone: visitorPhone);
+    return super.confirm(
+      holdId,
+      name,
+      address,
+      visitorPhone: visitorPhone,
+      confirmationCode: confirmationCode,
+    );
   }
 }
 
 void main() {
   setUpAll(() async {
-    for (final font in {
-      'Playfair Display': 'PlayfairDisplay.ttf',
-      'Plus Jakarta Sans': 'PlusJakartaSans.ttf',
-      'Noto Sans Malayalam': 'NotoSansMalayalam.ttf',
-    }.entries) {
-      await (FontLoader(
-        font.key,
-      )..addFont(rootBundle.load('assets/fonts/${font.value}'))).load();
+    for (final font
+        in {
+          'Playfair Display': 'PlayfairDisplay.ttf',
+          'Plus Jakarta Sans': 'PlusJakartaSans.ttf',
+          'Noto Sans Malayalam': 'NotoSansMalayalam.ttf',
+        }.entries) {
+      await (FontLoader(font.key)
+        ..addFont(rootBundle.load('assets/fonts/${font.value}'))).load();
     }
-    await (FontLoader(
-      'MaterialIcons',
-    )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+    await (FontLoader('MaterialIcons')
+      ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
   });
 
   Future<ProviderContainer> mount(
@@ -264,12 +270,13 @@ void main() {
         await tester.pumpAndSettle();
         button = find.widgetWithText(ListTile, 'Book a visit');
       } else {
-        button = find.text(switch (entry) {
-          'header' => 'Book Visit',
-          'hero' => 'Book a visit',
-          'footer' => 'Plan my visit',
-          _ => 'Book',
-        }).first;
+        button =
+            find.text(switch (entry) {
+              'header' => 'Book Visit',
+              'hero' => 'Book a visit',
+              'footer' => 'Plan my visit',
+              _ => 'Book',
+            }).first;
       }
       final previous = router.routeInformationProvider.value.uri;
       await tester.ensureVisible(button);
@@ -371,8 +378,9 @@ void main() {
   testWidgets(
     'active admin announcement updates live using the existing source',
     (tester) async {
-      final bookings = NoticeBookings()
-        ..notice = noticeFor('Please arrive 15 minutes before your visit.');
+      final bookings =
+          NoticeBookings()
+            ..notice = noticeFor('Please arrive 15 minutes before your visit.');
       final container = ProviderContainer(
         overrides: [
           authRepositoryProvider.overrideWithValue(FakeAuth()),
@@ -431,14 +439,16 @@ void main() {
             ],
             child: MaterialApp(
               home: Builder(
-                builder: (context) => Scaffold(
-                  body: FilledButton(
-                    onPressed: () => runVisitorBookingEntry(context, () {
-                      opened++;
-                    }),
-                    child: const Text('Book'),
-                  ),
-                ),
+                builder:
+                    (context) => Scaffold(
+                      body: FilledButton(
+                        onPressed:
+                            () => runVisitorBookingEntry(context, () {
+                              opened++;
+                            }),
+                        child: const Text('Book'),
+                      ),
+                    ),
               ),
             ),
           ),
@@ -471,13 +481,14 @@ void main() {
           child: MaterialApp(
             theme: buildTheme(),
             home: Builder(
-              builder: (context) => Scaffold(
-                body: FilledButton(
-                  focusNode: focus,
-                  onPressed: () => runVisitorBookingEntry(context, () {}),
-                  child: const Text('Book'),
-                ),
-              ),
+              builder:
+                  (context) => Scaffold(
+                    body: FilledButton(
+                      focusNode: focus,
+                      onPressed: () => runVisitorBookingEntry(context, () {}),
+                      child: const Text('Book'),
+                    ),
+                  ),
             ),
           ),
         ),

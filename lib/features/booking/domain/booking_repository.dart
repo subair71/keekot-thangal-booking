@@ -12,6 +12,7 @@ abstract interface class BookingRepository {
     String name,
     String address, {
     String? visitorPhone,
+    String? confirmationCode,
   });
   Stream<List<VisitBooking>> bookings(String uid);
   Stream<VisitBooking?> booking(String id);

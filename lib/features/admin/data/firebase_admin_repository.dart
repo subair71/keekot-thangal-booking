@@ -81,6 +81,15 @@ class FirebaseAdminRepository implements AdminRepository {
     await source.call('adminUpdateSettings', settings);
   }
 
+  @override
+  Future<String?> confirmationCode() async {
+    final doc = await source.db
+        .doc('settings/confirmationCode')
+        .get(const GetOptions(source: Source.server));
+    final code = doc.data()?['code'];
+    return code is String && code.trim().isNotEmpty ? code.trim() : null;
+  }
+
   String noticeAuthor() {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) throw const AppFailure('Sign in to continue.');

@@ -2,7 +2,7 @@ import {noticeData} from './notifications.js';
 import {readTokenSequence, writeLegacyTokens} from './visitor_tokens.js';
 import {Actor, assertCanBook, bookingIdentity} from './booking_identity.js';
 import {Firestore, FieldValue, Timestamp, Transaction} from 'firebase-admin/firestore';
-import {activeHolds, addDays, BookingSettings, dateKey, DomainError, generateSlots, HoldMap, integer, makeToken, maskPhone, publicSlot, referenceFor, requireCapacity, settingsFrom, Slot, textValue, timeSlotToken, tokenHash, validDate, validateDay} from './domain.js';
+import {activeHolds, addDays, BookingSettings, dateKey, DomainError, generateSlots, HoldMap, integer, makeToken, maskPhone, matchesSecretCode, publicSlot, referenceFor, requireCapacity, settingsFrom, Slot, textValue, timeSlotToken, tokenHash, validDate, validateDay} from './domain.js';
 
 export type {Actor} from './booking_identity.js';
 export class BookingService {
@@ -89,7 +89,7 @@ export class BookingService {
       if(user.data()?.holdId===holdId)tx.delete(ur);
     }); return {released:true};
   }
-  async createBooking(actor: Actor, holdId: string, visitorName: string, visitorAddress?: string, visitorPhone?: unknown) {
+  async createBooking(actor: Actor, holdId: string, visitorName: string, visitorAddress?: string, visitorPhone?: unknown, confirmationCode?: unknown) {
     const identity = bookingIdentity(actor, visitorPhone);
     textValue(holdId,1,240,'hold ID'); visitorName=textValue(visitorName,2,100,'visitor name');
     const address=visitorAddress === undefined ? '' : textValue(visitorAddress,5,500,'visitor address');
@@ -97,12 +97,19 @@ export class BookingService {
     const qrToken=makeToken();
     return this.db.runTransaction(async tx=>{
       const now=this.clock();
-      const [h, config]=await tx.getAll(holdRef,this.db.doc('settings/booking'));
+      const [h, config, codeDoc]=await tx.getAll(holdRef,this.db.doc('settings/booking'),this.db.doc('settings/confirmationCode'));
       if(!h.exists || h.data()!.userId!==actor.uid) throw new DomainError('not-found','Your hold was not found.');
       const hold=h.data()!;
       if(hold.status==='converted') return {bookingId:hold.bookingId}; // Lost response retries cannot consume twice.
       if(hold.status!=='active' || hold.expiresAt<=now) throw new DomainError('failed-precondition','Your hold has expired. Please choose your slot again.');
       const c=settingsFrom(config.data()); validateDay(hold.visitDate,c,now);
+      if (c.requireConfirmationCode && !actor.admin && !actor.khadim) {
+        const expected = typeof codeDoc.data()?.code === 'string' ? codeDoc.data()!.code.trim() : '';
+        if (!expected) throw new DomainError('failed-precondition', 'Booking confirmation code is not configured by an administrator.');
+        const provided = typeof confirmationCode === 'string' ? confirmationCode.trim() : '';
+        if (!provided) throw new DomainError('invalid-argument', 'Enter the confirmation code from the administrator.');
+        if (!matchesSecretCode(expected, provided)) throw new DomainError('permission-denied', 'Invalid confirmation code. Please get the current code from the administrator.');
+      }
       integer(hold.visitorCount,1,c.maxVisitorsPerBooking,'Visitor count');
       const slotRef=this.db.doc(`visitSlots/${hold.slotId}`), stateRef=this.db.doc(`slotState/${hold.slotId}`), userRef=this.db.doc(`activeUserHolds/${actor.uid}`);
       const [s,state,closure,user]=await tx.getAll(slotRef,stateRef,this.db.doc(`closures/${hold.visitDate}`),userRef);
@@ -256,12 +263,29 @@ export class BookingService {
       return {updated:true};
     });
   }
-  async adminUpdateSettings(actor: Actor, input: BookingSettings) {
+  async adminUpdateSettings(actor: Actor, input: BookingSettings & {confirmationCode?: unknown}) {
     if(!actor.admin && !actor.permissions?.includes('settings'))throw new DomainError('permission-denied','Administrator access is required.');
     const c=settingsFrom(input);
-    const keys: (keyof BookingSettings)[]=['timezone','openingTime','closingTime','slotDurationMinutes','bookingWindowDays','allowSameDayBooking','maxVisitorsPerBooking','defaultSlotCapacity','reminderEnabled','reminderMinutes','bookingEnabled','locationUrl','contactPhone','arrivalMinutes'];
+    let nextCode: string | undefined;
+    if (input.confirmationCode !== undefined) {
+      if (typeof input.confirmationCode !== 'string') throw new DomainError('invalid-argument', 'Confirmation code must be text.');
+      const raw = input.confirmationCode.trim();
+      if (raw.length > 0) {
+        if (raw.length < 4 || raw.length > 32) throw new DomainError('invalid-argument', 'Confirmation code must be 4 to 32 characters.');
+        nextCode = raw;
+      } else if (c.requireConfirmationCode) {
+        throw new DomainError('invalid-argument', 'Enter a confirmation code when admin code verification is enabled.');
+      }
+    }
+    const keys: (keyof BookingSettings)[]=['timezone','openingTime','closingTime','slotDurationMinutes','bookingWindowDays','allowSameDayBooking','maxVisitorsPerBooking','defaultSlotCapacity','reminderEnabled','reminderMinutes','bookingEnabled','locationUrl','contactPhone','arrivalMinutes','requireConfirmationCode'];
     return this.db.runTransaction(async tx=>{
-      const ref=this.db.doc('settings/booking'), prev=await tx.get(ref), p=prev.data();
+      const ref=this.db.doc('settings/booking'), codeRef=this.db.doc('settings/confirmationCode');
+      const [prev, existingCodeDoc]=await tx.getAll(ref, codeRef);
+      const p=prev.data();
+      if (c.requireConfirmationCode && nextCode === undefined) {
+        const existing = typeof existingCodeDoc.data()?.code === 'string' ? existingCodeDoc.data()!.code.trim() : '';
+        if (!existing) throw new DomainError('invalid-argument', 'Enter a confirmation code when admin code verification is enabled.');
+      }
       const now=this.clock(), today=dateKey(now);
       const dateHours=Object.fromEntries(Object.entries(p?.dateHours || {}).filter(([day])=>day>=today));
       const next=settingsFrom({...c,dateHours});
@@ -290,6 +314,7 @@ export class BookingService {
       }
       const data=Object.fromEntries(keys.map(k=>[k,c[k]]));
       tx.set(ref,{...data,dateHours,environment:p?.environment || 'production',updatedAt:FieldValue.serverTimestamp()}, {merge:true});
+      if (nextCode !== undefined) tx.set(codeRef, {code: nextCode, updatedBy: actor.uid, updatedAt: FieldValue.serverTimestamp()});
       tx.create(this.db.collection('auditLog').doc(),{actor:actor.uid,action:'updateSettings',at:FieldValue.serverTimestamp()}); return {updated:true};
     });
   }

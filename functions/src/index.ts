@@ -58,7 +58,7 @@ export const getActiveHold=callable('getActiveHold',async r=>{
 });
 export const createHold=callable('createHold',async r=>service.createHold(await actor(r),r.data));
 export const releaseHold=callable('releaseHold',async r=>service.releaseHold(await actor(r),id(r.data?.holdId)));
-export const createBooking=callable('createBooking',async r=>service.createBooking(await actor(r),id(r.data?.holdId),r.data?.visitorName,r.data?.visitorAddress,r.data?.visitorPhone));
+export const createBooking=callable('createBooking',async r=>service.createBooking(await actor(r),id(r.data?.holdId),r.data?.visitorName,r.data?.visitorAddress,r.data?.visitorPhone,r.data?.confirmationCode));
 export const ensureBookingTokens=callable('ensureBookingTokens',async r=>service.ensureBookingTokens(await actor(r),id(r.data?.bookingId)));
 export const cancelBooking=callable('cancelBooking',async r=>service.cancelBooking(await actor(r),id(r.data?.bookingId),r.data?.reason));
 export const validatePass=callable('validatePass',async r=>service.validatePass(await actor(r,'gate'),r.data?.qrToken,r.data?.checkIn===true));
