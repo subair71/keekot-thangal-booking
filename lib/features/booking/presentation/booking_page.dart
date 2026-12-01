@@ -286,7 +286,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                         final availableSlots = availability.slots
                             .where(
                               (slot) =>
-                                  slot.status != SlotStatus.past &&
+                                  slot.accepts(visitors) &&
                                   switch (periodFilter) {
                                     'Morning' =>
                                       slot.startTime.compareTo('12:00') < 0,
@@ -417,6 +417,9 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                           ],
                         );
                       }
+                      final openSlots = availability.slots
+                          .where((s) => s.accepts(visitors))
+                          .toList();
                       final main = Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -449,9 +452,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                             ],
                           ),
                           const SizedBox(height: 20),
-                          if (!availability.slots.any(
-                            (s) => s.accepts(visitors),
-                          ))
+                          if (openSlots.isEmpty)
                             const Padding(
                               padding: EdgeInsets.only(bottom: 20),
                               child: AppText(
@@ -459,7 +460,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                               ),
                             ),
                           if (periodFilter != 'All times' &&
-                              !availability.slots.any(
+                              !openSlots.any(
                                 (s) => periodFilter == 'Morning'
                                     ? s.startTime.compareTo('12:00') < 0
                                     : periodFilter == 'Afternoon'
@@ -480,7 +481,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                           ]) ...[
                             if ((periodFilter == 'All times' ||
                                     periodFilter == period.$1) &&
-                                availability.slots.any(
+                                openSlots.any(
                                   (s) =>
                                       s.startTime.compareTo(period.$2) >= 0 &&
                                       s.startTime.compareTo(period.$3) < 0,
@@ -494,7 +495,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                               ),
                               LayoutBuilder(
                                 builder: (context, constraints) {
-                                  final slots = availability.slots
+                                  final slots = openSlots
                                       .where(
                                         (s) =>
                                             s.startTime.compareTo(period.$2) >=
