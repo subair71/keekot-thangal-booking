@@ -84,9 +84,7 @@ class MobileQuickBooking extends ConsumerWidget {
             : null;
         final slots = availability == null || availability.closed
             ? <VisitSlot>[]
-            : availability.slots
-                  .where((slot) => slot.accepts(count))
-                  .toList();
+            : availability.slots.where((slot) => slot.accepts(count)).toList();
         final selected = slots
             .where(
               (slot) =>

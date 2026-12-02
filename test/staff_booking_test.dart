@@ -108,8 +108,8 @@ void main() {
             ),
             GoRoute(
               path: '/book/success/:id',
-              builder:
-                  (_, _) => const Scaffold(body: Text('Booking completed')),
+              builder: (_, _) =>
+                  const Scaffold(body: Text('Booking completed')),
             ),
           ],
         );
@@ -183,11 +183,10 @@ void main() {
       expect(b.visitorPhoneVerified, isFalse);
       expect(b.bookedByUid, 'khadim-account');
       expect(b.bookedByLabel, 'Test Khadim (Khadim)');
-      final legacy =
-          staffBookingData()
-            ..remove('visitorPhone')
-            ..remove('bookedByRole')
-            ..remove('visitorPhoneVerified');
+      final legacy = staffBookingData()
+        ..remove('visitorPhone')
+        ..remove('bookedByRole')
+        ..remove('visitorPhoneVerified');
       expect(VisitBooking.fromMap(legacy).visitorPhoneDisplay, 'Not recorded');
       expect(VisitBooking.fromMap(legacy).bookedByLabel, isEmpty);
     },

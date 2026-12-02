@@ -104,13 +104,13 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
         }
         settings[e.key] =
             [
-                  'openingTime',
-                  'closingTime',
-                  'locationUrl',
-                  'contactPhone',
-                ].contains(e.key)
-                ? e.value.text.trim()
-                : int.parse(e.value.text);
+              'openingTime',
+              'closingTime',
+              'locationUrl',
+              'contactPhone',
+            ].contains(e.key)
+            ? e.value.text.trim()
+            : int.parse(e.value.text);
       }
       await ref.read(adminRepositoryProvider).updateSettings(settings);
       ref.invalidate(configurationProvider);
@@ -135,10 +135,9 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
       loaded = true;
       final data = config.toMap();
       for (final e in fields.entries) {
-        e.value.text =
-            e.key == 'openingTime' || e.key == 'closingTime'
-                ? VisitClock.timeLabel('${data[e.key]}')
-                : '${data[e.key]}';
+        e.value.text = e.key == 'openingTime' || e.key == 'closingTime'
+            ? VisitClock.timeLabel('${data[e.key]}')
+            : '${data[e.key]}';
       }
     }
     final user = ref.watch(authProvider).asData?.value;
@@ -224,13 +223,11 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
                   builder: (context, c) {
                     final cols =
                         c.maxWidth > 700 ||
-                                (SanctuaryLayout.mobile(context) &&
-                                    c.maxWidth >=
-                                        MediaQuery.textScalerOf(
-                                          context,
-                                        ).scale(260))
-                            ? 2
-                            : 1;
+                            (SanctuaryLayout.mobile(context) &&
+                                c.maxWidth >=
+                                    MediaQuery.textScalerOf(context).scale(260))
+                        ? 2
+                        : 1;
                     return Wrap(
                       spacing: 20,
                       runSpacing: 20,
@@ -261,9 +258,9 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
                                   return VisitClock.timeValue(v) != null
                                       ? null
                                       : tr(
-                                        context,
-                                        'Use h:mm AM/PM, for example 7:00 PM.',
-                                      );
+                                          context,
+                                          'Use h:mm AM/PM, for example 7:00 PM.',
+                                        );
                                 }
                                 if (e.key == 'slotDurationMinutes') {
                                   final minutes = int.tryParse(v.trim());
@@ -291,15 +288,15 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
                   contentPadding: EdgeInsets.zero,
                   title: const AppText('Open bookings to visitors'),
                   value: enabledOverride ?? config?.bookingEnabled ?? false,
-                  onChanged:
-                      (v) => ref.read(_enabledOverrideProvider.notifier).set(v),
+                  onChanged: (v) =>
+                      ref.read(_enabledOverrideProvider.notifier).set(v),
                 ),
                 SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
                   title: const AppText('Allow same-day booking'),
                   value: sameDayOverride ?? config?.allowSameDayBooking ?? true,
-                  onChanged:
-                      (v) => ref.read(_sameDayOverrideProvider.notifier).set(v),
+                  onChanged: (v) =>
+                      ref.read(_sameDayOverrideProvider.notifier).set(v),
                 ),
                 SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
@@ -308,9 +305,8 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
                     'Lead time changes apply to new bookings.',
                   ),
                   value: remindersOverride ?? config?.reminderEnabled ?? true,
-                  onChanged:
-                      (v) =>
-                          ref.read(_remindersOverrideProvider.notifier).set(v),
+                  onChanged: (v) =>
+                      ref.read(_remindersOverrideProvider.notifier).set(v),
                 ),
                 const SizedBox(height: 20),
                 FilledButton(
