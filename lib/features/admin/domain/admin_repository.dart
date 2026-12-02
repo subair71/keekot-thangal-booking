@@ -11,7 +11,7 @@ abstract interface class AdminRepository {
   Future<void> updateSlots(Map<String, dynamic> change);
   Future<void> setDateHours(Map<String, dynamic> change);
   Future<void> updateSettings(Map<String, dynamic> settings);
-  Future<String?> confirmationCode();
+  Future<void> setDailyPasscode(String passcode);
   Future<void> publishHomeNotice(HomeNotice notice);
   Future<void> hideHomeNotice();
   Future<void> setBookingStatus(String id, String status);

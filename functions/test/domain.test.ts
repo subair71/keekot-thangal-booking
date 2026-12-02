@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {activeHolds, BookingSettings, dateKey, generateSlots, makeToken, matchesSecretCode, referenceFor, requireCapacity, settingsFrom, timeSlotToken, tokenHash, validDate, validateDay} from '../src/domain.js';
+import {activeHolds, BookingSettings, dateKey, generateSlots, makeToken, referenceFor, requireCapacity, settingsFrom, timeSlotToken, tokenHash, validDate, validateDay} from '../src/domain.js';
 export const settings: BookingSettings={timezone:'Asia/Kolkata',openingTime:'07:00',closingTime:'19:00',slotDurationMinutes:30,bookingWindowDays:7,
   allowSameDayBooking:true,maxVisitorsPerBooking:3,defaultSlotCapacity:3,bookingEnabled:true,reminderEnabled:true,reminderMinutes:60,arrivalMinutes:10,
   environment:'development',locationUrl:'',contactPhone:''};
@@ -92,11 +92,3 @@ test('a date-specific opening time starts token numbering at one',()=>{
   assert.equal(custom[0].startTime,'10:00');assert.equal(timeSlotToken(custom[0],c),1);
   assert.equal(timeSlotToken(custom[2],c),3);assert.equal(timeSlotToken(standard[5],c),6);
 });
-test('confirmation code matching trims whitespace, ignores case, and defaults disabled in settings',()=>{
-  assert.equal(settingsFrom({...settings}).requireConfirmationCode,false);
-  assert.equal(settingsFrom({...settings,requireConfirmationCode:true}).requireConfirmationCode,true);
-  assert.throws(()=>settingsFrom({...settings,requireConfirmationCode:'yes' as unknown as boolean}));
-  assert.equal(matchesSecretCode('KEEKOT2026',' keekot2026 '),true);
-  assert.equal(matchesSecretCode('KEEKOT2026','WRONG'),false);
-});
-

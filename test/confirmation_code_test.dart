@@ -10,54 +10,16 @@ import 'package:keekot_thangal/app/theme/app_theme.dart';
 import 'package:keekot_thangal/features/admin/domain/admin_repository.dart';
 import 'package:keekot_thangal/features/admin/presentation/admin_settings_page.dart';
 import 'package:keekot_thangal/features/authentication/domain/auth_repository.dart';
-import 'package:keekot_thangal/features/booking/domain/booking_models.dart';
-import 'package:keekot_thangal/features/booking/presentation/confirmation_page.dart';
+import 'package:keekot_thangal/features/booking/presentation/booking_passcode_gate.dart';
+import 'navigation_helpers.dart';
 
 import 'fixtures.dart';
 
-class _CodeBookings extends FakeBookings {
-  String? confirmedCode;
-  @override
-  Stream<BookingConfiguration> watchConfiguration() => Stream.value(
-    const BookingConfiguration(
-      openingTime: '07:00',
-      closingTime: '19:00',
-      slotDurationMinutes: 30,
-      bookingWindowDays: 7,
-      allowSameDayBooking: true,
-      maxVisitorsPerBooking: 6,
-      defaultSlotCapacity: 12,
-      bookingEnabled: true,
-      reminderEnabled: true,
-      reminderMinutes: 60,
-      environment: 'development',
-      requireConfirmationCode: true,
-    ),
-  );
-
-  @override
-  Future<String> confirm(
-    String holdId,
-    String name,
-    String address, {
-    String? visitorPhone,
-    String? confirmationCode,
-  }) async {
-    confirmedCode = confirmationCode;
-    return 'sample';
-  }
-}
-
 class _FakeAdmin implements AdminRepository {
-  Map<String, dynamic>? savedSettings;
-  String? currentCode = 'KEEKOT2026';
-
+  String? savedPasscode;
   @override
-  Future<String?> confirmationCode() async => currentCode;
-
-  @override
-  Future<void> updateSettings(Map<String, dynamic> settings) async {
-    savedSettings = settings;
+  Future<void> setDailyPasscode(String passcode) async {
+    savedPasscode = passcode;
   }
 
   @override
@@ -79,7 +41,7 @@ Future<void> _capture(WidgetTester tester, GlobalKey key, String name) async {
 }
 
 void main() {
-  testWidgets('visitor must enter admin confirmation code before confirming', (
+  testWidgets('visitor must verify the daily code before choosing a slot', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1280, 900);
@@ -87,7 +49,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final bookings = _CodeBookings();
+    final bookings = FakeBookings();
     final key = GlobalKey();
     await tester.pumpWidget(
       ProviderScope(
@@ -96,11 +58,11 @@ void main() {
           bookingRepositoryProvider.overrideWithValue(bookings),
         ],
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: buildTheme(),
           home: RepaintBoundary(
             key: key,
             child: const Scaffold(
-              body: SingleChildScrollView(child: ConfirmationPage()),
+              body: BookingPasscodeGate(child: Text('Visit slots')),
             ),
           ),
         ),
@@ -108,86 +70,76 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey('confirmation-code')), findsOneWidget);
-
-    await tester.enterText(find.byType(TextFormField).at(0), 'Amina Beevi');
-    await tester.enterText(
-      find.byType(TextFormField).at(1),
-      'Beach Road, Chavakkad, Thrissur',
-    );
-    await _capture(tester, key, 'confirmation-admin-code');
-
-    await tester.tap(find.text('Confirm booking'));
+    const field = ValueKey('visitor-booking-passcode');
+    expect(find.byKey(field), findsOneWidget);
+    expect(find.text('Visit slots'), findsNothing);
+    await _capture(tester, key, 'visitor-daily-passcode');
+    await tester.enterText(find.byKey(field), 'WRONG');
+    await tester.tap(find.byKey(const ValueKey('verify-booking-passcode')));
     await tester.pumpAndSettle();
-    expect(
-      find.text('Enter the confirmation code from the administrator.'),
-      findsOneWidget,
-    );
-    expect(bookings.confirmedCode, isNull);
-
-    await tester.enterText(
-      find.byKey(const ValueKey('confirmation-code')),
-      'KEEKOT2026',
-    );
-    await tester.tap(find.text('Confirm booking'));
-    await tester.pump();
-    expect(bookings.confirmedCode, 'KEEKOT2026');
+    expect(find.text('Visit slots'), findsNothing);
+    await enterBookingPasscode(tester);
+    expect(find.text('Visit slots'), findsOneWidget);
+    await tester.pump(const Duration(hours: 1));
+    await tester.pumpAndSettle();
+    expect(find.byKey(field), findsOneWidget);
+    expect(find.text('Visit slots'), findsNothing);
   });
 
-  testWidgets('admin settings configures requireConfirmationCode and code', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets(
+    'administrator saves the daily passcode independently of opening hours',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    final admin = _FakeAdmin();
-    final bookings = _CodeBookings();
-    final key = GlobalKey();
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          authRepositoryProvider.overrideWithValue(
-            FakeAuth(
-              user: const AppUser('admin', '+919999999999', admin: true),
+      final admin = _FakeAdmin();
+      final bookings = FakeBookings();
+      final key = GlobalKey();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authRepositoryProvider.overrideWithValue(
+              FakeAuth(
+                user: const AppUser('admin', '+919999999999', admin: true),
+              ),
             ),
-          ),
-          bookingRepositoryProvider.overrideWithValue(bookings),
-          adminRepositoryProvider.overrideWithValue(admin),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.light(),
-          home: RepaintBoundary(
-            key: key,
-            child: const Scaffold(
-              body: SingleChildScrollView(child: AdminSettings()),
+            bookingRepositoryProvider.overrideWithValue(bookings),
+            adminRepositoryProvider.overrideWithValue(admin),
+          ],
+          child: MaterialApp(
+            theme: buildTheme(),
+            home: RepaintBoundary(
+              key: key,
+              child: const Scaffold(
+                body: SingleChildScrollView(child: AdminSettings()),
+              ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(const ValueKey('require-confirmation-code-switch')),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(const ValueKey('admin-confirmation-code')),
-      findsOneWidget,
-    );
-    await _capture(tester, key, 'admin-settings-confirmation-code');
+      expect(
+        find.byKey(const ValueKey('require-confirmation-code-switch')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('admin-confirmation-code')),
+        findsOneWidget,
+      );
+      await _capture(tester, key, 'admin-settings-confirmation-code');
 
-    await tester.enterText(
-      find.byKey(const ValueKey('admin-confirmation-code')),
-      'NEWCODE99',
-    );
-    await tester.ensureVisible(find.text('Save default configuration'));
-    await tester.tap(find.text('Save default configuration'));
-    await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('admin-confirmation-code')),
+        'NEWCODE99',
+      );
+      await tester.ensureVisible(find.text('Save today’s passcode'));
+      await tester.tap(find.text('Save today’s passcode'));
+      await tester.pumpAndSettle();
 
-    expect(admin.savedSettings?['requireConfirmationCode'], isTrue);
-    expect(admin.savedSettings?['confirmationCode'], 'NEWCODE99');
-  });
+      expect(admin.savedPasscode, 'NEWCODE99');
+    },
+  );
 }

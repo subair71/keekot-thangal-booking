@@ -24,7 +24,7 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
   final _enabledOverrideProvider = screenValue<bool?>(null);
   final _sameDayOverrideProvider = screenValue<bool?>(null);
   final _remindersOverrideProvider = screenValue<bool?>(null);
-  final _requireCodeOverrideProvider = screenValue<bool?>(null);
+  final _savingCode = screenValue(false);
   final confirmationCodeController = TextEditingController();
   final fields = <String, TextEditingController>{};
   static const definitions = {
@@ -45,16 +45,6 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
     for (final item in definitions.entries) {
       fields[item.key] = TextEditingController(text: item.value.$2);
     }
-    Future.microtask(() async {
-      try {
-        final code = await ref.read(adminRepositoryProvider).confirmationCode();
-        if (mounted &&
-            code != null &&
-            confirmationCodeController.text.isEmpty) {
-          confirmationCodeController.text = code;
-        }
-      } catch (_) {}
-    });
   }
 
   @override
@@ -64,6 +54,27 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
     }
     confirmationCodeController.dispose();
     super.dispose();
+  }
+
+  Future<void> savePasscode() async {
+    if (ref.read(_savingCode)) return;
+    final code = confirmationCodeController.text.trim();
+    if (code.length < 4 || code.length > 32) {
+      showMessage(context, 'Enter a 4 to 32 character booking passcode.');
+      return;
+    }
+    ref.read(_savingCode.notifier).set(true);
+    try {
+      await ref.read(adminRepositoryProvider).setDailyPasscode(code);
+      if (mounted) {
+        confirmationCodeController.clear();
+        showMessage(context, 'Today’s booking passcode has been saved.');
+      }
+    } catch (error) {
+      if (mounted) showMessage(context, failureMessage(error));
+    } finally {
+      if (mounted) ref.read(_savingCode.notifier).set(false);
+    }
   }
 
   Future<void> save() async {
@@ -93,22 +104,13 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
         }
         settings[e.key] =
             [
-                  'openingTime',
-                  'closingTime',
-                  'locationUrl',
-                  'contactPhone',
-                ].contains(e.key)
-                ? e.value.text.trim()
-                : int.parse(e.value.text);
-      }
-      final requireCode =
-          ref.read(_requireCodeOverrideProvider) ??
-          config?.requireConfirmationCode ??
-          false;
-      settings['requireConfirmationCode'] = requireCode;
-      final code = confirmationCodeController.text.trim();
-      if (code.isNotEmpty || requireCode) {
-        settings['confirmationCode'] = code;
+              'openingTime',
+              'closingTime',
+              'locationUrl',
+              'contactPhone',
+            ].contains(e.key)
+            ? e.value.text.trim()
+            : int.parse(e.value.text);
       }
       await ref.read(adminRepositoryProvider).updateSettings(settings);
       ref.invalidate(configurationProvider);
@@ -126,23 +128,53 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
     final enabledOverride = ref.watch(_enabledOverrideProvider);
     final sameDayOverride = ref.watch(_sameDayOverrideProvider);
     final remindersOverride = ref.watch(_remindersOverrideProvider);
-    final requireCodeOverride = ref.watch(_requireCodeOverrideProvider);
+    final savingCode = ref.watch(_savingCode);
 
     final config = ref.watch(configurationProvider).asData?.value;
     if (!loaded && config != null) {
       loaded = true;
       final data = config.toMap();
       for (final e in fields.entries) {
-        e.value.text =
-            e.key == 'openingTime' || e.key == 'closingTime'
-                ? VisitClock.timeLabel('${data[e.key]}')
-                : '${data[e.key]}';
+        e.value.text = e.key == 'openingTime' || e.key == 'closingTime'
+            ? VisitClock.timeLabel('${data[e.key]}')
+            : '${data[e.key]}';
       }
     }
     final user = ref.watch(authProvider).asData?.value;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (user?.admin == true) ...[
+          SurfaceCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const AppText('Set today’s booking passcode'),
+                const SizedBox(height: 8),
+                const AppText(
+                  'Share this code with visitors. It expires at midnight in Kerala. Saving a new code replaces the current one immediately.',
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  key: const ValueKey('admin-confirmation-code'),
+                  controller: confirmationCodeController,
+                  enabled: !savingCode,
+                  maxLength: 32,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: const InputDecoration(
+                    label: AppText('Booking passcode'),
+                  ),
+                ),
+                FilledButton(
+                  onPressed: savingCode ? null : savePasscode,
+                  child: const AppText('Save today’s passcode'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
         if (!SanctuaryLayout.mobile(context) &&
             config != null &&
             user?.can('slots') == true) ...[
@@ -191,13 +223,11 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
                   builder: (context, c) {
                     final cols =
                         c.maxWidth > 700 ||
-                                (SanctuaryLayout.mobile(context) &&
-                                    c.maxWidth >=
-                                        MediaQuery.textScalerOf(
-                                          context,
-                                        ).scale(260))
-                            ? 2
-                            : 1;
+                            (SanctuaryLayout.mobile(context) &&
+                                c.maxWidth >=
+                                    MediaQuery.textScalerOf(context).scale(260))
+                        ? 2
+                        : 1;
                     return Wrap(
                       spacing: 20,
                       runSpacing: 20,
@@ -228,9 +258,9 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
                                   return VisitClock.timeValue(v) != null
                                       ? null
                                       : tr(
-                                        context,
-                                        'Use h:mm AM/PM, for example 7:00 PM.',
-                                      );
+                                          context,
+                                          'Use h:mm AM/PM, for example 7:00 PM.',
+                                        );
                                 }
                                 if (e.key == 'slotDurationMinutes') {
                                   final minutes = int.tryParse(v.trim());
@@ -258,15 +288,15 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
                   contentPadding: EdgeInsets.zero,
                   title: const AppText('Open bookings to visitors'),
                   value: enabledOverride ?? config?.bookingEnabled ?? false,
-                  onChanged:
-                      (v) => ref.read(_enabledOverrideProvider.notifier).set(v),
+                  onChanged: (v) =>
+                      ref.read(_enabledOverrideProvider.notifier).set(v),
                 ),
                 SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
                   title: const AppText('Allow same-day booking'),
                   value: sameDayOverride ?? config?.allowSameDayBooking ?? true,
-                  onChanged:
-                      (v) => ref.read(_sameDayOverrideProvider.notifier).set(v),
+                  onChanged: (v) =>
+                      ref.read(_sameDayOverrideProvider.notifier).set(v),
                 ),
                 SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
@@ -275,66 +305,8 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
                     'Lead time changes apply to new bookings.',
                   ),
                   value: remindersOverride ?? config?.reminderEnabled ?? true,
-                  onChanged:
-                      (v) =>
-                          ref.read(_remindersOverrideProvider.notifier).set(v),
-                ),
-                const SizedBox(height: 20),
-                SwitchListTile.adaptive(
-                  key: const ValueKey('require-confirmation-code-switch'),
-                  contentPadding: EdgeInsets.zero,
-                  title: const AppText('Require admin code to confirm visit'),
-                  subtitle: const AppText(
-                    'Visitors must enter this code before confirming a booking.',
-                  ),
-                  value:
-                      requireCodeOverride ??
-                      config?.requireConfirmationCode ??
-                      false,
-                  onChanged:
-                      (v) => ref
-                          .read(_requireCodeOverrideProvider.notifier)
-                          .set(v),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  key: const ValueKey('admin-confirmation-code'),
-                  style: SanctuaryLayout.inputStyle(context),
-                  controller: confirmationCodeController,
-                  enabled: !busy,
-                  maxLength: 32,
-                  textCapitalization: TextCapitalization.characters,
-                  decoration: InputDecoration(
-                    label: const AppText('Visit confirmation code'),
-                    hintText: tr(context, 'For example KEEKOT2026'),
-                    helperText: tr(
-                      context,
-                      'Share this 4 to 32 character code with approved visitors.',
-                    ),
-                    helperMaxLines: 3,
-                    prefixIcon: const Icon(Icons.vpn_key_outlined),
-                  ),
-                  validator: (v) {
-                    final active =
-                        requireCodeOverride ??
-                        config?.requireConfirmationCode ??
-                        false;
-                    final trimmed = v?.trim() ?? '';
-                    if (active && (trimmed.length < 4 || trimmed.length > 32)) {
-                      return tr(
-                        context,
-                        'Enter a 4 to 32 character confirmation code.',
-                      );
-                    }
-                    if (trimmed.isNotEmpty &&
-                        (trimmed.length < 4 || trimmed.length > 32)) {
-                      return tr(
-                        context,
-                        'Enter a 4 to 32 character confirmation code.',
-                      );
-                    }
-                    return null;
-                  },
+                  onChanged: (v) =>
+                      ref.read(_remindersOverrideProvider.notifier).set(v),
                 ),
                 const SizedBox(height: 20),
                 FilledButton(

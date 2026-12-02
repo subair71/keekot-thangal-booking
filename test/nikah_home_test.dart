@@ -48,7 +48,8 @@ void main() {
         key: captureKey,
         child: ProviderScope(
           overrides: [
-            if (launched != null) nikahLaunchedProvider.overrideWithValue(launched),
+            if (launched != null)
+              nikahLaunchedProvider.overrideWithValue(launched),
             authRepositoryProvider.overrideWithValue(
               signedIn ? FakeAuth() : FakeAuth(user: null),
             ),

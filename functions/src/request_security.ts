@@ -16,6 +16,7 @@ export interface RequestPolicy {
 const policy = (scope: string, perAccount: number, perIp: number, authenticated = true): RequestPolicy =>
   ({scope, perAccount, perIp, authenticated, windowMs: minute});
 const policies: Record<string, RequestPolicy> = {
+  verifyBookingPasscode: policy('booking-passcode', 5, 15, false),
   getAvailability: policy('availability', 60, 300, false),
   getActiveHold: policy('booking-read', 60, 600),
   createHold: policy('holds', 20, 300),

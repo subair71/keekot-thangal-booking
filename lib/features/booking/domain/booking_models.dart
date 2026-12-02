@@ -19,7 +19,6 @@ class BookingConfiguration {
     this.locationUrl = '',
     this.contactPhone = '',
     this.environment = 'production',
-    this.requireConfirmationCode = false,
     this.dateHours = const {},
     this.homeNotice,
   });
@@ -32,10 +31,7 @@ class BookingConfiguration {
       defaultSlotCapacity,
       reminderMinutes,
       arrivalMinutes;
-  final bool allowSameDayBooking,
-      bookingEnabled,
-      reminderEnabled,
-      requireConfirmationCode;
+  final bool allowSameDayBooking, bookingEnabled, reminderEnabled;
   factory BookingConfiguration.fromMap(Map<String, dynamic> m) =>
       BookingConfiguration(
         dateHours: Map<String, dynamic>.from(m['dateHours'] as Map? ?? {}),
@@ -54,7 +50,6 @@ class BookingConfiguration {
         locationUrl: m['locationUrl'] as String? ?? '',
         contactPhone: m['contactPhone'] as String? ?? '',
         environment: m['environment'] as String? ?? 'production',
-        requireConfirmationCode: m['requireConfirmationCode'] == true,
       );
   Map<String, dynamic> toMap() => {
     'timezone': 'Asia/Kolkata',
@@ -71,7 +66,6 @@ class BookingConfiguration {
     'arrivalMinutes': arrivalMinutes,
     'locationUrl': locationUrl,
     'contactPhone': contactPhone,
-    'requireConfirmationCode': requireConfirmationCode,
   };
   static final _windows =
       Expando<({DateTime day, String locale, List<String> dates})>();
@@ -255,12 +249,11 @@ class VisitBooking {
   final String serviceStatus;
   final int startAt, endAt, visitors;
   final int? tokenStart, tokenEnd;
-  String get tokenLabel =>
-      tokenStart == null || tokenEnd == null
-          ? 'Not assigned yet'
-          : tokenStart == tokenEnd
-          ? '$tokenStart'
-          : '$tokenStart–$tokenEnd';
+  String get tokenLabel => tokenStart == null || tokenEnd == null
+      ? 'Not assigned yet'
+      : tokenStart == tokenEnd
+      ? '$tokenStart'
+      : '$tokenStart–$tokenEnd';
   factory VisitBooking.fromMap(Map<String, dynamic> m) => VisitBooking(
     id: m['bookingId'] as String,
     reference: m['bookingReference'] as String,

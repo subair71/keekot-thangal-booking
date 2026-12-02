@@ -1,3 +1,4 @@
+import 'navigation_helpers.dart';
 import 'package:keekot_thangal/features/notifications/domain/home_notice.dart';
 import 'dart:async';
 
@@ -60,7 +61,7 @@ class AuditAdmin implements AdminRepository {
   @override
   Future<void> updateSettings(Map<String, dynamic> settings) async {}
   @override
-  Future<String?> confirmationCode() async => null;
+  Future<void> setDailyPasscode(String passcode) async {}
   @override
   Future<void> publishHomeNotice(HomeNotice notice) async {}
   @override
@@ -123,22 +124,21 @@ Future<ProviderContainer> auditApp(
           if (nikah != null) nikahRepositoryProvider.overrideWithValue(nikah),
           authRepositoryProvider.overrideWithValue(
             FakeAuth(
-              user:
-                  anonymous
-                      ? null
-                      : account ??
-                          AppUser(
-                            khadim ? 'demo-khadim' : 'demo-admin',
-                            '+919999999999',
-                            admin: !khadim,
-                            khadim: khadim,
-                            permissions: const [
-                              'bookings',
-                              'slots',
-                              'settings',
-                              'gate',
-                            ],
-                          ),
+              user: anonymous
+                  ? null
+                  : account ??
+                        AppUser(
+                          khadim ? 'demo-khadim' : 'demo-admin',
+                          '+919999999999',
+                          admin: !khadim,
+                          khadim: khadim,
+                          permissions: const [
+                            'bookings',
+                            'slots',
+                            'settings',
+                            'gate',
+                          ],
+                        ),
             ),
           ),
           bookingRepositoryProvider.overrideWithValue(
@@ -156,10 +156,9 @@ Future<ProviderContainer> auditApp(
           ),
           assignmentsRepositoryProvider.overrideWithValue(DemoAssignments()),
           publicPassProvider.overrideWith(
-            (ref, id) =>
-                bookings == null
-                    ? Stream.value(sampleBooking(visitorName: 'DEMO · Ameen'))
-                    : bookings.booking(id),
+            (ref, id) => bookings == null
+                ? Stream.value(sampleBooking(visitorName: 'DEMO · Ameen'))
+                : bookings.booking(id),
           ),
           khadimAccountsProvider.overrideWith(
             (ref) => Stream.value([
@@ -195,46 +194,45 @@ Future<ProviderContainer> auditApp(
                 theme: mobileSanctuaryTheme(
                   ml
                       ? theme.copyWith(
-                        textTheme: theme.textTheme.apply(
-                          fontFamily: 'Noto Sans Malayalam',
-                        ),
-                      )
+                          textTheme: theme.textTheme.apply(
+                            fontFamily: 'Noto Sans Malayalam',
+                          ),
+                        )
                       : theme,
                   language: ml ? 'ml' : 'en',
                 ),
                 routerConfig: ref.watch(routerProvider),
-                builder:
-                    (context, child) => MediaQuery(
-                      data: MediaQuery.of(context).copyWith(
-                        textScaler: AppTextScaler(TextScaler.linear(scale)),
-                      ),
-                      child: Column(
-                        children: [
-                          if (!gallery)
-                            const Material(
-                              color: AppColors.brass,
-                              child: SafeArea(
-                                bottom: false,
-                                child: SizedBox(
-                                  width: double.infinity,
-                                  child: Padding(
-                                    padding: EdgeInsets.all(4),
-                                    child: Text(
-                                      'DEMO · Test data only',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        color: AppColors.primary,
-                                      ),
-                                    ),
+                builder: (context, child) => MediaQuery(
+                  data: MediaQuery.of(context).copyWith(
+                    textScaler: AppTextScaler(TextScaler.linear(scale)),
+                  ),
+                  child: Column(
+                    children: [
+                      if (!gallery)
+                        const Material(
+                          color: AppColors.brass,
+                          child: SafeArea(
+                            bottom: false,
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: Padding(
+                                padding: EdgeInsets.all(4),
+                                child: Text(
+                                  'DEMO · Test data only',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: AppColors.primary,
                                   ),
                                 ),
                               ),
                             ),
-                          Expanded(child: child!),
-                        ],
-                      ),
-                    ),
+                          ),
+                        ),
+                      Expanded(child: child!),
+                    ],
+                  ),
+                ),
               );
             },
           ),
@@ -248,24 +246,31 @@ Future<ProviderContainer> auditApp(
   );
   container.read(routerProvider).go(route);
   await tester.pumpAndSettle();
+  if (find
+      .byKey(const ValueKey('visitor-booking-passcode'))
+      .evaluate()
+      .isNotEmpty) {
+    await enterBookingPasscode(tester);
+  }
   return container;
 }
 
 void main() {
   setUpAll(() async {
     await initializeDateFormatting();
-    for (final font
-        in {
-          'Newsreader': 'Newsreader.ttf',
-          'Playfair Display': 'PlayfairDisplay.ttf',
-          'Plus Jakarta Sans': 'PlusJakartaSans.ttf',
-          'Noto Sans Malayalam': 'NotoSansMalayalam.ttf',
-        }.entries) {
-      await (FontLoader(font.key)
-        ..addFont(rootBundle.load('assets/fonts/${font.value}'))).load();
+    for (final font in {
+      'Newsreader': 'Newsreader.ttf',
+      'Playfair Display': 'PlayfairDisplay.ttf',
+      'Plus Jakarta Sans': 'PlusJakartaSans.ttf',
+      'Noto Sans Malayalam': 'NotoSansMalayalam.ttf',
+    }.entries) {
+      await (FontLoader(
+        font.key,
+      )..addFont(rootBundle.load('assets/fonts/${font.value}'))).load();
     }
-    await (FontLoader('MaterialIcons')
-      ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+    await (FontLoader(
+      'MaterialIcons',
+    )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
   });
 
   const routes = [
@@ -415,8 +420,8 @@ void main() {
     unawaited(
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder:
-              (_) => const Scaffold(body: PageContainer(child: VideoGallery())),
+          builder: (_) =>
+              const Scaffold(body: PageContainer(child: VideoGallery())),
         ),
       ),
     );

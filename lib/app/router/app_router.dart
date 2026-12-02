@@ -1,3 +1,4 @@
+import '../../features/booking/presentation/booking_passcode_gate.dart';
 import '../../features/nikah/application/nikah_launch.dart';
 import '../../features/nikah/presentation/nikah_coming_soon.dart';
 import '../../features/nikah/presentation/nikah_pages.dart' deferred as nikah;
@@ -267,19 +268,23 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/book',
-            builder: (_, state) => DeferredPage(
-              booking.loadLibrary,
-              () => booking.BookingPage(
-                calendar: state.uri.queryParameters['view'] == 'calendar',
+            builder: (_, state) => BookingPasscodeGate(
+              child: DeferredPage(
+                booking.loadLibrary,
+                () => booking.BookingPage(
+                  calendar: state.uri.queryParameters['view'] == 'calendar',
+                ),
               ),
             ),
           ),
           GoRoute(path: '/book/select-slot', redirect: (_, _) => '/book'),
           GoRoute(
             path: '/book/confirmation',
-            builder: (_, _) => DeferredPage(
-              confirmation.loadLibrary,
-              () => confirmation.ConfirmationPage(),
+            builder: (_, _) => BookingPasscodeGate(
+              child: DeferredPage(
+                confirmation.loadLibrary,
+                () => confirmation.ConfirmationPage(),
+              ),
             ),
           ),
           GoRoute(
