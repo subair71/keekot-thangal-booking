@@ -71,6 +71,12 @@ class FakeBookings implements BookingRepository {
     DateTime.now().millisecondsSinceEpoch,
   );
   @override
+  Future<BookingGrant> verifyPasscode(String passcode) async {
+    if (passcode != 'TESTCODE') throw StateError('Incorrect passcode');
+    return (token: 'verified-test-grant', validFor: const Duration(hours: 1));
+  }
+
+  @override
   Future<SlotHold?> activeHold() async {
     final b = sampleBooking(), now = DateTime.now().millisecondsSinceEpoch;
     return SlotHold(
@@ -89,8 +95,9 @@ class FakeBookings implements BookingRepository {
   Future<SlotHold> createHold(
     VisitSlot slot,
     int visitors,
-    String requestId,
-  ) async => (await activeHold())!;
+    String requestId, {
+    String? bookingToken,
+  }) async => (await activeHold())!;
   @override
   Future<void> releaseHold(String id) async {}
   @override
@@ -99,7 +106,7 @@ class FakeBookings implements BookingRepository {
     String name,
     String address, {
     String? visitorPhone,
-    String? confirmationCode,
+    String? bookingToken,
   }) async => 'sample';
   @override
   Stream<List<VisitBooking>> bookings(String uid) => Stream.value(items);

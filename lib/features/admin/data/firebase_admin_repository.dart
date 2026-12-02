@@ -82,12 +82,8 @@ class FirebaseAdminRepository implements AdminRepository {
   }
 
   @override
-  Future<String?> confirmationCode() async {
-    final doc = await source.db
-        .doc('settings/confirmationCode')
-        .get(const GetOptions(source: Source.server));
-    final code = doc.data()?['code'];
-    return code is String && code.trim().isNotEmpty ? code.trim() : null;
+  Future<void> setDailyPasscode(String passcode) async {
+    await source.call('adminSetBookingPasscode', {'passcode': passcode});
   }
 
   String noticeAuthor() {

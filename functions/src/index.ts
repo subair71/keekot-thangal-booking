@@ -1,3 +1,4 @@
+import {setDailyPasscode, verifyDailyPasscode} from './daily_passcode.js';
 import {NikahService} from './nikah_service.js';
 import {AssignmentService} from './assignments.js';
 import {enforceAppCheck, policyFor, RequestLimiter, validateRequest} from './request_security.js';
@@ -56,15 +57,25 @@ export const getActiveHold=callable('getActiveHold',async r=>{
   if (!h.exists || h.data()!.status!=='active' || h.data()!.expiresAt<=now) return {hold:null};
   const d=h.data()!; return {hold:{holdId:h.id,slotId:d.slotId,visitDate:d.visitDate,startTime:d.startTime,endTime:d.endTime,visitorCount:d.visitorCount,expiresAt:d.expiresAt,serverNow:now}};
 });
+export const adminSetBookingPasscode=callable('adminSetBookingPasscode',async r=>
+  setDailyPasscode(db,await actor(r,'admin'),r.data?.passcode,Date.now));
+export const verifyBookingPasscode=callable('verifyBookingPasscode',async r=>
+  verifyDailyPasscode(db,r.data?.passcode,Date.now));
 export const createHold=callable('createHold',async r=>service.createHold(await actor(r),r.data));
 export const releaseHold=callable('releaseHold',async r=>service.releaseHold(await actor(r),id(r.data?.holdId)));
-export const createBooking=callable('createBooking',async r=>service.createBooking(await actor(r),id(r.data?.holdId),r.data?.visitorName,r.data?.visitorAddress,r.data?.visitorPhone,r.data?.confirmationCode));
+export const createBooking=callable('createBooking',async r=>service.createBooking(await actor(r),id(r.data?.holdId),r.data?.visitorName,r.data?.visitorAddress,r.data?.visitorPhone,r.data?.bookingToken));
 export const ensureBookingTokens=callable('ensureBookingTokens',async r=>service.ensureBookingTokens(await actor(r),id(r.data?.bookingId)));
 export const cancelBooking=callable('cancelBooking',async r=>service.cancelBooking(await actor(r),id(r.data?.bookingId),r.data?.reason));
 export const validatePass=callable('validatePass',async r=>service.validatePass(await actor(r,'gate'),r.data?.qrToken,r.data?.checkIn===true));
 export const adminUpdateSlot=callable('adminUpdateSlot',async r=>service.adminUpdateSlots(await actor(r,'slots'),r.data));
 export const adminSetDateHours=callable('adminSetDateHours',async r=>service.adminSetDateHours(await actor(r,'slots'),r.data));
-export const adminUpdateSettings=callable('adminUpdateSettings',async r=>service.adminUpdateSettings(await actor(r,'settings'),r.data));
+export const adminUpdateSettings=callable('adminUpdateSettings',async r=>{
+  const staff=await actor(r,'settings');
+  if (r.data?.confirmationCode || r.data?.requireConfirmationCode === true) {
+    throw new DomainError('failed-precondition', 'Refresh the app to set today’s booking passcode in Admin Settings.');
+  }
+  return service.adminUpdateSettings(staff,r.data);
+});
 export const adminSetBookingStatus=callable('adminSetBookingStatus',async r=>{
   const a=await actor(r,'bookings'), bookingId=id(r.data?.bookingId), status=r.data?.status;
   if(!['completed','noShow'].includes(status))throw new HttpsError('invalid-argument','Choose a valid status.');

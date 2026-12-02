@@ -1,5 +1,6 @@
 import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'dart:async';
+import 'booking_passcode_gate.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,6 +37,10 @@ Future<void> runVisitorBookingEntry(
     final accepted =
         staff || await _showVisitNotice(context, navigator) == true;
     if (accepted && context.mounted) {
+      ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(bookingAccessProvider.notifier).clear();
       await onAccepted();
       // Keep the guard until route navigation has completed its first frame.
       await WidgetsBinding.instance.endOfFrame;

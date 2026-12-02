@@ -5,6 +5,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'visit_form_state.dart';
+import 'booking_passcode_gate.dart';
+import '../../../core/errors/app_failure.dart';
 
 import 'package:flutter/material.dart';
 import '../../../core/widgets/mobile_reference.dart';
@@ -28,8 +30,7 @@ class ConfirmationPage extends ConsumerStatefulWidget {
 class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
   final name = TextEditingController(),
       address = TextEditingController(),
-      phone = TextEditingController(),
-      confirmationCode = TextEditingController();
+      phone = TextEditingController();
   final form = GlobalKey<FormState>();
   final elapsed = Stopwatch();
   final _secondsLeft = screenValue<int>(0);
@@ -87,6 +88,7 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
           draft.slot!,
           draft.visitors,
           draft.requestId,
+          bookingToken: ref.read(bookingAccessProvider),
         );
         if (!mounted) return;
         ref.invalidate(availabilityProvider(current.visitDate));
@@ -100,7 +102,7 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
       ref.read(_secondsLeft.notifier).set(remaining);
       if (remaining > 0) scheduleCountdownTick();
     } catch (e) {
-      if (mounted) ref.read(_errorProvider.notifier).set(failureMessage(e));
+      if (mounted) handleBookingError(e);
     } finally {
       if (mounted) ref.read(_loadingProvider.notifier).set(false);
     }
@@ -133,21 +135,7 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
             ref.read(_holdProvider)!.id,
             name.text.trim(),
             address.text.trim(),
-            confirmationCode:
-                (ref
-                                .read(configurationProvider)
-                                .asData
-                                ?.value
-                                ?.requireConfirmationCode ??
-                            false) &&
-                        ref
-                                .read(authProvider)
-                                .asData
-                                ?.value
-                                ?.canBookForVisitor !=
-                            true
-                    ? confirmationCode.text.trim()
-                    : null,
+            bookingToken: ref.read(bookingAccessProvider),
             visitorPhone:
                 ref.read(authProvider).asData?.value?.canBookForVisitor == true
                     ? normalizeVisitorPhone(phone.text)
@@ -158,12 +146,22 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
       ref.read(draftProvider.notifier).clear();
       ref.read(visitorFormProvider.notifier).clear();
       ref.read(visitSelectionProvider.notifier).clear();
-      if (mounted) context.go('/book/success/$id');
+      if (mounted) {
+        context.go('/book/success/$id');
+        ref.read(bookingAccessProvider.notifier).clear();
+      }
     } catch (e) {
-      if (mounted) ref.read(_errorProvider.notifier).set(failureMessage(e));
+      if (mounted) handleBookingError(e);
     } finally {
       if (mounted) ref.read(_busyProvider.notifier).set(false);
     }
+  }
+
+  void handleBookingError(Object error) {
+    if (error is AppFailure && error.code == 'permission-denied' && ref.read(bookingAccessProvider) != null) {
+      ref.read(bookingAccessProvider.notifier).clear();
+    }
+    ref.read(_errorProvider.notifier).set(failureMessage(error));
   }
 
   Future<void> change() async {
@@ -193,7 +191,6 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
     name.dispose();
     address.dispose();
     phone.dispose();
-    confirmationCode.dispose();
     timer?.cancel();
     elapsed.stop();
     super.dispose();
@@ -209,8 +206,6 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
     final user = ref.watch(authProvider).asData?.value;
     final mobile = SanctuaryLayout.mobile(context);
     final assisted = user?.canBookForVisitor == true;
-    final config = ref.watch(configurationProvider).asData?.value;
-    final requireCode = (config?.requireConfirmationCode ?? false) && !assisted;
     final expired = ref.watch(_secondsLeft.select((seconds) => seconds == 0));
     final content =
         loading
@@ -435,35 +430,6 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                           user?.maskedPhone ?? 'Signed in',
                         ),
                       const SizedBox(height: 24),
-                      if (requireCode) ...[
-                        TextFormField(
-                          key: const ValueKey('confirmation-code'),
-                          style: SanctuaryLayout.inputStyle(context),
-                          controller: confirmationCode,
-                          enabled: !busy,
-                          maxLength: 32,
-                          textCapitalization: TextCapitalization.characters,
-                          decoration: InputDecoration(
-                            label: const AppText('Admin confirmation code'),
-                            hintText: tr(context, 'Enter code from admin'),
-                            helperText: tr(
-                              context,
-                              'Enter the confirmation code provided by the administrator.',
-                            ),
-                            helperMaxLines: 3,
-                            prefixIcon: const Icon(Icons.vpn_key_outlined),
-                          ),
-                          validator:
-                              (value) =>
-                                  value == null || value.trim().isEmpty
-                                      ? tr(
-                                        context,
-                                        'Enter the confirmation code from the administrator.',
-                                      )
-                                      : null,
-                        ),
-                        const SizedBox(height: 18),
-                      ],
                       if (error != null) ...[
                         Semantics(
                           liveRegion: true,

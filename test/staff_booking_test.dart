@@ -24,7 +24,7 @@ class RecordingBookings extends FakeBookings {
     String name,
     String address, {
     String? visitorPhone,
-    String? confirmationCode,
+    String? bookingToken,
   }) async {
     confirmations++;
     submittedPhone = visitorPhone;

@@ -1,4 +1,4 @@
-import {createHash, randomBytes, timingSafeEqual} from 'node:crypto';
+import {createHash, randomBytes} from 'node:crypto';
 
 export class DomainError extends Error {
   constructor(public code: 'invalid-argument' | 'failed-precondition' | 'resource-exhausted' | 'permission-denied' | 'not-found', message: string) { super(message); }
@@ -8,7 +8,7 @@ export interface BookingSettings {
   slotDurationMinutes: number; bookingWindowDays: number; allowSameDayBooking: boolean;
   maxVisitorsPerBooking: number; defaultSlotCapacity: number; reminderEnabled: boolean;
   reminderMinutes: number; bookingEnabled: boolean; environment: string;
-  locationUrl: string; contactPhone: string; arrivalMinutes: number; requireConfirmationCode?: boolean;
+  locationUrl: string; contactPhone: string; arrivalMinutes: number;
   scheduleLockedUntil?: string;
   dateHours?: Record<string, {openingTime: string; closingTime: string}>;
 }
@@ -56,8 +56,6 @@ export function settingsFrom(value: unknown): BookingSettings {
   integer(c.arrivalMinutes, 0, 60, 'Arrival lead time');
   for (const k of ['bookingEnabled', 'reminderEnabled', 'allowSameDayBooking'] as const)
     if (typeof c[k] !== 'boolean') throw new DomainError('invalid-argument', `Set ${k}.`);
-  if (c.requireConfirmationCode !== undefined && typeof c.requireConfirmationCode !== 'boolean') throw new DomainError('invalid-argument', 'Set requireConfirmationCode.');
-  c.requireConfirmationCode = c.requireConfirmationCode === true;
   if (c.locationUrl) {
     let url: URL; try { url = new URL(c.locationUrl); } catch { throw new DomainError('invalid-argument', 'Enter a valid directions URL.'); }
     if (url.protocol !== 'https:') throw new DomainError('invalid-argument', 'Directions must use HTTPS.');
@@ -113,11 +111,6 @@ export function requireCapacity(slot: Slot, holds: HoldMap, count: number, now: 
 }
 export const makeToken = () => randomBytes(32).toString('base64url');
 export const tokenHash = (value: string) => createHash('sha256').update(value).digest('hex');
-export function matchesSecretCode(expected: string, provided: string): boolean {
-  const a = createHash('sha256').update(expected.trim().toLowerCase()).digest();
-  const b = createHash('sha256').update(provided.trim().toLowerCase()).digest();
-  return timingSafeEqual(a, b);
-}
 export const referenceFor = (day: string) => `KT-${day.replaceAll('-', '')}-${randomBytes(6).toString('hex').toUpperCase()}`;
 export const maskPhone = (phone: string) => phone.length < 7 ? 'Verified mobile' : `${phone.slice(0, 3)} ••••• ${phone.slice(-4)}`;
 export const publicSlot = (s: Slot, h: HoldMap, now: number, closure?: {closed?: boolean; reason?: string}) => ({...s,

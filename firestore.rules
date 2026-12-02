@@ -40,7 +40,6 @@ service cloud.firestore {
       allow create, delete: if false;
     }
     match /settings/sms { allow read, write: if admin(); }
-    match /settings/confirmationCode { allow read: if admin() || khadimAccess('settings'); allow write: if false; }
     // Public links are bearer capabilities: a known token may read one pass,
     // but queries must never enumerate passes or visitor details.
     match /publicPasses/{token} { allow get: if true; allow list, write: if false; }

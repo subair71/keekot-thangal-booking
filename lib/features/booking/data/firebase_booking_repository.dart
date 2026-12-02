@@ -57,16 +57,27 @@ class FirebaseBookingRepository implements BookingRepository {
   }
 
   @override
+  Future<BookingGrant> verifyPasscode(String passcode) async {
+    final result = await call('verifyBookingPasscode', {'passcode': passcode});
+    return (
+      token: result['token'] as String,
+      validFor: Duration(milliseconds: result['validForMs'] as int),
+    );
+  }
+
+  @override
   Future<SlotHold> createHold(
     VisitSlot slot,
     int visitors,
-    String requestId,
-  ) async => SlotHold.fromMap(
+    String requestId, {
+    String? bookingToken,
+  }) async => SlotHold.fromMap(
     await call('createHold', {
       'visitDate': slot.visitDate,
       'slotId': slot.id,
       'visitorCount': visitors,
       'requestId': requestId,
+      'bookingToken': ?bookingToken,
     }),
   );
   @override
@@ -80,14 +91,14 @@ class FirebaseBookingRepository implements BookingRepository {
     String name,
     String address, {
     String? visitorPhone,
-    String? confirmationCode,
+    String? bookingToken,
   }) async =>
       (await call('createBooking', {
             'holdId': holdId,
             'visitorName': name,
             'visitorAddress': address,
             'visitorPhone': ?visitorPhone,
-            'confirmationCode': ?confirmationCode,
+            'bookingToken': ?bookingToken,
           }))['bookingId']
           as String;
   @override

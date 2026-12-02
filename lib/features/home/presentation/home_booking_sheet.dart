@@ -1,3 +1,4 @@
+import '../../booking/presentation/booking_passcode_gate.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 
 import '../../booking/presentation/visit_notice_dialog.dart';
@@ -42,7 +43,7 @@ Future<void> _openHomeBookingSheet(BuildContext context) async {
           routeSettings: const RouteSettings(name: 'home-booking-sheet'),
           builder: (sheet) => MobileBookingFrame(
             onDestination: (path) => Navigator.pop(sheet, path),
-            child: const HomeBookingSheet(),
+            child: const BookingPasscodeGate(child: HomeBookingSheet()),
           ),
         )
       : await showMaqamSheet<String>(
@@ -51,7 +52,7 @@ Future<void> _openHomeBookingSheet(BuildContext context) async {
           showDragHandle: true,
           constraints: const BoxConstraints(maxWidth: 640),
           routeSettings: const RouteSettings(name: 'home-booking-sheet'),
-          builder: (_) => const HomeBookingSheet(),
+          builder: (_) => const BookingPasscodeGate(child: HomeBookingSheet()),
         );
   if (!navigator.mounted || next == null) return;
   if (next == 'menu') {

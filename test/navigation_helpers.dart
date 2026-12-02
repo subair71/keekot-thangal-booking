@@ -36,4 +36,15 @@ Future<void> acknowledgeVisitNotice(WidgetTester tester) async {
   await tester.ensureVisible(proceed);
   await tester.tap(proceed);
   await tester.pumpAndSettle();
+  await enterBookingPasscode(tester);
+}
+
+Future<void> enterBookingPasscode(WidgetTester tester) async {
+  final field = find.byKey(const ValueKey('visitor-booking-passcode'));
+  await tester.ensureVisible(field);
+  await tester.enterText(field, 'TESTCODE');
+  final button = find.byKey(const ValueKey('verify-booking-passcode'));
+  await tester.ensureVisible(button);
+  await tester.tap(button);
+  await tester.pumpAndSettle();
 }

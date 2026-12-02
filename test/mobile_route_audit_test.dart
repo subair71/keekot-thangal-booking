@@ -1,3 +1,4 @@
+import 'navigation_helpers.dart';
 import 'package:keekot_thangal/features/notifications/domain/home_notice.dart';
 import 'dart:async';
 
@@ -60,7 +61,7 @@ class AuditAdmin implements AdminRepository {
   @override
   Future<void> updateSettings(Map<String, dynamic> settings) async {}
   @override
-  Future<String?> confirmationCode() async => null;
+  Future<void> setDailyPasscode(String passcode) async {}
   @override
   Future<void> publishHomeNotice(HomeNotice notice) async {}
   @override
@@ -248,6 +249,12 @@ Future<ProviderContainer> auditApp(
   );
   container.read(routerProvider).go(route);
   await tester.pumpAndSettle();
+  if (find
+      .byKey(const ValueKey('visitor-booking-passcode'))
+      .evaluate()
+      .isNotEmpty) {
+    await enterBookingPasscode(tester);
+  }
   return container;
 }
 

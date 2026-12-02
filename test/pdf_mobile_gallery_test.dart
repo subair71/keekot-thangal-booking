@@ -1,3 +1,4 @@
+import 'navigation_helpers.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -375,6 +376,7 @@ void main() {
           if (id == 'V06') {
             await tap(key('visit-notice-acknowledge'));
             await tap(key('visit-notice-continue'));
+            await enterBookingPasscode(t);
             await tap(find.byType(SlotCard).at(2));
             await top();
           }

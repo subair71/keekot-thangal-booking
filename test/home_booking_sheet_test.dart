@@ -126,20 +126,8 @@ void main() {
       expect(find.byType(HomeBookingSheet), findsOneWidget);
       expect(find.byType(QuickBookingCard), findsOneWidget);
       expect(router.routeInformationProvider.value.uri.path, '/');
-      expect(find.text('10:30 AM'), findsOneWidget);
-      expect(
-        tester
-            .widget<OutlinedButton>(
-              find
-                  .ancestor(
-                    of: find.text('10:30 AM'),
-                    matching: find.byType(OutlinedButton),
-                  )
-                  .first,
-            )
-            .onPressed,
-        isNull,
-      );
+      expect(find.text('10:00 AM'), findsOneWidget);
+      expect(find.text('10:30 AM'), findsNothing);
       await capturePage(tester, 'home_booking_sheet_${size.width.toInt()}');
       await tester.tap(find.byKey(const ValueKey('home-booking-close')));
       await tester.pumpAndSettle();

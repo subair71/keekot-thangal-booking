@@ -22,9 +22,19 @@ import 'widget_test.dart' show captureKey, capturePage;
 class TrackedBookings extends HomeBookings {
   int holds = 0, confirmations = 0;
   @override
-  Future<SlotHold> createHold(VisitSlot slot, int visitors, String requestId) {
+  Future<SlotHold> createHold(
+    VisitSlot slot,
+    int visitors,
+    String requestId, {
+    String? bookingToken,
+  }) {
     holds++;
-    return super.createHold(slot, visitors, requestId);
+    return super.createHold(
+      slot,
+      visitors,
+      requestId,
+      bookingToken: bookingToken,
+    );
   }
 
   @override
@@ -33,7 +43,7 @@ class TrackedBookings extends HomeBookings {
     String name,
     String address, {
     String? visitorPhone,
-    String? confirmationCode,
+    String? bookingToken,
   }) {
     confirmations++;
     return super.confirm(
@@ -41,7 +51,7 @@ class TrackedBookings extends HomeBookings {
       name,
       address,
       visitorPhone: visitorPhone,
-      confirmationCode: confirmationCode,
+      bookingToken: bookingToken,
     );
   }
 }
@@ -364,6 +374,8 @@ void main() {
       proceed();
       proceed();
       await tester.pumpAndSettle();
+      expect(find.byType(HomeBookingSheet), findsNothing);
+      await enterBookingPasscode(tester);
       expect(find.byType(HomeBookingSheet), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();

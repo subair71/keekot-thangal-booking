@@ -1,5 +1,23 @@
 /// Mobile Sanctuary Heritage editorial and interaction copy.
 const sanctuaryMalayalam = <String, String>{
+  'Booking passcode': 'ബുക്കിങ് പാസ്‌കോഡ്',
+  'Enter the passcode shared by the administrator today to choose a visit slot.':
+      'സന്ദർശന സമയം തിരഞ്ഞെടുക്കാൻ അഡ്മിൻ ഇന്ന് നൽകിയ പാസ്‌കോഡ് നൽകുക.',
+  'Enter a 4 to 32 character booking passcode.':
+      '4 മുതൽ 32 വരെ അക്ഷരങ്ങളോ അക്കങ്ങളോ ഉള്ള പാസ്‌കോഡ് നൽകുക.',
+  'Continue to booking': 'ബുക്കിങ്ങിലേക്ക് തുടരുക',
+  'Set today’s booking passcode': 'ഇന്നത്തെ ബുക്കിങ് പാസ്‌കോഡ് സജ്ജമാക്കുക',
+  'Share this code with visitors. It expires at midnight in Kerala. Saving a new code replaces the current one immediately.':
+      'ഈ കോഡ് സന്ദർശകർക്ക് നൽകുക. കേരള സമയം രാത്രി 12 മണിക്ക് ഇതിന്റെ കാലാവധി തീരും. പുതിയ കോഡ് സേവ് ചെയ്താൽ ഉടൻ പ്രാബല്യത്തിൽ വരും.',
+  'Save today’s passcode': 'ഇന്നത്തെ പാസ്‌കോഡ് സേവ് ചെയ്യുക',
+  'Today’s booking passcode has been saved.':
+      'ഇന്നത്തെ ബുക്കിങ് പാസ്‌കോഡ് സേവ് ചെയ്തു.',
+  'The administrator has not set today’s booking passcode yet.':
+      'അഡ്മിൻ ഇന്നത്തെ ബുക്കിങ് പാസ്‌കോഡ് ഇതുവരെ സജ്ജമാക്കിയിട്ടില്ല.',
+  'Incorrect booking passcode. Please try again.':
+      'പാസ്‌കോഡ് തെറ്റാണ്. വീണ്ടും ശ്രമിക്കുക.',
+  'Please enter today’s booking passcode again.':
+      'ഇന്നത്തെ ബുക്കിങ് പാസ്‌കോഡ് വീണ്ടും നൽകുക.',
   'Your assigned bookings in India Standard Time.':
       'നിങ്ങൾക്ക് ഏൽപ്പിച്ച സന്ദർശനങ്ങളുടെ സമയം ഇന്ത്യൻ സ്റ്റാൻഡേർഡ് സമയത്തിലാണ്.',
   '{count} bookings scheduled for today': 'ഇന്നത്തേക്ക് {count} ബുക്കിങ്ങുകൾ',

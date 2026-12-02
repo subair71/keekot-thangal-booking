@@ -1,3 +1,4 @@
+import {setDailyPasscode, verifyDailyPasscode} from '../src/daily_passcode.js';
 import {test,after} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -16,10 +17,47 @@ let now=Date.parse('2030-01-10T00:00:00Z'); const service=new BookingService(db,
 const settings:BookingSettings={timezone:'Asia/Kolkata',openingTime:'07:00',closingTime:'19:00',slotDurationMinutes:30,bookingWindowDays:7,allowSameDayBooking:true,
   maxVisitorsPerBooking:3,defaultSlotCapacity:3,bookingEnabled:true,reminderEnabled:true,reminderMinutes:60,arrivalMinutes:10,environment:'development',locationUrl:'',contactPhone:''};
 const actor=(i:number)=>({uid:`test-${i}`,phone:`+9199${String(i).padStart(8,'0')}`});
-const hold=(i:number,slot=0,count=1)=>service.createHold(actor(i),{visitDate:day,slotId:generateSlots(day,settings)[slot].slotId,visitorCount:count,requestId:`request-${String(i).padStart(24,'0')}-${slot}`});
+let bookingToken: string;
+function createHold(actor: Parameters<BookingService['createHold']>[0], input: Parameters<BookingService['createHold']>[1]) {
+  return service.createHold(actor, {...input, bookingToken});
+}
+function createBooking(...args: Parameters<BookingService['createBooking']>) {
+  args[5] = bookingToken;
+  return service.createBooking(...args);
+}
+const hold=(i:number,slot=0,count=1)=>createHold(actor(i),{visitDate:day,slotId:generateSlots(day,settings)[slot].slotId,visitorCount:count,requestId:`request-${String(i).padStart(24,'0')}-${slot}`});
 after(async()=>{await db.terminate();await deleteApp(app);});
 test('Firestore transactions and rules',async t=>{
   await db.doc('settings/booking').set(settings);
+  const admin = {...actor(777), admin: true};
+  await t.test('daily code gates entry, holds and confirmation until Kerala midnight', async () => {
+    const visitor = actor(776), clock = () => now;
+    const input = {visitDate: '2030-01-12', slotId: '2030-01-12_1830', visitorCount: 1, requestId: 'daily-passcode-regression-test'};
+    await db.doc('bookingAccess/current').delete();
+    await db.doc('settings/confirmationCode').set({code: 'legacy-code'});
+    await assert.rejects(() => verifyDailyPasscode(db, 'legacy-code', clock), /not set/);
+    await assert.rejects(() => setDailyPasscode(db, visitor, '123456', clock), /Administrator/);
+    await assert.rejects(() => setDailyPasscode(db, {...visitor, khadim: true, permissions: ['settings']}, '123456', clock), /Administrator/);
+    await setDailyPasscode(db, admin, 'first-code', clock);
+    await assert.rejects(() => verifyDailyPasscode(db, 'wrong-code', clock), /Incorrect/);
+    const first = await verifyDailyPasscode(db, 'First-Code', clock);
+    await assert.rejects(() => service.createHold(visitor, input), /passcode again/);
+    const held = await service.createHold(visitor, {...input, bookingToken: first.token});
+    await setDailyPasscode(db, admin, 'next-code', clock);
+    await assert.rejects(() => service.createBooking(visitor, held.holdId, 'Visitor', undefined, undefined, first.token), /passcode again/);
+    await assert.rejects(() => service.createHold(visitor, {...input, bookingToken: first.token}), /passcode again/);
+    await assert.rejects(() => verifyDailyPasscode(db, 'first-code', clock), /Incorrect/);
+    const midnight = Date.parse('2030-01-11T00:00:00+05:30');
+    const last = await verifyDailyPasscode(db, 'next-code', () => midnight - 1);
+    assert.equal(last.validForMs, 1);
+    await assert.rejects(() => verifyDailyPasscode(db, 'next-code', () => midnight), /not set/);
+    const tomorrow = new BookingService(db, () => midnight);
+    await assert.rejects(() => tomorrow.createHold(visitor, {...input, bookingToken: last.token}), /passcode again/);
+    await assert.rejects(() => service.createBooking(visitor, held.holdId, 'Visitor'), /passcode again/);
+    const booked = await service.createBooking(visitor, held.holdId, 'Visitor', undefined, undefined, last.token);
+    await service.cancelBooking(admin, booked.bookingId, 'Test cleanup');
+    bookingToken = last.token;
+  });
   await t.test('settings edits check real conflicts instead of the historical schedule lock',async()=>{
     const admin={...actor(780),admin:true}, date='2030-01-11';
     const config=db.doc('settings/booking');
@@ -28,12 +66,12 @@ test('Firestore transactions and rules',async t=>{
     await service.adminUpdateSettings(admin,{...settings,openingTime:'08:00'});
     await assert.rejects(()=>service.adminUpdateSettings(actor(781),settings),/Administrator/);
     await service.adminUpdateSettings(admin,settings);
-    const h=await service.createHold(actor(782),{visitDate:date,slotId:`${date}_0700`,visitorCount:1,requestId:'settings-lock-regression-hold'});
+    const h=await createHold(actor(782),{visitDate:date,slotId:`${date}_0700`,visitorCount:1,requestId:'settings-lock-regression-hold'});
     await assert.rejects(()=>service.adminUpdateSettings(admin,{...settings,openingTime:'08:00'}),/active reservation/);
     assert.equal((await config.get()).data()!.openingTime,'07:00');
     // Extending hours leaves the held slot untouched.
     await service.adminUpdateSettings(admin,{...settings,closingTime:'20:00'});
-    const b=await service.createBooking(actor(782),h.holdId,'Settings Visitor');
+    const b=await createBooking(actor(782),h.holdId,'Settings Visitor');
     await assert.rejects(()=>service.adminUpdateSettings(admin,{...settings,slotDurationMinutes:60}),/confirmed visitors/);
     await service.cancelBooking(admin,b.bookingId,'Regression cleanup');
     await service.adminUpdateSettings(admin,{...settings,slotDurationMinutes:60});
@@ -66,10 +104,10 @@ test('Firestore transactions and rules',async t=>{
     await service.adminSetDateHours(admin,{visitDate:date,openingTime:'08:00',closingTime:'17:00'});
     const available=await service.availability(date);
     assert.equal(available.slots.length,18);assert.equal(available.slots[0].startTime,'08:00');assert.equal(available.slots.at(-1)!.endTime,'17:00');
-    await assert.rejects(()=>service.createHold(actor(802),{visitDate:date,slotId:`${date}_0700`,visitorCount:1,requestId:'date-hours-invalid-request-802'}));
-    const h=await service.createHold(actor(803),{visitDate:date,slotId:`${date}_0800`,visitorCount:1,requestId:'date-hours-valid-request-803'});
+    await assert.rejects(()=>createHold(actor(802),{visitDate:date,slotId:`${date}_0700`,visitorCount:1,requestId:'date-hours-invalid-request-802'}));
+    const h=await createHold(actor(803),{visitDate:date,slotId:`${date}_0800`,visitorCount:1,requestId:'date-hours-valid-request-803'});
     await assert.rejects(()=>service.adminSetDateHours(admin,{visitDate:date,openingTime:'09:00',closingTime:'17:00'}));
-    const b=await service.createBooking(actor(803),h.holdId,'Date Hours Visitor');
+    const b=await createBooking(actor(803),h.holdId,'Date Hours Visitor');
     await assert.rejects(()=>service.adminSetDateHours(admin,{visitDate:date,openingTime:'09:00',closingTime:'17:00'}));
     await service.cancelBooking(admin,b.bookingId,'Testing schedule change');
     await service.adminSetDateHours(admin,{visitDate:date,openingTime:'09:00',closingTime:'17:00'});
@@ -80,34 +118,34 @@ test('Firestore transactions and rules',async t=>{
   await t.test('daily phone limit is atomic across accounts and slots; admins bypass it',async()=>{
     const date='2030-01-15', phone='+919876543210';
     const actors=[901,902,903].map(i=>({...actor(i),phone}));
-    const holds=await Promise.all(actors.map((a,i)=>service.createHold(a,{visitDate:date,slotId:`${date}_${['0700','0730','0800'][i]}`,visitorCount:1,requestId:`phone-limit-request-${a.uid}`})));
-    const results=await Promise.allSettled(actors.map((a,i)=>service.createBooking(a,holds[i].holdId,'Limit Visitor')));
+    const holds=await Promise.all(actors.map((a,i)=>createHold(a,{visitDate:date,slotId:`${date}_${['0700','0730','0800'][i]}`,visitorCount:1,requestId:`phone-limit-request-${a.uid}`})));
+    const results=await Promise.allSettled(actors.map((a,i)=>createBooking(a,holds[i].holdId,'Limit Visitor')));
     assert.equal(results.filter(r=>r.status==='fulfilled').length,2);
     assert.equal(results.filter(r=>r.status==='rejected').length,1);
     const winner=results.findIndex(r=>r.status==='fulfilled');
     const result=results[winner];assert.equal(result.status,'fulfilled');
     if(result.status!=='fulfilled')throw new Error('Missing booking');
-    assert.equal((await service.createBooking(actors[winner],holds[winner].holdId,'Retry Visitor')).bookingId,result.value.bookingId);
+    assert.equal((await createBooking(actors[winner],holds[winner].holdId,'Retry Visitor')).bookingId,result.value.bookingId);
     await service.cancelBooking(actors[winner],result.value.bookingId,'Changed plans');
-    await assert.rejects(()=>service.createHold({...actor(904),phone},{visitDate:date,slotId:`${date}_0830`,visitorCount:1,requestId:'phone-limit-fourth-request'}),/maximum of 2/);
+    await assert.rejects(()=>createHold({...actor(904),phone},{visitDate:date,slotId:`${date}_0830`,visitorCount:1,requestId:'phone-limit-fourth-request'}),/maximum of 2/);
     const failed=results.findIndex(r=>r.status==='rejected');
-    await service.createBooking({...actors[failed],admin:true},holds[failed].holdId,'Admin Visitor',undefined,phone);
+    await createBooking({...actors[failed],admin:true},holds[failed].holdId,'Admin Visitor',undefined,phone);
     const admin={...actor(905),phone,admin:true};
-    const extra=await service.createHold(admin,{visitDate:date,slotId:`${date}_0900`,visitorCount:1,requestId:'phone-limit-admin-extra-request'});
-    await service.createBooking(admin,extra.holdId,'Admin Extra',undefined,phone);
+    const extra=await createHold(admin,{visitDate:date,slotId:`${date}_0900`,visitorCount:1,requestId:'phone-limit-admin-extra-request'});
+    await createBooking(admin,extra.holdId,'Admin Extra',undefined,phone);
     const nextDate='2030-01-14';
-    const next=await service.createHold(actors[0],{visitDate:nextDate,slotId:`${nextDate}_0700`,visitorCount:1,requestId:'phone-limit-other-date-request'});
-    await service.createBooking(actors[0],next.holdId,'Other Date Visitor');
+    const next=await createHold(actors[0],{visitDate:nextDate,slotId:`${nextDate}_0700`,visitorCount:1,requestId:'phone-limit-other-date-request'});
+    await createBooking(actors[0],next.holdId,'Other Date Visitor');
     const legacy=actor(906);
     for(let i=0;i<2;i++)await db.doc(`bookings/limit-legacy-${i}`).set({userId:legacy.uid,visitDate:date,status:'confirmed'});
-    await assert.rejects(()=>service.createHold(legacy,{visitDate:date,slotId:`${date}_0930`,visitorCount:1,requestId:'phone-limit-legacy-request'}),/maximum of 2/);
+    await assert.rejects(()=>createHold(legacy,{visitDate:date,slotId:`${date}_0930`,visitorCount:1,requestId:'phone-limit-legacy-request'}),/maximum of 2/);
   });
   await t.test('staff book for different visitors with atomic phone limits, creator ownership and safe retries',async()=>{
     const date='2030-01-12', visitorPhone='+442079460958';
     const staff=[1001,1002,1003].map(i=>({...actor(i),khadim:true,permissions:['bookings'],name:`Staff ${i}`}));
-    const request=(a:typeof staff[0],slot:string,key:string)=>service.createHold(a,{visitDate:date,slotId:`${date}_${slot}`,visitorCount:1,requestId:`staff-visitor-request-${key}`});
+    const request=(a:typeof staff[0],slot:string,key:string)=>createHold(a,{visitDate:date,slotId:`${date}_${slot}`,visitorCount:1,requestId:`staff-visitor-request-${key}`});
     const held=await Promise.all(staff.map((a,i)=>request(a,['0700','0730','0800'][i],`${i}`)));
-    const results=await Promise.allSettled(staff.map((a,i)=>service.createBooking(a,held[i].holdId,'Called Visitor','12 Visitor Street','+44 20 7946 0958')));
+    const results=await Promise.allSettled(staff.map((a,i)=>createBooking(a,held[i].holdId,'Called Visitor','12 Visitor Street','+44 20 7946 0958')));
     assert.equal(results.filter(r=>r.status==='fulfilled').length,2);
     assert.equal(results.filter(r=>r.status==='rejected').length,1);
     const first=results.findIndex(r=>r.status==='fulfilled'), result=results[first];
@@ -119,27 +157,27 @@ test('Firestore transactions and rules',async t=>{
     assert.equal(b.bookedByName,staff[first].name);assert.equal(b.visitorAddress,'12 Visitor Street');
     const notice=(await db.doc(`notifications/${b.bookingId}_confirmed`).get()).data()!;
     assert.equal(notice.userId,staff[first].uid);assert.equal(notice.recipientRole,'booker');
-    assert.equal((await service.createBooking(staff[first],held[first].holdId,'Retry','12 Visitor Street',visitorPhone)).bookingId,b.bookingId);
-    await assert.rejects(()=>service.createHold({...actor(1004),phone:visitorPhone},{visitDate:date,slotId:`${date}_0830`,visitorCount:1,requestId:'self-after-staff-limit-request'}),/maximum of 2/);
+    assert.equal((await createBooking(staff[first],held[first].holdId,'Retry','12 Visitor Street',visitorPhone)).bookingId,b.bookingId);
+    await assert.rejects(()=>createHold({...actor(1004),phone:visitorPhone},{visitDate:date,slotId:`${date}_0830`,visitorCount:1,requestId:'self-after-staff-limit-request'}),/maximum of 2/);
     await service.cancelBooking(staff[first],b.bookingId,'Cancelled assisted visit');
     const failed=results.findIndex(r=>r.status==='rejected');
-    await assert.rejects(()=>service.createBooking(staff[failed],held[failed].holdId,'Still Limited',undefined,visitorPhone),/maximum of 2/);
-    await service.createBooking({...staff[failed],admin:true,phone:''},held[failed].holdId,'Admin Guest',undefined,visitorPhone);
+    await assert.rejects(()=>createBooking(staff[failed],held[failed].holdId,'Still Limited',undefined,visitorPhone),/maximum of 2/);
+    await createBooking({...staff[failed],admin:true,phone:''},held[failed].holdId,'Admin Guest',undefined,visitorPhone);
     // One Khadim can serve more than two distinct visitor numbers; their own
     // phone counter and profile must never be changed by assisted bookings.
     for(let i=0;i<3;i++) {
       const next=await request(staff[first],['0900','0930','1000'][i],`distinct-${i}`);
-      await service.createBooking(staff[first],next.holdId,'Different Guest',undefined,`+1202555012${i}`);
+      await createBooking(staff[first],next.holdId,'Different Guest',undefined,`+1202555012${i}`);
     }
     const invalid=await request(staff[first],'1030','invalid');
-    await assert.rejects(()=>service.createBooking(staff[first],invalid.holdId,'Missing Phone'),/visitor phone number/);
-    await assert.rejects(()=>service.createBooking(staff[first],invalid.holdId,'Bad Phone',undefined,'123'),/visitor phone number/);
-    await assert.rejects(()=>service.createBooking({...actor(1005)},invalid.holdId,'Spoofed',undefined,visitorPhone),/Only authorized staff/);
+    await assert.rejects(()=>createBooking(staff[first],invalid.holdId,'Missing Phone'),/visitor phone number/);
+    await assert.rejects(()=>createBooking(staff[first],invalid.holdId,'Bad Phone',undefined,'123'),/visitor phone number/);
+    await assert.rejects(()=>createBooking({...actor(1005)},invalid.holdId,'Spoofed',undefined,visitorPhone),/Only authorized staff/);
     await assert.rejects(()=>request({...staff[first],permissions:['gate']},'1100','unauthorized'),/Booking permission/);
     await service.releaseHold(staff[first],invalid.holdId);
     const admin={...actor(1006),phone:'',admin:true};
-    const adminHold=await service.createHold(admin,{visitDate:date,slotId:`${date}_1130`,visitorCount:1,requestId:'admin-without-phone-request'});
-    const adminBooking=await service.createBooking(admin,adminHold.holdId,'Admin Guest',undefined,visitorPhone);
+    const adminHold=await createHold(admin,{visitDate:date,slotId:`${date}_1130`,visitorCount:1,requestId:'admin-without-phone-request'});
+    const adminBooking=await createBooking(admin,adminHold.holdId,'Admin Guest',undefined,visitorPhone);
     assert.equal((await db.doc(`bookings/${adminBooking.bookingId}`).get()).data()!.bookedByRole,'admin');
     assert.equal((await db.doc(`users/${staff[first].uid}`).get()).exists,false);
   });
@@ -148,7 +186,7 @@ test('Firestore transactions and rules',async t=>{
     const results=await Promise.allSettled(Array.from({length:12},(_,i)=>hold(i)));
     const successful=results.flatMap((r,i)=>r.status==='fulfilled'?[{h:r.value,a:actor(i)}]:[]);
     assert.equal(successful.length,3); const first=successful[0];owner=first.a;holdId=first.h.holdId;
-    const bookings=await Promise.all(successful.map(x=>service.createBooking(x.a,x.h.holdId,'Test Visitor','  12 Test Street, Chavakkad  ')));bookingId=bookings[0].bookingId;
+    const bookings=await Promise.all(successful.map(x=>createBooking(x.a,x.h.holdId,'Test Visitor','  12 Test Street, Chavakkad  ')));bookingId=bookings[0].bookingId;
     const slot=await db.doc(`visitSlots/${day}_0700`).get();assert.equal(slot.data()!.occupancy,3);
     const records=await Promise.all(bookings.map(b=>db.doc(`bookings/${b.bookingId}`).get()));
     assert.deepEqual(records.map(b=>b.data()!.tokenStart).sort((a,b)=>a-b),[1,1,1]);
@@ -161,11 +199,11 @@ test('Firestore transactions and rules',async t=>{
   });
   await t.test('address is trimmed and stored with the booking',async()=>{
     assert.equal((await db.doc(`bookings/${bookingId}`).get()).data()!.visitorAddress,'12 Test Street, Chavakkad');
-    await assert.rejects(()=>service.createBooking(owner,holdId,'Test Visitor','   '));
-    await assert.rejects(()=>service.createBooking(owner,holdId,'Test Visitor','x'.repeat(501)));
+    await assert.rejects(()=>createBooking(owner,holdId,'Test Visitor','   '));
+    await assert.rejects(()=>createBooking(owner,holdId,'Test Visitor','x'.repeat(501)));
   });
   await t.test('confirmation retry returns same booking without another increment',async()=>{
-    assert.equal((await service.createBooking(owner,holdId,'Test Visitor')).bookingId,bookingId);
+    assert.equal((await createBooking(owner,holdId,'Test Visitor')).bookingId,bookingId);
     const notice=(await db.doc(`notifications/${bookingId}_confirmed`).get()).data()!;
     assert.equal(notice.userId,owner.uid);assert.equal(notice.delivery,'pending');
     await queueNotice(db,bookingId,'confirmed',(await db.doc(`bookings/${bookingId}`).get()).data()!);
@@ -179,18 +217,18 @@ test('Firestore transactions and rules',async t=>{
     assert.equal((await db.doc(`visitSlots/${day}_0700`).get()).data()!.occupancy,2);
   });
   await t.test('a cancellation does not change the time-slot token',async()=>{
-    const h=await hold(30);const r=await service.createBooking(actor(30),h.holdId,'Later Visitor');
+    const h=await hold(30);const r=await createBooking(actor(30),h.holdId,'Later Visitor');
     const b=(await db.doc(`bookings/${r.bookingId}`).get()).data()!;
     assert.equal(b.tokenStart,1);assert.equal(b.tokenEnd,1);
   });
   await t.test('groups and separate bookings share their slot token; numbering resets each day',async()=>{
-    const h=await hold(31,5,2);const r=await service.createBooking(actor(31),h.holdId,'Group Visitor');
+    const h=await hold(31,5,2);const r=await createBooking(actor(31),h.holdId,'Group Visitor');
     const b=(await db.doc(`bookings/${r.bookingId}`).get()).data()!;
     assert.equal(b.tokenStart,6);assert.equal(b.tokenEnd,6);
-    const next=await hold(32,5,1);const r2=await service.createBooking(actor(32),next.holdId,'Next Visitor');
+    const next=await hold(32,5,1);const r2=await createBooking(actor(32),next.holdId,'Next Visitor');
     assert.equal((await db.doc(`bookings/${r2.bookingId}`).get()).data()!.tokenStart,6);
-    const tomorrow='2030-01-11';const another=await service.createHold(actor(33),{visitDate:tomorrow,slotId:`${tomorrow}_0700`,visitorCount:1,requestId:'tomorrow-request-1234567890'});
-    const r3=await service.createBooking(actor(33),another.holdId,'Tomorrow Visitor');
+    const tomorrow='2030-01-11';const another=await createHold(actor(33),{visitDate:tomorrow,slotId:`${tomorrow}_0700`,visitorCount:1,requestId:'tomorrow-request-1234567890'});
+    const r3=await createBooking(actor(33),another.holdId,'Tomorrow Visitor');
     assert.equal((await db.doc(`bookings/${r3.bookingId}`).get()).data()!.tokenStart,1);
   });
   await t.test('issued legacy tokens stay independent of new timing tokens',async()=>{
@@ -199,7 +237,7 @@ test('Firestore transactions and rules',async t=>{
     await db.doc('bookings/legacy-first').set({userId:actor(34).uid,slotId,visitorCount:2,status:'cancelled',createdAt:Timestamp.fromMillis(1000)});
     await assert.rejects(()=>service.ensureBookingTokens(actor(999),'legacy-first'));
     const h=await hold(35,6);
-    const [tokens,r]=await Promise.all([service.ensureBookingTokens(actor(34),'legacy-first'),service.createBooking(actor(35),h.holdId,'New Visitor')]);
+    const [tokens,r]=await Promise.all([service.ensureBookingTokens(actor(34),'legacy-first'),createBooking(actor(35),h.holdId,'New Visitor')]);
     assert.deepEqual(tokens,{tokenStart:1,tokenEnd:2});
     assert.deepEqual(await service.ensureBookingTokens(actor(34),'legacy-later'),{tokenStart:3,tokenEnd:3});
     assert.equal((await db.doc(`bookings/${r.bookingId}`).get()).data()!.tokenStart,7);
@@ -208,7 +246,7 @@ test('Firestore transactions and rules',async t=>{
   await t.test('expired hold disappears without scheduler and cannot confirm',async()=>{
     const h=await hold(20,1,3);now+=301_000;
     const a=await service.availability(day);assert.equal(a.slots[1].remaining,3);
-    await assert.rejects(()=>service.createBooking(actor(20),h.holdId,'Test Visitor'));
+    await assert.rejects(()=>createBooking(actor(20),h.holdId,'Test Visitor'));
   });
   await t.test('a delayed confirmation event cannot notify a cancelled booking',async()=>{
     const stale=(await db.doc(`bookings/${bookingId}`).get()).data()!;
@@ -225,7 +263,7 @@ test('Firestore transactions and rules',async t=>{
   await t.test('day closure is rechecked at confirmation',async()=>{
     const h=await hold(21,2);
     await db.doc(`closures/${day}`).set({closed:true,reason:'Test closure'});
-    await assert.rejects(()=>service.createBooking(actor(21),h.holdId,'Test Visitor'));
+    await assert.rejects(()=>createBooking(actor(21),h.holdId,'Test Visitor'));
     await db.doc(`closures/${day}`).delete();await service.releaseHold(actor(21),h.holdId);
   });
   await t.test('capacity reductions cannot undercut bookings or live holds',async()=>{
@@ -234,7 +272,7 @@ test('Firestore transactions and rules',async t=>{
     await service.releaseHold(actor(23),h.holdId);
   });
   await t.test('secure pass requires staff, time window, and prevents repeated entry',async()=>{
-    const h=await hold(24,4);const result=await service.createBooking(actor(24),h.holdId,'Gate Visitor');
+    const h=await hold(24,4);const result=await createBooking(actor(24),h.holdId,'Gate Visitor');
     const b=(await db.doc(`bookings/${result.bookingId}`).get()).data()!;
     const staff={...actor(100),gate:true};
     await assert.rejects(()=>service.validatePass(actor(1),b.qrToken,true));
@@ -273,6 +311,10 @@ test('Firestore transactions and rules',async t=>{
       await assertFails(getDoc(doc(own,'slotState',`${day}_0700`)));await assertFails(setDoc(doc(own,'users',owner.uid,'devices','fake'),{token:'fake'}));
       const anonymous=env.unauthenticatedContext().firestore();
       await assertSucceeds(getDoc(doc(anonymous,'settings','booking')));
+      for (const client of [anonymous,own,admin]) {
+        await assertFails(getDoc(doc(client,'bookingAccess','current')));
+        await assertFails(setDoc(doc(client,'bookingAccess','current'),{token:'replacement'}));
+      }
       const noticeRef=doc(admin,'settings','booking');
       const notice={visitDate:day,reason:'Visits cancelled due to essential maintenance.',active:true,updatedBy:'admin',updatedAt:serverTimestamp()};
       const noticeStaff=env.authenticatedContext('notice-staff',{permissions:['notices','settings']}).firestore();

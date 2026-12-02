@@ -24,7 +24,7 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
   final _enabledOverrideProvider = screenValue<bool?>(null);
   final _sameDayOverrideProvider = screenValue<bool?>(null);
   final _remindersOverrideProvider = screenValue<bool?>(null);
-  final _requireCodeOverrideProvider = screenValue<bool?>(null);
+  final _savingCode = screenValue(false);
   final confirmationCodeController = TextEditingController();
   final fields = <String, TextEditingController>{};
   static const definitions = {
@@ -45,16 +45,6 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
     for (final item in definitions.entries) {
       fields[item.key] = TextEditingController(text: item.value.$2);
     }
-    Future.microtask(() async {
-      try {
-        final code = await ref.read(adminRepositoryProvider).confirmationCode();
-        if (mounted &&
-            code != null &&
-            confirmationCodeController.text.isEmpty) {
-          confirmationCodeController.text = code;
-        }
-      } catch (_) {}
-    });
   }
 
   @override
@@ -64,6 +54,27 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
     }
     confirmationCodeController.dispose();
     super.dispose();
+  }
+
+  Future<void> savePasscode() async {
+    if (ref.read(_savingCode)) return;
+    final code = confirmationCodeController.text.trim();
+    if (code.length < 4 || code.length > 32) {
+      showMessage(context, 'Enter a 4 to 32 character booking passcode.');
+      return;
+    }
+    ref.read(_savingCode.notifier).set(true);
+    try {
+      await ref.read(adminRepositoryProvider).setDailyPasscode(code);
+      if (mounted) {
+        confirmationCodeController.clear();
+        showMessage(context, 'Today’s booking passcode has been saved.');
+      }
+    } catch (error) {
+      if (mounted) showMessage(context, failureMessage(error));
+    } finally {
+      if (mounted) ref.read(_savingCode.notifier).set(false);
+    }
   }
 
   Future<void> save() async {
@@ -101,15 +112,6 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
                 ? e.value.text.trim()
                 : int.parse(e.value.text);
       }
-      final requireCode =
-          ref.read(_requireCodeOverrideProvider) ??
-          config?.requireConfirmationCode ??
-          false;
-      settings['requireConfirmationCode'] = requireCode;
-      final code = confirmationCodeController.text.trim();
-      if (code.isNotEmpty || requireCode) {
-        settings['confirmationCode'] = code;
-      }
       await ref.read(adminRepositoryProvider).updateSettings(settings);
       ref.invalidate(configurationProvider);
       if (mounted) showMessage(context, 'Booking settings saved.');
@@ -126,7 +128,7 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
     final enabledOverride = ref.watch(_enabledOverrideProvider);
     final sameDayOverride = ref.watch(_sameDayOverrideProvider);
     final remindersOverride = ref.watch(_remindersOverrideProvider);
-    final requireCodeOverride = ref.watch(_requireCodeOverrideProvider);
+    final savingCode = ref.watch(_savingCode);
 
     final config = ref.watch(configurationProvider).asData?.value;
     if (!loaded && config != null) {
@@ -143,6 +145,37 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (user?.admin == true) ...[
+          SurfaceCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const AppText('Set today’s booking passcode'),
+                const SizedBox(height: 8),
+                const AppText(
+                  'Share this code with visitors. It expires at midnight in Kerala. Saving a new code replaces the current one immediately.',
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  key: const ValueKey('admin-confirmation-code'),
+                  controller: confirmationCodeController,
+                  enabled: !savingCode,
+                  maxLength: 32,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: const InputDecoration(
+                    label: AppText('Booking passcode'),
+                  ),
+                ),
+                FilledButton(
+                  onPressed: savingCode ? null : savePasscode,
+                  child: const AppText('Save today’s passcode'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
         if (!SanctuaryLayout.mobile(context) &&
             config != null &&
             user?.can('slots') == true) ...[
@@ -278,63 +311,6 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
                   onChanged:
                       (v) =>
                           ref.read(_remindersOverrideProvider.notifier).set(v),
-                ),
-                const SizedBox(height: 20),
-                SwitchListTile.adaptive(
-                  key: const ValueKey('require-confirmation-code-switch'),
-                  contentPadding: EdgeInsets.zero,
-                  title: const AppText('Require admin code to confirm visit'),
-                  subtitle: const AppText(
-                    'Visitors must enter this code before confirming a booking.',
-                  ),
-                  value:
-                      requireCodeOverride ??
-                      config?.requireConfirmationCode ??
-                      false,
-                  onChanged:
-                      (v) => ref
-                          .read(_requireCodeOverrideProvider.notifier)
-                          .set(v),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  key: const ValueKey('admin-confirmation-code'),
-                  style: SanctuaryLayout.inputStyle(context),
-                  controller: confirmationCodeController,
-                  enabled: !busy,
-                  maxLength: 32,
-                  textCapitalization: TextCapitalization.characters,
-                  decoration: InputDecoration(
-                    label: const AppText('Visit confirmation code'),
-                    hintText: tr(context, 'For example KEEKOT2026'),
-                    helperText: tr(
-                      context,
-                      'Share this 4 to 32 character code with approved visitors.',
-                    ),
-                    helperMaxLines: 3,
-                    prefixIcon: const Icon(Icons.vpn_key_outlined),
-                  ),
-                  validator: (v) {
-                    final active =
-                        requireCodeOverride ??
-                        config?.requireConfirmationCode ??
-                        false;
-                    final trimmed = v?.trim() ?? '';
-                    if (active && (trimmed.length < 4 || trimmed.length > 32)) {
-                      return tr(
-                        context,
-                        'Enter a 4 to 32 character confirmation code.',
-                      );
-                    }
-                    if (trimmed.isNotEmpty &&
-                        (trimmed.length < 4 || trimmed.length > 32)) {
-                      return tr(
-                        context,
-                        'Enter a 4 to 32 character confirmation code.',
-                      );
-                    }
-                    return null;
-                  },
                 ),
                 const SizedBox(height: 20),
                 FilledButton(
