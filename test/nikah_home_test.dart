@@ -37,7 +37,7 @@ void main() {
     FakeNikah repo, {
     double width = 390,
     bool signedIn = false,
-    bool? launched,
+    bool launched = false,
   }) async {
     tester.view.physicalSize = Size(width, 1450);
     tester.view.devicePixelRatio = 1;
@@ -48,7 +48,7 @@ void main() {
         key: captureKey,
         child: ProviderScope(
           overrides: [
-            if (launched != null) nikahLaunchedProvider.overrideWithValue(launched),
+            if (launched) nikahLaunchedProvider.overrideWithValue(true),
             authRepositoryProvider.overrideWithValue(
               signedIn ? FakeAuth() : FakeAuth(user: null),
             ),
@@ -73,6 +73,7 @@ void main() {
           repo,
           width: width,
           signedIn: true,
+          launched: true,
         );
         final router = container.read(routerProvider);
         await capturePage(tester, 'nikah_home_${width.toInt()}');
@@ -122,12 +123,7 @@ void main() {
       'homepage Nikah actions show coming soon at $width without login or backend calls',
       (tester) async {
         final repo = FakeNikah();
-        final container = await mount(
-          tester,
-          repo,
-          width: width,
-          launched: false,
-        );
+        final container = await mount(tester, repo, width: width);
         expect(tester.takeException(), isNull);
         await capturePage(tester, 'nikah_home_${width.toInt()}');
         if (width == 390) {
@@ -233,12 +229,7 @@ void main() {
       'public Nikah deep links stay closed by default signedIn=$signedIn',
       (tester) async {
         final repo = FakeNikah();
-        final container = await mount(
-          tester,
-          repo,
-          signedIn: signedIn,
-          launched: false,
-        );
+        final container = await mount(tester, repo, signedIn: signedIn);
         final router = container.read(routerProvider);
         for (final path in [
           '/nikah/coming-soon',
@@ -268,7 +259,7 @@ void main() {
     'Malayalam coming soon and enlarged narrow layout remain readable',
     (tester) async {
       final repo = FakeNikah();
-      final container = await mount(tester, repo, width: 320, launched: false);
+      final container = await mount(tester, repo, width: 320);
       AppLanguage.select(tester.element(find.byType(Scaffold).first), 'ml');
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
