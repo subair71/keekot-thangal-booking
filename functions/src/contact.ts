@@ -1,13 +1,13 @@
 import {venueName} from './brand.js';
 import {createHmac} from 'node:crypto';
 import {getFirestore} from 'firebase-admin/firestore';
-import {defineSecret} from 'firebase-functions/params';
 import {onCall, HttpsError} from 'firebase-functions/v2/https';
 import {logger} from 'firebase-functions';
 import nodemailer from 'nodemailer';
 
 export const contactMailbox = 'keekkottbungalowonline@gmail.com';
-const gmailPassword = defineSecret('CONTACT_GMAIL_APP_PASSWORD');
+// Bind the secret to this endpoint without registering a codebase-wide deployment parameter.
+const gmailPasswordSecret = 'CONTACT_GMAIL_APP_PASSWORD';
 
 export function validateContact(data: unknown) {
   if (!data || typeof data !== 'object') throw new HttpsError('invalid-argument', 'Please complete the contact form.');
@@ -40,11 +40,11 @@ export function contactMail(data: ReturnType<typeof validateContact>) {
 }
 
 export const submitContact = onCall({
-  region: 'asia-south1', secrets: [gmailPassword], maxInstances: 3, timeoutSeconds: 60,
+  region: 'asia-south1', secrets: [gmailPasswordSecret], maxInstances: 3, timeoutSeconds: 60,
   enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== 'true',
 }, async request => {
   const data = validateContact(request.data);
-  const password = gmailPassword.value();
+  const password = process.env[gmailPasswordSecret];
   if (!password) throw new HttpsError('unavailable', 'Email delivery is temporarily unavailable.');
   // HMAC keeps raw IP addresses out of Firestore. Reuse bounded documents instead of growing a log.
   const ip = request.rawRequest.ip;
