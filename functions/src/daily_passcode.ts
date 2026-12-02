@@ -9,12 +9,24 @@ const path = 'bookingAccess/current';
 
 export async function setDailyPasscode(db: Firestore, actor: Actor, input: unknown, clock: () => number) {
   if (!actor.admin) throw new DomainError('permission-denied', 'Administrator access is required.');
-  const code = textValue(input, 4, 32, 'booking passcode').toLowerCase();
+  const code = textValue(input, 4, 32, 'booking passcode');
   const salt = randomBytes(16).toString('hex');
-  const hash = (await derive(code, salt, 32) as Buffer).toString('hex');
+  const hash = (await derive(code.toLowerCase(), salt, 32) as Buffer).toString('hex');
   const day = dateKey(clock());
-  await db.doc(path).set({day, salt, hash, token: makeToken(), updatedBy: actor.uid, updatedAt: FieldValue.serverTimestamp()});
+  await db.doc(path).set({day, displayCode: code, salt, hash, token: makeToken(), updatedBy: actor.uid, updatedAt: FieldValue.serverTimestamp()});
   return {day};
+}
+
+export async function getDailyPasscode(db: Firestore, actor: Actor, clock: () => number) {
+  if (!actor.admin) throw new DomainError('permission-denied', 'Administrator access is required.');
+  const pass = (await db.doc(path).get()).data();
+  const now = clock();
+  if (!pass || pass.day !== dateKey(now)) return {current: null};
+  // Records saved before readback was available contain only the verification hash.
+  return {current: {
+    passcode: typeof pass.displayCode === 'string' ? pass.displayCode : null,
+    validForMs: midnight(addDays(pass.day, 1)) - now,
+  }};
 }
 
 export async function verifyDailyPasscode(db: Firestore, input: unknown, clock: () => number) {

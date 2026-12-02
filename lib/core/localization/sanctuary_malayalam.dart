@@ -9,6 +9,12 @@ const sanctuaryMalayalam = <String, String>{
   'Set today’s booking passcode': 'ഇന്നത്തെ ബുക്കിങ് പാസ്‌കോഡ് സജ്ജമാക്കുക',
   'Share this code with visitors. It expires at midnight in Kerala. Saving a new code replaces the current one immediately.':
       'ഈ കോഡ് സന്ദർശകർക്ക് നൽകുക. കേരള സമയം രാത്രി 12 മണിക്ക് ഇതിന്റെ കാലാവധി തീരും. പുതിയ കോഡ് സേവ് ചെയ്താൽ ഉടൻ പ്രാബല്യത്തിൽ വരും.',
+  'New booking passcode': 'പുതിയ ബുക്കിങ് പാസ്‌കോഡ്',
+  'Current booking passcode': 'നിലവിലെ ബുക്കിങ് പാസ്‌കോഡ്',
+  'No passcode set for today.': 'ഇന്നത്തേക്ക് പാസ്‌കോഡ് സജ്ജമാക്കിയിട്ടില്ല.',
+  'Today’s passcode is active. Save it again to display it here.':
+      'ഇന്നത്തെ പാസ്‌കോഡ് ഉപയോഗിക്കാം. ഇവിടെ കാണാൻ അത് ഒരിക്കൽ കൂടി സേവ് ചെയ്യുക.',
+  'Could not load the saved passcode.': 'സേവ് ചെയ്ത പാസ്‌കോഡ് ലഭിച്ചില്ല.',
   'Save today’s passcode': 'ഇന്നത്തെ പാസ്‌കോഡ് സേവ് ചെയ്യുക',
   'Today’s booking passcode has been saved.':
       'ഇന്നത്തെ ബുക്കിങ് പാസ്‌കോഡ് സേവ് ചെയ്തു.',

@@ -18,6 +18,11 @@ import 'fixtures.dart';
 class _FakeAdmin implements AdminRepository {
   String? savedPasscode;
   @override
+  Future<SavedBookingPasscode?> getDailyPasscode() async =>
+      savedPasscode == null
+      ? null
+      : (passcode: savedPasscode, validFor: const Duration(hours: 1));
+  @override
   Future<void> setDailyPasscode(String passcode) async {
     savedPasscode = passcode;
   }
@@ -87,9 +92,9 @@ void main() {
   });
 
   testWidgets(
-    'administrator saves the daily passcode independently of opening hours',
+    'administrator sees the saved daily passcode after leaving and reopening Settings',
     (tester) async {
-      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -97,30 +102,34 @@ void main() {
       final admin = _FakeAdmin();
       final bookings = FakeBookings();
       final key = GlobalKey();
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            authRepositoryProvider.overrideWithValue(
-              FakeAuth(
-                user: const AppUser('admin', '+919999999999', admin: true),
+      Future<void> openSettings() async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              authRepositoryProvider.overrideWithValue(
+                FakeAuth(
+                  user: const AppUser('admin', '+919999999999', admin: true),
+                ),
               ),
-            ),
-            bookingRepositoryProvider.overrideWithValue(bookings),
-            adminRepositoryProvider.overrideWithValue(admin),
-          ],
-          child: MaterialApp(
-            theme: buildTheme(),
-            home: RepaintBoundary(
-              key: key,
-              child: const Scaffold(
-                body: SingleChildScrollView(child: AdminSettings()),
+              bookingRepositoryProvider.overrideWithValue(bookings),
+              adminRepositoryProvider.overrideWithValue(admin),
+            ],
+            child: MaterialApp(
+              theme: buildTheme(),
+              home: RepaintBoundary(
+                key: key,
+                child: const Scaffold(
+                  body: SingleChildScrollView(child: AdminSettings()),
+                ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
+      }
 
+      await openSettings();
+      expect(find.text('No passcode set for today.'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('require-confirmation-code-switch')),
         findsNothing,
@@ -133,13 +142,27 @@ void main() {
 
       await tester.enterText(
         find.byKey(const ValueKey('admin-confirmation-code')),
-        'NEWCODE99',
+        '00Ab99',
       );
       await tester.ensureVisible(find.text('Save today’s passcode'));
       await tester.tap(find.text('Save today’s passcode'));
       await tester.pumpAndSettle();
 
-      expect(admin.savedPasscode, 'NEWCODE99');
+      expect(admin.savedPasscode, '00Ab99');
+      expect(find.text('00Ab99'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      await openSettings();
+      expect(find.text('Current booking passcode'), findsOneWidget);
+      expect(find.text('00Ab99'), findsOneWidget);
+
+      // Reload from the repository when the day rolls over while Settings is open.
+      admin.savedPasscode = null;
+      await tester.pump(const Duration(hours: 1));
+      await tester.pumpAndSettle();
+      expect(find.text('00Ab99'), findsNothing);
+      expect(find.text('No passcode set for today.'), findsOneWidget);
     },
   );
 }

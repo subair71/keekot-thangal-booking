@@ -61,6 +61,8 @@ class AuditAdmin implements AdminRepository {
   @override
   Future<void> updateSettings(Map<String, dynamic> settings) async {}
   @override
+  Future<SavedBookingPasscode?> getDailyPasscode() async => null;
+  @override
   Future<void> setDailyPasscode(String passcode) async {}
   @override
   Future<void> publishHomeNotice(HomeNotice notice) async {}
