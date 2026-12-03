@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import '../../../app/theme/app_theme.dart';
 import 'package:keekot_thangal/core/state/screen_value.dart';
 import '../../../core/localization/app_language.dart';
+import '../domain/admin_repository.dart';
 import 'admin_date_hours.dart';
 
 import 'package:flutter/material.dart';
@@ -10,6 +13,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/bootstrap/providers.dart';
 import '../../../core/widgets/components.dart';
 import '../../../core/utils/visit_clock.dart';
+
+final _savedPasscodeProvider =
+    FutureProvider.autoDispose<SavedBookingPasscode?>((ref) async {
+      final user = ref.watch(authProvider).asData?.value;
+      if (user?.admin != true) return null;
+      final current = await ref
+          .watch(adminRepositoryProvider)
+          .getDailyPasscode();
+      if (current != null && ref.mounted) {
+        final expiry = Timer(current.validFor, ref.invalidateSelf);
+        ref.onDispose(expiry.cancel);
+      }
+      return current;
+    });
 
 class AdminSettings extends ConsumerStatefulWidget {
   const AdminSettings({super.key});
@@ -67,6 +84,7 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
     try {
       await ref.read(adminRepositoryProvider).setDailyPasscode(code);
       if (mounted) {
+        ref.invalidate(_savedPasscodeProvider);
         confirmationCodeController.clear();
         showMessage(context, 'Today’s booking passcode has been saved.');
       }
@@ -155,6 +173,45 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
                   'Share this code with visitors. It expires at midnight in Kerala. Saving a new code replaces the current one immediately.',
                 ),
                 const SizedBox(height: 12),
+                ref
+                    .watch(_savedPasscodeProvider)
+                    .when(
+                      skipLoadingOnRefresh: false,
+                      loading: () => const LinearProgressIndicator(),
+                      error: (_, _) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const AppText('Could not load the saved passcode.'),
+                          TextButton(
+                            onPressed: () =>
+                                ref.invalidate(_savedPasscodeProvider),
+                            child: const AppText('Try again'),
+                          ),
+                        ],
+                      ),
+                      data: (current) {
+                        if (current == null) {
+                          return const AppText('No passcode set for today.');
+                        }
+                        final code = current.passcode;
+                        if (code == null) {
+                          return const AppText(
+                            'Today’s passcode is active. Save it again to display it here.',
+                          );
+                        }
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const AppText('Current booking passcode'),
+                            SelectableText(
+                              code,
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                const SizedBox(height: 12),
                 TextField(
                   key: const ValueKey('admin-confirmation-code'),
                   controller: confirmationCodeController,
@@ -163,7 +220,7 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
                   autocorrect: false,
                   enableSuggestions: false,
                   decoration: const InputDecoration(
-                    label: AppText('Booking passcode'),
+                    label: AppText('New booking passcode'),
                   ),
                 ),
                 FilledButton(

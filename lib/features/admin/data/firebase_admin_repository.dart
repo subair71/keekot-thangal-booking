@@ -82,6 +82,17 @@ class FirebaseAdminRepository implements AdminRepository {
   }
 
   @override
+  Future<SavedBookingPasscode?> getDailyPasscode() async {
+    final result = await source.call('adminGetBookingPasscode', {});
+    final current = result['current'] as Map?;
+    if (current == null) return null;
+    return (
+      passcode: current['passcode'] as String?,
+      validFor: Duration(milliseconds: (current['validForMs'] as num).toInt()),
+    );
+  }
+
+  @override
   Future<void> setDailyPasscode(String passcode) async {
     await source.call('adminSetBookingPasscode', {'passcode': passcode});
   }

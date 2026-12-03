@@ -1,9 +1,9 @@
-import {setDailyPasscode, verifyDailyPasscode} from '../src/daily_passcode.js';
+import {getDailyPasscode, setDailyPasscode, verifyDailyPasscode} from '../src/daily_passcode.js';
 import {test,after} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {initializeApp,deleteApp} from 'firebase-admin/app';
-import {getFirestore, Timestamp} from 'firebase-admin/firestore';
+import {FieldValue, getFirestore, Timestamp} from 'firebase-admin/firestore';
 import {initializeTestEnvironment,assertFails,assertSucceeds} from '@firebase/rules-unit-testing';
 import {doc,getDoc,setDoc,updateDoc,serverTimestamp,Timestamp as ClientTimestamp,collection,query,where,getDocs,onSnapshot} from 'firebase/firestore';
 import {BookingService} from '../src/booking_service.js';
@@ -38,7 +38,19 @@ test('Firestore transactions and rules',async t=>{
     await assert.rejects(() => verifyDailyPasscode(db, 'legacy-code', clock), /not set/);
     await assert.rejects(() => setDailyPasscode(db, visitor, '123456', clock), /Administrator/);
     await assert.rejects(() => setDailyPasscode(db, {...visitor, khadim: true, permissions: ['settings']}, '123456', clock), /Administrator/);
-    await setDailyPasscode(db, admin, 'first-code', clock);
+    assert.deepEqual(await getDailyPasscode(db, admin, clock), {current: null});
+    const midnight = Date.parse('2030-01-11T00:00:00+05:30');
+    await setDailyPasscode(db, admin, ' First-Code ', clock);
+    assert.deepEqual(await getDailyPasscode(db, admin, clock), {
+      current: {passcode: 'First-Code', validForMs: midnight - now},
+    });
+    await assert.rejects(() => getDailyPasscode(db, visitor, clock), /Administrator/);
+    await assert.rejects(() => getDailyPasscode(db, {...visitor, khadim: true, permissions: ['settings']}, clock), /Administrator/);
+    // Simulate an active code written by the previous server version.
+    await db.doc('bookingAccess/current').update({displayCode: FieldValue.delete()});
+    assert.deepEqual(await getDailyPasscode(db, admin, clock), {
+      current: {passcode: null, validForMs: midnight - now},
+    });
     await assert.rejects(() => verifyDailyPasscode(db, 'wrong-code', clock), /Incorrect/);
     const first = await verifyDailyPasscode(db, 'First-Code', clock);
     await assert.rejects(() => service.createHold(visitor, input), /passcode again/);
@@ -47,7 +59,8 @@ test('Firestore transactions and rules',async t=>{
     await assert.rejects(() => service.createBooking(visitor, held.holdId, 'Visitor', undefined, undefined, first.token), /passcode again/);
     await assert.rejects(() => service.createHold(visitor, {...input, bookingToken: first.token}), /passcode again/);
     await assert.rejects(() => verifyDailyPasscode(db, 'first-code', clock), /Incorrect/);
-    const midnight = Date.parse('2030-01-11T00:00:00+05:30');
+    assert.equal((await getDailyPasscode(db, admin, clock)).current?.passcode, 'next-code');
+    assert.deepEqual(await getDailyPasscode(db, admin, () => midnight), {current: null});
     const last = await verifyDailyPasscode(db, 'next-code', () => midnight - 1);
     assert.equal(last.validForMs, 1);
     await assert.rejects(() => verifyDailyPasscode(db, 'next-code', () => midnight), /not set/);

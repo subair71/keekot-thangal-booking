@@ -1,4 +1,4 @@
-import {setDailyPasscode, verifyDailyPasscode} from './daily_passcode.js';
+import {getDailyPasscode, setDailyPasscode, verifyDailyPasscode} from './daily_passcode.js';
 import {NikahService} from './nikah_service.js';
 import {AssignmentService} from './assignments.js';
 import {enforceAppCheck, policyFor, RequestLimiter, validateRequest} from './request_security.js';
@@ -57,6 +57,8 @@ export const getActiveHold=callable('getActiveHold',async r=>{
   if (!h.exists || h.data()!.status!=='active' || h.data()!.expiresAt<=now) return {hold:null};
   const d=h.data()!; return {hold:{holdId:h.id,slotId:d.slotId,visitDate:d.visitDate,startTime:d.startTime,endTime:d.endTime,visitorCount:d.visitorCount,expiresAt:d.expiresAt,serverNow:now}};
 });
+export const adminGetBookingPasscode=callable('adminGetBookingPasscode',async r=>
+  getDailyPasscode(db,await actor(r,'admin'),Date.now));
 export const adminSetBookingPasscode=callable('adminSetBookingPasscode',async r=>
   setDailyPasscode(db,await actor(r,'admin'),r.data?.passcode,Date.now));
 export const verifyBookingPasscode=callable('verifyBookingPasscode',async r=>
