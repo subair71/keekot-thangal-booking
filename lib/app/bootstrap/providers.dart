@@ -124,10 +124,15 @@ final availabilityProvider = StreamProvider.autoDispose
 final myBookingsProvider = StreamProvider.autoDispose<List<VisitBooking>>((
   ref,
 ) {
-  final user = ref.watch(authProvider).asData?.value;
-  return user == null
+  // These own-account queries depend on identity, not refreshed token claims.
+  // Keep the listener when the UID is unchanged; sign-out or an account switch
+  // still replaces it immediately.
+  final uid = ref.watch(
+    authProvider.select((value) => value.asData?.value?.id),
+  );
+  return uid == null
       ? Stream.value([])
-      : ref.watch(bookingRepositoryProvider).bookings(user.id);
+      : ref.watch(bookingRepositoryProvider).bookings(uid);
 });
 final bookingProvider = StreamProvider.autoDispose
     .family<VisitBooking?, String>((ref, id) {
@@ -145,10 +150,12 @@ final publicPassProvider = StreamProvider.autoDispose
           .map((doc) => doc.exists ? VisitBooking.fromMap(doc.data()!) : null);
     });
 final noticesProvider = StreamProvider.autoDispose<List<VisitNotice>>((ref) {
-  final user = ref.watch(authProvider).asData?.value;
-  return user == null
+  final uid = ref.watch(
+    authProvider.select((value) => value.asData?.value?.id),
+  );
+  return uid == null
       ? Stream.value([])
-      : ref.watch(notificationRepositoryProvider).notices(user.id);
+      : ref.watch(notificationRepositoryProvider).notices(uid);
 });
 final adminDashboardProvider = FutureProvider.autoDispose<Map<String, int>>(
   (ref) => ref.watch(adminRepositoryProvider).dashboard(),

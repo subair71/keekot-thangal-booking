@@ -43,6 +43,45 @@ void main() {
     variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
 
+  testWidgets('desktop carousel does not animate in a backgrounded app', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1024, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(),
+        home: const Scaffold(
+          body: SingleChildScrollView(child: VideoGallery()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final carousel = tester.widget<ListView>(
+      find.byWidgetPredicate((w) => w is ListView && w.controller != null),
+    );
+    final controller = carousel.controller!;
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    final offset = controller.offset;
+    expect(offset, greaterThan(0));
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await tester.pump(const Duration(seconds: 8));
+    expect(controller.offset, offset);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(controller.offset, greaterThan(offset));
+    await tester.pumpWidget(const SizedBox());
+  });
+
   for (final language in ['en', 'ml']) {
     testWidgets(
       'Home archive omits marked labels and opens gallery in $language',
