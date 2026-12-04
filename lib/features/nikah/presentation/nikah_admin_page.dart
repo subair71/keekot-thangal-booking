@@ -215,7 +215,9 @@ class NikahReviewPage extends ConsumerWidget {
                                 title: AppText(
                                   nikahFields[field.key] ?? 'Consent',
                                 ),
-                                subtitle: SelectableText('${field.value}'),
+                                subtitle: SelectionArea(
+                                  child: Text('${field.value}'),
+                                ),
                               ),
                           ],
                         ),
