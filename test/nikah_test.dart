@@ -12,6 +12,7 @@ import 'package:keekot_thangal/features/authentication/domain/auth_repository.da
 import 'package:keekot_thangal/features/nikah/application/nikah_providers.dart';
 import 'package:keekot_thangal/features/nikah/data/nikah_repository.dart';
 import 'package:keekot_thangal/features/nikah/domain/nikah_models.dart';
+import 'package:keekot_thangal/features/nikah/presentation/nikah_admin_page.dart';
 import 'package:keekot_thangal/features/nikah/presentation/nikah_dashboard.dart';
 import 'package:keekot_thangal/features/nikah/presentation/nikah_editor_page.dart';
 import 'package:keekot_thangal/features/nikah/presentation/nikah_pages.dart';
@@ -276,6 +277,50 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
   });
+
+  testWidgets(
+    'mobile admin can read and select values in each review section',
+    (tester) async {
+      await mount(
+        tester,
+        const NikahReviewPage(profileId: 'NK-DEMO01'),
+        FakeNikah(),
+        size: const Size(393, 852),
+      );
+      for (final (section, expected) in [
+        ('Discovery information', 'Demo profile'),
+        ('Private information', 'Fictional name'),
+        ('Consent', 'true'),
+      ]) {
+        final tile = find.byKey(PageStorageKey('NK-DEMO01_$section'));
+        final header = find
+            .descendant(of: tile, matching: find.text(section))
+            .first;
+        await tester.ensureVisible(header);
+        await tester.tap(header);
+        await tester.pumpAndSettle();
+        final value = find.descendant(of: tile, matching: find.text(expected));
+        expect(value, findsOneWidget);
+        await tester.ensureVisible(value);
+        expect(value.hitTestable(), findsOneWidget);
+        expect(
+          find.ancestor(of: value, matching: find.byType(SelectionArea)),
+          findsOneWidget,
+        );
+        expect(tester.getSize(value).height, lessThan(80));
+        expect(tester.takeException(), isNull);
+        await tester.ensureVisible(header);
+        await tester.tap(header);
+        await tester.pumpAndSettle();
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+    }),
+  );
 
   testWidgets(
     'zero and unavailable dashboard counts stay distinct in Malayalam',
