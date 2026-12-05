@@ -91,17 +91,23 @@ Future<void> _initializeServices(AppConfig config) async {
     if (kIsWeb && config.appCheckKey.isEmpty) {
       throw StateError('App Check configuration is required');
     }
-    await FirebaseAppCheck.instance.activate(
-      providerWeb: ReCaptchaEnterpriseProvider(config.appCheckKey),
-    );
-    await FirebaseAppCheck.instance.setTokenAutoRefreshEnabled(true);
-    await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(
-      config.analytics,
-    );
+    // App Check and analytics setup are independent once Firebase Core is
+    // ready. Start both together, but complete both before exposing the app.
+    final analytics = FirebaseAnalytics.instance;
+    await Future.wait<void>([
+      _initializeAppCheck(config),
+      analytics.setAnalyticsCollectionEnabled(config.analytics),
+    ]);
     if (config.analytics) {
-      unawaited(
-        FirebaseAnalytics.instance.logAppOpen().catchError((Object _) {}),
-      );
+      unawaited(analytics.logAppOpen().catchError((Object _) {}));
     }
   }
+}
+
+Future<void> _initializeAppCheck(AppConfig config) async {
+  final appCheck = FirebaseAppCheck.instance;
+  await appCheck.activate(
+    providerWeb: ReCaptchaEnterpriseProvider(config.appCheckKey),
+  );
+  await appCheck.setTokenAutoRefreshEnabled(true);
 }

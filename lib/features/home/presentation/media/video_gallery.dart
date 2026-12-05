@@ -379,7 +379,10 @@ class _LongVideoCarouselState extends State<_LongVideoCarousel> {
   }
 
   void _advance() {
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
     if (!mounted ||
+        (lifecycle != null && lifecycle != AppLifecycleState.resumed) ||
+        !TickerMode.valuesOf(context).enabled ||
         !_controller.hasClients ||
         _videos.length <= widget.columns ||
         _hovered ||
