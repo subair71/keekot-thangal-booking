@@ -1,4 +1,5 @@
 import '../../../app/theme/app_theme.dart';
+
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 
 import 'dart:convert';
@@ -30,6 +31,15 @@ class NikahBrowsePage extends ConsumerWidget {
       ..remove('cursor')
       ..remove('sort');
     final mobile = SanctuaryLayout.mobile(context);
+    if (!mobile && !matches) ref.watch(nikahSearchDraftProvider.notifier);
+    final matchOwner = matches
+        ? nikahMap(
+            ref
+                .watch(nikahQueryProvider(nikahQuery('mine')))
+                .asData
+                ?.value['profile'],
+          )
+        : const <String, dynamic>{};
     if (mobile && filters && !matches) {
       return _MobileDiscoveryFilters(values: values);
     }
@@ -47,7 +57,23 @@ class NikahBrowsePage extends ConsumerWidget {
             query: nikahQuery('mine'),
             builder: (data) {
               final profile = nikahMap(data['profile']);
-              if (mobile && profile.isNotEmpty) {
+              if (profile.isEmpty || profile['status'] == 'draft') {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const AppText(
+                      'Submit your profile and preferences to see matches.',
+                    ),
+                    FilledButton(
+                      onPressed: () => context.go('/nikah/register'),
+                      child: AppText(
+                        profile.isEmpty ? 'Register Profile' : 'Edit profile',
+                      ),
+                    ),
+                  ],
+                );
+              }
+              if (mobile) {
                 final prefs = nikahMap(profile['preferences']);
                 final age = nikahMap(nikahMap(prefs['age'])['value']);
                 final area = nikahMap(prefs['state'])['value'];
@@ -76,22 +102,17 @@ class NikahBrowsePage extends ConsumerWidget {
                   ),
                 );
               }
-              return profile.isEmpty
-                  ? FilledButton(
-                      onPressed: () => context.go('/nikah/register'),
-                      child: const AppText('Register Profile'),
-                    )
-                  : Wrap(
-                      spacing: 8,
-                      children: [
-                        AppText('Profile status'),
-                        AppText('${profile['status']}'),
-                        TextButton(
-                          onPressed: () => context.go('/nikah/register'),
-                          child: const AppText('Edit preferences'),
-                        ),
-                      ],
-                    );
+              return Wrap(
+                spacing: 8,
+                children: [
+                  AppText('Profile status'),
+                  AppText('${profile['status']}'),
+                  TextButton(
+                    onPressed: () => context.go('/nikah/register'),
+                    child: const AppText('Edit preferences'),
+                  ),
+                ],
+              );
             },
           ),
         if (mobile && !matches)
@@ -194,72 +215,76 @@ class NikahBrowsePage extends ConsumerWidget {
             ],
           ),
         const SizedBox(height: 16),
-        NikahData(
-          query: nikahQuery('browse', {
-            'filters': fields,
-            'matches': matches,
-            'cursor': values['cursor'],
-            'sort': values['sort'],
-          }),
-          builder: (data) {
-            final items = (data['items'] as List? ?? []).map(nikahMap).toList();
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (items.isEmpty)
-                  EmptyState(
-                    title: matches
-                        ? 'No matching profiles on this page'
-                        : 'No profiles on this page',
-                    detail:
-                        'Try the next page or adjust your preferences. Required preferences have not been relaxed.',
+        if (!matches ||
+            (matchOwner.isNotEmpty && matchOwner['status'] != 'draft'))
+          NikahData(
+            query: nikahQuery('browse', {
+              'filters': fields,
+              'matches': matches,
+              'cursor': values['cursor'],
+              'sort': values['sort'],
+            }),
+            builder: (data) {
+              final items = (data['items'] as List? ?? [])
+                  .map(nikahMap)
+                  .toList();
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (items.isEmpty)
+                    EmptyState(
+                      title: matches
+                          ? 'No matching profiles on this page'
+                          : 'No profiles on this page',
+                      detail:
+                          'Try the next page or adjust your preferences. Required preferences have not been relaxed.',
+                    ),
+                  if (items.isNotEmpty)
+                    LayoutBuilder(
+                      builder: (context, c) {
+                        final columns = c.maxWidth >= 1000
+                            ? 3
+                            : c.maxWidth >= 640
+                            ? 2
+                            : 1;
+                        return Wrap(
+                          spacing: 16,
+                          runSpacing: 16,
+                          children: [
+                            for (final item in items)
+                              SizedBox(
+                                width:
+                                    (c.maxWidth - 16 * (columns - 1)) / columns,
+                                child: NikahProfileCard(item),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                  const SizedBox(height: 16),
+                  const AppText(
+                    'Results are checked in bounded pages. Ranking and age sorting apply within the current page.',
                   ),
-                if (items.isNotEmpty)
-                  LayoutBuilder(
-                    builder: (context, c) {
-                      final columns = c.maxWidth >= 1000
-                          ? 3
-                          : c.maxWidth >= 640
-                          ? 2
-                          : 1;
-                      return Wrap(
-                        spacing: 16,
-                        runSpacing: 16,
-                        children: [
-                          for (final item in items)
-                            SizedBox(
-                              width:
-                                  (c.maxWidth - 16 * (columns - 1)) / columns,
-                              child: NikahProfileCard(item),
-                            ),
-                        ],
-                      );
-                    },
+                  Wrap(
+                    spacing: 12,
+                    children: [
+                      if (values['cursor'] != null)
+                        TextButton(
+                          onPressed: () => filter.cursor(null),
+                          child: const AppText('First page'),
+                        ),
+                      if (data['nextCursor'] != null)
+                        FilledButton(
+                          onPressed: () =>
+                              filter.cursor(data['nextCursor'] as String),
+                          child: const AppText('Next page'),
+                        ),
+                    ],
                   ),
-                const SizedBox(height: 16),
-                const AppText(
-                  'Results are checked in bounded pages. Ranking and age sorting apply within the current page.',
-                ),
-                Wrap(
-                  spacing: 12,
-                  children: [
-                    if (values['cursor'] != null)
-                      TextButton(
-                        onPressed: () => filter.cursor(null),
-                        child: const AppText('First page'),
-                      ),
-                    if (data['nextCursor'] != null)
-                      FilledButton(
-                        onPressed: () =>
-                            filter.cursor(data['nextCursor'] as String),
-                        child: const AppText('Next page'),
-                      ),
-                  ],
-                ),
-              ],
-            );
-          },
-        ),
+                ],
+              );
+            },
+          ),
       ],
     );
   }

@@ -1,4 +1,5 @@
 import '../../../core/widgets/components.dart' show SurfaceCard;
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -54,7 +55,16 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
       children: [
         if (state.loading)
           const Center(child: CircularProgressIndicator.adaptive())
-        else ...[
+        else if (state.loadError != null) ...[
+          AppText(state.loadError!),
+          OutlinedButton(
+            onPressed: () => controller.load(
+              profileId: widget.profileId,
+              adminCreate: widget.adminCreate,
+            ),
+            child: const AppText('Retry'),
+          ),
+        ] else ...[
           if (widget.adminCreate) ...[
             const AppText(
               'Link the verified visitor account by its UID. A phone number alone cannot assign ownership.',

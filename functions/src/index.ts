@@ -253,7 +253,7 @@ export const adminLogin=callable('adminLogin',async r=>{
 const nikahService = new NikahService(db, async uid => {
   const user = await getAuth().getUser(uid);
   if (user.disabled || !user.phoneNumber || user.customClaims?.khadimVersion !== undefined)
-    throw new HttpsError('failed-precondition', 'Link a verified visitor account.');
+    throw new DomainError('failed-precondition', 'Link a verified visitor account.');
 });
 export const nikah = onCall({enforceAppCheck}, async r => {
   try {
@@ -269,7 +269,7 @@ export const nikah = onCall({enforceAppCheck}, async r => {
     if (current.disabled || (a.admin && current.customClaims?.admin !== true)) throw new HttpsError('permission-denied', 'Account access changed.');
     const revokedAfter = Date.parse(current.tokensValidAfterTime ?? '') / 1000;
     if (Number.isFinite(revokedAfter) && Number(r.auth?.token.auth_time ?? 0) < revokedAfter) throw new HttpsError('unauthenticated', 'Please sign in again.');
-    if (!a.admin && !current.phoneNumber) throw new HttpsError('failed-precondition', 'A verified visitor account is required.');
+    if (!a.admin && !current.phoneNumber) throw new DomainError('failed-precondition', 'A verified visitor account is required.');
     return await nikahService.execute(a, r.data);
   } catch (e) {
     if (e instanceof HttpsError) throw e;

@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../app/bootstrap/providers.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/widgets/components.dart';
@@ -152,7 +154,7 @@ class NikahEditor extends Notifier<NikahEditorState> {
       }
     } catch (e) {
       if (ref.mounted && generation == _generation) {
-        state = state.copy(loading: false, error: failureMessage(e));
+        state = NikahEditorState(loading: false, loadError: failureMessage(e));
       }
     }
   }
@@ -220,7 +222,8 @@ class NikahEditor extends Notifier<NikahEditorState> {
 
   void back() => state = state.copy(step: (state.step - 1).clamp(0, 4));
   Future<bool> save({bool submit = false}) async {
-    if (state.busy || (submit && !validate(true))) return false;
+    if (state.loading || state.loadError != null || state.busy) return false;
+    if (submit && !validate(true)) return false;
     state = state.copy(busy: true);
     final generation = _generation;
     try {

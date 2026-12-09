@@ -381,6 +381,8 @@ const malayalam = <String, String>{
   "Sign in with your mobile number to reserve a visit and keep your pass.":
       "സന്ദർശനം ബുക്ക് ചെയ്യാനും പാസ് ലഭിക്കാനും മൊബൈൽ നമ്പർ ഉപയോഗിച്ച് ലോഗിൻ ചെയ്യുക.",
   "Mobile number": "മൊബൈൽ നമ്പർ",
+  'India: 10 digits. For other countries, include the country code.':
+      'ഇന്ത്യൻ നമ്പറിന് 10 അക്കങ്ങൾ നൽകുക. മറ്റു രാജ്യങ്ങളിലെ നമ്പറിന് രാജ്യകോഡ് ചേർക്കുക.',
   "Include country code, for example +91":
       "രാജ്യത്തിന്റെ കോഡ് ഉൾപ്പെടുത്തുക, ഉദാ: +91",
   "Send me a verification SMS": "സ്ഥിരീകരണ SMS അയയ്ക്കുക",

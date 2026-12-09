@@ -112,6 +112,7 @@ class NikahEditorState {
     this.step = 0,
     this.loading = true,
     this.busy = false,
+    this.loadError,
     this.error,
     this.errors = const {},
     this.ownerId = '',
@@ -120,7 +121,7 @@ class NikahEditorState {
   final NikahMap profile;
   final int step;
   final bool loading, busy, ownerConsent;
-  final String? error;
+  final String? error, loadError;
   final Map<String, String> errors;
   final String ownerId;
   String field(String key) =>
@@ -138,6 +139,7 @@ class NikahEditorState {
     profile: profile ?? this.profile,
     step: step ?? this.step,
     loading: loading ?? this.loading,
+    loadError: loadError,
     busy: busy ?? this.busy,
     error: error,
     errors: errors ?? this.errors,

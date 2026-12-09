@@ -58,6 +58,27 @@ test('Nikah transactions, contact authorization and direct access rules', async 
       await db.doc('settings/nikah').delete();
     }
   });
+  await t.test('visitor saves a draft, submits it and appears in browse only after approval', async () => {
+    const owner = actor('registration'), viewer = actor('browser');
+    await db.doc('settings/nikah').set({enabled: true});
+    try {
+      assert.equal((await service.execute(owner, {operation: 'mine'})).profile, null);
+      const draft = await service.execute(owner, {...input(), operation: 'save', submit: false});
+      assert.equal(draft.status, 'draft');
+      const saved = (await service.execute(owner, {operation: 'mine'})).profile;
+      const pending = await service.execute(owner, {...saved, operation: 'save', expectedRevision: saved.revision, submit: true});
+      assert.equal(pending.status, 'pending');
+      const query = {operation: 'browse', filters: {profileId: draft.profileId}};
+      assert.equal((await service.execute(viewer, query)).items.length, 0);
+      await service.execute(admin, {operation: 'moderate', action: 'approve', ...pending, expectedRevision: pending.revision});
+      const result = await service.execute(viewer, query);
+      assert.equal(result.items[0].profileId, draft.profileId);
+      assert.equal(result.items[0].privateData, undefined);
+      assert.equal((await service.execute(owner, query)).items.length, 0);
+    } finally {
+      await db.doc('settings/nikah').delete();
+    }
+  });
   await t.test('simultaneous registration reserves exactly one owner profile', async () => {
     const results = await Promise.allSettled(Array.from({length: 8}, () => service.save(actor('duplicate'), input())));
     assert.equal(results.filter(x => x.status === 'fulfilled').length, 1);

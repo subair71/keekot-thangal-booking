@@ -3,6 +3,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:keekot_thangal/core/services/firebase_errors.dart';
 
 void main() {
+  test('legacy Nikah prerequisites retain their public reason', () {
+    const reason = 'A verified visitor account is required.';
+    final error = friendlyFailure(
+      FirebaseFunctionsException(code: 'failed-precondition', message: reason),
+    );
+    expect(error.message, reason);
+    final unknown = friendlyFailure(
+      FirebaseFunctionsException(
+        code: 'failed-precondition',
+        message: 'internal service detail',
+      ),
+    );
+    expect(unknown.message, isNot(contains('internal service detail')));
+  });
+
   test(
     'rate limits show a retry message instead of claiming the slot is full',
     () {
