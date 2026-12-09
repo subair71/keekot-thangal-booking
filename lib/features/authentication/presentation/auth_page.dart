@@ -80,7 +80,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       }
       final auth = ref.read(authRepositoryProvider);
       if (!ref.read(_sentProvider)) {
-        await auth.sendCode(phone.text.replaceAll(RegExp(r'\s'), ''));
+        await auth.sendCode(phone.text);
         if (!mounted) return;
 
         ref.read(_sentProvider.notifier).set(true);
@@ -236,12 +236,11 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                             prefixIcon: mobile
                                 ? const Icon(Icons.phone_outlined, size: 18)
                                 : null,
-                            helperText: mobile
-                                ? null
-                                : tr(
-                                    context,
-                                    'Include country code, for example +91',
-                                  ),
+                            helperText: tr(
+                              context,
+                              'India: 10 digits. For other countries, include the country code.',
+                            ),
+                            helperMaxLines: 2,
                           ),
                         ),
                       const SizedBox(height: 16),

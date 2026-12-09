@@ -1,4 +1,9 @@
 const nikahMalayalam = <String, String>{
+  'Link a verified visitor account.':
+      'മൊബൈൽ നമ്പർ സ്ഥിരീകരിച്ച സന്ദർശക അക്കൗണ്ട് ബന്ധിപ്പിക്കുക.',
+  'A verified visitor account is required.':
+      'മൊബൈൽ നമ്പർ സ്ഥിരീകരിച്ച സന്ദർശക അക്കൗണ്ട് ഉപയോഗിച്ച് പ്രവേശിക്കുക.',
+  'A verified phone number is required.': 'സ്ഥിരീകരിച്ച മൊബൈൽ നമ്പർ ആവശ്യമാണ്.',
   'Got it': 'ശരി',
   'The Nikah feature is coming soon. Profile registration and browsing are not available yet.':
       'നിക്കാഹ് ഫീച്ചർ ഉടൻ ലഭ്യമാകും. പ്രൊഫൈൽ രജിസ്ട്രേഷനും പ്രൊഫൈലുകൾ കാണാനുള്ള സൗകര്യവും ഇപ്പോൾ ലഭ്യമല്ല.',

@@ -43,12 +43,14 @@ class _Result extends Fake implements ConfirmationResult {
 class _UserCredential extends Fake implements UserCredential {}
 
 class _PhoneAuth extends Fake implements FirebaseAuth {
+  String? destination;
   final requests = <Completer<ConfirmationResult>>[];
   @override
   Future<ConfirmationResult> signInWithPhoneNumber(
     String phoneNumber, [
     RecaptchaVerifier? verifier,
   ]) {
+    destination = phoneNumber;
     expect(verifier, isNotNull);
     requests.add(Completer<ConfirmationResult>());
     return requests.last.future;
@@ -59,6 +61,23 @@ void main() {
   final factory = _TestVerifier();
   setUpAll(() => RecaptchaVerifierFactoryPlatform.instance = factory);
   setUp(factory.attempts.clear);
+
+  testWidgets(
+    'visitor SMS accepts a local Indian mobile or an international number',
+    (tester) async {
+      for (final entry in {
+        '98765 43210': '+919876543210',
+        '+44 7700 900123': '+447700900123',
+      }.entries) {
+        final auth = _PhoneAuth();
+        final repo = FirebaseAuthRepository(auth, useWebPhoneAuth: true);
+        final sent = repo.sendCode(entry.key);
+        auth.requests.single.complete(_Result());
+        await sent;
+        expect(auth.destination, entry.value);
+      }
+    },
+  );
 
   for (final reason in [
     'captcha-check-failed',

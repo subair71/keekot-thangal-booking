@@ -94,7 +94,11 @@ class FirebaseAuthRepository implements AuthRepository {
   Future<void> preparePhoneVerification() => auth.initializeRecaptchaConfig();
 
   @override
-  Future<void> sendCode(String phone) => protect(() async {
+  Future<void> sendCode(String input) => protect(() async {
+    final digits = input.trim().replaceAll(RegExp(r'\s'), '');
+    final phone = RegExp(r'^[6-9]\d{9}$').hasMatch(digits)
+        ? '+91$digits'
+        : digits;
     if (!RegExp(r'^\+[1-9]\d{6,14}$').hasMatch(phone)) {
       throw const AppFailure(
         'Enter a valid number including the country code.',

@@ -12,6 +12,21 @@ AppFailure friendlyFailure(Object e) {
     }
   }
 
+  // Older Nikah callables returned these public reasons without details.
+  if (e is FirebaseFunctionsException && e.code == 'failed-precondition') {
+    final reason = e.message?.trim();
+    if (reason != null &&
+        const {
+          'A verified visitor account is required.',
+          'Link a verified visitor account.',
+          'A verified phone number is required.',
+          'The Nikah feature is coming soon. Profile registration and browsing are not available yet.',
+          'Submit your profile and preferences to see matches.',
+        }.contains(reason)) {
+      return AppFailure(reason, code: e.code);
+    }
+  }
+
   final code = e is FirebaseException ? e.code : 'unknown';
   final message = switch (code) {
     'invalid-phone-number' =>

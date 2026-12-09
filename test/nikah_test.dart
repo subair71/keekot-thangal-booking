@@ -17,6 +17,7 @@ import 'package:keekot_thangal/features/nikah/presentation/nikah_dashboard.dart'
 import 'package:keekot_thangal/features/nikah/presentation/nikah_editor_page.dart';
 import 'package:keekot_thangal/features/nikah/presentation/nikah_pages.dart';
 import 'package:keekot_thangal/features/nikah/presentation/nikah_widgets.dart';
+
 import 'fixtures.dart';
 import 'widget_test.dart' show captureKey, capturePage;
 
@@ -53,6 +54,7 @@ class FakeNikah implements NikahRepository {
   final calls = <String>[];
   NikahMap? profile = sampleNikah;
   bool failSave = false, revoked = false, failCounts = false;
+  bool failLoad = false;
   int pending = 3;
   @override
   Future<NikahMap> call(String operation, [NikahMap values = const {}]) async {
@@ -78,6 +80,7 @@ class FakeNikah implements NikahRepository {
       };
     }
     if (operation == 'mine' || operation == 'review') {
+      if (failLoad) throw Exception('offline');
       return {'profile': profile};
     }
     if (operation == 'save') {
@@ -410,6 +413,40 @@ void main() {
       await tester.pump();
     },
   );
+  testWidgets(
+    'failed initial read blocks writes until retry restores the profile',
+    (tester) async {
+      final repo = FakeNikah()..failLoad = true;
+      final container = await mount(tester, const NikahEditorPage(), repo);
+      expect(find.text('Save Draft'), findsNothing);
+      expect(await container.read(nikahEditorProvider.notifier).save(), false);
+      expect(repo.calls, isNot(contains('save')));
+      repo.failLoad = false;
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      expect(container.read(nikahEditorProvider).profile['revision'], 1);
+      expect(find.text('Save Draft'), findsOneWidget);
+    },
+  );
+  for (final profile in [
+    null,
+    {...sampleNikah, 'status': 'draft'},
+  ]) {
+    testWidgets(
+      'matches guide a visitor with ${profile?['status'] ?? 'no profile'} to registration',
+      (tester) async {
+        final repo = FakeNikah()..profile = profile;
+        await mount(tester, const NikahBrowsePage(matches: true), repo);
+        expect(
+          find.text('Submit your profile and preferences to see matches.'),
+          findsOneWidget,
+        );
+        expect(repo.calls, isNot(contains('browse')));
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+      },
+    );
+  }
   testWidgets('required fields and consent prevent incomplete submission', (
     tester,
   ) async {
