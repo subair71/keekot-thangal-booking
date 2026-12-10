@@ -100,7 +100,10 @@ test('Nikah transactions, contact authorization and direct access rules', async 
     await assert.rejects(() => service.requestContact(viewer.a, owner.id));
     await assert.rejects(() => service.contactRead(viewer.a, requestId));
     assert.equal((await service.contacts(owner.a, {})).items.length, 0);
-    const pending = await service.save(owner.a, {...profile, expectedRevision: draft.revision, submit: true});
+    const restored = await service.save(owner.a, {...profile, expectedRevision: draft.revision, submit: false});
+    assert.equal(restored.status, 'draft');
+    assert.equal((await service.browse(viewer.a, query)).items.length, 0);
+    const pending = await service.save(owner.a, {...profile, expectedRevision: restored.revision, submit: true});
     assert.equal(pending.status, 'pending');
     await service.moderate(admin, {...pending, expectedRevision: pending.revision, action: 'approve'});
     assert.equal((await service.browse(viewer.a, {...query, matches: true})).items.length, 1);

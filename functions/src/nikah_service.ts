@@ -51,9 +51,10 @@ export class NikahService {
       const revision = (old?.revision ?? 0) + 1;
       const changed = !old || JSON.stringify(Object.entries(old.publicData).sort()) !== JSON.stringify(Object.entries(checked.publicData).sort()) || oldPrivate.data()?.dob !== checked.privateData.dob;
       let status = old?.status ?? 'draft';
+      const needsReview = changed || oldPrivate.data()?.consent !== true || checked.privateData.consent !== true;
       if (status !== 'suspended') {
-        if (data.submit === true) status = status === 'approved' && !changed && oldPrivate.data()?.consent === true ? 'approved' : 'pending';
-        else if (changed || checked.privateData.consent !== true) status = 'draft';
+        if (data.submit === true) status = status === 'approved' && !needsReview ? 'approved' : 'pending';
+        else if (needsReview) status = 'draft';
       }
       const privateChanged = JSON.stringify(Object.entries(oldPrivate.data() ?? {}).sort()) !== JSON.stringify(Object.entries(checked.privateData).sort());
       const profile: Json = {ownerId, creatorId: old?.creatorId ?? a.uid, publicData: checked.publicData,
