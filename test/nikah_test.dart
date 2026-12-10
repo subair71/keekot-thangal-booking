@@ -93,7 +93,18 @@ class FakeNikah implements NikahRepository {
     }
     if (operation == 'save') {
       if (failSave) throw Exception('offline');
-      return {'profileId': 'NK-DEMO01', 'revision': 2, 'status': 'pending'};
+      final status = profile?['status'] == 'suspended'
+          ? 'suspended'
+          : values['submit'] == true
+          ? 'pending'
+          : 'draft';
+      profile = {
+        ...values,
+        'profileId': 'NK-DEMO01',
+        'revision': 2,
+        'status': status,
+      };
+      return {'profileId': 'NK-DEMO01', 'revision': 2, 'status': status};
     }
     if (operation == 'browse') {
       browseRequests.add(values);
@@ -488,6 +499,58 @@ void main() {
     expect(request['filters'], isEmpty);
     expect(request['cursor'], isNull);
   });
+
+  for (final status in ['draft', 'suspended']) {
+    testWidgets('registration shows the saved outcome for a $status profile', (
+      tester,
+    ) async {
+      final repo = FakeNikah()..profile = {...sampleNikah, 'status': status};
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authRepositoryProvider.overrideWithValue(FakeAuth()),
+            bookingRepositoryProvider.overrideWithValue(FakeBookings()),
+            nikahRepositoryProvider.overrideWithValue(repo),
+          ],
+          child: const KeekotApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(KeekotApp)),
+      );
+      final router = container.read(routerProvider);
+      router.go('/nikah/register');
+      await tester.pumpAndSettle();
+      Future<void> tap(String label) async {
+        final target = find.text(label).last;
+        await tester.ensureVisible(target);
+        await tester.pumpAndSettle();
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+
+      for (var step = 0; step < 4; step++) {
+        await tap('Continue');
+      }
+      await tap(status == 'suspended' ? 'Save changes' : 'Submit for approval');
+      expect(
+        repo.calls.where((operation) => operation == 'save'),
+        hasLength(1),
+      );
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        status == 'suspended' ? '/nikah/my-profile' : '/nikah/matches',
+      );
+      expect(
+        repo.profile?['status'],
+        status == 'suspended' ? 'suspended' : 'pending',
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    });
+  }
 
   testWidgets('required fields and consent prevent incomplete submission', (
     tester,
