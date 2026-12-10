@@ -278,7 +278,16 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
                     : () async {
                         if (await controller.save() && context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: AppText('Draft saved')),
+                            SnackBar(
+                              content: AppText(
+                                ref
+                                            .read(nikahEditorProvider)
+                                            .profile['status'] ==
+                                        'draft'
+                                    ? 'Draft saved'
+                                    : 'Profile changes saved.',
+                              ),
+                            ),
                           );
                         }
                       },
@@ -294,15 +303,31 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
                         }
                         if (await controller.save(submit: true) &&
                             context.mounted) {
+                          final saved = ref.read(nikahEditorProvider).profile;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: AppText(
+                                saved['status'] == 'pending'
+                                    ? 'Profile submitted for admin approval.'
+                                    : 'Profile changes saved.',
+                              ),
+                            ),
+                          );
                           context.go(
                             widget.adminCreate || widget.profileId != null
-                                ? '/admin/nikah/review/${ref.read(nikahEditorProvider).profile['profileId']}'
+                                ? '/admin/nikah/review/${saved['profileId']}'
+                                : saved['status'] == 'suspended'
+                                ? '/nikah/my-profile'
                                 : '/nikah/matches',
                           );
                         }
                       },
                 child: AppText(
-                  state.step < 4 ? 'Continue' : 'Submit for approval',
+                  state.step < 4
+                      ? 'Continue'
+                      : state.profile['status'] == 'suspended'
+                      ? 'Save changes'
+                      : 'Submit for approval',
                 ),
               ),
             ],

@@ -52,6 +52,7 @@ final sampleNikah = <String, dynamic>{
 
 class FakeNikah implements NikahRepository {
   final calls = <String>[];
+  final browseRequests = <NikahMap>[];
   NikahMap? profile = sampleNikah;
   bool failSave = false, revoked = false, failCounts = false;
   bool failLoad = false;
@@ -83,11 +84,30 @@ class FakeNikah implements NikahRepository {
       if (failLoad) throw Exception('offline');
       return {'profile': profile};
     }
+    if (operation == 'moderate' && values['action'] == 'approve') {
+      if (values['expectedRevision'] != profile?['revision']) {
+        throw StateError('Unexpected review revision');
+      }
+      profile = {...profile!, 'status': 'approved'};
+      return {'status': 'approved'};
+    }
     if (operation == 'save') {
       if (failSave) throw Exception('offline');
-      return {'profileId': 'NK-DEMO01', 'revision': 2, 'status': 'pending'};
+      final status = profile?['status'] == 'suspended'
+          ? 'suspended'
+          : values['submit'] == true
+          ? 'pending'
+          : 'draft';
+      profile = {
+        ...values,
+        'profileId': 'NK-DEMO01',
+        'revision': 2,
+        'status': status,
+      };
+      return {'profileId': 'NK-DEMO01', 'revision': 2, 'status': status};
     }
     if (operation == 'browse') {
+      browseRequests.add(values);
       return {
         'items': [
           for (final item in [
@@ -267,6 +287,17 @@ void main() {
       }
       await openDashboard();
     }
+    await tap(
+      SanctuaryLayout.mobile(tester.element(find.byType(NikahDashboard)))
+          ? 'Open pending reviews'
+          : 'Review',
+    );
+    await tap('Review profile');
+    await tap('Approve');
+    await tap('Confirm');
+    expect(repo.profile?['status'], 'approved');
+    expect(find.text('Approve'), findsNothing);
+    await openDashboard();
     for (final (label, path) in [
       ('Create a profile for a visitor', '/admin/nikah/new'),
       if (!SanctuaryLayout.mobile(tester.element(find.byType(NikahDashboard))))
@@ -447,6 +478,80 @@ void main() {
       },
     );
   }
+  testWidgets('browse filters and pagination do not narrow matching results', (
+    tester,
+  ) async {
+    final repo = FakeNikah();
+    final container = await mount(
+      tester,
+      const NikahBrowsePage(matches: true),
+      repo,
+    );
+    final browse = container.listen(nikahFiltersProvider('browse'), (_, _) {});
+    addTearDown(browse.close);
+    final filters = container.read(nikahFiltersProvider('browse').notifier);
+    filters.set('district', 'Thrissur');
+    filters.cursor('NK-DEMO11');
+    container.invalidate(nikahQueryProvider);
+    await tester.pumpAndSettle();
+    final request = repo.browseRequests.last;
+    expect(request['matches'], true);
+    expect(request['filters'], isEmpty);
+    expect(request['cursor'], isNull);
+  });
+
+  for (final status in ['draft', 'suspended']) {
+    testWidgets('registration shows the saved outcome for a $status profile', (
+      tester,
+    ) async {
+      final repo = FakeNikah()..profile = {...sampleNikah, 'status': status};
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authRepositoryProvider.overrideWithValue(FakeAuth()),
+            bookingRepositoryProvider.overrideWithValue(FakeBookings()),
+            nikahRepositoryProvider.overrideWithValue(repo),
+          ],
+          child: const KeekotApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(KeekotApp)),
+      );
+      final router = container.read(routerProvider);
+      router.go('/nikah/register');
+      await tester.pumpAndSettle();
+      Future<void> tap(String label) async {
+        final target = find.text(label).last;
+        await tester.ensureVisible(target);
+        await tester.pumpAndSettle();
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+
+      for (var step = 0; step < 4; step++) {
+        await tap('Continue');
+      }
+      await tap(status == 'suspended' ? 'Save changes' : 'Submit for approval');
+      expect(
+        repo.calls.where((operation) => operation == 'save'),
+        hasLength(1),
+      );
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        status == 'suspended' ? '/nikah/my-profile' : '/nikah/matches',
+      );
+      expect(
+        repo.profile?['status'],
+        status == 'suspended' ? 'suspended' : 'pending',
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    });
+  }
+
   testWidgets('required fields and consent prevent incomplete submission', (
     tester,
   ) async {
