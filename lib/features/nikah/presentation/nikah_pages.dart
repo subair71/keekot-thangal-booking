@@ -25,11 +25,12 @@ class NikahBrowsePage extends ConsumerWidget {
   final bool matches, filters;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final values = ref.watch(nikahFiltersProvider),
-        filter = ref.read(nikahFiltersProvider.notifier);
+    final list = nikahFiltersProvider(matches ? 'matches' : 'browse');
+    final values = ref.watch(list), filter = ref.read(list.notifier);
     final fields = {...values}
       ..remove('cursor')
-      ..remove('sort');
+      ..remove('sort')
+      ..remove('reset');
     final mobile = SanctuaryLayout.mobile(context);
     if (!mobile && !matches) ref.watch(nikahSearchDraftProvider.notifier);
     final matchOwner = matches
@@ -189,10 +190,6 @@ class NikahBrowsePage extends ConsumerWidget {
                     onPressed: () {
                       filter.clear();
                       ref.invalidate(nikahSearchDraftProvider);
-                      filter.set(
-                        'reset',
-                        DateTime.now().millisecondsSinceEpoch,
-                      );
                     },
                     child: const AppText('Clear filters'),
                   ),
@@ -236,8 +233,14 @@ class NikahBrowsePage extends ConsumerWidget {
                       title: matches
                           ? 'No matching profiles on this page'
                           : 'No profiles on this page',
-                      detail:
-                          'Try the next page or adjust your preferences. Required preferences have not been relaxed.',
+                      icon: matches ? Icons.favorite_border : Icons.search,
+                      detail: data['nextCursor'] != null
+                          ? 'Check the next page for more profiles.'
+                          : matches
+                          ? 'You can review your partner preferences.'
+                          : fields.values.any((v) => '${v ?? ''}'.isNotEmpty)
+                          ? 'Try changing your search filters.'
+                          : 'Approved profiles will appear here.',
                     ),
                   if (items.isNotEmpty)
                     LayoutBuilder(
@@ -301,7 +304,7 @@ class _MobileDiscoveryFilters extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final draft = ref.watch(nikahSearchDraftProvider);
-    final filter = ref.read(nikahFiltersProvider.notifier);
+    final filter = ref.read(nikahFiltersProvider('browse').notifier);
     Widget field(String key, String label) => TextFormField(
       style: SanctuaryLayout.inputStyle(context),
       key: ValueKey('$key-${values['reset'] ?? ''}'),
@@ -373,7 +376,6 @@ class _MobileDiscoveryFilters extends ConsumerWidget {
               onPressed: () {
                 filter.clear();
                 ref.invalidate(nikahSearchDraftProvider);
-                filter.set('reset', DateTime.now().millisecondsSinceEpoch);
               },
               child: const AppText('Clear filters'),
             ),
@@ -849,8 +851,9 @@ class NikahContactsPage extends ConsumerWidget {
   const NikahContactsPage({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final filters = ref.watch(nikahFiltersProvider),
-        controller = ref.read(nikahFiltersProvider.notifier),
+    final list = nikahFiltersProvider('contacts');
+    final filters = ref.watch(list),
+        controller = ref.read(list.notifier),
         tab = '${filters['tab'] ?? 'incoming'}';
     return NikahFrame(
       title: 'Contact requests',

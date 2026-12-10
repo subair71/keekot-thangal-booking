@@ -55,7 +55,8 @@ export function validateProfile(input: Json, submit: boolean, minimumAge = 18, n
   if (submit && !privateData.consent) fail('Consent is required before submitting a profile.');
   return {publicData, privateData, preferences: preferences(input.preferences)};
 }
-export const live = (p?: Json | null) => !!p && p.status === 'approved' && p.active === true && !p.deleted;
+export const live = (p: Json | undefined, privateData: Json | undefined) =>
+  p?.status === 'approved' && p.active === true && !p.deleted && privateData?.consent === true;
 export const pairKey = (a: string, b: string) => createHash('sha256').update([a, b].sort().join(':')).digest('hex');
 const reasonLabels: Json = {age: 'Within your preferred age range', country: 'Preferred country', state: 'Preferred state', district: 'Preferred district', maritalStatus: 'Preferred marital status', education: 'Preferred education', occupation: 'Preferred occupation'};
 export function evaluatePreferences(prefs: Json, candidate: Json): {eligible: boolean; reasons: string[]; score: number} {

@@ -52,6 +52,7 @@ final sampleNikah = <String, dynamic>{
 
 class FakeNikah implements NikahRepository {
   final calls = <String>[];
+  final browseRequests = <NikahMap>[];
   NikahMap? profile = sampleNikah;
   bool failSave = false, revoked = false, failCounts = false;
   bool failLoad = false;
@@ -83,11 +84,19 @@ class FakeNikah implements NikahRepository {
       if (failLoad) throw Exception('offline');
       return {'profile': profile};
     }
+    if (operation == 'moderate' && values['action'] == 'approve') {
+      if (values['expectedRevision'] != profile?['revision']) {
+        throw StateError('Unexpected review revision');
+      }
+      profile = {...profile!, 'status': 'approved'};
+      return {'status': 'approved'};
+    }
     if (operation == 'save') {
       if (failSave) throw Exception('offline');
       return {'profileId': 'NK-DEMO01', 'revision': 2, 'status': 'pending'};
     }
     if (operation == 'browse') {
+      browseRequests.add(values);
       return {
         'items': [
           for (final item in [
@@ -267,6 +276,17 @@ void main() {
       }
       await openDashboard();
     }
+    await tap(
+      SanctuaryLayout.mobile(tester.element(find.byType(NikahDashboard)))
+          ? 'Open pending reviews'
+          : 'Review',
+    );
+    await tap('Review profile');
+    await tap('Approve');
+    await tap('Confirm');
+    expect(repo.profile?['status'], 'approved');
+    expect(find.text('Approve'), findsNothing);
+    await openDashboard();
     for (final (label, path) in [
       ('Create a profile for a visitor', '/admin/nikah/new'),
       if (!SanctuaryLayout.mobile(tester.element(find.byType(NikahDashboard))))
@@ -447,6 +467,28 @@ void main() {
       },
     );
   }
+  testWidgets('browse filters and pagination do not narrow matching results', (
+    tester,
+  ) async {
+    final repo = FakeNikah();
+    final container = await mount(
+      tester,
+      const NikahBrowsePage(matches: true),
+      repo,
+    );
+    final browse = container.listen(nikahFiltersProvider('browse'), (_, _) {});
+    addTearDown(browse.close);
+    final filters = container.read(nikahFiltersProvider('browse').notifier);
+    filters.set('district', 'Thrissur');
+    filters.cursor('NK-DEMO11');
+    container.invalidate(nikahQueryProvider);
+    await tester.pumpAndSettle();
+    final request = repo.browseRequests.last;
+    expect(request['matches'], true);
+    expect(request['filters'], isEmpty);
+    expect(request['cursor'], isNull);
+  });
+
   testWidgets('required fields and consent prevent incomplete submission', (
     tester,
   ) async {

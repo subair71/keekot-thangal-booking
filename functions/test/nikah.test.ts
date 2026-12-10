@@ -24,10 +24,12 @@ test('discovery is an explicit allowlist without private fields or moderation me
   for (const field of ['dob', 'phone', 'guardianPhone', 'fullName', 'ownerId', 'moderationReason']) assert.equal(publicData[field], undefined);
 });
 test('all non-approved, paused, suspended and deleted states are hidden', () => {
-  assert.equal(live({status: 'approved', active: true}), true);
-  for (const status of ['draft', 'pending', 'rejected', 'suspended']) assert.equal(live({status, active: true}), false);
-  assert.equal(live({status: 'approved', active: false}), false);
-  assert.equal(live({status: 'approved', active: true, deleted: true}), false);
+  assert.equal(live({status: 'approved', active: true}, {consent: true}), true);
+  assert.equal(live({status: 'approved', active: true}, {consent: false}), false);
+  assert.equal(live({status: 'approved', active: true}, undefined), false);
+  for (const status of ['draft', 'pending', 'rejected', 'suspended']) assert.equal(live({status, active: true}, {consent: true}), false);
+  assert.equal(live({status: 'approved', active: false}, {consent: true}), false);
+  assert.equal(live({status: 'approved', active: true, deleted: true}, {consent: true}), false);
 });
 test('no preference is neutral and missing optional values never earn matching reasons', () => {
   assert.deepEqual(evaluatePreferences({}, {}), {eligible: true, reasons: [], score: 0});

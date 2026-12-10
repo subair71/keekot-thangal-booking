@@ -107,6 +107,8 @@ final nikahActionProvider =
     );
 
 class NikahFilters extends Notifier<NikahMap> {
+  NikahFilters(String scope);
+
   @override
   NikahMap build() {
     ref.watch(authProvider);
@@ -116,11 +118,11 @@ class NikahFilters extends Notifier<NikahMap> {
   void set(String key, dynamic value) =>
       state = {...state, key: value, 'cursor': null};
   void cursor(String? value) => state = {...state, 'cursor': value};
-  void clear() => state = {};
+  void clear() => state = {'reset': (state['reset'] as int? ?? 0) + 1};
 }
 
-final nikahFiltersProvider =
-    NotifierProvider.autoDispose<NikahFilters, NikahMap>(NikahFilters.new);
+final nikahFiltersProvider = NotifierProvider.autoDispose
+    .family<NikahFilters, NikahMap, String>(NikahFilters.new);
 
 class NikahEditor extends Notifier<NikahEditorState> {
   int _generation = 0;

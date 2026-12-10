@@ -79,6 +79,33 @@ test('Nikah transactions, contact authorization and direct access rules', async 
       await db.doc('settings/nikah').delete();
     }
   });
+  await t.test('withdrawn consent hides an approved profile and requires review after resubmission', async () => {
+    const owner = await create('withdraw', 'Woman', true), viewer = await create('withdraw-viewer', 'Man', true);
+    const profile = (await service.mine(owner.a)).profile!;
+    const query = {filters: {profileId: owner.id}};
+    await service.requestContact(viewer.a, owner.id);
+    const requestId = `${viewer.id}_${owner.id}`;
+    await service.respond(owner.a, {requestId, accept: true, fields: ['phone']});
+    const draft = await service.save(owner.a, {...profile, expectedRevision: profile.revision,
+      privateData: {...profile.privateData, consent: false}, submit: false});
+    assert.equal(draft.status, 'draft');
+    assert.equal((await db.doc(`nikahDiscovery/${owner.id}`).get()).exists, false);
+    // Older records can still have an approved status and a stale discovery entry.
+    await db.doc(`nikahProfiles/${owner.id}`).update({status: 'approved'});
+    await db.doc(`nikahDiscovery/${owner.id}`).set({profileId: owner.id});
+    assert.equal((await service.browse(viewer.a, query)).items.length, 0);
+    assert.equal((await service.browse(viewer.a, {...query, matches: true})).items.length, 0);
+    await assert.rejects(() => service.detail(viewer.a, owner.id));
+    await assert.rejects(() => service.detail(viewer.a, owner.id, true));
+    await assert.rejects(() => service.requestContact(viewer.a, owner.id));
+    await assert.rejects(() => service.contactRead(viewer.a, requestId));
+    assert.equal((await service.contacts(owner.a, {})).items.length, 0);
+    const pending = await service.save(owner.a, {...profile, expectedRevision: draft.revision, submit: true});
+    assert.equal(pending.status, 'pending');
+    await service.moderate(admin, {...pending, expectedRevision: pending.revision, action: 'approve'});
+    assert.equal((await service.browse(viewer.a, {...query, matches: true})).items.length, 1);
+    await assert.rejects(() => service.contactRead(viewer.a, requestId));
+  });
   await t.test('simultaneous registration reserves exactly one owner profile', async () => {
     const results = await Promise.allSettled(Array.from({length: 8}, () => service.save(actor('duplicate'), input())));
     assert.equal(results.filter(x => x.status === 'fulfilled').length, 1);
@@ -123,7 +150,7 @@ test('Nikah transactions, contact authorization and direct access rules', async 
   await t.test('pending requests reveal nothing; acceptance reveals only selected fields', async () => {
     await Promise.all(Array.from({length: 4}, () => service.requestContact(b.a, a.id)));
     const requestId = `${b.id}_${a.id}`;
-    assert.equal((await db.collection('nikahRequests').get()).size, 1);
+    assert.equal((await db.collection('nikahRequests').where('sourceId', '==', b.id).get()).size, 1);
     await assert.rejects(() => service.contactRead(b.a, requestId));
     await assert.rejects(() => service.respond(b.a, {requestId, accept: true, fields: ['phone']}));
     await service.respond(a.a, {requestId, accept: true, fields: ['phone']});
@@ -132,12 +159,17 @@ test('Nikah transactions, contact authorization and direct access rules', async 
   });
   await t.test('block hides both profiles and revokes contact even after unblock', async () => {
     await service.block(a.a, {profileId: b.id, blocked: true});
+    assert.ok((await service.blocks(a.a, {})).items.some(p => p.profileId === b.id));
     await assert.rejects(() => service.detail(a.a, b.id)); await assert.rejects(() => service.detail(b.a, a.id));
     await assert.rejects(() => service.contactRead(b.a, `${b.id}_${a.id}`));
     assert.equal((await service.browse(b.a, {filters: {profileId: a.id}})).items.length, 0);
     await service.block(a.a, {profileId: b.id, blocked: false});
     await assert.rejects(() => service.contactRead(b.a, `${b.id}_${a.id}`));
     assert.equal((await service.requestContact(b.a, a.id)).status, 'pending');
+    const requestId = `${b.id}_${a.id}`;
+    await service.respond(a.a, {requestId, accept: false});
+    assert.equal((await service.contacts(b.a, {incoming: false})).items.find(p => p.requestId === requestId)?.status, 'declined');
+    await assert.rejects(() => service.contactRead(b.a, requestId));
   });
   await t.test('pause, suspension, edits and deletion never silently republish', async () => {
     await service.activity(a.a, {profileId: a.id, expectedRevision: (await read(a.id)).revision, active: false});
@@ -152,6 +184,18 @@ test('Nikah transactions, contact authorization and direct access rules', async 
     await assert.rejects(() => service.detail(b.a, a.id, true));
     assert.equal((await service.mine(a.a)).profile, null);
   });
+  await t.test('rejection and correction requests explain the decision and allow resubmission', async () => {
+    const owner = await create('corrections');
+    for (const action of ['reject', 'corrections']) {
+      const revision = (await read(owner.id)).revision;
+      await service.moderate(admin, {profileId: owner.id, expectedRevision: revision, action, reason: 'Please revise the introduction'});
+      const profile = (await service.mine(owner.a)).profile!;
+      assert.equal(profile.status, 'rejected');
+      assert.equal(profile.moderationReason, 'Please revise the introduction');
+      const pending = await service.save(owner.a, {...profile, expectedRevision: revision, submit: true});
+      assert.equal(pending.status, 'pending');
+    }
+  });
   await t.test('admin creation requires consent and verified owner; creation never publishes', async () => {
     await assert.rejects(() => service.save(admin, {...input(), ownerId: 'unverified', ownerConsent: true}));
     await assert.rejects(() => service.save(admin, {...input(), ownerId: actor('admin-owner').uid}));
@@ -163,7 +207,10 @@ test('Nikah transactions, contact authorization and direct access rules', async 
   await t.test('reports and audit events are restricted to administrators', async () => {
     await service.report(actor('reporter'), {profileId: b.id, reason: 'Fictional test report'});
     await assert.rejects(() => service.reports(b.a, {})); await assert.rejects(() => service.auditEvents(b.a, {profileId: b.id}));
-    assert.ok((await service.reports(admin, {})).items.length);
+    const [report] = (await service.reports(admin, {})).items;
+    assert.ok(report);
+    await service.resolveReport(admin, {reportId: report.reportId, reason: 'Reviewed the test profile'});
+    assert.ok(!(await service.reports(admin, {})).items.some(item => item.reportId === report.reportId));
     assert.ok((await service.auditEvents(admin, {profileId: b.id})).items.length);
   });
   await t.test('photo edits withdraw publication, strip metadata, require reapproval and obey blocks', async () => {

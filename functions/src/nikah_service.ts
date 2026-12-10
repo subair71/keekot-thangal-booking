@@ -52,8 +52,8 @@ export class NikahService {
       const changed = !old || JSON.stringify(Object.entries(old.publicData).sort()) !== JSON.stringify(Object.entries(checked.publicData).sort()) || oldPrivate.data()?.dob !== checked.privateData.dob;
       let status = old?.status ?? 'draft';
       if (status !== 'suspended') {
-        if (data.submit === true) status = status === 'approved' && !changed ? 'approved' : 'pending';
-        else if (changed && status !== 'draft') status = 'draft';
+        if (data.submit === true) status = status === 'approved' && !changed && oldPrivate.data()?.consent === true ? 'approved' : 'pending';
+        else if (changed || checked.privateData.consent !== true) status = 'draft';
       }
       const privateChanged = JSON.stringify(Object.entries(oldPrivate.data() ?? {}).sort()) !== JSON.stringify(Object.entries(checked.privateData).sort());
       const profile: Json = {ownerId, creatorId: old?.creatorId ?? a.uid, publicData: checked.publicData,
@@ -64,7 +64,7 @@ export class NikahService {
       tx.set(ownerRef, {profileId: id}); tx.set(ref, profile);
       tx.set(this.privateRef(id), checked.privateData); tx.set(this.prefsRef(id), {values: checked.preferences});
       const discovery = this.db.doc(`nikahDiscovery/${id}`);
-      if (live(profile)) tx.set(discovery, this.indexData(id, profile, checked.privateData)); else tx.delete(discovery);
+      if (live(profile, checked.privateData)) tx.set(discovery, this.indexData(id, profile, checked.privateData)); else tx.delete(discovery);
       this.audit(tx, a, id, data.submit ? 'submit' : 'save', revision);
       return {profileId: id, revision, status};
     });
@@ -91,7 +91,7 @@ export class NikahService {
       const updated = {...profile, status, moderationReason: reason, reviewedRevision: profile.revision, reviewedBy: a.uid,
         reviewedAt: this.clock(), updatedAt: this.clock(), contactEpoch: profile.contactEpoch + 1};
       tx.set(this.profile(id), updated);
-      if (live(updated)) tx.set(this.db.doc(`nikahDiscovery/${id}`), this.indexData(id, updated, priv.data()!));
+      if (live(updated, priv.data())) tx.set(this.db.doc(`nikahDiscovery/${id}`), this.indexData(id, updated, priv.data()!));
       else tx.delete(this.db.doc(`nikahDiscovery/${id}`));
       this.audit(tx, a, id, action, profile.revision, reason); return {status};
     });
@@ -113,7 +113,7 @@ export class NikahService {
         tx.delete(this.privateRef(id)); tx.delete(this.prefsRef(id)); tx.delete(this.db.doc(`nikahOwners/${profile.ownerId}`));
         if (profile.photoId) tx.delete(this.db.doc(`nikahPhotos/${profile.photoId}`));
       } else tx.set(this.profile(id), next);
-      if (!deleting && live(next)) tx.set(this.db.doc(`nikahDiscovery/${id}`), this.indexData(id, next, priv.data()!));
+      if (!deleting && live(next, priv.data())) tx.set(this.db.doc(`nikahDiscovery/${id}`), this.indexData(id, next, priv.data()!));
       else tx.delete(this.db.doc(`nikahDiscovery/${id}`));
       this.audit(tx, a, id, deleting ? 'delete' : data.active ? 'resume' : 'pause', next.revision);
       return {updated: true};
@@ -137,7 +137,7 @@ export class NikahService {
     const [p, priv] = await tx.getAll(this.profile(id), this.privateRef(id)), profile = p.data(); this.exists(profile);
     const pair = await tx.get(this.db.doc(`nikahBlocks/${pairKey(a.uid, profile.ownerId)}`));
     if (pair.data()?.blockedBy?.length) fail('This profile is unavailable.', 'not-found');
-    if (!(ownerAccess && (profile.ownerId === a.uid || a.admin)) && !live(profile)) fail('This profile is unavailable.', 'not-found');
+    if (!(ownerAccess && (profile.ownerId === a.uid || a.admin)) && !live(profile, priv.data())) fail('This profile is unavailable.', 'not-found');
     return {profile, privateData: priv.data() ?? {}};
   }
   async detail(a: Actor, id: string, photo = false) {
@@ -167,7 +167,7 @@ export class NikahService {
       scanned++; cursor = candidate.id;
       const item = await this.db.runTransaction(async tx => {
         const [p, priv, pref] = await tx.getAll(this.profile(candidate.id), this.privateRef(candidate.id), this.prefsRef(candidate.id));
-        const profile = p.data(); if (!live(profile) || profile!.ownerId === a.uid) return null;
+        const profile = p.data(); if (!live(profile, priv.data()) || profile!.ownerId === a.uid) return null;
         const pair = await tx.get(this.db.doc(`nikahBlocks/${pairKey(a.uid, profile!.ownerId)}`));
         if (pair.data()?.blockedBy?.length) return null;
         const value = discoverable(candidate.id, profile!, priv.data()!, new Date(this.clock()));
@@ -225,9 +225,10 @@ export class NikahService {
     if (!owner.exists) fail('An approved, active profile is required.', 'failed-precondition');
     const sourceId = owner.data()!.profileId;
     if (sourceId === targetId) fail('Choose another profile.');
-    const [s, t] = await tx.getAll(this.profile(sourceId), this.profile(targetId));
+    const [s, t, sourcePrivate, targetPrivate] = await tx.getAll(
+      this.profile(sourceId), this.profile(targetId), this.privateRef(sourceId), this.privateRef(targetId));
     const source = s.data(), target = t.data();
-    if (!live(source) || !live(target)) fail('Both profiles must be approved and active.', 'failed-precondition');
+    if (!live(source, sourcePrivate.data()) || !live(target, targetPrivate.data())) fail('Both profiles must be approved and active.', 'failed-precondition');
     const pairRef = this.db.doc(`nikahBlocks/${pairKey(a.uid, target!.ownerId)}`), pair = await tx.get(pairRef);
     if (pair.data()?.blockedBy?.length) fail('Contact is unavailable.', 'permission-denied');
     return {sourceId, source: source!, target: target!, pairEpoch: pair.data()?.epoch ?? 0};
@@ -268,9 +269,10 @@ export class NikahService {
     for (const doc of snap.docs) {
       const item = await this.db.runTransaction(async tx => {
         const request = (await tx.get(doc.ref)).data()!;
-        const [s, t] = await tx.getAll(this.profile(request.sourceId), this.profile(request.targetId));
+        const [s, t, sourcePrivate, targetPrivate] = await tx.getAll(
+          this.profile(request.sourceId), this.profile(request.targetId), this.privateRef(request.sourceId), this.privateRef(request.targetId));
         const source = s.data(), target = t.data();
-        if (!live(source) || !live(target)) return null;
+        if (!live(source, sourcePrivate.data()) || !live(target, targetPrivate.data())) return null;
         const block = await tx.get(this.db.doc(`nikahBlocks/${pairKey(source!.ownerId, target!.ownerId)}`));
         if (block.data()?.blockedBy?.length) return null;
         const valid = request.sourceEpoch === source!.contactEpoch && request.targetEpoch === target!.contactEpoch && request.pairEpoch === (block.data()?.epoch ?? 0);

@@ -109,6 +109,9 @@ const nikahMalayalam = <String, String>{
   'I consent to processing this profile and showing its discovery information to signed-in visitors after admin approval.':
       'ഈ പ്രൊഫൈൽ കൈകാര്യം ചെയ്യുന്നതിനും അഡ്മിൻ അംഗീകാരത്തിന് ശേഷം അതിലെ പ്രദർശന വിവരങ്ങൾ പ്രവേശിച്ച സന്ദർശകർക്ക് കാണിക്കുന്നതിനും ഞാൻ സമ്മതിക്കുന്നു.',
   'Consent': 'സമ്മതം',
+  'Profile changes saved.': 'പ്രൊഫൈലിലെ മാറ്റങ്ങൾ സേവ് ചെയ്തു.',
+  'Profile submitted for admin approval.':
+      'അഡ്മിൻ അംഗീകാരത്തിനായി പ്രൊഫൈൽ സമർപ്പിച്ചു.',
   'Draft saved': 'കരട് സംരക്ഷിച്ചു',
   'Save Draft': 'കരട് സംരക്ഷിക്കുക',
   'Submit for approval': 'അംഗീകാരത്തിന് സമർപ്പിക്കുക',
@@ -143,6 +146,13 @@ const nikahMalayalam = <String, String>{
   'Results are checked in bounded pages. Ranking and age sorting apply within the current page.':
       'ഫലങ്ങൾ പേജുകളായാണ് പരിശോധിക്കുന്നത്. മുൻഗണനയും പ്രായക്രമവും നിലവിലെ പേജിനുള്ളിലാണ്.',
   'First page': 'ആദ്യ പേജ്',
+  'Check the next page for more profiles.':
+      'കൂടുതൽ പ്രൊഫൈലുകൾക്കായി അടുത്ത പേജ് നോക്കൂ.',
+  'You can review your partner preferences.':
+      'പങ്കാളിയെക്കുറിച്ചുള്ള നിങ്ങളുടെ മുൻഗണനകൾ പരിശോധിക്കാം.',
+  'Try changing your search filters.': 'തിരച്ചിൽ ഫിൽറ്ററുകൾ മാറ്റി നോക്കൂ.',
+  'Approved profiles will appear here.':
+      'അംഗീകാരം ലഭിച്ച പ്രൊഫൈലുകൾ ഇവിടെ കാണാം.',
   'Next page': 'അടുത്ത പേജ്',
   'Begin your introduction': 'നിങ്ങളുടെ പരിചയം ആരംഭിക്കുക',
   'Create a profile, choose your preferences and submit it for admin approval.':

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../core/localization/app_language.dart';
 import '../../../core/widgets/components.dart';
 import '../application/nikah_providers.dart';
@@ -130,6 +131,7 @@ class NikahReviewPage extends ConsumerWidget {
           if (p.isEmpty) {
             return const EmptyState(title: 'This profile is unavailable.');
           }
+          final auditList = nikahFiltersProvider('audit/$profileId');
           final mobile = SanctuaryLayout.mobile(context);
           final public = nikahMap(p['publicData']);
           final private = nikahMap(p['privateData']);
@@ -347,7 +349,7 @@ class NikahReviewPage extends ConsumerWidget {
                   NikahData(
                     query: nikahQuery('audit', {
                       'profileId': profileId,
-                      'cursor': ref.watch(nikahFiltersProvider)['cursor'],
+                      'cursor': ref.watch(auditList)['cursor'],
                     }),
                     builder: (audit) => Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -364,13 +366,17 @@ class NikahReviewPage extends ConsumerWidget {
                         if (audit['nextCursor'] != null)
                           TextButton(
                             onPressed: () => ref
-                                .read(nikahFiltersProvider.notifier)
+                                .read(auditList.notifier)
                                 .cursor('${audit['nextCursor']}'),
                             child: const AppText('Next page'),
                           ),
                         TextButton(
                           onPressed: () => ref
-                              .read(nikahFiltersProvider.notifier)
+                              .read(
+                                nikahFiltersProvider(
+                                  'audit/$profileId',
+                                ).notifier,
+                              )
                               .cursor(null),
                           child: const AppText('First page'),
                         ),
