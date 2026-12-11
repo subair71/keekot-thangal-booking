@@ -336,6 +336,7 @@ const malayalam = <String, String>{
   "Directions could not be opened. Please try again.":
       "വഴി തുറക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
   "Get directions": "വഴി കാണുക",
+  "Directions": "വഴി",
   "Detailed directions will appear here when available.":
       "വിശദമായ വഴി ലഭ്യമാകുമ്പോൾ ഇവിടെ കാണാം.",
   "Location": "സ്ഥലം",

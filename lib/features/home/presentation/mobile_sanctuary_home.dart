@@ -14,7 +14,6 @@ import '../../../core/widgets/components.dart';
 import '../data/sanctuary_content.dart';
 import 'home_booking_sheet.dart';
 import 'home_notice_banner.dart';
-import '../../../core/widgets/mobile_reference.dart';
 import 'sanctuary_heading.dart';
 
 const _small = TextStyle(fontSize: 12, height: 1.55);
@@ -111,32 +110,101 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 8),
-              SurfaceCard(
-                padding: 2,
-                child: Column(
-                  children: [
-                    MobileInfoRow(
-                      Icons.confirmation_number_outlined,
-                      'My visitor pass',
-                      detail: 'View your next visit and entry details',
-                      onTap: () => context.go('/my-bookings'),
-                    ),
-                    const Divider(height: 1),
-                    MobileInfoRow(
-                      Icons.location_on_outlined,
-                      'Visitor information',
-                      detail: 'Directions and arrival guidance',
-                      onTap: () => context.go('/information'),
-                    ),
-                  ],
-                ),
-              ),
+              const HomePlanTiles(),
             ],
           ),
         ),
       ),
     ],
   );
+}
+
+/// Redesign: Before your visit as two tiles, pass and visitor information.
+class HomePlanTiles extends StatelessWidget {
+  const HomePlanTiles({super.key});
+  @override
+  Widget build(BuildContext context) {
+    Widget tile(
+      String key,
+      IconData icon,
+      String title,
+      String detail,
+      VoidCallback onTap, {
+      bool sand = false,
+    }) => Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Color(0xffe3e8e2)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: ValueKey('home-plan-$key'),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(13),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: sand
+                      ? const Color(0xfff3ead6)
+                      : const Color(0xffe8f2ec),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  icon,
+                  size: 20,
+                  color: sand ? const Color(0xff7a5d22) : HomeColors.primary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              AppText(
+                title,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  height: 1.3,
+                ),
+              ),
+              const SizedBox(height: 2),
+              AppText(detail, style: _small.copyWith(color: HomeColors.muted)),
+            ],
+          ),
+        ),
+      ),
+    );
+    final tiles = [
+      tile(
+        'pass',
+        Icons.qr_code_2,
+        'My visitor pass',
+        'View your next visit and entry details',
+        () => context.go('/my-bookings'),
+      ),
+      tile(
+        'information',
+        Icons.location_on_outlined,
+        'Visitor information',
+        'Directions and arrival guidance',
+        () => context.go('/information'),
+        sand: true,
+      ),
+    ];
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: tiles[0]),
+          const SizedBox(width: 10),
+          Expanded(child: tiles[1]),
+        ],
+      ),
+    );
+  }
 }
 
 class RemembranceProgrammes extends ConsumerWidget {

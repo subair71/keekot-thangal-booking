@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
@@ -13,66 +14,57 @@ class HomeWelcomeHero extends StatelessWidget {
   static const _description =
       'Plan a reverent visit with Mr. Sayyid Ali Noufal Thangal Al-Aidrose Keekkott for spiritual counsel, guidance, and authentic dua at the sanctified family bungalow.';
 
+  // Redesign: a full-photo card with the copy and actions laid over a
+  // deepening green fade, Book a visit in gold beside Directions.
   Widget _mobileHero(BuildContext context) {
     final type = Theme.of(context).textTheme;
     return Material(
-      color: HomeColors.ivory,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(17),
-        side: const BorderSide(color: HomeColors.outline),
-      ),
+      color: const Color(0xFF153E30),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Stack(
         children: [
-          Stack(
-            alignment: Alignment.centerLeft,
-            children: [
-              Positioned.fill(
-                child: ColoredBox(
-                  color: const Color(0xFF153E30),
-                  child: FractionallySizedBox(
-                    widthFactor: .83,
-                    alignment: Alignment.centerRight,
-                    child: Image.asset(
-                      AppBrand.mobileHeroImage,
-                      fit: BoxFit.cover,
-                      alignment: Alignment.center,
-                      excludeFromSemantics: true,
-                    ),
-                  ),
+          Positioned.fill(
+            child: Image.asset(
+              AppBrand.mobileHeroImage,
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+              excludeFromSemantics: true,
+            ),
+          ),
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0x0D002219),
+                    Color(0x8C002219),
+                    Color(0xE6002219),
+                  ],
+                  stops: [.08, .42, .78],
                 ),
               ),
-              const Positioned.fill(
-                child: DecoratedBox(
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 78, 18, 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DecoratedBox(
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                      colors: [
-                        Color(0xF711392C),
-                        Color(0xE8143A2C),
-                        Color(0xC7163E2D),
-                        Color(0x55183C2D),
-                        Color(0x00183C2D),
-                      ],
-                      stops: [0, .28, .43, .63, .78],
-                    ),
+                    color: Colors.white.withValues(alpha: .15),
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                ),
-              ),
-              Container(
-                constraints: const BoxConstraints(minHeight: 129),
-                alignment: Alignment.centerLeft,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 17,
-                  vertical: 15,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(
                           Icons.location_on_outlined,
@@ -80,7 +72,7 @@ class HomeWelcomeHero extends StatelessWidget {
                           size: 14,
                         ),
                         const SizedBox(width: 5),
-                        Expanded(
+                        Flexible(
                           child: AppText(
                             'Chavakkad, Kerala',
                             style: type.labelMedium?.copyWith(
@@ -90,63 +82,67 @@ class HomeWelcomeHero extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 9),
-                    Semantics(
-                      header: true,
-                      child: AppText(
-                        _title,
-                        style: type.headlineLarge?.copyWith(
-                          color: Colors.white,
-                          shadows: const [
-                            Shadow(color: Color(0x66133222), blurRadius: 4),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 13),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AppText(
-                  _description,
-                  style: type.bodyMedium?.copyWith(color: HomeColors.muted),
+                  ),
                 ),
                 const SizedBox(height: 10),
-                Wrap(
-                  spacing: 13,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                Semantics(
+                  header: true,
+                  child: AppText(
+                    _title,
+                    style: type.headlineLarge?.copyWith(
+                      color: Colors.white,
+                      shadows: const [
+                        Shadow(color: Color(0x66133222), blurRadius: 4),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                AppText(
+                  _description,
+                  style: type.bodySmall?.copyWith(
+                    color: Colors.white.withValues(alpha: .88),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Row(
                   children: [
-                    FilledButton.icon(
-                      key: const ValueKey('home-hero-booking'),
-                      onPressed: () => showHomeBookingSheet(context),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 48),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 8,
+                    Expanded(
+                      child: FilledButton(
+                        key: const ValueKey('home-hero-booking'),
+                        onPressed: () => showHomeBookingSheet(context),
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 48),
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          backgroundColor: HomeColors.gold,
+                          foregroundColor: const Color(0xFF1D1608),
+                          shape: const StadiumBorder(),
                         ),
-                        backgroundColor: const Color(0xFF174534),
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
+                        child: AppText(
+                          'Book a visit',
+                          style: type.titleMedium?.copyWith(
+                            color: const Color(0xFF1D1608),
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
-                      icon: const Icon(Icons.calendar_today_outlined, size: 17),
-                      label: AppText(
-                        'Book a visit',
-                        style: type.titleLarge?.copyWith(color: Colors.white),
                       ),
                     ),
-                    AppText(
-                      'Booking is free',
-                      style: type.bodySmall?.copyWith(color: HomeColors.muted),
+                    const SizedBox(width: 10),
+                    OutlinedButton.icon(
+                      key: const ValueKey('home-hero-directions'),
+                      onPressed: () => context.go('/information'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        foregroundColor: Colors.white,
+                        side: BorderSide(
+                          color: Colors.white.withValues(alpha: .55),
+                          width: 1.5,
+                        ),
+                        shape: const StadiumBorder(),
+                      ),
+                      icon: const Icon(Icons.location_on_outlined, size: 16),
+                      label: const AppText('Directions'),
                     ),
                   ],
                 ),
