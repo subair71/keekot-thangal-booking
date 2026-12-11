@@ -28,7 +28,6 @@ class MobileDashboardOverview extends StatelessWidget {
   final VoidCallback onRefresh;
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final theme = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -57,24 +56,28 @@ class MobileDashboardOverview extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final id in [
-                  'bookingsToday',
-                  'upcoming',
-                  'availableSlots',
-                  'fullSlots',
-                ])
+                for (final (id, icon, accent) in _metrics)
                   SizedBox(
                     width: (c.maxWidth - (columns - 1) * 8) / columns,
                     child: SurfaceCard(
-                      color: scheme.primaryContainer,
-                      borderColor: scheme.primaryContainer,
+                      color: Colors.white,
                       padding: 12,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: accent.withValues(alpha: .12),
+                              borderRadius: BorderRadius.circular(9),
+                            ),
+                            child: Icon(icon, size: 17, color: accent),
+                          ),
+                          const SizedBox(height: 8),
                           Text(
                             '${values[id] ?? 0}',
-                            style: theme.headlineLarge,
+                            style: theme.headlineLarge?.copyWith(color: accent),
                           ),
                           AppText(
                             labels[id]!,
@@ -89,13 +92,36 @@ class MobileDashboardOverview extends StatelessWidget {
           },
         ),
         const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(child: AppText(labels['cancelled']!)),
-            Text("${values['cancelled'] ?? 0}"),
-          ],
+        SurfaceCard(
+          color: _clay.withValues(alpha: .06),
+          borderColor: _clay.withValues(alpha: .25),
+          padding: 12,
+          child: Row(
+            children: [
+              const Icon(Icons.event_busy_outlined, size: 18, color: _clay),
+              const SizedBox(width: 8),
+              Expanded(child: AppText(labels['cancelled']!)),
+              Text(
+                "${values['cancelled'] ?? 0}",
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: _clay,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
   }
 }
+
+const _slate = Color(0xff273c50);
+const _emerald = Color(0xff003527);
+const _clay = Color(0xffa23b2a);
+const _metrics = [
+  ('bookingsToday', Icons.today_outlined, _slate),
+  ('upcoming', Icons.schedule_outlined, _emerald),
+  ('availableSlots', Icons.event_available_outlined, Color(0xff2e7d4f)),
+  ('fullSlots', Icons.block_outlined, _clay),
+];
