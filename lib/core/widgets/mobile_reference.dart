@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/theme/app_theme.dart';
 import '../localization/app_language.dart';
 import 'components.dart';
 
@@ -33,7 +34,7 @@ class MobileInfoRow extends StatelessWidget {
         height: 35,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: ink.withValues(alpha: .085),
+          color: Theme.of(context).colorScheme.primaryContainer,
           borderRadius: BorderRadius.circular(10),
         ),
         child: Icon(icon, size: 18, color: ink),
@@ -78,7 +79,9 @@ class MobileCallout extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
     decoration: BoxDecoration(
-      color: warning ? const Color(0xfffbf1d7) : const Color(0xffeef3e9),
+      color: warning
+          ? SanctuaryPremiumColors.goldWash
+          : SanctuaryPremiumColors.notice,
       border: Border(
         left: BorderSide(
           color: warning ? const Color(0xffbb9142) : const Color(0xff92a985),
