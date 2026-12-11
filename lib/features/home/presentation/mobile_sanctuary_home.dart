@@ -14,7 +14,6 @@ import '../../../core/widgets/components.dart';
 import '../data/sanctuary_content.dart';
 import 'home_booking_sheet.dart';
 import 'home_notice_banner.dart';
-import '../../../core/widgets/mobile_reference.dart';
 import 'sanctuary_heading.dart';
 
 const _small = TextStyle(fontSize: 12, height: 1.55);
@@ -82,7 +81,7 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
           padding: EdgeInsets.symmetric(horizontal: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [HomeNoticeBanner(), NikahHomeCard(), HomePlanTiles()],
+            children: [HomeNoticeBanner(), NikahHomeCard()],
           ),
         ),
       ),
@@ -111,26 +110,7 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 8),
-              SurfaceCard(
-                padding: 2,
-                child: Column(
-                  children: [
-                    MobileInfoRow(
-                      Icons.confirmation_number_outlined,
-                      'My visitor pass',
-                      detail: 'View your next visit and entry details',
-                      onTap: () => context.go('/my-bookings'),
-                    ),
-                    const Divider(height: 1),
-                    MobileInfoRow(
-                      Icons.location_on_outlined,
-                      'Visitor information',
-                      detail: 'Directions and arrival guidance',
-                      onTap: () => context.go('/information'),
-                    ),
-                  ],
-                ),
-              ),
+              const HomePlanTiles(),
             ],
           ),
         ),
@@ -139,7 +119,7 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
   );
 }
 
-/// Redesign: the four common next steps as tiles under the notice.
+/// Redesign: Before your visit as two tiles, pass and visitor information.
 class HomePlanTiles extends StatelessWidget {
   const HomePlanTiles({super.key});
   @override
@@ -199,11 +179,11 @@ class HomePlanTiles extends StatelessWidget {
     );
     final tiles = [
       tile(
-        'book',
-        Icons.calendar_month_outlined,
-        'Book a visit',
-        'Free entry',
-        () => showHomeBookingSheet(context),
+        'pass',
+        Icons.qr_code_2,
+        'My visitor pass',
+        'View your next visit and entry details',
+        () => context.go('/my-bookings'),
       ),
       tile(
         'information',
@@ -211,47 +191,16 @@ class HomePlanTiles extends StatelessWidget {
         'Visitor information',
         'Directions and arrival guidance',
         () => context.go('/information'),
-      ),
-      tile(
-        'videos',
-        Icons.play_circle_outline,
-        'Videos',
-        'Sanctuary videos',
-        () => context.go('/videos'),
-        sand: true,
-      ),
-      tile(
-        'faq',
-        Icons.help_outline,
-        'FAQ',
-        'Frequently Asked Questions',
-        () => context.go('/faq'),
         sand: true,
       ),
     ];
-    return Padding(
-      padding: const EdgeInsets.only(top: 18),
-      child: Column(
+    return IntrinsicHeight(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppText(
-            'Plan your visit',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 10),
-          for (var i = 0; i < tiles.length; i += 2) ...[
-            if (i > 0) const SizedBox(height: 10),
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(child: tiles[i]),
-                  const SizedBox(width: 10),
-                  Expanded(child: tiles[i + 1]),
-                ],
-              ),
-            ),
-          ],
+          Expanded(child: tiles[0]),
+          const SizedBox(width: 10),
+          Expanded(child: tiles[1]),
         ],
       ),
     );
