@@ -151,6 +151,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                       : 'Sign in with your administrator username and password.')
                 : 'Sign in with your mobile number to reserve a visit and keep your pass.',
           ),
+          if (mobile && widget.admin) const StaffRoleSwitch(admin: true),
           if (mobile)
             MobileLoginMark(
               widget.admin

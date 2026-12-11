@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../localization/app_language.dart';
 import 'components.dart';
@@ -210,4 +211,33 @@ class MobileSummaryCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One staff entrance with a role switch between Khadim and Administration.
+class StaffRoleSwitch extends StatelessWidget {
+  const StaffRoleSwitch({super.key, required this.admin});
+  final bool admin;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 18),
+    child: SegmentedButton<bool>(
+      key: const Key('staff-role-switch'),
+      showSelectedIcon: false,
+      segments: const [
+        ButtonSegment(
+          value: false,
+          icon: Icon(Icons.badge_outlined, size: 18),
+          label: AppText('Khadim'),
+        ),
+        ButtonSegment(
+          value: true,
+          icon: Icon(Icons.admin_panel_settings_outlined, size: 18),
+          label: AppText('Administration'),
+        ),
+      ],
+      selected: {admin},
+      onSelectionChanged: (value) =>
+          context.go(value.first ? '/admin/login' : '/khadim/login'),
+    ),
+  );
 }

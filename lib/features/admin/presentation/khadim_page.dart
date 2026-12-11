@@ -95,6 +95,7 @@ class _LoginState extends ConsumerState<KhadimLoginPage> {
                 ? 'Use the credentials provided by the administrator.'
                 : 'Use the phone number and six-digit password provided by the administrator.',
           ),
+          if (mobile) const StaffRoleSwitch(admin: false),
           if (mobile) const MobileLoginMark(Icons.verified_user_outlined),
           Builder(
             builder: (context) {
