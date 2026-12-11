@@ -43,7 +43,7 @@ jobs:
       - uses: google-github-actions/auth@v2
         with:
           project_id: keekot-thangal-booking
-          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
-          service_account: ${{ vars.DEPLOY_SERVICE_ACCOUNT }}
+          workload_identity_provider: projects/630053774074/locations/global/workloadIdentityPools/booking-gh-production/providers/github-main
+          service_account: booking-functions-deployer@keekot-thangal-booking.iam.gserviceaccount.com
       - name: Deploy selected functions
         run: node functions/node_modules/firebase-tools/lib/bin/firebase.js deploy --project keekot-thangal-booking --only "$TARGETS" --non-interactive
