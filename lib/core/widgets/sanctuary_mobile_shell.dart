@@ -171,12 +171,18 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
           Icons.event_available_outlined,
         ),
       ] else ...[
-        ('/', 'Home', Icons.home_outlined),
+        // Redesign: Sanctuary · Book · My pass · Remembrance · More.
+        // Nikah stays on the home card and in More.
+        ('/', 'Sanctuary', Icons.home_outlined),
         ('/book', 'Book', Icons.calendar_month_outlined),
-        ('/my-bookings', 'My pass', Icons.confirmation_number_outlined),
-        ('/nikah', 'Nikah', Icons.favorite_border),
+        ('/my-bookings', 'My pass', Icons.qr_code_2),
+        ('/?section=remembrance', 'Remembrance', Icons.nightlight_outlined),
       ],
-      ('menu', 'Menu', Icons.menu),
+      (
+        'menu',
+        inAdmin || role == MobileWorkspace.khadim ? 'Menu' : 'More',
+        Icons.menu,
+      ),
     ];
     String active = path;
     if (path.startsWith('/khadim/visits/')) active = '/khadim';
@@ -195,8 +201,12 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
         active = '/admin';
       }
     }
+    if (uri.queryParameters['section'] == 'remembrance') {
+      active = '/?section=remembrance';
+    }
     if (!entries.any((e) => e.$1 == active) ||
-        uri.queryParameters['section'] != null) {
+        (uri.queryParameters['section'] != null &&
+            active != '/?section=remembrance')) {
       active = 'menu';
     }
     if (menuOpen) active = 'menu';
@@ -244,7 +254,7 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                         context.go(route);
                       },
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 54),
+                        constraints: const BoxConstraints(minHeight: 62),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
                             vertical: 4,
@@ -254,8 +264,8 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Container(
-                                width: 43,
-                                height: 22,
+                                width: 52,
+                                height: 30,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
                                   color: active == route ? role.tint : null,
@@ -269,7 +279,7 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                                       )
                                     : Icon(
                                         icon,
-                                        size: 17,
+                                        size: 20,
                                         color: active == route
                                             ? role.ink
                                             : AppColors.muted,
