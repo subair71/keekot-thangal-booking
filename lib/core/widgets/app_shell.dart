@@ -63,7 +63,7 @@ class AppShell extends ConsumerWidget {
         : MobileWorkspace.visitor;
     final scaffold = Scaffold(
       backgroundColor: mobile
-          ? const Color(0xfffbfbf7)
+          ? SanctuaryPremiumColors.paper
           : (home ? HomeColors.page : null),
       drawerScrimColor: AppColors.forest.withValues(alpha: .46),
       drawer: mobile ? drawer : null,
