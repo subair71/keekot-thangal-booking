@@ -50,6 +50,18 @@ abstract final class SanctuaryLayout {
       phonePlatform && MediaQuery.sizeOf(context).width < mobileBreakpoint;
 }
 
+/// Mobile palette sampled from the approved premium PDF screen panels.
+/// Preserve the role-specific accent and the existing bundled typefaces.
+abstract final class SanctuaryPremiumColors {
+  static const paper = Color(0xFFFAF9F4);
+  static const surface = Color(0xFFFDFCFA);
+  static const line = Color(0xFFDCE2D9);
+  static const visitorInk = Color(0xFF1B5848);
+  static const visitorTint = Color(0xFFDEEBE1);
+  static const goldWash = Color(0xFFFFF6DE);
+  static const notice = Color(0xFFEEF1E7);
+}
+
 /// Shared Stitch navigation surfaces for both the desktop and mobile shells.
 abstract final class SanctuaryNavigationColors {
   static const container = Color(0xFFEEF6ED);
@@ -67,15 +79,17 @@ final _phoneThemeCache =
 ThemeData mobileSanctuaryTheme(
   ThemeData base, {
   required String language,
-  Color accent = const Color(0xff1b5948),
-  Color tint = const Color(0xffdfebe1),
+  Color accent = SanctuaryPremiumColors.visitorInk,
+  Color tint = SanctuaryPremiumColors.visitorTint,
 }) {
   final variant = (language, accent, tint);
   final cached = _phoneThemeCache[base];
   if (cached != null && cached.variant == variant) return cached.theme;
 
-  const line = Color(0xffd9e1d6), paper = Color(0xfffbfbf7);
-  final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(11));
+  const line = SanctuaryPremiumColors.line,
+      paper = SanctuaryPremiumColors.paper,
+      surface = SanctuaryPremiumColors.surface;
+  final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
   final type = mobileTypography(
     base.textTheme,
     accent: accent,
@@ -89,8 +103,10 @@ ThemeData mobileSanctuaryTheme(
       secondary: accent,
       primaryContainer: tint,
       secondaryContainer: tint,
-      surface: paper,
+      surface: surface,
+      onPrimary: AppColors.white,
       outline: line,
+      outlineVariant: line,
     ),
     textTheme: type,
     filledButtonTheme: FilledButtonThemeData(
@@ -105,7 +121,7 @@ ThemeData mobileSanctuaryTheme(
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         textStyle: type.labelLarge,
-        backgroundColor: Colors.white,
+        backgroundColor: surface,
         foregroundColor: accent,
         minimumSize: const Size(48, 48),
         shape: shape,
@@ -123,7 +139,7 @@ ThemeData mobileSanctuaryTheme(
       ),
     ),
     inputDecorationTheme: base.inputDecorationTheme.copyWith(
-      fillColor: Colors.white,
+      fillColor: surface,
       hintStyle: type.titleMedium?.copyWith(
         color: AppColors.muted,
         fontWeight: FontWeight.w400,
@@ -135,6 +151,14 @@ ThemeData mobileSanctuaryTheme(
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
       helperMaxLines: 6,
       errorMaxLines: 6,
+      border: const OutlineInputBorder(
+        borderRadius: BorderRadius.all(Radius.circular(10)),
+        borderSide: BorderSide(color: line),
+      ),
+      enabledBorder: const OutlineInputBorder(
+        borderRadius: BorderRadius.all(Radius.circular(10)),
+        borderSide: BorderSide(color: line),
+      ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
         borderSide: BorderSide(color: accent, width: 2),
@@ -142,23 +166,35 @@ ThemeData mobileSanctuaryTheme(
     ),
     chipTheme: base.chipTheme.copyWith(
       labelStyle: type.labelMedium,
-      backgroundColor: Colors.white,
+      backgroundColor: surface,
       selectedColor: tint,
       checkmarkColor: accent,
       side: const BorderSide(color: line),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
     ),
     dialogTheme: base.dialogTheme.copyWith(
-      backgroundColor: Colors.white,
+      backgroundColor: surface,
       insetPadding: const EdgeInsets.all(18),
     ),
     bottomSheetTheme: base.bottomSheetTheme.copyWith(
-      backgroundColor: Colors.white,
+      backgroundColor: surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
     ),
-    cardTheme: base.cardTheme.copyWith(color: Colors.white),
+    cardTheme: base.cardTheme.copyWith(
+      color: surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(SanctuaryLayout.cardRadius),
+        side: const BorderSide(color: line),
+      ),
+    ),
+    appBarTheme: base.appBarTheme.copyWith(backgroundColor: paper),
+    drawerTheme: base.drawerTheme.copyWith(backgroundColor: paper),
+    navigationBarTheme: base.navigationBarTheme.copyWith(
+      backgroundColor: surface,
+      indicatorColor: tint,
+    ),
     dividerColor: line,
   );
   _phoneThemeCache[base] = (variant: variant, theme: theme);
