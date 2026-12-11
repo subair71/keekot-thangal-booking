@@ -223,46 +223,70 @@ class _PassCardState extends ConsumerState<PassCard> {
     }
     final options =
         mobile && widget.view == 'options' && b.canCancel && widget.allowCancel;
-    final summary = SurfaceCard(
-      color: mobile ? Colors.white : AppColors.ivory,
-      borderColor: mobile ? AppColors.outline : AppColors.brass,
+    final heading = Theme.of(context).textTheme.headlineMedium;
+    final mobileHeader = Container(
+      color: const Color(0xff003527),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12,
-            runSpacing: 12,
+          Row(
             children: [
-              if (mobile)
-                const AppText(
+              const Expanded(
+                child: AppText(
                   'Maqam visitor pass',
                   uppercase: true,
                   style: TextStyle(
-                    fontSize: 9,
+                    fontSize: 10,
                     letterSpacing: 1.3,
                     fontWeight: FontWeight.bold,
+                    color: Color(0xffc8a96a),
                   ),
                 ),
+              ),
               StatusBadge(
-                mobile ? b.status : b.status.toUpperCase(),
+                b.status,
                 danger: b.status == 'cancelled',
                 neutral: b.status == 'expired',
               ),
-              if (!mobile) const Emblem(size: 44),
             ],
           ),
+          const SizedBox(height: 10),
+          AppText(
+            VisitClock.dayLabel(b.visitDate),
+            style: heading?.copyWith(color: Colors.white),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '${b.timeLabel} IST · ${b.visitors} ${tr(context, 'visitors')}',
+            style: TextStyle(color: Colors.white.withValues(alpha: .86)),
+          ),
+        ],
+      ),
+    );
+    final details = Padding(
+      padding: mobile
+          ? const EdgeInsets.fromLTRB(18, 4, 18, 18)
+          : EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!mobile)
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                StatusBadge(
+                  b.status.toUpperCase(),
+                  danger: b.status == 'cancelled',
+                  neutral: b.status == 'expired',
+                ),
+                const Emblem(size: 44),
+              ],
+            ),
           if (mobile) ...[
-            const SizedBox(height: 10),
-            AppText(
-              VisitClock.dayLabel(b.visitDate),
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-            Text(
-              '${b.timeLabel} IST · ${b.visitors} ${tr(context, 'visitors')}',
-            ),
-            const Divider(height: 18),
             for (final item in [
               ('Visitor', b.visitorName),
               ('Visitor Phone Number', b.visitorPhoneDisplay),
@@ -355,8 +379,14 @@ class _PassCardState extends ConsumerState<PassCard> {
                 label: tr(context, 'Private QR pass for entry staff'),
                 image: true,
                 child: Container(
-                  color: AppColors.white,
                   padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(mobile ? 16 : 0),
+                    border: mobile
+                        ? Border.all(color: const Color(0xffe8f2ec), width: 2)
+                        : null,
+                  ),
                   child: QrImageView(
                     data: b.qrToken,
                     size: mobile
@@ -439,6 +469,24 @@ class _PassCardState extends ConsumerState<PassCard> {
         ],
       ),
     );
+    final summary = mobile
+        ? Material(
+            color: Colors.white,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(22),
+              side: const BorderSide(color: AppColors.outline),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [mobileHeader, const _Perforation(), details],
+            ),
+          )
+        : SurfaceCard(
+            color: AppColors.ivory,
+            borderColor: AppColors.brass,
+            child: details,
+          );
     if (!options) return summary;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -474,4 +522,21 @@ class _PassCardState extends ConsumerState<PassCard> {
       ],
     );
   }
+}
+
+class _Perforation extends StatelessWidget {
+  const _Perforation();
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 16,
+    child: LayoutBuilder(
+      builder: (context, c) => Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          for (var i = 0; i < (c.maxWidth / 12).floor(); i++)
+            Container(width: 6, height: 1.5, color: AppColors.outline),
+        ],
+      ),
+    ),
+  );
 }
