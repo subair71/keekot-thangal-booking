@@ -143,6 +143,7 @@ const sanctuaryMalayalam = <String, String>{
   "Maqam services": "മഖാം സേവനങ്ങൾ",
   "Menu": "മെനു",
   "More": "കൂടുതൽ",
+  "Khadim": "ഖാദിം",
   "Your next visit": "നിങ്ങളുടെ അടുത്ത സന്ദർശനം",
   "visitor": "സന്ദർശകൻ",
   "visitors": "സന്ദർശകർ",
