@@ -39,6 +39,22 @@ class SlotCard extends StatelessWidget {
             SlotStatus.past => 'Expired',
           };
     final ink = Theme.of(context).colorScheme.primary;
+    // Redesign (mobile): selected is a mint tile with a heavy emerald border,
+    // "few left" carries a gold border, unavailable tiles sit back in grey,
+    // so states differ by shape and weight as well as colour.
+    const mint = Color(0xffe8f2ec), gold = Color(0xffe4cf9b);
+    final mobileFill = selected
+        ? mint
+        : enabled
+        ? Colors.white
+        : const Color(0xfff2f3ef);
+    final mobileSide = selected
+        ? BorderSide(color: ink, width: 2.5)
+        : limited
+        ? const BorderSide(color: gold, width: 1.5)
+        : BorderSide(
+            color: enabled ? AppColors.outline : const Color(0xffcdd3cd),
+          );
     return Semantics(
       // Keep the full time range available to assistive technology while the
       // visible tile uses the same compact start-time design as the home sheet.
@@ -52,17 +68,24 @@ class SlotCard extends StatelessWidget {
         onPressed: enabled ? onSelect : null,
         style: OutlinedButton.styleFrom(
           padding: EdgeInsets.all(mobile ? 2 : 9),
-          backgroundColor: selected
-              ? (mobile ? ink : AppColors.emerald)
+          backgroundColor: mobile
+              ? mobileFill
+              : selected
+              ? AppColors.emerald
               : enabled
-              ? (mobile ? Colors.white : AppColors.ivory)
+              ? AppColors.ivory
               : AppColors.disabled,
-          foregroundColor: selected ? AppColors.ivory : AppColors.primary,
-          side: BorderSide(
-            color: selected
-                ? (mobile ? ink : AppColors.brass)
-                : AppColors.outline,
-          ),
+          foregroundColor: selected && !mobile
+              ? AppColors.ivory
+              : AppColors.primary,
+          shape: mobile
+              ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))
+              : null,
+          side: mobile
+              ? mobileSide
+              : BorderSide(
+                  color: selected ? AppColors.brass : AppColors.outline,
+                ),
         ),
         child: Column(
           mainAxisSize: mobile ? MainAxisSize.min : MainAxisSize.max,
@@ -109,7 +132,7 @@ class SlotCard extends StatelessWidget {
               style: TextStyle(
                 fontSize: 10,
                 color: selected
-                    ? AppColors.mintStrong
+                    ? (mobile ? ink : AppColors.mintStrong)
                     : limited
                     ? AppColors.limitedText
                     : enabled
