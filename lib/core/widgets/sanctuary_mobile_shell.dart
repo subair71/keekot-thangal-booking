@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -94,6 +95,7 @@ class SanctuaryAppBar extends StatelessWidget {
       ],
     );
     final largeText = MediaQuery.textScalerOf(context).scale(13) > 19;
+    final native = !kIsWeb;
     return ColoredBox(
       color: SanctuaryPremiumColors.paper,
       child: SafeArea(
@@ -103,7 +105,10 @@ class SanctuaryAppBar extends StatelessWidget {
             border: Border(bottom: BorderSide(color: SanctuaryPremiumColors.line)),
           ),
           child: Padding(
-            padding: EdgeInsets.fromLTRB(16, home ? 6 : 3, 8, home ? 6 : 3),
+            padding: EdgeInsets.fromLTRB(
+              16, native ? 7 : (home ? 6 : 3), 8,
+              native ? 7 : (home ? 6 : 3),
+            ),
             child: largeText
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -157,6 +162,7 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
     final user = ref.watch(authProvider).asData?.value;
     final path = uri.path;
     final role = MobileWorkspace.forPage(path, user);
+    final native = !kIsWeb;
     final inAdmin =
         role == MobileWorkspace.admin || path.startsWith('/admin/nikah');
     final entries = <(String, String, IconData)>[
@@ -248,32 +254,34 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                         context.go(route);
                       },
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 54),
+                        constraints: BoxConstraints(minHeight: native ? 64 : 54),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 4,
+                          padding: EdgeInsets.symmetric(
+                            vertical: native ? 7 : 4,
                             horizontal: 1,
                           ),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Container(
-                                width: 43,
-                                height: 22,
+                                width: native ? 49 : 43,
+                                height: native ? 28 : 22,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
-                                  color: active == route ? role.tint : null,
+                                  color: active == route
+                                      ? (native ? SanctuaryPremiumColors.goldWash : role.tint)
+                                      : null,
                                   borderRadius: BorderRadius.circular(15),
                                 ),
                                 child: route == '/nikah'
                                     ? SvgPicture.asset(
                                         'assets/brand/nikah-bands.svg',
-                                        width: 17,
-                                        height: 17,
+                                        width: native ? 21 : 17,
+                                        height: native ? 21 : 17,
                                       )
                                     : Icon(
                                         icon,
-                                        size: 17,
+                                        size: native ? 22 : 17,
                                         color: active == route
                                             ? role.ink
                                             : AppColors.muted,
