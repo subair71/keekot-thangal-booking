@@ -2,7 +2,9 @@ import '../core/localization/app_language.dart';
 
 import '../core/localization/maqam_localizations.dart';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/config/app_config.dart';
@@ -66,7 +68,7 @@ class KeekotApp extends ConsumerWidget {
                     child: child!,
                   )
                 : child!;
-            return AppTextScaler.wrap(
+            final surface = AppTextScaler.wrap(
               context,
               config.environment == 'production'
                   ? content
@@ -84,11 +86,14 @@ class KeekotApp extends ConsumerWidget {
                                   vertical: 6,
                                 ),
                                 child: Text(
-                                  '${config.environment.toUpperCase()} · Test bookings only',
+                                  config.environment == 'preview'
+                                      ? 'DEMO ONLY · No real bookings\nTest: 9999999999 · OTP 000000 · Passcode 2468'
+                                      : '${config.environment.toUpperCase()} · Test bookings only',
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(
                                     color: AppColors.white,
-                                    fontSize: 12,
+                                    fontSize: 10,
+                                    height: 1.25,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -96,9 +101,27 @@ class KeekotApp extends ConsumerWidget {
                             ),
                           ),
                         ),
-                        Expanded(child: content),
+                        Expanded(
+                          child: MediaQuery.removePadding(
+                            context: context,
+                            removeTop: true,
+                            child: content,
+                          ),
+                        ),
                       ],
                     ),
+            );
+            if (kIsWeb) return surface;
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: const SystemUiOverlayStyle(
+                statusBarColor: Colors.transparent,
+                statusBarIconBrightness: Brightness.dark,
+                statusBarBrightness: Brightness.light,
+                systemNavigationBarColor: SanctuaryPremiumColors.surface,
+                systemNavigationBarIconBrightness: Brightness.dark,
+                systemNavigationBarDividerColor: Colors.transparent,
+              ),
+              child: surface,
             );
           },
         ),
