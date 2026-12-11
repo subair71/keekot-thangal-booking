@@ -101,24 +101,7 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
                         ? Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: StatusBadge(
-                                  b.status,
-                                  danger: b.status == 'cancelled',
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              AppText(
-                                VisitClock.dayLabel(b.visitDate),
-                                style: Theme.of(
-                                  context,
-                                ).textTheme.headlineMedium,
-                              ),
-                              Text(
-                                "${b.timeLabel} IST · ${b.visitors} ${tr(context, 'visitors')}",
-                                style: const TextStyle(fontSize: 12),
-                              ),
+                              _MobileBookingHeader(booking: b),
                               const Divider(height: 18),
                               DetailRow('Reference', b.reference),
                               DetailRow('Visitor phone', b.visitorPhoneDisplay),
@@ -385,6 +368,87 @@ class PassPage extends ConsumerWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+class _MobileBookingHeader extends StatelessWidget {
+  const _MobileBookingHeader({required this.booking});
+  final VisitBooking booking;
+  @override
+  Widget build(BuildContext context) {
+    final b = booking;
+    final date = DateTime.parse(b.visitDate);
+    final active = b.upcoming;
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 58,
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            color: active ? const Color(0xff003527) : const Color(0xfff2f3ef),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Column(
+            children: [
+              Text(
+                '${date.day}',
+                style: TextStyle(
+                  fontSize: 22,
+                  height: 1.1,
+                  fontWeight: FontWeight.w700,
+                  color: active ? Colors.white : AppColors.emerald,
+                ),
+              ),
+              Text(
+                months[date.month - 1].toUpperCase(),
+                style: TextStyle(
+                  fontSize: 11,
+                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.w700,
+                  color: active
+                      ? const Color(0xffc8a96a)
+                      : AppColors.emerald.withValues(alpha: .7),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              StatusBadge(b.status, danger: b.status == 'cancelled'),
+              const SizedBox(height: 6),
+              AppText(
+                VisitClock.dayLabel(b.visitDate),
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                "${b.timeLabel} IST · ${b.visitors} ${tr(context, 'visitors')}",
+                style: const TextStyle(fontSize: 12),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
