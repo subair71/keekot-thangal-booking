@@ -21,6 +21,23 @@ const nikahProfileShortcuts = [
   ('Contact requests', '/nikah/contacts', Icons.mail_outline),
 ];
 
+const nikahRose = Color(0xff714754);
+const nikahRoseTint = Color(0xfff6ecef);
+
+final nikahTileStyle = OutlinedButton.styleFrom(
+  foregroundColor: nikahRose,
+  backgroundColor: nikahRoseTint,
+  minimumSize: const Size(0, 48),
+  side: const BorderSide(color: Color(0xffe6cfd6)),
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+);
+
+final nikahOutlineStyle = OutlinedButton.styleFrom(
+  foregroundColor: nikahRose,
+  side: const BorderSide(color: nikahRose),
+  shape: const StadiumBorder(),
+);
+
 const nikahApprovalNotice =
     'Admin approval is a content review. It does not verify identity or guarantee compatibility.';
 
@@ -73,6 +90,7 @@ class NikahFrame extends StatelessWidget {
                       width: (c.maxWidth - (columns - 1) * 8) / columns,
                       child: OutlinedButton(
                         onPressed: () => context.go(item.$2),
+                        style: nikahTileStyle,
                         child: Row(
                           children: [
                             Icon(item.$3, size: 18),
@@ -204,6 +222,7 @@ class NikahProfileCard extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!preview && SanctuaryLayout.mobile(context)) {
       return SurfaceCard(
+        borderColor: const Color(0xffe6cfd6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -250,6 +269,7 @@ class NikahProfileCard extends StatelessWidget {
             OutlinedButton(
               onPressed: () =>
                   context.go('/nikah/profiles/${profile['profileId']}'),
+              style: nikahOutlineStyle,
               child: const AppText('View profile'),
             ),
           ],
