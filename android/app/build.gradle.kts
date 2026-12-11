@@ -15,6 +15,15 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // Keep the standalone debug preview separate from installed production apps.
+    if (System.getenv("KEEKKOTT_OFFLINE_PREVIEW") == "1") {
+        buildTypes {
+            getByName("debug") {
+                applicationIdSuffix = ".preview"
+            }
+        }
+    }
+
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.keekkottbungalow.maqam"
