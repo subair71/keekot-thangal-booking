@@ -1,0 +1,49 @@
+name: Deploy selected Firebase Functions
+on:
+  workflow_dispatch:
+    inputs:
+      functions:
+        description: Comma-separated function export names
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-firebase-functions
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate deployment targets
+        env:
+          NAMES: ${{ inputs.functions }}
+        run: |
+          if [[ ! "$NAMES" =~ ^[a-zA-Z][a-zA-Z0-9_]*(,[a-zA-Z][a-zA-Z0-9_]*)*$ ]]; then
+            echo "Supply a comma-separated list of function names."
+            exit 1
+          fi
+          echo "TARGETS=functions:${NAMES//,/,functions:}" >> "$GITHUB_ENV"
+      - run: npm ci --prefix functions
+      - run: npm test --prefix functions
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: keekot-thangal-booking
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.DEPLOY_SERVICE_ACCOUNT }}
+      - name: Deploy selected functions
+        run: node functions/node_modules/firebase-tools/lib/bin/firebase.js deploy --project keekot-thangal-booking --only "$TARGETS" --non-interactive
