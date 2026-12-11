@@ -157,11 +157,18 @@ class SurfaceCard extends StatelessWidget {
       ],
     ),
     child: Material(
-      color: color ?? AppColors.white,
+      color: color ??
+          (SanctuaryLayout.mobile(context)
+              ? SanctuaryPremiumColors.surface
+              : AppColors.white),
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: borderColor),
+        side: BorderSide(
+          color: SanctuaryLayout.mobile(context) && borderColor == AppColors.outline
+              ? SanctuaryPremiumColors.line
+              : borderColor,
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
