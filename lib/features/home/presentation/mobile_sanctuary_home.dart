@@ -82,23 +82,9 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
           padding: EdgeInsets.symmetric(horizontal: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [HomeNoticeBanner(), NikahHomeCard()],
+            children: [NikahHomeCard(), HomeNoticeBanner()],
           ),
         ),
-      ),
-      SliverLayoutBuilder(
-        builder: (context, constraints) {
-          // Defer thumbnail requests until the home archive reaches the viewport.
-          if (constraints.remainingPaintExtent > 0) archiveReached = true;
-          return SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-              child: archiveReached
-                  ? const SanctuaryVideoArchive()
-                  : const SanctuaryVideoArchive(loadThumbnails: false),
-            ),
-          );
-        },
       ),
       SliverToBoxAdapter(
         child: Padding(
@@ -134,6 +120,20 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
             ],
           ),
         ),
+      ),
+      SliverLayoutBuilder(
+        builder: (context, constraints) {
+          // Defer thumbnail requests until the home archive reaches the viewport.
+          if (constraints.remainingPaintExtent > 0) archiveReached = true;
+          return SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+              child: archiveReached
+                  ? const SanctuaryVideoArchive()
+                  : const SanctuaryVideoArchive(loadThumbnails: false),
+            ),
+          );
+        },
       ),
     ],
   );
