@@ -47,12 +47,23 @@ class NikahAdminPage extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: SurfaceCard(
+                      borderColor: const Color(0xffe6cfd6),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('${p['displayName'] ?? p['profileId']}'),
-                          Text('${p['profileId']}'),
+                          Text(
+                            '${p['displayName'] ?? p['profileId']}',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          Text(
+                            '${p['profileId']}',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Color(0xff4c6359),
+                            ),
+                          ),
                           if (status == 'reports') Text('${p['reason']}'),
+                          const SizedBox(height: 10),
                           Wrap(
                             spacing: 12,
                             children: [
@@ -63,6 +74,9 @@ class NikahAdminPage extends ConsumerWidget {
                                         '/admin/nikah/review/${p['profileId']}',
                                     queryParameters: query,
                                   ).toString(),
+                                ),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: nikahRose,
                                 ),
                                 child: const AppText('Review profile'),
                               ),

@@ -79,6 +79,7 @@ class AdminBookingListRow extends StatelessWidget {
           tilePadding: const EdgeInsets.symmetric(horizontal: 12),
           childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
           expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+          leading: _VisitorInitial(b.visitorName),
           title: Text(
             b.visitorName,
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
@@ -309,4 +310,26 @@ class _BookingStatus extends StatelessWidget {
       ),
     );
   }
+}
+
+class _VisitorInitial extends StatelessWidget {
+  const _VisitorInitial(this.name);
+  final String name;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 36,
+    height: 36,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: const Color(0xffe9eef3),
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Text(
+      name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase(),
+      style: const TextStyle(
+        fontWeight: FontWeight.w700,
+        color: Color(0xff273c50),
+      ),
+    ),
+  );
 }
