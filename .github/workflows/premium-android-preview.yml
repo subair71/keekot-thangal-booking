@@ -5,10 +5,15 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: premium-android-preview-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    env:
+      KEEKKOTT_OFFLINE_PREVIEW: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -22,22 +27,13 @@ jobs:
           cache: true
       - run: flutter pub get --enforce-lockfile
       - run: dart run build_runner build
-      - name: Create emulator-only Android configuration
+      - name: Build installable offline debug APK
         run: |
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          config = json.loads(Path('config/development.json').read_text())
-          assert config['USE_EMULATORS'] and config['FIREBASE_PROJECT_ID'].startswith('demo-')
-          config['FIREBASE_ANDROID_APP_ID'] = '1:123456789:android:abcdef1234567890'
-          config['EMULATOR_HOST'] = '10.0.2.2'
-          Path('config/android-preview.json').write_text(json.dumps(config))
-          PY
-      - name: Build debug APK (not for production)
-        run: flutter build apk --debug --dart-define-from-file=config/android-preview.json
+          flutter build apk --debug --target=lib/preview_main.dart --dart-define=ENVIRONMENT=preview --dart-define=KEEKKOTT_OFFLINE_PREVIEW=true --build-number=2
+          cp build/app/outputs/flutter-apk/app-debug.apk build/app/outputs/flutter-apk/keekkott-native-preview-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Keekkott-premium-preview-debug
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: Keekkott-native-preview-debug-v2
+          path: build/app/outputs/flutter-apk/keekkott-native-preview-debug.apk
           if-no-files-found: error
           retention-days: 7
