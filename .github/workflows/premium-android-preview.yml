@@ -1,0 +1,43 @@
+name: Premium Android preview APK
+on:
+  push:
+    branches: [feature/premium-pdf-redesign]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.4'
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: dart run build_runner build
+      - name: Create emulator-only Android configuration
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          config = json.loads(Path('config/development.json').read_text())
+          assert config['USE_EMULATORS'] and config['FIREBASE_PROJECT_ID'].startswith('demo-')
+          config['FIREBASE_ANDROID_APP_ID'] = '1:123456789:android:abcdef1234567890'
+          config['EMULATOR_HOST'] = '10.0.2.2'
+          Path('config/android-preview.json').write_text(json.dumps(config))
+          PY
+      - name: Build debug APK (not for production)
+        run: flutter build apk --debug --dart-define-from-file=config/android-preview.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Keekkott-premium-preview-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
