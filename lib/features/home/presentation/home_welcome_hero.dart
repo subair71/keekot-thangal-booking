@@ -16,58 +16,46 @@ class HomeWelcomeHero extends StatelessWidget {
   Widget _mobileHero(BuildContext context) {
     final type = Theme.of(context).textTheme;
     return Material(
-      color: HomeColors.ivory,
+      color: SanctuaryPremiumColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(17),
-        side: const BorderSide(color: HomeColors.outline),
+        side: const BorderSide(color: SanctuaryPremiumColors.line),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Stack(
-            alignment: Alignment.centerLeft,
+            alignment: Alignment.bottomLeft,
             children: [
               Positioned.fill(
-                child: ColoredBox(
-                  color: const Color(0xFF153E30),
-                  child: FractionallySizedBox(
-                    widthFactor: .83,
-                    alignment: Alignment.centerRight,
-                    child: Image.asset(
-                      AppBrand.mobileHeroImage,
-                      fit: BoxFit.cover,
-                      alignment: Alignment.center,
-                      excludeFromSemantics: true,
-                    ),
-                  ),
+                child: Image.asset(
+                  AppBrand.mobileHeroImage,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.center,
+                  excludeFromSemantics: true,
                 ),
               ),
               const Positioned.fill(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
                       colors: [
-                        Color(0xF711392C),
-                        Color(0xE8143A2C),
-                        Color(0xC7163E2D),
-                        Color(0x55183C2D),
-                        Color(0x00183C2D),
+                        Color(0x22133222),
+                        Color(0xA6133222),
+                        Color(0xF2113529),
                       ],
-                      stops: [0, .28, .43, .63, .78],
+                      stops: [0, .45, 1],
                     ),
                   ),
                 ),
               ),
               Container(
-                constraints: const BoxConstraints(minHeight: 129),
-                alignment: Alignment.centerLeft,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 17,
-                  vertical: 15,
-                ),
+                constraints: const BoxConstraints(minHeight: 210),
+                alignment: Alignment.bottomLeft,
+                padding: const EdgeInsets.fromLTRB(18, 28, 18, 18),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,7 +64,7 @@ class HomeWelcomeHero extends StatelessWidget {
                       children: [
                         const Icon(
                           Icons.location_on_outlined,
-                          color: HomeColors.sand,
+                          color: SanctuaryPremiumColors.goldWash,
                           size: 14,
                         ),
                         const SizedBox(width: 5),
@@ -84,13 +72,13 @@ class HomeWelcomeHero extends StatelessWidget {
                           child: AppText(
                             'Chavakkad, Kerala',
                             style: type.labelMedium?.copyWith(
-                              color: HomeColors.sand,
+                              color: SanctuaryPremiumColors.goldWash,
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 9),
+                    const SizedBox(height: 8),
                     Semantics(
                       header: true,
                       child: AppText(
@@ -101,6 +89,28 @@ class HomeWelcomeHero extends StatelessWidget {
                             Shadow(color: Color(0x66133222), blurRadius: 4),
                           ],
                         ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    FilledButton.icon(
+                      key: const ValueKey('home-hero-booking'),
+                      onPressed: () => showHomeBookingSheet(context),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 48),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 8,
+                        ),
+                        backgroundColor: SanctuaryPremiumColors.goldWash,
+                        foregroundColor: AppColors.forest,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      icon: const Icon(Icons.calendar_today_outlined, size: 17),
+                      label: AppText(
+                        'Book a visit',
+                        style: type.labelLarge?.copyWith(color: AppColors.forest),
                       ),
                     ),
                   ],
@@ -117,38 +127,10 @@ class HomeWelcomeHero extends StatelessWidget {
                   _description,
                   style: type.bodyMedium?.copyWith(color: HomeColors.muted),
                 ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 13,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    FilledButton.icon(
-                      key: const ValueKey('home-hero-booking'),
-                      onPressed: () => showHomeBookingSheet(context),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 48),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 8,
-                        ),
-                        backgroundColor: const Color(0xFF174534),
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      icon: const Icon(Icons.calendar_today_outlined, size: 17),
-                      label: AppText(
-                        'Book a visit',
-                        style: type.titleLarge?.copyWith(color: Colors.white),
-                      ),
-                    ),
-                    AppText(
-                      'Booking is free',
-                      style: type.bodySmall?.copyWith(color: HomeColors.muted),
-                    ),
-                  ],
+                const SizedBox(height: 8),
+                AppText(
+                  'Booking is free',
+                  style: type.bodySmall?.copyWith(color: HomeColors.muted),
                 ),
               ],
             ),
