@@ -85,6 +85,12 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: refresh,
     redirect: (context, state) {
       final user = ref.read(authProvider).asData?.value, path = state.uri.path;
+      const offlinePreview = bool.fromEnvironment('KEEKKOTT_OFFLINE_PREVIEW');
+      if (offlinePreview &&
+          (path.startsWith('/admin') || path.startsWith('/khadim') ||
+              (path == '/contact' && state.uri.queryParameters['view'] == 'enquiry'))) {
+        return '/preview-unavailable';
+      }
       final nikahLaunched = ref.read(nikahLaunchedProvider);
       if (path == '/nikah/coming-soon') return nikahLaunched ? '/nikah' : null;
       if (!nikahLaunched && (path == '/nikah' || path.startsWith('/nikah/'))) {
@@ -166,6 +172,28 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state, child) =>
             AppShell(uri: state.uri, child: child),
         routes: [
+          if (const bool.fromEnvironment('KEEKKOTT_OFFLINE_PREVIEW'))
+            GoRoute(
+              path: '/preview-unavailable',
+              builder: (context, _) => PageContainer(
+                width: 500,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const PageHeading('Offline design preview'),
+                    const EmptyState(
+                      title: 'Connected service unavailable',
+                      detail: 'This APK uses sample visitor data only. Staff login and sending enquiries require an Android-enabled Firebase staging project.',
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: () => context.go('/'),
+                      child: const AppText('Home'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           GoRoute(
             path: '/',
             redirect: (_, state) =>
