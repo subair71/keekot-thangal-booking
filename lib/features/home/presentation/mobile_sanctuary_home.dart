@@ -82,7 +82,7 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
           padding: EdgeInsets.symmetric(horizontal: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [HomeNoticeBanner(), NikahHomeCard()],
+            children: [HomeNoticeBanner(), NikahHomeCard(), HomePlanTiles()],
           ),
         ),
       ),
@@ -137,6 +137,125 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
       ),
     ],
   );
+}
+
+/// Redesign: the four common next steps as tiles under the notice.
+class HomePlanTiles extends StatelessWidget {
+  const HomePlanTiles({super.key});
+  @override
+  Widget build(BuildContext context) {
+    Widget tile(
+      String key,
+      IconData icon,
+      String title,
+      String detail,
+      VoidCallback onTap, {
+      bool sand = false,
+    }) => Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Color(0xffe3e8e2)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: ValueKey('home-plan-$key'),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(13),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: sand
+                      ? const Color(0xfff3ead6)
+                      : const Color(0xffe8f2ec),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  icon,
+                  size: 20,
+                  color: sand ? const Color(0xff7a5d22) : HomeColors.primary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              AppText(
+                title,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  height: 1.3,
+                ),
+              ),
+              const SizedBox(height: 2),
+              AppText(detail, style: _small.copyWith(color: HomeColors.muted)),
+            ],
+          ),
+        ),
+      ),
+    );
+    final tiles = [
+      tile(
+        'book',
+        Icons.calendar_month_outlined,
+        'Book a visit',
+        'Free entry',
+        () => showHomeBookingSheet(context),
+      ),
+      tile(
+        'information',
+        Icons.location_on_outlined,
+        'Visitor information',
+        'Directions and arrival guidance',
+        () => context.go('/information'),
+      ),
+      tile(
+        'videos',
+        Icons.play_circle_outline,
+        'Videos',
+        'Sanctuary videos',
+        () => context.go('/videos'),
+        sand: true,
+      ),
+      tile(
+        'faq',
+        Icons.help_outline,
+        'FAQ',
+        'Frequently Asked Questions',
+        () => context.go('/faq'),
+        sand: true,
+      ),
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(top: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppText(
+            'Plan your visit',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 10),
+          for (var i = 0; i < tiles.length; i += 2) ...[
+            if (i > 0) const SizedBox(height: 10),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: tiles[i]),
+                  const SizedBox(width: 10),
+                  Expanded(child: tiles[i + 1]),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 class RemembranceProgrammes extends ConsumerWidget {
