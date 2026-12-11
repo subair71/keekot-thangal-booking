@@ -8,8 +8,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
+import '../../../core/utils/visit_clock.dart';
 import '../../../core/widgets/components.dart';
 import '../data/sanctuary_content.dart';
 import 'home_booking_sheet.dart';
@@ -81,7 +83,11 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
           padding: EdgeInsets.symmetric(horizontal: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [HomeNoticeBanner(), NikahHomeCard()],
+            children: [
+              HomeNextVisitCard(),
+              HomeNoticeBanner(),
+              NikahHomeCard(),
+            ],
           ),
         ),
       ),
@@ -117,6 +123,93 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
       ),
     ],
   );
+}
+
+/// Redesign: the signed-in visitor's next confirmed visit, one tap from
+/// the pass. Hidden when there is no upcoming booking.
+class HomeNextVisitCard extends ConsumerWidget {
+  const HomeNextVisitCard({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bookings = ref.watch(myBookingsProvider).asData?.value ?? const [];
+    final upcoming = bookings.where((b) => b.upcoming).toList()
+      ..sort((a, b) => a.startAt.compareTo(b.startAt));
+    if (upcoming.isEmpty) return const SizedBox.shrink();
+    final next = upcoming.first;
+    final people =
+        '${next.visitors} ${tr(context, next.visitors == 1 ? 'visitor' : 'visitors')}';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: HomeColors.primary,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: const ValueKey('home-next-visit'),
+          onTap: () => context.go('/booking/${next.id}'),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Icon(
+                    Icons.qr_code_2,
+                    size: 32,
+                    color: HomeColors.primary,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const AppText(
+                        'Your next visit',
+                        uppercase: true,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: .8,
+                          color: HomeColors.gold,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${VisitClock.dayLabel(next.visitDate)} · '
+                        '${VisitClock.timeLabel(next.startTime)}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        '$people · ${next.reference}',
+                        style: const TextStyle(
+                          color: Color(0xffb9d3c7),
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Tooltip(
+                  message: tr(context, 'Open pass'),
+                  child: const Icon(Icons.chevron_right, color: Colors.white),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Redesign: Before your visit as two tiles, pass and visitor information.
