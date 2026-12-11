@@ -399,7 +399,7 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
       ];
       return Drawer(
         width: MediaQuery.sizeOf(context).width,
-        backgroundColor: const Color(0xfffcfcf8),
+        backgroundColor: SanctuaryPremiumColors.paper,
         shape: const RoundedRectangleBorder(),
         child: SafeArea(
           child: Column(
@@ -910,8 +910,15 @@ class _NavigationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColors.white,
-    borderRadius: BorderRadius.circular(12),
+    color: SanctuaryLayout.mobile(context)
+        ? SanctuaryPremiumColors.surface
+        : AppColors.white,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12),
+      side: SanctuaryLayout.mobile(context)
+          ? const BorderSide(color: SanctuaryPremiumColors.line)
+          : BorderSide.none,
+    ),
     clipBehavior: Clip.antiAlias,
     child: Column(
       mainAxisSize: MainAxisSize.min,
