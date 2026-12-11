@@ -142,6 +142,7 @@ const sanctuaryMalayalam = <String, String>{
   "Manual entry": "നേരിട്ട് നൽകുക",
   "Maqam services": "മഖാം സേവനങ്ങൾ",
   "Menu": "മെനു",
+  "More": "കൂടുതൽ",
   "Mobile verification": "മൊബൈൽ നമ്പർ സ്ഥിരീകരണം",
   "My assigned visits": "എനിക്ക് ചുമതലപ്പെടുത്തിയ സന്ദർശനങ്ങൾ",
   "My availability": "എന്റെ ലഭ്യത",

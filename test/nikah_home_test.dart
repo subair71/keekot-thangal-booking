@@ -78,9 +78,8 @@ void main() {
         final router = container.read(routerProvider);
         await capturePage(tester, 'nikah_home_${width.toInt()}');
         if (width == 390) {
-          await tester.tap(
-            find.byKey(const ValueKey('bottom-navigation-/nikah')),
-          );
+          // Nikah left the bottom bar in the redesign; open it directly.
+          router.go('/nikah');
           await tester.pumpAndSettle();
           expect(router.routeInformationProvider.value.uri.path, '/nikah');
           expect(repo.calls, contains('browse'));
@@ -142,9 +141,7 @@ void main() {
             await tester.tap(find.text('Got it'));
             await tester.pumpAndSettle();
           }
-          await tester.tap(
-            find.byKey(const ValueKey('bottom-navigation-/nikah')),
-          );
+          container.read(routerProvider).go('/nikah');
           await tester.pumpAndSettle();
           expect(
             container
@@ -274,10 +271,7 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await tester.pumpAndSettle();
-      final button = find.byKey(const ValueKey('bottom-navigation-/nikah'));
-      await tester.ensureVisible(button);
-      await tester.pumpAndSettle();
-      await tester.tap(button);
+      container.read(routerProvider).go('/nikah');
       await tester.pumpAndSettle();
       expect(
         find.text(translateMalayalam(nikahComingSoonMessage)),
