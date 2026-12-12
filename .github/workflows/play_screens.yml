@@ -1,0 +1,25 @@
+name: Play phone screenshots
+on:
+  push:
+    branches: [release/play-review-assets]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.4'
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: dart run build_runner build
+      - run: flutter test test/play_phone_screens_test.dart
+      - uses: actions/upload-artifact@v4
+        with:
+          name: keekkott-play-phones
+          path: build/play-screens/*.png
+          if-no-files-found: error
+          retention-days: 5
