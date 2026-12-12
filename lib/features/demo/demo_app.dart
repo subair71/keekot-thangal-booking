@@ -9,7 +9,7 @@ import '../admin/presentation/khadim_page.dart' show khadimAccountsProvider;
 import '../assignments/assignment_repository.dart';
 import '../nikah/application/nikah_providers.dart';
 import 'demo_nikah.dart';
-import 'demo_store.dart';
+import 'demo_store.dart' hide Row;
 
 class DemoControls extends InheritedWidget {
   const DemoControls({
