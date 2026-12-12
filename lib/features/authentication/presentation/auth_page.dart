@@ -7,7 +7,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
 import '../../../core/widgets/mobile_reference.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,6 +17,7 @@ import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/widgets/components.dart';
+import '../../demo/demo_app.dart';
 
 class AuthPage extends ConsumerStatefulWidget {
   const AuthPage({super.key, this.next = '/my-bookings', this.admin = false});
@@ -68,10 +71,10 @@ class _AuthPageState extends ConsumerState<AuthPage> {
 
     try {
       if (widget.admin) {
-        final result = await ref.read(firebaseBookingProvider).call(
-          'adminLogin',
-          {'username': username.text.trim(), 'password': password.text},
-        );
+        final result = await ref.read(appCallableProvider)('adminLogin', {
+          'username': username.text.trim(),
+          'password': password.text,
+        });
         await FirebaseAuth.instance.signInWithCustomToken(
           result['token'] as String,
         );
@@ -151,6 +154,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                       : 'Sign in with your administrator username and password.')
                 : 'Sign in with your mobile number to reserve a visit and keep your pass.',
           ),
+          const DemoEntry(),
           if (mobile && widget.admin) const StaffRoleSwitch(admin: true),
           if (mobile)
             MobileLoginMark(
@@ -364,9 +368,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
           if (!widget.admin && mobile)
             MobileCallout(
               sent ? 'Code expired?' : 'Returning visitor?',
-              sent
-                  ? 'Request a fresh code and enter the most recent SMS.'
-                  : 'Sign in with the number used for your booking to find its pass.',
+              sent ? 'Request a fresh code and enter the most recent SMS.' : 'Sign in with the number used for your booking to find its pass.',
               icon: sent ? Icons.schedule : Icons.confirmation_number_outlined,
             )
           else if (!widget.admin)

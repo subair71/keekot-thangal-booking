@@ -45,18 +45,14 @@ class _ContactPageState extends ConsumerState<ContactPage> {
     ref.read(_errorProvider.notifier).set(null);
 
     try {
-      final result = await ref
-          .read(firebaseBookingProvider)
-          .functions
-          .httpsCallable('submitContact')
-          .call<Map<String, dynamic>>({
-            'name': name.text.trim(),
-            'email': email.text.trim(),
-            'phone': phone.text.trim(),
-            'subject': subject.text.trim(),
-            'message': message.text.trim(),
-          });
-      if (result.data['sent'] != true) throw StateError('Email not accepted');
+      final result = await ref.read(appCallableProvider)('submitContact', {
+        'name': name.text.trim(),
+        'email': email.text.trim(),
+        'phone': phone.text.trim(),
+        'subject': subject.text.trim(),
+        'message': message.text.trim(),
+      });
+      if (result['sent'] != true) throw StateError('Email not accepted');
       if (!mounted) return;
       ref.read(_sentProvider.notifier).set(true);
       for (final controller in [name, email, phone, subject, message]) {

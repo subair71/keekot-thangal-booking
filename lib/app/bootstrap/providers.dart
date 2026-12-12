@@ -27,6 +27,10 @@ final firebaseBookingProvider = Provider(
     FirebaseFunctions.instanceFor(region: ref.watch(appConfigProvider).region),
   ),
 );
+final appCallableProvider =
+    Provider<
+      Future<Map<String, dynamic>> Function(String, Map<String, dynamic>)
+    >((ref) => ref.watch(firebaseBookingProvider).call);
 final bookingRepositoryProvider = Provider<BookingRepository>(
   (ref) => ref.watch(firebaseBookingProvider),
 );

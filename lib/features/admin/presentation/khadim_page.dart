@@ -1,4 +1,5 @@
 import '../../../app/theme/app_theme.dart';
+
 import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 
@@ -61,10 +62,10 @@ class _LoginState extends ConsumerState<KhadimLoginPage> {
     ref.read(_errorProvider.notifier).set(null);
 
     try {
-      final result = await ref.read(firebaseBookingProvider).call(
-        'khadimLogin',
-        {'phone': phone.text, 'password': password.text},
-      );
+      final result = await ref.read(appCallableProvider)('khadimLogin', {
+        'phone': phone.text,
+        'password': password.text,
+      });
       await FirebaseAuth.instance.signInWithCustomToken(
         result['token'] as String,
       );
@@ -226,7 +227,7 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
     if (!form.currentState!.validate() || ref.read(_busyProvider)) return;
     ref.read(_busyProvider.notifier).set(true);
     try {
-      await ref.read(firebaseBookingProvider).call('adminSaveKhadim', {
+      await ref.read(appCallableProvider)('adminSaveKhadim', {
         'uid': ref.read(_uidProvider),
         'name': name.text.trim(),
         'phone': phone.text,
@@ -274,7 +275,7 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
     if (confirmed != true || !mounted) return;
     ref.read(_busyProvider.notifier).set(true);
     try {
-      await ref.read(firebaseBookingProvider).call('adminDeleteKhadim', {
+      await ref.read(appCallableProvider)('adminDeleteKhadim', {
         'uid': targetUid,
       });
       if (mounted) {
@@ -356,9 +357,7 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
             eyebrow: mobile
                 ? (editing ? 'Staff account' : 'Administration')
                 : null,
-            subtitle: mobile
-                ? null
-                : 'Every enabled Khadim can view their own visits. Choose additional operational permissions below. Booking reports and assignments are administrator-only.',
+            subtitle: mobile ? null : 'Every enabled Khadim can view their own visits. Choose additional operational permissions below. Booking reports and assignments are administrator-only.',
           ),
           if (mobile && !editing)
             FilledButton.icon(
@@ -611,9 +610,9 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
                                   children: [
                                     AppText(
                                       doc['name'] as String,
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.titleLarge,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleLarge,
                                     ),
                                     const SizedBox(height: 8),
                                     Text('${doc['phone']}'),

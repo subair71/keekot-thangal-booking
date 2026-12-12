@@ -1,4 +1,5 @@
 import '../core/localization/app_language.dart';
+import '../features/demo/demo_app.dart';
 
 import '../core/localization/maqam_localizations.dart';
 
@@ -68,7 +69,14 @@ class KeekotApp extends ConsumerWidget {
                 : child!;
             return AppTextScaler.wrap(
               context,
-              config.environment == 'production'
+              DemoControls.of(context)?.store != null
+                  ? Column(
+                      children: [
+                        const DemoBar(),
+                        Expanded(child: content),
+                      ],
+                    )
+                  : config.environment == 'production'
                   ? content
                   : Column(
                       children: [

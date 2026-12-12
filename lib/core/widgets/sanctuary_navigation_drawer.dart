@@ -12,6 +12,7 @@ import '../../app/bootstrap/providers.dart';
 import '../../app/theme/app_theme.dart';
 import '../localization/app_language.dart';
 import 'components.dart';
+import '../../features/demo/demo_app.dart';
 import 'mobile_reference.dart';
 import 'home_language_button.dart';
 import 'sanctuary_mobile_shell.dart';
@@ -126,6 +127,12 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
           ),
           link('FAQ', const Icon(Icons.help_outline), '/faq'),
           link('Contact us', const Icon(Icons.mail_outline), '/contact'),
+          const DemoEntry(),
+          link(
+            'Privacy and account deletion',
+            const Icon(Icons.privacy_tip_outlined),
+            '/privacy',
+          ),
         ],
       ),
       const _NavigationSection('My Bookings'),
@@ -281,6 +288,12 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
               '/faq',
             ),
             link('Contact us', const Icon(Icons.mail_outline), '/contact'),
+            const DemoEntry(),
+            link(
+              'Privacy and account deletion',
+              const Icon(Icons.privacy_tip_outlined),
+              '/privacy',
+            ),
           ]),
           const SizedBox(height: 12),
           group([
@@ -721,9 +734,8 @@ class _NavigationItem extends StatelessWidget {
               height: 27,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: Theme.of(
-                  context,
-                ).colorScheme.primary.withValues(alpha: .075),
+                color: Theme.of(context).colorScheme.primary
+                    .withValues(alpha: .075),
                 borderRadius: BorderRadius.circular(7),
               ),
               child: IconTheme(

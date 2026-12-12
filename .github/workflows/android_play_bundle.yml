@@ -49,6 +49,7 @@ jobs:
           fi
       - run: flutter pub get --enforce-lockfile
       - run: dart run build_runner build
+      - run: flutter test test/demo_session_test.dart
       - name: Build the Android App Bundle
         run: |
           flutter build appbundle --release --dart-define-from-file=config/production.json \

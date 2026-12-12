@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -11,7 +10,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 
-import 'app/app.dart';
+import 'features/demo/demo_app.dart';
 import 'app/theme/app_theme.dart';
 import 'core/config/app_config.dart';
 import 'core/startup/splash_handoff.dart';
@@ -37,28 +36,35 @@ Future<void> main() async {
     // A failed SDK module download can leave initialization pending on web.
     await _initializeServices(config).timeout(const Duration(seconds: 30));
     // Persistent Firestore disk caching is deliberately not enabled for shared visitor devices.
-    runApp(const ProviderScope(child: KeekotApp()));
+    runApp(const AppSessionHost());
   } catch (e) {
     debugPrint('Startup failed: ${e.runtimeType}');
     runApp(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: buildTheme(),
-        builder: (context, child) => AppTextScaler.wrap(context, child!),
-        home: Builder(
-          builder: (context) {
-            revealStartupSurface();
-            return const Scaffold(
-              body: PageContainer(
-                width: 620,
-                child: EmptyState(
-                  title: 'Visit booking will be available soon',
-                  detail:
-                      'The service is being prepared. Please check again later.',
+      AppSessionHost(
+        unavailable: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(),
+          builder: (context, child) => AppTextScaler.wrap(context, child!),
+          home: Builder(
+            builder: (context) {
+              revealStartupSurface();
+              return const Scaffold(
+                body: PageContainer(
+                  width: 620,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      EmptyState(
+                        title: 'Visit booking will be available soon',
+                        detail: 'The service is being prepared. Please check again later.',
+                      ),
+                      DemoEntry(),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -84,9 +90,8 @@ Future<void> _initializeServices(AppConfig config) async {
     }
     await FirebaseAuth.instance.useAuthEmulator(config.host, 9099);
     FirebaseFirestore.instance.useFirestoreEmulator(config.host, 8080);
-    FirebaseFunctions.instanceFor(
-      region: config.region,
-    ).useFunctionsEmulator(config.host, 5001);
+    FirebaseFunctions.instanceFor(region: config.region)
+        .useFunctionsEmulator(config.host, 5001);
   } else {
     if (kIsWeb && config.appCheckKey.isEmpty) {
       throw StateError('App Check configuration is required');

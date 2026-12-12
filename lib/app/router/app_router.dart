@@ -1,3 +1,4 @@
+import '../../features/privacy/privacy_page.dart';
 import '../../features/booking/presentation/booking_passcode_gate.dart';
 import '../../features/nikah/application/nikah_launch.dart';
 import '../../features/nikah/presentation/nikah_coming_soon.dart';
@@ -77,11 +78,14 @@ String safeNext(String? next) {
   return next;
 }
 
+final initialRouteProvider = Provider<String?>((ref) => null);
+
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _AuthRefresh();
   ref.listen(authProvider, (_, _) => refresh.refresh());
   ref.listen(nikahLaunchedProvider, (_, _) => refresh.refresh());
   final router = GoRouter(
+    initialLocation: ref.watch(initialRouteProvider),
     refreshListenable: refresh,
     redirect: (context, state) {
       final user = ref.read(authProvider).asData?.value, path = state.uri.path;
@@ -200,6 +204,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             redirect: (_, s) =>
                 '/login${s.uri.hasQuery ? '?${s.uri.query}' : ''}',
           ),
+          GoRoute(path: '/privacy', builder: (_, _) => const PrivacyPage()),
           GoRoute(path: '/khadim-login', redirect: (_, _) => '/khadim/login'),
           GoRoute(
             path: '/admin/login',
