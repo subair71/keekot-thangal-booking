@@ -116,8 +116,14 @@ class _AppSessionHostState extends State<AppSessionHost> {
   }
 }
 
-class DemoBar extends StatelessWidget {
+class DemoBar extends StatefulWidget {
   const DemoBar({super.key});
+  @override
+  State<DemoBar> createState() => _DemoBarState();
+}
+
+class _DemoBarState extends State<DemoBar> {
+  bool choosing = false;
   @override
   Widget build(BuildContext context) {
     final controls = DemoControls.of(context)!;
@@ -128,30 +134,40 @@ class DemoBar extends StatelessWidget {
         bottom: false,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Row(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Expanded(
-                child: Text(
-                  'Demo · sample data only\nBooking code: ${store.passcode}',
-                  style: Theme.of(context).textTheme.labelSmall,
-                ),
-              ),
-              PopupMenuButton<String>(
-                tooltip: 'Choose demo role',
-                onSelected: controls.selectRole,
-                itemBuilder: (_) => [
-                  for (final role in ['Visitor', 'Khadim', 'Administrator'])
-                    PopupMenuItem(value: role, child: Text(role)),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Demo · sample data only\nBooking code: ${store.passcode}',
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => setState(() => choosing = !choosing),
+                    child: Text('${store.role} ▾'),
+                  ),
+                  TextButton(
+                    onPressed: controls.exit,
+                    child: const Text('Exit demo'),
+                  ),
                 ],
-                child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Text('${store.role} ▾'),
+              ),
+              if (choosing)
+                Wrap(
+                  children: [
+                    for (final role in ['Visitor', 'Khadim', 'Administrator'])
+                      TextButton(
+                        onPressed: () {
+                          setState(() => choosing = false);
+                          controls.selectRole(role);
+                        },
+                        child: Text(role),
+                      ),
+                  ],
                 ),
-              ),
-              TextButton(
-                onPressed: controls.exit,
-                child: const Text('Exit demo'),
-              ),
             ],
           ),
         ),

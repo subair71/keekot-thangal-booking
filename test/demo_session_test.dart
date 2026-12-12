@@ -50,7 +50,7 @@ void main() {
       await tester.tap(find.text('Explore demo'));
       await tester.pumpAndSettle();
       expect(find.text('Exit demo'), findsOneWidget);
-      await tester.tap(find.byTooltip('Choose demo role'));
+      await tester.tap(find.text('Visitor ▾'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Administrator'));
       await tester.pumpAndSettle();
