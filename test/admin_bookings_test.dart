@@ -288,12 +288,7 @@ void main() {
         await tester.tap(link);
         await tester.pumpAndSettle();
         expect(
-          container
-              .read(routerProvider)
-              .routeInformationProvider
-              .value
-              .uri
-              .path,
+          container.read(routerProvider).state.uri.path,
           '/admin/$destination',
         );
         expect(
@@ -311,15 +306,7 @@ void main() {
         await revealNavigation(tester, dashboard);
         await tester.tap(dashboard);
         await tester.pumpAndSettle();
-        expect(
-          container
-              .read(routerProvider)
-              .routeInformationProvider
-              .value
-              .uri
-              .path,
-          '/admin',
-        );
+        expect(container.read(routerProvider).state.uri.path, '/admin');
         expect(
           find.byKey(const ValueKey('admin-dashboard-navigation')),
           findsOneWidget,
