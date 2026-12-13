@@ -1,4 +1,7 @@
+import 'package:keekot_thangal/app/router/mobile_destinations.dart';
+
 import '../../booking/presentation/booking_passcode_gate.dart';
+
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 
 import '../../booking/presentation/visit_notice_dialog.dart';
@@ -12,7 +15,6 @@ import '../../../app/router/deferred_page.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/widgets/components.dart';
-import '../../../core/widgets/sanctuary_mobile_shell.dart';
 import '../../booking/domain/booking_models.dart';
 import 'quick_booking_card.dart' deferred as quick_booking;
 import 'mobile_quick_booking.dart';
@@ -26,40 +28,19 @@ Future<void> showHomeBookingSheet(BuildContext context) =>
 
 Future<void> _openHomeBookingSheet(BuildContext context) async {
   final router = GoRouter.of(context);
-  final navigator = Navigator.of(context, rootNavigator: true);
-  final host = Scaffold.maybeOf(context);
-  final mobile = SanctuaryLayout.mobile(context);
-  final next = mobile
-      ? await showModalBottomSheet<String>(
-          context: context,
-          useRootNavigator: true,
-          isScrollControlled: true,
-          useSafeArea: true,
-          enableDrag: false,
-          showDragHandle: false,
-          backgroundColor: Colors.transparent,
-          barrierColor: Colors.transparent,
-          shape: const RoundedRectangleBorder(),
-          routeSettings: const RouteSettings(name: 'home-booking-sheet'),
-          builder: (sheet) => MobileBookingFrame(
-            onDestination: (path) => Navigator.pop(sheet, path),
-            child: const BookingPasscodeGate(child: HomeBookingSheet()),
-          ),
-        )
-      : await showMaqamSheet<String>(
-          context: context,
-          useRootNavigator: true,
-          showDragHandle: true,
-          constraints: const BoxConstraints(maxWidth: 640),
-          routeSettings: const RouteSettings(name: 'home-booking-sheet'),
-          builder: (_) => const BookingPasscodeGate(child: HomeBookingSheet()),
-        );
-  if (!navigator.mounted || next == null) return;
-  if (next == 'menu') {
-    if (host?.mounted == true) host!.openDrawer();
-  } else {
-    router.go(next);
+  if (SanctuaryLayout.mobile(context)) {
+    await router.push<void>('/book/quick');
+    return;
   }
+  final next = await showMaqamSheet<String>(
+    context: context,
+    useRootNavigator: true,
+    showDragHandle: true,
+    constraints: const BoxConstraints(maxWidth: 640),
+    routeSettings: const RouteSettings(name: 'home-booking-sheet'),
+    builder: (_) => const BookingPasscodeGate(child: HomeBookingSheet()),
+  );
+  if (context.mounted && next != null) router.go(next);
 }
 
 class HomeBookingSheet extends ConsumerWidget {
@@ -80,14 +61,18 @@ class HomeBookingSheet extends ConsumerWidget {
           config: config,
           mobileDesign: mobile,
           showViewAll: false,
-          onContinue: () => Navigator.of(context).pop('/book/confirmation'),
+          onContinue: () => mobile
+              ? openDestination(context, '/book/confirmation')
+              : Navigator.of(context).pop('/book/confirmation'),
         ),
       ),
     );
     final close = IconButton(
       key: const ValueKey('home-booking-close'),
       tooltip: tr(context, 'Close'),
-      onPressed: () => Navigator.pop(context),
+      onPressed: () => mobile
+          ? backFromMobilePage(context, Uri(path: '/book/quick'))
+          : Navigator.pop(context),
       icon: const Icon(Icons.close, size: 17),
     );
     if (mobile) {
@@ -114,16 +99,6 @@ class HomeBookingSheet extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Center(
-                    child: Container(
-                      width: 34,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: const Color(0xffbcc5bb),
-                        borderRadius: BorderRadius.circular(3),
-                      ),
-                    ),
-                  ),
                   booking,
                   const SizedBox(height: 8),
                   OutlinedButton(
@@ -135,7 +110,7 @@ class HomeBookingSheet extends ConsumerWidget {
                         visitors: current.visitors,
                         period: 'All times',
                       ));
-                      Navigator.of(context).pop('/book');
+                      openDestination(context, '/book');
                     },
                     child: const AppText('View all availability'),
                   ),

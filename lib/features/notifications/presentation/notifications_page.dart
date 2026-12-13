@@ -1,9 +1,11 @@
+import 'package:keekot_thangal/app/router/mobile_destinations.dart';
+
 import '../../../app/theme/app_theme.dart';
+
 import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../app/bootstrap/providers.dart';
 import '../../../core/widgets/components.dart';
@@ -68,7 +70,10 @@ class NotificationsPage extends ConsumerWidget {
                                     /* Reading a booking remains possible if the read receipt fails. */
                                   }
                                   if (context.mounted) {
-                                    context.go('/booking/${n.bookingId}');
+                                    openDestination(
+                                      context,
+                                      '/booking/${n.bookingId}',
+                                    );
                                   }
                                 },
                                 child: const AppText('View booking'),

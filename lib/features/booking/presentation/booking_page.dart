@@ -1,9 +1,11 @@
+import 'package:keekot_thangal/app/router/mobile_destinations.dart';
+
 import 'visit_date_picker.dart';
 import '../../../core/widgets/adaptive_presentation.dart';
+
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../app/bootstrap/providers.dart';
@@ -137,10 +139,6 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                               context,
                               'No available dates in this booking window.',
                             );
-                            return;
-                          }
-                          if (mobile) {
-                            await context.push<void>('/book?view=calendar');
                             return;
                           }
                           final picked = await pickMaqamDate(
@@ -397,7 +395,10 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                                       ref
                                           .read(draftProvider.notifier)
                                           .select(selected, visitors);
-                                      context.go('/book/confirmation');
+                                      openDestination(
+                                        context,
+                                        '/book/confirmation',
+                                      );
                                     },
                               icon: const Icon(Icons.arrow_forward),
                               label: AppText(
@@ -656,7 +657,10 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                                         ref
                                             .read(draftProvider.notifier)
                                             .select(selected, visitors);
-                                        context.go('/book/confirmation');
+                                        openDestination(
+                                          context,
+                                          '/book/confirmation',
+                                        );
                                       },
                                 icon: const Icon(Icons.check_circle_outline),
                                 label: const AppText('Continue'),

@@ -116,22 +116,67 @@ Future<DateTime?> pickMaqamDate({
   required DateTime firstDate,
   required DateTime lastDate,
   SelectableDayPredicate? selectableDayPredicate,
-}) => usesCupertino(context)
-    ? _wheelPicker(
-        context: context,
-        mode: CupertinoDatePickerMode.date,
-        initial: DateUtils.dateOnly(initialDate),
-        first: DateUtils.dateOnly(firstDate),
-        last: DateUtils.dateOnly(lastDate),
-        selectableDayPredicate: selectableDayPredicate,
-      )
-    : showDatePicker(
-        context: context,
-        initialDate: initialDate,
-        firstDate: firstDate,
-        lastDate: lastDate,
-        selectableDayPredicate: selectableDayPredicate,
-      );
+}) {
+  if (SanctuaryLayout.mobile(context) && !usesCupertino(context)) {
+    var draft = initialDate;
+    return showMaqamSheet<DateTime>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) {
+        final strings = MaterialLocalizations.of(sheet);
+        return SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CalendarDatePicker(
+                  initialDate: initialDate,
+                  firstDate: firstDate,
+                  lastDate: lastDate,
+                  selectableDayPredicate: selectableDayPredicate,
+                  onDateChanged: (value) => draft = value,
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: OverflowBar(
+                    alignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(sheet),
+                        child: Text(strings.cancelButtonLabel),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.pop(sheet, draft),
+                        child: Text(strings.okButtonLabel),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+  return usesCupertino(context)
+      ? _wheelPicker(
+          context: context,
+          mode: CupertinoDatePickerMode.date,
+          initial: DateUtils.dateOnly(initialDate),
+          first: DateUtils.dateOnly(firstDate),
+          last: DateUtils.dateOnly(lastDate),
+          selectableDayPredicate: selectableDayPredicate,
+        )
+      : showDatePicker(
+          context: context,
+          initialDate: initialDate,
+          firstDate: firstDate,
+          lastDate: lastDate,
+          selectableDayPredicate: selectableDayPredicate,
+        );
+}
 
 Future<TimeOfDay?> pickMaqamTime({
   required BuildContext context,

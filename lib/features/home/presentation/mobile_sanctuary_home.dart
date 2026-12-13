@@ -1,3 +1,5 @@
+import 'package:keekot_thangal/app/router/mobile_destinations.dart';
+
 import 'home_welcome_hero.dart';
 import 'media/sanctuary_video_archive.dart';
 import '../../../core/widgets/sanctuary_mobile_shell.dart';
@@ -30,7 +32,6 @@ class MobileSanctuaryHome extends ConsumerStatefulWidget {
 }
 
 class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
-  final scroll = ScrollController();
   bool archiveReached = false;
   @override
   void initState() {
@@ -44,12 +45,6 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
     if (widget.section != oldWidget.section) reveal();
   }
 
-  @override
-  void dispose() {
-    scroll.dispose();
-    super.dispose();
-  }
-
   void reveal() => WidgetsBinding.instance.addPostFrameCallback((_) {
     if (!mounted) return;
     if (widget.section == 'book') {
@@ -59,7 +54,7 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
   });
   @override
   Widget build(BuildContext context) => CustomScrollView(
-    controller: scroll,
+    controller: ref.watch(tabScrollProvider('/')),
     key: const PageStorageKey('sanctuary-mobile-scroll'),
     slivers: [
       // Let the masthead scroll away when enlarged text leaves little room
@@ -146,7 +141,7 @@ class HomeNextVisitCard extends ConsumerWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: const ValueKey('home-next-visit'),
-          onTap: () => context.go('/booking/${next.id}'),
+          onTap: () => openDestination(context, '/booking/${next.id}'),
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Row(
@@ -283,7 +278,7 @@ class HomePlanTiles extends StatelessWidget {
         Icons.location_on_outlined,
         'Visitor information',
         'Directions and arrival guidance',
-        () => context.go('/information'),
+        () => openDestination(context, '/information'),
         sand: true,
       ),
     ];

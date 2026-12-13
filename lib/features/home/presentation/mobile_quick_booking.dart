@@ -1,6 +1,6 @@
+import 'package:keekot_thangal/app/router/mobile_destinations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
 import '../../../app/bootstrap/providers.dart';
@@ -182,7 +182,7 @@ class MobileQuickBooking extends ConsumerWidget {
                         if (onContinue != null) {
                           onContinue!();
                         } else {
-                          context.go('/book/confirmation');
+                          openDestination(context, '/book/confirmation');
                         }
                       },
                 icon: const Icon(Icons.arrow_forward, size: 16),

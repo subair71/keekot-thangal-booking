@@ -1,4 +1,6 @@
+import 'package:keekot_thangal/app/router/mobile_destinations.dart';
 import 'package:keekot_thangal/core/state/screen_value.dart';
+
 import '../../nikah/presentation/nikah_widgets.dart';
 import '../../booking/domain/booking_models.dart';
 import '../../booking/presentation/visit_notice_dialog.dart';
@@ -107,7 +109,8 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
                               DetailRow('Visitor phone', b.visitorPhoneDisplay),
                               const SizedBox(height: 8),
                               FilledButton.icon(
-                                onPressed: () => context.go('/pass/${b.id}'),
+                                onPressed: () =>
+                                    openDestination(context, '/pass/${b.id}'),
                                 icon: const Icon(Icons.qr_code, size: 16),
                                 label: AppText(
                                   b.upcoming ? 'View pass' : 'View booking',
@@ -157,7 +160,8 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
                               ),
                               const SizedBox(height: 18),
                               OutlinedButton.icon(
-                                onPressed: () => context.go('/pass/${b.id}'),
+                                onPressed: () =>
+                                    openDestination(context, '/pass/${b.id}'),
                                 icon: const Icon(Icons.qr_code),
                                 label: AppText(
                                   b.upcoming ? 'View pass' : 'View booking',
@@ -337,7 +341,8 @@ class PassPage extends ConsumerWidget {
                       ),
                       const SizedBox(height: 12),
                       FilledButton.icon(
-                        onPressed: () => context.go('/booking/${booking.id}'),
+                        onPressed: () =>
+                            openDestination(context, '/booking/${booking.id}'),
                         icon: const Icon(Icons.confirmation_number_outlined),
                         label: const AppText('Open visitor pass'),
                       ),

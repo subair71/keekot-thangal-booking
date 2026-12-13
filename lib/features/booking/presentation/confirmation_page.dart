@@ -9,7 +9,9 @@ import 'booking_passcode_gate.dart';
 import '../../../core/errors/app_failure.dart';
 
 import 'package:flutter/material.dart';
+
 import '../../../core/widgets/mobile_reference.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -124,6 +126,7 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
       return;
     }
 
+    FocusManager.instance.primaryFocus?.unfocus();
     ref.read(_busyProvider.notifier).set(true);
     ref.read(_errorProvider.notifier).set(null);
 
@@ -208,6 +211,16 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
     final mobile = SanctuaryLayout.mobile(context);
     final assisted = user?.canBookForVisitor == true;
     final expired = ref.watch(_secondsLeft.select((seconds) => seconds == 0));
+    final confirmButton = FilledButton.icon(
+      onPressed: busy || expired ? null : submit,
+      icon: busy
+          ? const SizedBox.square(
+              dimension: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(Icons.lock_outline),
+      label: AppText(busy ? 'Confirming…' : 'Confirm booking'),
+    );
     final content = loading
         ? const Center(
             child: Padding(
@@ -346,6 +359,7 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                     TextFormField(
                       style: SanctuaryLayout.inputStyle(context),
                       controller: name,
+                      textInputAction: TextInputAction.next,
                       enabled: !busy,
                       maxLength: 100,
                       textCapitalization: TextCapitalization.words,
@@ -390,6 +404,7 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                         style: SanctuaryLayout.inputStyle(context),
                         key: const ValueKey('visitor-phone'),
                         controller: phone,
+                        textInputAction: TextInputAction.done,
                         enabled: !busy,
                         maxLength: 40,
                         keyboardType: TextInputType.phone,
@@ -448,11 +463,7 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                     if (!SanctuaryLayout.mobile(context))
                       const NotificationOptIn(),
                     const SizedBox(height: 20),
-                    FilledButton.icon(
-                      onPressed: busy || expired ? null : submit,
-                      icon: const Icon(Icons.lock_outline),
-                      label: AppText(busy ? 'Confirming…' : 'Confirm booking'),
-                    ),
+                    if (!mobile) confirmButton,
                     const SizedBox(height: 12),
                     TextButton(
                       onPressed: busy ? null : change,
@@ -463,7 +474,7 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
               ),
             ),
           );
-    return PageContainer(
+    final page = PageContainer(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -491,6 +502,19 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
           content,
         ],
       ),
+    );
+    if (!mobile || loading || hold == null) return page;
+    return Column(
+      children: [
+        Expanded(child: page),
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: SizedBox(width: double.infinity, child: confirmButton),
+          ),
+        ),
+      ],
     );
   }
 }

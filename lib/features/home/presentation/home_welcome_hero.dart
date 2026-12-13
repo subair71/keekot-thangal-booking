@@ -1,5 +1,5 @@
+import 'package:keekot_thangal/app/router/mobile_destinations.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
@@ -130,7 +130,7 @@ class HomeWelcomeHero extends StatelessWidget {
                     const SizedBox(width: 10),
                     OutlinedButton.icon(
                       key: const ValueKey('home-hero-directions'),
-                      onPressed: () => context.go('/information'),
+                      onPressed: () => openDestination(context, '/information'),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(0, 48),
                         padding: const EdgeInsets.symmetric(horizontal: 14),

@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/app/router/mobile_destinations.dart';
 import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 
@@ -6,7 +7,9 @@ import 'dart:async';
 import 'availability_state.dart';
 
 import 'package:flutter/material.dart';
+
 import '../../core/widgets/mobile_reference.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -505,7 +508,8 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                                         20
                                     ? null
                                     : StatusBadge(serviceLabel(b)),
-                                onTap: () => context.go(
+                                onTap: () => openDestination(
+                                  context,
                                   '/khadim/visits/${Uri.encodeComponent(b['id'])}',
                                 ),
                               )

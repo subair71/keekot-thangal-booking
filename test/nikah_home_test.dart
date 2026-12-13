@@ -81,7 +81,7 @@ void main() {
           // Nikah left the bottom bar in the redesign; open it directly.
           router.go('/nikah');
           await tester.pumpAndSettle();
-          expect(router.routeInformationProvider.value.uri.path, '/nikah');
+          expect(router.state.uri.path, '/nikah');
           expect(repo.calls, contains('browse'));
           final register = find.widgetWithText(
             OutlinedButton,
@@ -90,10 +90,7 @@ void main() {
           await tester.ensureVisible(register);
           await tester.tap(register);
           await tester.pumpAndSettle();
-          expect(
-            router.routeInformationProvider.value.uri.path,
-            '/nikah/register',
-          );
+          expect(router.state.uri.path, '/nikah/register');
           expect(repo.calls, contains('mine'));
           expect(tester.takeException(), isNull);
         } else {
@@ -106,7 +103,7 @@ void main() {
             await tester.pumpAndSettle();
             await tester.tap(button);
             await tester.pumpAndSettle();
-            expect(router.routeInformationProvider.value.uri.path, path);
+            expect(router.state.uri.path, path);
             expect(repo.calls, contains(operation));
             expect(tester.takeException(), isNull);
             router.go('/');
@@ -249,10 +246,7 @@ void main() {
         ]) {
           router.go(path);
           await tester.pumpAndSettle();
-          expect(
-            router.routeInformationProvider.value.uri.path,
-            '/nikah/coming-soon',
-          );
+          expect(router.state.uri.path, '/nikah/coming-soon');
           expect(find.byType(NikahComingSoonPage), findsOneWidget);
           expect(repo.calls, isEmpty);
         }
@@ -284,13 +278,10 @@ void main() {
       await tester.tap(returnHome);
       await tester.pumpAndSettle();
       final router = container.read(routerProvider);
-      expect(router.routeInformationProvider.value.uri.path, '/');
+      expect(router.state.uri.path, '/');
       router.go('/nikah/register');
       await tester.pumpAndSettle();
-      expect(
-        router.routeInformationProvider.value.uri.path,
-        '/nikah/coming-soon',
-      );
+      expect(router.state.uri.path, '/nikah/coming-soon');
       expect(repo.calls, isEmpty);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();

@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/app/router/mobile_destinations.dart';
 import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 import 'package:flutter/material.dart';
@@ -315,7 +316,10 @@ class _QuickBookingCardState extends ConsumerState<QuickBookingCard> {
                                     if (widget.onContinue != null) {
                                       widget.onContinue!();
                                     } else {
-                                      context.go('/book/confirmation');
+                                      openDestination(
+                                        context,
+                                        '/book/confirmation',
+                                      );
                                     }
                                   },
                             icon: const Icon(Icons.arrow_forward, size: 18),

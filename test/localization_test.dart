@@ -176,9 +176,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.widgetWithText(ListTile, item.$1));
         await tester.pumpAndSettle();
-        final uri = GoRouter.of(
-          tester.element(menu),
-        ).routeInformationProvider.value.uri;
+        final uri = GoRouter.of(tester.element(menu)).state.uri;
         expect(uri.toString(), item.$2);
         expect(find.byType(Drawer), findsNothing);
         expect(tester.takeException(), isNull);

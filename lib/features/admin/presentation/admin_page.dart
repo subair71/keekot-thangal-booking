@@ -523,11 +523,15 @@ class _GateValidationState extends ConsumerState<GateValidation> {
   }
 
   Future<void> scanPass() async {
-    final scanned = await showAdaptiveDialog<String>(
-      context: context,
-      barrierDismissible: true,
-      builder: (_) => const PassScannerDialog(),
-    );
+    final scanned = SanctuaryLayout.mobile(context)
+        ? await Navigator.of(context, rootNavigator: true).push<String>(
+            MaterialPageRoute(builder: (_) => const PassScannerDialog()),
+          )
+        : await showAdaptiveDialog<String>(
+            context: context,
+            barrierDismissible: true,
+            builder: (_) => const PassScannerDialog(),
+          );
     if (!mounted || scanned == null) return;
     token.text = scanned;
     await validate(true);

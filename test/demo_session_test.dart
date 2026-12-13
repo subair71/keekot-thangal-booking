@@ -13,8 +13,9 @@ void main() {
       final day = VisitClock.dayKey(
         VisitClock.now().add(const Duration(days: 1)),
       );
-      final slot = (await store.availability(day)).slots
-          .firstWhere((s) => s.accepts(2));
+      final slot = (await store.availability(
+        day,
+      )).slots.firstWhere((s) => s.accepts(2));
       final grant = await store.verifyPasscode('DEMO1234');
       final hold = await store.createHold(
         slot,

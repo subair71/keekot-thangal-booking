@@ -1,3 +1,5 @@
+import '../../features/home/presentation/home_booking_sheet.dart';
+import 'mobile_destinations.dart';
 import '../../features/privacy/privacy_page.dart';
 import '../../features/booking/presentation/booking_passcode_gate.dart';
 import '../../features/nikah/application/nikah_launch.dart';
@@ -77,6 +79,35 @@ String safeNext(String? next) {
   }
   return next;
 }
+
+StatefulShellBranch tab({
+  required String path,
+  required GoRouterWidgetBuilder builder,
+  GoRouterRedirect? redirect,
+}) => StatefulShellBranch(
+  routes: [
+    GoRoute(
+      path: path,
+      redirect: redirect,
+      pageBuilder: (context, state) => NoTransitionPage<void>(
+        key: state.pageKey,
+        child: MobileDetailPage(
+          uri: state.uri,
+          child: TabContent(path: path, child: builder(context, state)),
+        ),
+      ),
+    ),
+  ],
+);
+
+GoRoute detail({
+  required String path,
+  required GoRouterWidgetBuilder builder,
+}) => GoRoute(
+  path: path,
+  builder: (context, state) =>
+      MobileDetailPage(uri: state.uri, child: builder(context, state)),
+);
 
 final initialRouteProvider = Provider<String?>((ref) => null);
 
@@ -170,29 +201,93 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state, child) =>
             AppShell(uri: state.uri, child: child),
         routes: [
-          GoRoute(
-            path: '/',
-            redirect: (_, state) =>
-                state.uri.queryParameters['section'] == 'questions'
-                ? '/faq'
-                : null,
-            builder: (_, state) =>
-                HomePage(section: state.uri.queryParameters['section']),
+          StatefulShellRoute.indexedStack(
+            builder: (_, _, shell) => shell,
+            branches: [
+              tab(
+                path: '/',
+                redirect: (_, state) =>
+                    state.uri.queryParameters['section'] == 'questions'
+                    ? '/faq'
+                    : state.uri.queryParameters['section'] == 'remembrance'
+                    ? '/remembrance'
+                    : null,
+                builder: (_, state) =>
+                    HomePage(section: state.uri.queryParameters['section']),
+              ),
+              tab(
+                path: '/my-bookings',
+                builder: (_, _) => DeferredPage(
+                  bookings.loadLibrary,
+                  () => bookings.MyBookingsPage(),
+                ),
+              ),
+              tab(
+                path: '/remembrance',
+                builder: (_, _) => const HomePage(section: 'remembrance'),
+              ),
+            ],
           ),
-          GoRoute(path: '/videos', builder: (_, _) => const VideoGalleryPage()),
-          GoRoute(
+          StatefulShellRoute.indexedStack(
+            builder: (_, _, shell) => shell,
+            branches: [
+              tab(
+                path: '/admin',
+                builder: (_, _) =>
+                    DeferredPage(admin.loadLibrary, () => admin.AdminPage()),
+              ),
+              tab(
+                path: '/admin/bookings',
+                builder: (_, state) => DeferredPage(
+                  admin.loadLibrary,
+                  () => admin.AdminPage(
+                    section: 'bookings',
+                    export: state.uri.queryParameters['view'] == 'export',
+                  ),
+                ),
+              ),
+              tab(
+                path: '/admin/gate',
+                builder: (_, state) => DeferredPage(
+                  admin.loadLibrary,
+                  () => admin.AdminPage(section: 'gate'),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellRoute.indexedStack(
+            builder: (_, _, shell) => shell,
+            branches: [
+              tab(
+                path: '/khadim',
+                builder: (_, _) => DeferredPage(
+                  assignments.loadLibrary,
+                  () => assignments.AssignmentPage(staff: true),
+                ),
+              ),
+              tab(
+                path: '/khadim/availability',
+                builder: (_, _) => DeferredPage(
+                  assignments.loadLibrary,
+                  () => assignments.AvailabilityPage(staff: true),
+                ),
+              ),
+            ],
+          ),
+          detail(path: '/videos', builder: (_, _) => const VideoGalleryPage()),
+          detail(
             path: '/faq',
             builder: (_, _) =>
                 DeferredPage(faq.loadLibrary, () => faq.FaqPage()),
           ),
-          GoRoute(
+          detail(
             path: '/khadim/login',
             builder: (_, _) => DeferredPage(
               khadim.loadLibrary,
               () => khadim.KhadimLoginPage(),
             ),
           ),
-          GoRoute(
+          detail(
             path: '/admin/khadims',
             builder: (_, _) => DeferredPage(
               khadim.loadLibrary,
@@ -204,9 +299,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             redirect: (_, s) =>
                 '/login${s.uri.hasQuery ? '?${s.uri.query}' : ''}',
           ),
-          GoRoute(path: '/privacy', builder: (_, _) => const PrivacyPage()),
+          detail(path: '/privacy', builder: (_, _) => const PrivacyPage()),
           GoRoute(path: '/khadim-login', redirect: (_, _) => '/khadim/login'),
-          GoRoute(
+          detail(
             path: '/admin/login',
             builder: (_, s) => DeferredPage(
               auth.loadLibrary,
@@ -216,28 +311,21 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ),
           ),
-          GoRoute(
+          detail(
             path: '/admin/assignments',
             builder: (_, _) => DeferredPage(
               assignments.loadLibrary,
               () => assignments.AssignmentPage(),
             ),
           ),
-          GoRoute(
+          detail(
             path: '/admin/availability',
             builder: (_, _) => DeferredPage(
               assignments.loadLibrary,
               () => assignments.AvailabilityPage(),
             ),
           ),
-          GoRoute(
-            path: '/khadim',
-            builder: (_, _) => DeferredPage(
-              assignments.loadLibrary,
-              () => assignments.AssignmentPage(staff: true),
-            ),
-          ),
-          GoRoute(
+          detail(
             path: '/khadim/visits/:id',
             builder: (_, state) => DeferredPage(
               assignments.loadLibrary,
@@ -247,14 +335,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ),
           ),
-          GoRoute(
-            path: '/khadim/availability',
-            builder: (_, _) => DeferredPage(
-              assignments.loadLibrary,
-              () => assignments.AvailabilityPage(staff: true),
-            ),
-          ),
-          GoRoute(
+          detail(
             path: '/contact',
             builder: (_, state) => DeferredPage(
               contact.loadLibrary,
@@ -263,7 +344,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ),
           ),
-          GoRoute(
+          detail(
             path: '/login',
             builder: (_, s) => DeferredPage(
               auth.loadLibrary,
@@ -271,7 +352,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                   auth.AuthPage(next: safeNext(s.uri.queryParameters['next'])),
             ),
           ),
-          GoRoute(
+          detail(
+            path: '/book/quick',
+            builder: (_, _) =>
+                const BookingPasscodeGate(child: HomeBookingSheet()),
+          ),
+          detail(
             path: '/book',
             builder: (_, state) => BookingPasscodeGate(
               child: DeferredPage(
@@ -283,7 +369,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ),
           GoRoute(path: '/book/select-slot', redirect: (_, _) => '/book'),
-          GoRoute(
+          detail(
             path: '/book/confirmation',
             builder: (_, _) => BookingPasscodeGate(
               child: DeferredPage(
@@ -292,7 +378,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ),
           ),
-          GoRoute(
+          detail(
             path: '/book/success/:id',
             builder: (_, s) => DeferredPage(
               bookings.loadLibrary,
@@ -300,43 +386,36 @@ final routerProvider = Provider<GoRouter>((ref) {
                   bookings.PassPage(id: s.pathParameters['id']!, success: true),
             ),
           ),
-          GoRoute(
-            path: '/my-bookings',
-            builder: (_, _) => DeferredPage(
-              bookings.loadLibrary,
-              () => bookings.MyBookingsPage(),
-            ),
-          ),
-          GoRoute(
+          detail(
             path: '/booking/:id',
             builder: (_, s) => DeferredPage(
               bookings.loadLibrary,
               () => bookings.PassPage(id: s.pathParameters['id']!),
             ),
           ),
-          GoRoute(
+          detail(
             path: '/pass/:id',
             builder: (_, s) => DeferredPage(
               bookings.loadLibrary,
               () => bookings.PassPage(id: s.pathParameters['id']!),
             ),
           ),
-          GoRoute(
+          detail(
             path: '/information',
             builder: (_, _) => const InformationPage(),
           ),
-          GoRoute(
+          detail(
             path: '/notifications',
             builder: (_, _) => DeferredPage(
               notifications.loadLibrary,
               () => notifications.NotificationsPage(),
             ),
           ),
-          GoRoute(
+          detail(
             path: '/nikah/coming-soon',
             builder: (_, _) => const NikahComingSoonPage(),
           ),
-          GoRoute(
+          detail(
             path: '/nikah',
             builder: (_, state) => DeferredPage(
               nikah.loadLibrary,
@@ -345,35 +424,35 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ),
           ),
-          GoRoute(
+          detail(
             path: '/nikah/register',
             builder: (_, _) => DeferredPage(
               nikah_editor.loadLibrary,
               () => nikah_editor.NikahEditorPage(),
             ),
           ),
-          GoRoute(
+          detail(
             path: '/nikah/my-profile',
             builder: (_, _) => DeferredPage(
               nikah.loadLibrary,
               () => nikah.NikahMyProfilePage(),
             ),
           ),
-          GoRoute(
+          detail(
             path: '/nikah/matches',
             builder: (_, _) => DeferredPage(
               nikah.loadLibrary,
               () => nikah.NikahBrowsePage(matches: true),
             ),
           ),
-          GoRoute(
+          detail(
             path: '/nikah/contacts',
             builder: (_, _) => DeferredPage(
               nikah.loadLibrary,
               () => nikah.NikahContactsPage(),
             ),
           ),
-          GoRoute(
+          detail(
             path: '/nikah/profiles/:profileId',
             builder: (_, s) => DeferredPage(
               nikah.loadLibrary,
@@ -382,21 +461,21 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ),
           ),
-          GoRoute(
+          detail(
             path: '/admin/nikah',
             builder: (_, _) => DeferredPage(
               nikah_admin.loadLibrary,
               () => nikah_admin.NikahAdminPage(),
             ),
           ),
-          GoRoute(
+          detail(
             path: '/admin/nikah/new',
             builder: (_, _) => DeferredPage(
               nikah_editor.loadLibrary,
               () => nikah_editor.NikahEditorPage(adminCreate: true),
             ),
           ),
-          GoRoute(
+          detail(
             path: '/admin/nikah/review/:profileId',
             builder: (_, s) => DeferredPage(
               nikah_admin.loadLibrary,
@@ -405,7 +484,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ),
           ),
-          GoRoute(
+          detail(
             path: '/admin/nikah/edit/:profileId',
             builder: (_, s) => DeferredPage(
               nikah_editor.loadLibrary,
@@ -414,7 +493,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ),
           ),
-          GoRoute(
+          detail(
             path: '/admin/visitor-history',
             builder: (_, state) => DeferredPage(
               history.loadLibrary,
@@ -427,19 +506,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ),
           ),
-          GoRoute(
-            path: '/admin',
-            builder: (_, _) =>
-                DeferredPage(admin.loadLibrary, () => admin.AdminPage()),
-          ),
-          for (final section in [
-            'bookings',
-            'slots',
-            'notices',
-            'settings',
-            'gate',
-          ])
-            GoRoute(
+          for (final section in ['slots', 'notices', 'settings'])
+            detail(
               path: '/admin/$section',
               builder: (_, state) => DeferredPage(
                 admin.loadLibrary,
@@ -450,7 +518,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 ),
               ),
             ),
-          GoRoute(
+          detail(
             path: '/access-denied',
             builder: (context, _) => SanctuaryLayout.mobile(context)
                 ? const _MobileRouteError(staff: true)

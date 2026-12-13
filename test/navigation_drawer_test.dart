@@ -262,7 +262,7 @@ void main() {
       find.byKey(const ValueKey('navigation-route-/my-bookings')),
     );
     await tester.pumpAndSettle();
-    expect(uri.routeInformationProvider.value.uri.path, '/my-bookings');
+    expect(uri.state.uri.path, '/my-bookings');
     expect(find.byType(Drawer), findsNothing);
     expect(container.read(draftProvider), same(draft));
     expect(tester.takeException(), isNull);
@@ -352,14 +352,14 @@ void main() {
       await revealNavigation(tester, currentLogin);
       await tester.tap(currentLogin);
       await tester.pumpAndSettle();
-      expect(router.routeInformationProvider.value.uri, destination);
+      expect(router.state.uri, destination);
       await tester.tap(find.byKey(const ValueKey('header-menu')));
       await tester.pumpAndSettle();
       final visitorLogin = find.widgetWithText(ListTile, 'Visitor login');
       await revealNavigation(tester, visitorLogin);
       await tester.tap(visitorLogin);
       await tester.pumpAndSettle();
-      expect(router.routeInformationProvider.value.uri.path, '/login');
+      expect(router.state.uri.path, '/login');
       expect(find.byType(Drawer), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
@@ -408,10 +408,7 @@ void main() {
         }
         await tester.tap(login);
         await tester.pumpAndSettle();
-        expect(
-          router.routeInformationProvider.value.uri,
-          publicHome ? Uri(path: '/login') : location,
-        );
+        expect(router.state.uri, publicHome ? Uri(path: '/login') : location);
         expect(tester.takeException(), isNull);
       }
       await tester.pumpWidget(const SizedBox());

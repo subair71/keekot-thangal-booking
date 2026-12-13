@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:intl/intl.dart';
 import 'package:keekot_thangal/app/app.dart';
 import 'package:keekot_thangal/app/bootstrap/providers.dart';
 import 'package:keekot_thangal/core/config/app_config.dart';
@@ -272,8 +271,8 @@ void main() {
       expect(tester.widget<FilledButton>(proceed).onPressed, isNotNull);
       await tester.tap(find.byKey(const ValueKey('quick-date')));
       await tester.pumpAndSettle();
-      final picker = tester.widget<DatePickerDialog>(
-        find.byType(DatePickerDialog),
+      final picker = tester.widget<CalendarDatePicker>(
+        find.byType(CalendarDatePicker),
       );
       final nextDay = testConfig.dates()[1];
       expect(picker.selectableDayPredicate!(DateTime.parse(nextDay)), isTrue);
@@ -281,12 +280,8 @@ void main() {
         picker.selectableDayPredicate!(DateTime.parse(testConfig.dates()[2])),
         isFalse,
       );
-      await tester.tap(find.byTooltip('Switch to input'));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byType(TextField),
-        DateFormat.yMd('en').format(DateTime.parse(nextDay)),
-      );
+      picker.onDateChanged(DateTime.parse(nextDay));
+      expect(container.read(mobileVisitSelectionProvider).date, day);
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
       final state = container.read(mobileVisitSelectionProvider);
