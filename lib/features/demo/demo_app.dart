@@ -181,8 +181,9 @@ class DemoEntry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controls = DemoControls.of(context);
-    if (controls == null || controls.store != null)
+    if (controls == null || controls.store != null) {
       return const SizedBox.shrink();
+    }
     return ListTile(
       leading: const Icon(Icons.visibility_outlined),
       title: const Text('Explore demo'),

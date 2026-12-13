@@ -1,9 +1,11 @@
+import 'package:keekot_thangal/app/router/mobile_destinations.dart';
+
 import '../../../app/theme/app_theme.dart';
+
 import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../app/bootstrap/providers.dart';
 import '../../../core/localization/app_language.dart';
@@ -31,7 +33,7 @@ class HomeNoticeShortcut extends StatelessWidget {
         const SizedBox(height: 16),
         FilledButton.icon(
           key: const ValueKey('home-notice-manage'),
-          onPressed: () => context.go('/admin/notices'),
+          onPressed: () => openDestination(context, '/admin/notices'),
           icon: const Icon(Icons.campaign_outlined),
           label: const AppText('Edit important visit notice'),
         ),

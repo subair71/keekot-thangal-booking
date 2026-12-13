@@ -1,6 +1,6 @@
+import 'package:keekot_thangal/app/router/mobile_destinations.dart';
 import 'package:keekot_thangal/core/state/screen_value.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/bootstrap/providers.dart';
@@ -157,7 +157,7 @@ class _FaqPageState extends ConsumerState<FaqPage> {
             ),
           if (mobile)
             OutlinedButton.icon(
-              onPressed: () => context.go('/contact'),
+              onPressed: () => openDestination(context, '/contact'),
               icon: const Icon(Icons.mail_outline),
               label: const AppText('Contact us'),
             ),

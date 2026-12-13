@@ -129,10 +129,11 @@ class DemoStore
 
   @override
   Future<BookingGrant> verifyPasscode(String code) async {
-    if (code.trim().toLowerCase() != passcode.toLowerCase())
+    if (code.trim().toLowerCase() != passcode.toLowerCase()) {
       throw StateError(
         'Use the sample booking passcode shown in the demo menu.',
       );
+    }
     return (token: 'sample-grant', validFor: const Duration(hours: 1));
   }
 
@@ -145,10 +146,12 @@ class DemoStore
     String requestId, {
     String? bookingToken,
   }) async {
-    final current = (await availability(slot.visitDate)).slots
-        .firstWhere((s) => s.id == slot.id);
-    if (!current.accepts(visitors))
+    final current = (await availability(
+      slot.visitDate,
+    )).slots.firstWhere((s) => s.id == slot.id);
+    if (!current.accepts(visitors)) {
       throw StateError('Select an available slot.');
+    }
     final now = DateTime.now().millisecondsSinceEpoch;
     heldSlot = slot;
     return hold = SlotHold(
@@ -217,8 +220,9 @@ class DemoStore
     if (h == null ||
         s == null ||
         h.id != holdId ||
-        h.expiresAt <= DateTime.now().millisecondsSinceEpoch)
+        h.expiresAt <= DateTime.now().millisecondsSinceEpoch) {
       throw StateError('Select a new slot.');
+    }
     final id = addBooking(
       s,
       h.visitors,
@@ -248,9 +252,9 @@ class DemoStore
         .where((b) => b.visitDate == VisitClock.today())
         .fold<int>(0, (n, b) => n + b.visitors),
     'upcoming': visits.where((b) => b.upcoming).length,
-    'availableSlots': (await availability(VisitClock.today())).slots
-        .where((s) => s.accepts(1))
-        .length,
+    'availableSlots': (await availability(
+      VisitClock.today(),
+    )).slots.where((s) => s.accepts(1)).length,
     'fullSlots': 0,
     'cancelled': visits.where((b) => b.status == 'cancelled').length,
   };
@@ -341,8 +345,9 @@ class DemoStore
   @override
   Future<Row> validatePass(String token, bool checkIn) async {
     final row = rows.where((r) => r['qrToken'] == token).firstOrNull;
-    if (row == null || row['status'] != 'confirmed')
+    if (row == null || row['status'] != 'confirmed') {
       return {'valid': false, 'reason': 'invalid_pass'};
+    }
     if (checkIn) await setBookingStatus(row['id'], 'completed');
     return {...row, 'valid': true, 'booking': Map.of(row)};
   }

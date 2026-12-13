@@ -161,7 +161,7 @@ void main() {
       expect(c.read(draftProvider).visitors, 2);
       final uri = GoRouter.of(
         tester.element(find.byType(Scaffold).first),
-      ).routeInformationProvider.value.uri;
+      ).state.uri;
       expect(uri.path, '/login');
       expect(find.byType(BottomSheet), findsNothing);
       expect(uri.queryParameters['next'], '/book/confirmation');

@@ -1,4 +1,5 @@
 import '../startup/splash_handoff.dart';
+import '../../app/router/mobile_destinations.dart';
 import '../../features/booking/presentation/visit_notice_dialog.dart';
 
 import 'package:keekot_thangal/core/localization/app_language.dart';
@@ -221,6 +222,7 @@ class AppShell extends ConsumerWidget {
                 if (!home || missingPage)
                   SanctuaryAppBar(
                     workspace: workspace,
+                    detailUri: isTab(uri) ? null : uri,
                     nikahAdmin: path.startsWith('/admin/nikah'),
                   ),
                 Expanded(child: RepaintBoundary(child: child)),
@@ -229,6 +231,11 @@ class AppShell extends ConsumerWidget {
           : RepaintBoundary(child: child),
       bottomNavigationBar:
           (keyboardOpen ||
+                  path == '/book' ||
+                  path.startsWith('/book/') ||
+                  path.startsWith('/pass/') ||
+                  path.startsWith('/booking/') ||
+                  path == '/nikah/register' ||
                   path.endsWith('/login') ||
                   path == '/login' ||
                   missingPage ||

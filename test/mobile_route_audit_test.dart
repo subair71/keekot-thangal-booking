@@ -1,5 +1,9 @@
+import 'package:keekot_thangal/app/router/mobile_destinations.dart';
+
 import 'navigation_helpers.dart';
+
 import 'package:keekot_thangal/features/notifications/domain/home_notice.dart';
+
 import 'dart:async';
 
 import 'package:keekot_thangal/features/admin/data/slot_closures.dart';
@@ -30,6 +34,7 @@ import 'package:keekot_thangal/core/widgets/sanctuary_mobile_shell.dart';
 import 'package:keekot_thangal/features/nikah/application/nikah_launch.dart';
 import 'package:keekot_thangal/features/nikah/application/nikah_providers.dart';
 import 'package:keekot_thangal/features/nikah/data/nikah_repository.dart';
+
 import 'assignment_preview_test.dart' show DemoAssignments;
 import 'fixtures.dart';
 import 'widget_test.dart' show captureKey, capturePage;
@@ -335,7 +340,12 @@ void main() {
         expect(bar, findsOneWidget);
         expect(tester.widget<SanctuaryAppBar>(bar).home, route == '/');
         expect(
-          find.descendant(of: bar, matching: find.text(AppBrand.name)),
+          find.descendant(
+            of: bar,
+            matching: isTab(Uri.parse(route))
+                ? find.text(AppBrand.name)
+                : find.byType(BackButton),
+          ),
           findsOneWidget,
         );
         if (route == '/information' || route == '/contact') {
@@ -385,6 +395,53 @@ void main() {
       });
     }
   }
+
+  testWidgets('visitor tabs keep their scroll and selected booking filter', (
+    tester,
+  ) async {
+    final container = await auditApp(tester, '/');
+    final home = container.read(tabScrollProvider('/'));
+    home.jumpTo(200);
+    await tester.pump();
+    Future<void> tapTab(String route) async {
+      await tester.tap(find.byKey(ValueKey('bottom-navigation-$route')));
+      await tester.pumpAndSettle();
+    }
+
+    await tapTab('/my-bookings');
+    await tester.tap(find.text('Past bookings'));
+    await tester.pumpAndSettle();
+    await tapTab('/');
+    expect(home.offset, 200);
+    await tapTab('/');
+    expect(home.offset, 0);
+    await tapTab('/my-bookings');
+    expect(find.text('No past bookings'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets(
+    'pass Back returns to the list and completed booking Back skips the form',
+    (tester) async {
+      final container = await auditApp(tester, '/my-bookings');
+      final router = container.read(routerProvider);
+      final open = find.text('View pass');
+      await tester.ensureVisible(open);
+      await tester.tap(open);
+      await tester.pumpAndSettle();
+      expect(find.byType(SanctuaryMobileNavigation), findsNothing);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('View pass'), findsOneWidget);
+      router.go('/book/success/sample');
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('View pass'), findsOneWidget);
+      expect(find.byType(ConfirmationPage), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 
   testWidgets('language and navigation retain visitor form and selection', (
     tester,

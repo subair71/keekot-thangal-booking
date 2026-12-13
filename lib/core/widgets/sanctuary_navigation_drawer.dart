@@ -1,3 +1,4 @@
+import 'package:keekot_thangal/app/router/mobile_destinations.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 
 import '../../features/booking/presentation/visit_notice_dialog.dart';
@@ -64,7 +65,7 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
             } else if (route == '/book') {
               startVisitorBooking(bookingContext);
             } else {
-              context.go(route);
+              openDestination(bookingContext, route);
             }
           },
         );
@@ -734,8 +735,9 @@ class _NavigationItem extends StatelessWidget {
               height: 27,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary
-                    .withValues(alpha: .075),
+                color: Theme.of(
+                  context,
+                ).colorScheme.primary.withValues(alpha: .075),
                 borderRadius: BorderRadius.circular(7),
               ),
               child: IconTheme(

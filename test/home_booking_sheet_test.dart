@@ -125,7 +125,7 @@ void main() {
       await open(tester);
       expect(find.byType(HomeBookingSheet), findsOneWidget);
       expect(find.byType(QuickBookingCard), findsOneWidget);
-      expect(router.routeInformationProvider.value.uri.path, '/');
+      expect(router.state.uri.path, '/book/quick');
       expect(find.text('10:00 AM'), findsOneWidget);
       expect(find.text('10:30 AM'), findsNothing);
       await capturePage(tester, 'home_booking_sheet_${size.width.toInt()}');
@@ -223,33 +223,32 @@ void main() {
     await finish(tester, container);
   });
 
-  testWidgets(
-    'iOS booking shows the full-height sheet and persistent navigation',
-    (tester) async {
-      final container = await mount(tester);
-      await open(tester);
-      final close = find.byKey(const ValueKey('home-booking-close'));
-      expect(
-        ModalRoute.of(tester.element(close)),
-        isA<ModalBottomSheetRoute<String>>(),
-      );
-      expect(close.hitTestable(), findsOneWidget);
-      expect(
-        find.byKey(const ValueKey('quick-continue')).hitTestable(),
-        findsOneWidget,
-      );
-      expect(
-        tester
-            .getRect(find.byKey(const ValueKey('mobile-booking-footer')))
-            .bottom,
-        lessThanOrEqualTo(844),
-      );
-      expect(tester.takeException(), isNull);
-      await capturePage(tester, 'booking_sheet_demo_ios_390x844');
-      await finish(tester, container);
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
-  );
+  testWidgets('iOS booking opens a full-screen page without tab navigation', (
+    tester,
+  ) async {
+    final container = await mount(tester);
+    await open(tester);
+    final close = find.byKey(const ValueKey('home-booking-close'));
+    expect(ModalRoute.of(tester.element(close)), isA<PageRoute<dynamic>>());
+    expect(
+      find.byKey(const ValueKey('bottom-navigation-/book')).hitTestable(),
+      findsNothing,
+    );
+    expect(close.hitTestable(), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('quick-continue')).hitTestable(),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .getRect(find.byKey(const ValueKey('mobile-booking-footer')))
+          .bottom,
+      lessThanOrEqualTo(844),
+    );
+    expect(tester.takeException(), isNull);
+    await capturePage(tester, 'booking_sheet_demo_ios_390x844');
+    await finish(tester, container);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('short enlarged viewport keeps all booking controls reachable', (
     tester,

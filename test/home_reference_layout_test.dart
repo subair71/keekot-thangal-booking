@@ -319,7 +319,7 @@ void main() {
         await revealNavigation(tester, link);
         await tester.tap(link);
         await tester.pumpAndSettle();
-        expect(router.routeInformationProvider.value.uri.path, path);
+        expect(router.state.uri.path, path);
         if (path == '/notifications') {
           router.go('/');
           await tester.pumpAndSettle();
@@ -346,10 +346,7 @@ void main() {
       await revealNavigation(tester, login);
       await tester.tap(login);
       await tester.pumpAndSettle();
-      expect(
-        container.read(routerProvider).routeInformationProvider.value.uri.path,
-        '/login',
-      );
+      expect(container.read(routerProvider).state.uri.path, '/login');
       await tester.showKeyboard(find.byType(TextField).first);
       tester.view.viewInsets = const FakeViewPadding(bottom: 300);
       await tester.pumpAndSettle();
@@ -432,10 +429,7 @@ void main() {
       await tester.tap(contact);
       await tester.pumpAndSettle();
       expect(find.byType(Drawer), findsNothing);
-      expect(
-        container.read(routerProvider).routeInformationProvider.value.uri.path,
-        '/contact',
-      );
+      expect(container.read(routerProvider).state.uri.path, '/contact');
       expect(find.text('Find the Maqam'), findsOneWidget);
       expect(
         find.descendant(

@@ -1,13 +1,16 @@
+import 'package:keekot_thangal/app/router/mobile_destinations.dart';
+
 import 'dart:async';
 
 import '../../../app/theme/app_theme.dart';
+
 import 'package:keekot_thangal/core/state/screen_value.dart';
+
 import '../../../core/localization/app_language.dart';
 import '../domain/admin_repository.dart';
 import 'admin_date_hours.dart';
 
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/bootstrap/providers.dart';
@@ -251,13 +254,15 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
                     runSpacing: 12,
                     children: [
                       OutlinedButton.icon(
-                        onPressed: () => context.go('/admin/khadims'),
+                        onPressed: () =>
+                            openDestination(context, '/admin/khadims'),
                         icon: const Icon(Icons.manage_accounts),
                         label: const AppText('Manage Khadim accounts'),
                       ),
                       OutlinedButton.icon(
                         key: const ValueKey('settings-edit-home-notice'),
-                        onPressed: () => context.go('/admin/notices'),
+                        onPressed: () =>
+                            openDestination(context, '/admin/notices'),
                         icon: const Icon(Icons.campaign_outlined),
                         label: const AppText('Edit important visit notice'),
                       ),

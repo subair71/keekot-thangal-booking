@@ -1,3 +1,5 @@
+import '../../app/router/mobile_destinations.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -48,12 +50,43 @@ class SanctuaryAppBar extends StatelessWidget {
     this.workspace = MobileWorkspace.visitor,
     this.nikahAdmin = false,
     this.onMenu,
+    this.detailUri,
   });
+  final Uri? detailUri;
   final bool home, nikahAdmin;
   final VoidCallback? onMenu;
   final MobileWorkspace workspace;
   @override
   Widget build(BuildContext context) {
+    final detail = detailUri;
+    if (detail != null) {
+      return Material(
+        color: const Color(0xfffbfbf9),
+        child: SafeArea(
+          bottom: false,
+          child: SizedBox(
+            height: kToolbarHeight,
+            child: Row(
+              children: [
+                BackButton(
+                  onPressed: () => backFromMobilePage(context, detail),
+                ),
+                Expanded(
+                  child: AppText(
+                    mobilePageTitle(detail),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                const HomeLanguageButton(),
+                const SanctuaryMenuButton(),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     final name = AppText(
       AppBrand.name,
       style: TextStyle(
@@ -98,39 +131,42 @@ class SanctuaryAppBar extends StatelessWidget {
           decoration: const BoxDecoration(
             border: Border(bottom: BorderSide(color: Color(0xffdce2d9))),
           ),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(16, home ? 6 : 3, 8, home ? 6 : 3),
-            child: largeText
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      name,
-                      Row(
-                        children: [
-                          const Emblem(size: 32),
-                          const SizedBox(width: 10),
-                          if (home)
-                            const Spacer()
-                          else
-                            Expanded(child: subtitle),
-                          controls,
-                        ],
-                      ),
-                    ],
-                  )
-                : Row(
-                    children: [
-                      const Emblem(size: 32),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [name, if (!home) subtitle],
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: kToolbarHeight),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(16, home ? 6 : 3, 8, home ? 6 : 3),
+              child: largeText
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        name,
+                        Row(
+                          children: [
+                            const Emblem(size: 32),
+                            const SizedBox(width: 10),
+                            if (home)
+                              const Spacer()
+                            else
+                              Expanded(child: subtitle),
+                            controls,
+                          ],
                         ),
-                      ),
-                      controls,
-                    ],
-                  ),
+                      ],
+                    )
+                  : Row(
+                      children: [
+                        const Emblem(size: 32),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [name, if (!home) subtitle],
+                          ),
+                        ),
+                        controls,
+                      ],
+                    ),
+            ),
           ),
         ),
       ),
@@ -201,7 +237,8 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
         active = '/admin';
       }
     }
-    if (uri.queryParameters['section'] == 'remembrance') {
+    if (path == '/remembrance' ||
+        uri.queryParameters['section'] == 'remembrance') {
       active = '/?section=remembrance';
     }
     if (!entries.any((e) => e.$1 == active) ||
@@ -251,7 +288,27 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                           }
                           return;
                         }
-                        context.go(route);
+                        final target = route == '/?section=remembrance'
+                            ? '/remembrance'
+                            : route;
+                        if (uri.toString() == target) {
+                          final scroll = ref.read(tabScrollProvider(target));
+                          if (scroll.hasClients) {
+                            if (MediaQuery.disableAnimationsOf(
+                              navigationContext,
+                            )) {
+                              scroll.jumpTo(0);
+                            } else {
+                              scroll.animateTo(
+                                0,
+                                duration: const Duration(milliseconds: 220),
+                                curve: Curves.easeOut,
+                              );
+                            }
+                          }
+                          return;
+                        }
+                        navigationContext.go(target);
                       },
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(minHeight: 62),
@@ -315,37 +372,4 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
       ),
     );
   }
-}
-
-/// The booking overlays retain real device insets and the visitor navigation.
-class MobileBookingFrame extends StatelessWidget {
-  const MobileBookingFrame({
-    super.key,
-    required this.child,
-    required this.onDestination,
-  });
-  final Widget child;
-  final ValueChanged<String> onDestination;
-  @override
-  Widget build(BuildContext context) => Theme(
-    data: mobileSanctuaryTheme(
-      Theme.of(context),
-      language: AppLanguage.of(context),
-    ),
-    child: Material(
-      color: const Color(0xfffbfbf7),
-      child: Column(
-        children: [
-          SanctuaryAppBar(onMenu: () => onDestination('menu')),
-          Expanded(child: child),
-          SanctuaryMobileNavigation(
-            uri: Uri(path: '/book'),
-            onDestination: (path) {
-              if (path != '/book') onDestination(path);
-            },
-          ),
-        ],
-      ),
-    ),
-  );
 }

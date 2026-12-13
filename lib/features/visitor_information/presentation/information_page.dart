@@ -1,7 +1,9 @@
+import 'package:keekot_thangal/app/router/mobile_destinations.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:flutter/material.dart';
+
 import '../../../core/widgets/mobile_reference.dart';
-import 'package:go_router/go_router.dart';
+
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -138,7 +140,7 @@ class _MobileGuide extends ConsumerWidget {
           FilledButton.icon(
             onPressed: () async {
               if (uri == null || !['http', 'https'].contains(uri.scheme)) {
-                context.go('/contact');
+                openDestination(context, '/contact');
                 return;
               }
               try {
@@ -147,10 +149,10 @@ class _MobileGuide extends ConsumerWidget {
                       mode: LaunchMode.externalApplication,
                     ) &&
                     context.mounted) {
-                  context.go('/contact');
+                  openDestination(context, '/contact');
                 }
               } catch (_) {
-                if (context.mounted) context.go('/contact');
+                if (context.mounted) openDestination(context, '/contact');
               }
             },
             icon: const Icon(Icons.near_me_outlined),
@@ -277,7 +279,7 @@ class LocationCard extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
-                  onPressed: () => context.go('/contact'),
+                  onPressed: () => openDestination(context, '/contact'),
                   icon: const Icon(Icons.mail_outline),
                   label: const AppText('Contact us'),
                 ),

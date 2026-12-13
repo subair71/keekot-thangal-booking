@@ -1,7 +1,7 @@
+import 'package:keekot_thangal/app/router/mobile_destinations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
@@ -17,7 +17,7 @@ class NikahHomeCard extends ConsumerWidget {
     final launched = ref.watch(nikahLaunchedProvider);
     void open(String path) {
       if (launched) {
-        context.go(path);
+        openDestination(context, path);
       } else {
         showNikahComingSoon(context);
       }

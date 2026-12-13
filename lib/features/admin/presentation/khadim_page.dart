@@ -357,7 +357,9 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
             eyebrow: mobile
                 ? (editing ? 'Staff account' : 'Administration')
                 : null,
-            subtitle: mobile ? null : 'Every enabled Khadim can view their own visits. Choose additional operational permissions below. Booking reports and assignments are administrator-only.',
+            subtitle: mobile
+                ? null
+                : 'Every enabled Khadim can view their own visits. Choose additional operational permissions below. Booking reports and assignments are administrator-only.',
           ),
           if (mobile && !editing)
             FilledButton.icon(
@@ -610,9 +612,9 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
                                   children: [
                                     AppText(
                                       doc['name'] as String,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleLarge,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.titleLarge,
                                     ),
                                     const SizedBox(height: 8),
                                     Text('${doc['phone']}'),

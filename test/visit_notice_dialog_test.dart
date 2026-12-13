@@ -193,7 +193,7 @@ void main() {
     );
   }
 
-  for (final action in ['cancel', 'close', 'escape', 'back', 'home', 'swipe']) {
+  for (final action in ['cancel', 'close', 'escape', 'back', 'swipe']) {
     testWidgets(
       '$action dismisses without mutation and next attempt is unchecked',
       (tester) async {
@@ -215,10 +215,6 @@ void main() {
                 tester.getRect(find.byType(BottomSheet)).topCenter +
                 const Offset(0, 18);
             await tester.flingFrom(handle, const Offset(0, 400), 1400);
-          case 'home':
-            await tester.tap(
-              find.byKey(const ValueKey('bottom-navigation-/')).hitTestable(),
-            );
           default:
             await tester.tap(find.byKey(ValueKey('visit-notice-$action')));
         }
@@ -273,7 +269,7 @@ void main() {
         await tester.pumpAndSettle();
         button = find.text('Book a visit');
       } else if (entry == 'mobile-away') {
-        router.go('/information');
+        router.go('/remembrance');
         await tester.pumpAndSettle();
         button = find.byKey(const ValueKey('bottom-navigation-/book'));
       } else if (entry == 'drawer') {

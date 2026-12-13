@@ -1,6 +1,6 @@
+import 'package:keekot_thangal/app/router/mobile_destinations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
@@ -64,7 +64,8 @@ class AdminDashboardNavigation extends ConsumerWidget {
                       width: (c.maxWidth - 8 * (columns - 1)) / columns,
                       child: OutlinedButton(
                         key: ValueKey('admin-destination-${item.$1}'),
-                        onPressed: () => context.go('/admin/${item.$1}'),
+                        onPressed: () =>
+                            openDestination(context, '/admin/${item.$1}'),
                         child: Row(
                           children: [
                             Icon(item.$3, size: 18),
@@ -137,7 +138,8 @@ class AdminDashboardNavigation extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(16),
                         ),
                       ),
-                      onPressed: () => context.go('/admin/${item.$1}'),
+                      onPressed: () =>
+                          openDestination(context, '/admin/${item.$1}'),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

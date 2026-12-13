@@ -368,7 +368,9 @@ class _AuthPageState extends ConsumerState<AuthPage> {
           if (!widget.admin && mobile)
             MobileCallout(
               sent ? 'Code expired?' : 'Returning visitor?',
-              sent ? 'Request a fresh code and enter the most recent SMS.' : 'Sign in with the number used for your booking to find its pass.',
+              sent
+                  ? 'Request a fresh code and enter the most recent SMS.'
+                  : 'Sign in with the number used for your booking to find its pass.',
               icon: sent ? Icons.schedule : Icons.confirmation_number_outlined,
             )
           else if (!widget.admin)

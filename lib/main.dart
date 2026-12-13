@@ -56,7 +56,8 @@ Future<void> main() async {
                     children: [
                       EmptyState(
                         title: 'Visit booking will be available soon',
-                        detail: 'The service is being prepared. Please check again later.',
+                        detail:
+                            'The service is being prepared. Please check again later.',
                       ),
                       DemoEntry(),
                     ],
@@ -90,8 +91,9 @@ Future<void> _initializeServices(AppConfig config) async {
     }
     await FirebaseAuth.instance.useAuthEmulator(config.host, 9099);
     FirebaseFirestore.instance.useFirestoreEmulator(config.host, 8080);
-    FirebaseFunctions.instanceFor(region: config.region)
-        .useFunctionsEmulator(config.host, 5001);
+    FirebaseFunctions.instanceFor(
+      region: config.region,
+    ).useFunctionsEmulator(config.host, 5001);
   } else {
     if (kIsWeb && config.appCheckKey.isEmpty) {
       throw StateError('App Check configuration is required');

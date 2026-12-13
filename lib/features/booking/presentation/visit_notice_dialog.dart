@@ -1,5 +1,8 @@
+import 'package:keekot_thangal/app/router/mobile_destinations.dart';
 import 'package:keekot_thangal/core/state/screen_value.dart';
+
 import 'dart:async';
+
 import 'booking_passcode_gate.dart';
 
 import 'package:flutter/material.dart';
@@ -13,7 +16,6 @@ import '../../../core/utils/visit_clock.dart';
 import '../../../core/widgets/adaptive_presentation.dart';
 import '../../../core/widgets/mobile_reference.dart';
 import '../../../core/widgets/components.dart' show PageHeading, SurfaceCard;
-import '../../../core/widgets/sanctuary_mobile_shell.dart';
 import '../../home/presentation/home_notice_banner.dart';
 
 /// One entry operation per root navigator, including the booking sheet lifetime.
@@ -56,24 +58,7 @@ const _noticeRoute = RouteSettings(name: 'visitor-booking-notice');
 
 Future<bool?> _showVisitNotice(BuildContext context, NavigatorState navigator) {
   if (MediaQuery.sizeOf(context).width < SanctuaryLayout.mobileBreakpoint) {
-    final router = GoRouter.of(context);
-    final host = Scaffold.maybeOf(context);
-    String? destination;
-    return navigator
-        .push(
-          _VisitNoticeSheetRoute(context, navigator, (path) {
-            destination = path;
-            navigator.pop(false);
-          }),
-        )
-        .then((accepted) {
-          if (destination == 'menu') {
-            if (host?.mounted == true) host!.openDrawer();
-          } else if (navigator.mounted && destination != null) {
-            router.go(destination!);
-          }
-          return accepted;
-        });
+    return navigator.push(_VisitNoticeSheetRoute(context, navigator));
   }
   return showAdaptiveDialog<bool>(
     context: context,
@@ -98,42 +83,42 @@ Future<bool?> _showVisitNotice(BuildContext context, NavigatorState navigator) {
 }
 
 class _VisitNoticeSheetRoute extends ModalBottomSheetRoute<bool> {
-  _VisitNoticeSheetRoute(
-    BuildContext context,
-    NavigatorState navigator,
-    ValueChanged<String> onDestination,
-  ) : super(
+  _VisitNoticeSheetRoute(BuildContext context, NavigatorState navigator)
+    : super(
         settings: _noticeRoute,
         capturedThemes: InheritedTheme.capture(
           from: context,
           to: navigator.context,
         ),
-        builder: (_) => MobileBookingFrame(
-          onDestination: onDestination,
-          child: const VisitNoticeDialog(),
-        ),
+        builder: (_) => const VisitNoticeDialog(),
         barrierLabel: tr(context, 'Close visit notice'),
-        modalBarrierColor: Colors.transparent,
-        backgroundColor: Colors.transparent,
-        shape: const RoundedRectangleBorder(),
+        modalBarrierColor: Colors.black54,
+        backgroundColor: const Color(0xfffbfbf7),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        clipBehavior: Clip.antiAlias,
         constraints: const BoxConstraints(maxWidth: double.infinity),
         isScrollControlled: true,
         useSafeArea: true,
         enableDrag: true,
-        showDragHandle: false,
+        showDragHandle: true,
       );
 }
 
 /// Navigation within an existing attempt does not ask for acknowledgement again.
 Future<void> startVisitorBooking(BuildContext context) async {
   final router = GoRouter.of(context);
-  final path = router.routeInformationProvider.value.uri.path;
+  final path = router.state.uri.path;
   if (path == '/book') return;
   if (path == '/book/confirmation') {
     router.go('/book');
     return;
   }
-  await runVisitorBookingEntry(context, () => router.go('/book'));
+  await runVisitorBookingEntry(
+    context,
+    () => openDestination(context, '/book'),
+  );
 }
 
 class VisitNoticeDialog extends ConsumerStatefulWidget {

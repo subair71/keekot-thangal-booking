@@ -1,13 +1,14 @@
+import 'package:keekot_thangal/app/router/mobile_destinations.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 
 export 'nikah_home_card.dart' show NikahHomeCard;
 
 import 'dart:convert';
+
 import '../../../app/theme/app_theme.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/localization/app_language.dart';
 import '../../../core/widgets/components.dart';
@@ -89,7 +90,7 @@ class NikahFrame extends StatelessWidget {
                     SizedBox(
                       width: (c.maxWidth - (columns - 1) * 8) / columns,
                       child: OutlinedButton(
-                        onPressed: () => context.go(item.$2),
+                        onPressed: () => openDestination(context, item.$2),
                         style: nikahTileStyle,
                         child: Row(
                           children: [
@@ -116,7 +117,7 @@ class NikahFrame extends StatelessWidget {
             children: [
               for (final item in nikahProfileShortcuts)
                 TextButton(
-                  onPressed: () => context.go(item.$2),
+                  onPressed: () => openDestination(context, item.$2),
                   child: AppText(item.$1),
                 ),
             ],
@@ -267,8 +268,10 @@ class NikahProfileCard extends StatelessWidget {
               ),
             const SizedBox(height: 8),
             OutlinedButton(
-              onPressed: () =>
-                  context.go('/nikah/profiles/${profile['profileId']}'),
+              onPressed: () => openDestination(
+                context,
+                '/nikah/profiles/${profile['profileId']}',
+              ),
               style: nikahOutlineStyle,
               child: const AppText('View profile'),
             ),
@@ -322,8 +325,10 @@ class NikahProfileCard extends StatelessWidget {
           if (!preview) ...[
             const SizedBox(height: 16),
             OutlinedButton(
-              onPressed: () =>
-                  context.go('/nikah/profiles/${profile['profileId']}'),
+              onPressed: () => openDestination(
+                context,
+                '/nikah/profiles/${profile['profileId']}',
+              ),
               child: const AppText('View profile'),
             ),
           ],
