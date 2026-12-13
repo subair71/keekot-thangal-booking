@@ -1,19 +1,24 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keekot_thangal/app/theme/app_theme.dart';
-import 'package:keekot_thangal/core/startup/splash_handoff.dart';
+import 'package:keekot_thangal/app/app_brand.dart';
+import 'package:keekot_thangal/app/bootstrap/providers.dart';
+import 'package:keekot_thangal/core/widgets/app_shell.dart';
+import 'package:keekot_thangal/features/home/presentation/home_welcome_hero.dart';
+
+import 'fixtures.dart';
 
 class _DelayedBrandBundle extends CachingAssetBundle {
   final pending = Completer<void>();
-  final requested = <String>{};
+  bool requestedHero = false;
 
   @override
   Future<ByteData> load(String key) async {
-    if (key == AppBrand.mobileHeroImage || key == AppBrand.officialLogoImage) {
-      requested.add(key);
+    if (key == AppBrand.mobileHeroImage) {
+      requestedHero = true;
       await pending.future;
     }
     return rootBundle.load(key);
@@ -21,31 +26,33 @@ class _DelayedBrandBundle extends CachingAssetBundle {
 }
 
 void main() {
-  testWidgets('cold home waits for the original hero photo and official logo', (
-    tester,
-  ) async {
+  testWidgets('home can paint while its photo is loading', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     final bundle = _DelayedBrandBundle();
     await tester.pumpWidget(
-      DefaultAssetBundle(
-        bundle: bundle,
-        child: Builder(
-          builder: (context) {
-            revealStartupSurface(photoHome: context);
-            return const SizedBox();
-          },
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(FakeAuth(user: null)),
+          bookingRepositoryProvider.overrideWithValue(FakeBookings()),
+        ],
+        child: MaterialApp(
+          home: DefaultAssetBundle(
+            bundle: bundle,
+            child: AppShell(
+              uri: Uri.parse('/'),
+              child: const HomeWelcomeHero(mobile: true),
+            ),
+          ),
         ),
       ),
     );
     await tester.pump();
-    expect(bundle.requested, {
-      AppBrand.mobileHeroImage,
-      AppBrand.officialLogoImage,
-    });
-    expect(tester.binding.sendFramesToEngine, isFalse);
-
-    // Navigation to another route must still work while the image is pending.
-    revealStartupSurface();
+    expect(bundle.requestedHero, isTrue);
     expect(tester.binding.sendFramesToEngine, isTrue);
+    expect(find.byKey(const ValueKey('home-hero-booking')), findsOneWidget);
     bundle.pending.complete();
     await tester.pump();
     expect(tester.takeException(), isNull);

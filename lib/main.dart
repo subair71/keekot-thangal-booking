@@ -91,16 +91,18 @@ Future<void> _initializeServices(AppConfig config) async {
     if (kIsWeb && config.appCheckKey.isEmpty) {
       throw StateError('App Check configuration is required');
     }
-    // App Check and analytics setup are independent once Firebase Core is
-    // ready. Start both together, but complete both before exposing the app.
+    unawaited(_configureAnalytics(config));
+    await _initializeAppCheck(config);
+  }
+}
+
+Future<void> _configureAnalytics(AppConfig config) async {
+  try {
     final analytics = FirebaseAnalytics.instance;
-    await Future.wait<void>([
-      _initializeAppCheck(config),
-      analytics.setAnalyticsCollectionEnabled(config.analytics),
-    ]);
-    if (config.analytics) {
-      unawaited(analytics.logAppOpen().catchError((Object _) {}));
-    }
+    await analytics.setAnalyticsCollectionEnabled(config.analytics);
+    if (config.analytics) await analytics.logAppOpen();
+  } catch (error) {
+    debugPrint('Analytics setup failed: ${error.runtimeType}');
   }
 }
 
