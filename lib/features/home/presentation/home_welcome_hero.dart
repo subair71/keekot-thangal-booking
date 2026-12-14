@@ -18,6 +18,7 @@ class HomeWelcomeHero extends StatelessWidget {
   // deepening green fade, Book a visit in gold beside Directions.
   Widget _mobileHero(BuildContext context) {
     final type = Theme.of(context).textTheme;
+    final imageCacheWidth = _heroImageCacheWidth(context);
     return Material(
       color: SanctuaryDecor.heroBase,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -27,6 +28,7 @@ class HomeWelcomeHero extends StatelessWidget {
           Positioned.fill(
             child: Image.asset(
               AppBrand.mobileHeroImage,
+              cacheWidth: imageCacheWidth,
               fit: BoxFit.cover,
               alignment: Alignment.center,
               excludeFromSemantics: true,
@@ -160,6 +162,7 @@ class HomeWelcomeHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (mobile) return _mobileHero(context);
+    final imageCacheWidth = _heroImageCacheWidth(context);
     return Material(
       elevation: 3,
       shadowColor: HomeColors.primary.withValues(alpha: .25),
@@ -184,6 +187,7 @@ class HomeWelcomeHero extends StatelessWidget {
               ),
               child: Image.asset(
                 AppBrand.heroImage,
+                cacheWidth: imageCacheWidth,
                 fit: BoxFit.cover,
                 alignment: Alignment.centerRight,
                 excludeFromSemantics: true,
@@ -273,3 +277,10 @@ class HomeWelcomeHero extends StatelessWidget {
     );
   }
 }
+
+
+int _heroImageCacheWidth(BuildContext context) =>
+    (MediaQuery.sizeOf(context).width *
+            MediaQuery.devicePixelRatioOf(context))
+        .round()
+        .clamp(1, 1920);
