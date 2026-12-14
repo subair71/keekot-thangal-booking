@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/bootstrap/providers.dart';
 import '../../../core/widgets/components.dart';
+import '../../../core/widgets/feedback_widgets.dart';
 
 class NotificationsPage extends ConsumerWidget {
   const NotificationsPage({super.key});
@@ -36,6 +37,7 @@ class NotificationsPage extends ConsumerWidget {
         AsyncPanel(
           value: ref.watch(noticesProvider),
           onRetry: () => ref.invalidate(noticesProvider),
+          loading: const SkeletonList(),
           builder: (items) => items.isEmpty
               ? const EmptyState(
                   title: 'You are all caught up',
