@@ -577,7 +577,10 @@ class _GateValidationState extends ConsumerState<GateValidation> {
         }
       }
     } catch (e) {
-      if (mounted) ref.read(_errorProvider.notifier).set(failureMessage(e));
+      if (mounted) {
+        AppHaptics.warning();
+        ref.read(_errorProvider.notifier).set(failureMessage(e));
+      }
     } finally {
       if (mounted) ref.read(_busyProvider.notifier).set(false);
     }
