@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/app_theme.dart';
 import '../errors/app_failure.dart';
 import '../feedback/app_haptics.dart';
-import 'feedback_widgets.dart';
 
 class Emblem extends StatelessWidget {
   const Emblem({super.key, this.size = 48});
@@ -515,7 +514,20 @@ class AsyncPanel<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => value.when(
     data: builder,
-    loading: () => loading ?? const SkeletonList(),
+    loading: () =>
+        loading ??
+        const Padding(
+          padding: EdgeInsets.all(24),
+          child: Center(
+            child: Column(
+              children: [
+                CircularProgressIndicator.adaptive(),
+                SizedBox(height: 16),
+                AppText('Loading…'),
+              ],
+            ),
+          ),
+        ),
     error: (e, _) => EmptyState(
       icon: Icons.cloud_off_outlined,
       title: e is AppFailure
