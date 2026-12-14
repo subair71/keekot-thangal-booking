@@ -278,9 +278,7 @@ class HomeWelcomeHero extends StatelessWidget {
   }
 }
 
-
 int _heroImageCacheWidth(BuildContext context) =>
-    (MediaQuery.sizeOf(context).width *
-            MediaQuery.devicePixelRatioOf(context))
+    (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context))
         .round()
         .clamp(1, 1920);

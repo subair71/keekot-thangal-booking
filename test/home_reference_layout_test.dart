@@ -195,7 +195,7 @@ void main() {
               .widgetList<Image>(image)
               .any(
                 (i) =>
-                    i.image ==
+                    _unwrapResize(i.image) ==
                         const AssetImage(
                           'assets/brand/maqam-hero-compact.webp',
                         ) &&
@@ -478,3 +478,6 @@ void main() {
     },
   );
 }
+
+ImageProvider<Object> _unwrapResize(ImageProvider<Object> image) =>
+    image is ResizeImage ? image.imageProvider : image;
