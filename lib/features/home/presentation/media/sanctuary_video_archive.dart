@@ -170,6 +170,12 @@ class _SanctuaryVideoArchiveState extends ConsumerState<SanctuaryVideoArchive> {
                                               items[i] == maqamVideos.first)
                                             Image.asset(
                                               AppBrand.mobileHeroImage,
+                                              cacheWidth: (thumbnailWidth *
+                                                      MediaQuery.devicePixelRatioOf(
+                                                        context,
+                                                      ))
+                                                  .ceil()
+                                                  .clamp(1, 480),
                                               fit: BoxFit.cover,
                                               excludeFromSemantics: true,
                                             )
