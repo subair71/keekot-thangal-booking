@@ -14,10 +14,26 @@ import 'home_language_button.dart';
 import 'sanctuary_navigation_drawer.dart';
 
 enum MobileWorkspace {
-  visitor(SanctuaryPalette.primaryAlt, SanctuaryPalette.selected, 'Chavakkad · Kerala'),
-  khadim(SanctuaryPalette.khadim, SanctuaryPalette.khadimTint, 'Khadim workspace'),
-  admin(SanctuaryPalette.admin, SanctuaryPalette.adminTint, 'Maqam administration'),
-  nikah(SanctuaryPalette.nikah, SanctuaryPalette.nikahTint, 'Chavakkad · Kerala');
+  visitor(
+    SanctuaryPalette.primaryAlt,
+    SanctuaryPalette.selected,
+    'Chavakkad · Kerala',
+  ),
+  khadim(
+    SanctuaryPalette.khadim,
+    SanctuaryPalette.khadimTint,
+    'Khadim workspace',
+  ),
+  admin(
+    SanctuaryPalette.admin,
+    SanctuaryPalette.adminTint,
+    'Maqam administration',
+  ),
+  nikah(
+    SanctuaryPalette.nikah,
+    SanctuaryPalette.nikahTint,
+    'Chavakkad · Kerala',
+  );
 
   const MobileWorkspace(this.ink, this.tint, this.subtitle);
   final Color ink, tint;

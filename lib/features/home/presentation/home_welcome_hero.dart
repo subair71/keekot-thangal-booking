@@ -92,7 +92,10 @@ class HomeWelcomeHero extends StatelessWidget {
                     style: type.headlineLarge?.copyWith(
                       color: Colors.white,
                       shadows: const [
-                        Shadow(color: SanctuaryDecor.heroTextShadow, blurRadius: 4),
+                        Shadow(
+                          color: SanctuaryDecor.heroTextShadow,
+                          blurRadius: 4,
+                        ),
                       ],
                     ),
                   ),

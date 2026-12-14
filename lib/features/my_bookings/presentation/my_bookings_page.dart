@@ -401,7 +401,9 @@ class _MobileBookingHeader extends StatelessWidget {
           width: 58,
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: active ? SanctuaryPalette.primary : SanctuaryPalette.surfaceMuted,
+            color: active
+                ? SanctuaryPalette.primary
+                : SanctuaryPalette.surfaceMuted,
             borderRadius: BorderRadius.circular(14),
           ),
           child: Column(

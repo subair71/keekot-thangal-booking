@@ -83,7 +83,9 @@ class MobileCallout extends StatelessWidget {
       color: warning ? SanctuaryPalette.warningTint : SanctuaryPalette.infoTint,
       border: Border(
         left: BorderSide(
-          color: warning ? SanctuaryPalette.warningLine : SanctuaryPalette.infoLine,
+          color: warning
+              ? SanctuaryPalette.warningLine
+              : SanctuaryPalette.infoLine,
           width: 3,
         ),
       ),
@@ -95,7 +97,9 @@ class MobileCallout extends StatelessWidget {
         Icon(
           icon,
           size: 17,
-          color: warning ? SanctuaryPalette.warningInk : SanctuaryPalette.infoInk,
+          color: warning
+              ? SanctuaryPalette.warningInk
+              : SanctuaryPalette.infoInk,
         ),
         const SizedBox(width: 9),
         Expanded(

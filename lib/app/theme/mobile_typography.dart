@@ -7,9 +7,7 @@ TextTheme mobileTypography(
   required Color accent,
   required bool malayalam,
 }) {
-  const sans = AppFonts.body,
-      serif = AppFonts.serif,
-      ml = AppFonts.malayalam;
+  const sans = AppFonts.body, serif = AppFonts.serif, ml = AppFonts.malayalam;
   final controls = base.apply(
     fontFamily: malayalam ? ml : sans,
     fontFamilyFallback: malayalam ? const [sans] : const [ml],

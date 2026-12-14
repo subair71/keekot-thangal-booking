@@ -621,7 +621,11 @@ class GalleryVideoCard extends StatelessWidget {
           'Keekkott Bungalow Online',
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: SanctuaryPalette.muted, fontSize: 11, height: 1.4),
+          style: TextStyle(
+            color: SanctuaryPalette.muted,
+            fontSize: 11,
+            height: 1.4,
+          ),
         ),
       ],
     ),

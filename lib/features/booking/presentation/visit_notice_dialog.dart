@@ -188,7 +188,10 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                             gradient: LinearGradient(
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
-                              colors: [Colors.transparent, SanctuaryDecor.dialogImageScrim],
+                              colors: [
+                                Colors.transparent,
+                                SanctuaryDecor.dialogImageScrim,
+                              ],
                             ),
                           ),
                         ),
@@ -411,7 +414,11 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                 ),
               ],
               const SizedBox(height: 16),
-              const Divider(height: 1, thickness: 1, color: SanctuaryPalette.divider),
+              const Divider(
+                height: 1,
+                thickness: 1,
+                color: SanctuaryPalette.divider,
+              ),
               const SizedBox(height: 4),
               CheckboxListTile(
                 key: const ValueKey('visit-notice-acknowledge'),
