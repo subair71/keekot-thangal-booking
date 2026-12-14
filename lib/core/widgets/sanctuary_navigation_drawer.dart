@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/bootstrap/providers.dart';
 import '../../app/theme/app_theme.dart';
 import '../localization/app_language.dart';
+import '../offline/pass_cache.dart';
 import 'components.dart';
 import 'mobile_reference.dart';
 import 'home_language_button.dart';
@@ -91,11 +92,12 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
         try {
           await notificationCleanup;
           await auth.signOut();
+          PassCache.clear();
           draft.clear();
           router.go('/');
         } catch (error) {
           if (shellContext.mounted) {
-            showMessage(shellContext, failureMessage(error));
+            showError(shellContext, failureMessage(error));
           }
         }
       },

@@ -8,6 +8,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/offline/pass_cache.dart';
 import '../../features/authentication/data/firebase_auth_repository.dart';
 import '../../features/authentication/domain/auth_repository.dart';
 import '../../features/booking/data/firebase_booking_repository.dart';
@@ -132,22 +133,34 @@ final myBookingsProvider = StreamProvider.autoDispose<List<VisitBooking>>((
   );
   return uid == null
       ? Stream.value([])
-      : ref.watch(bookingRepositoryProvider).bookings(uid);
+      : ref
+            .watch(bookingRepositoryProvider)
+            .bookings(uid)
+            .map((bookings) {
+              PassCache.saveAll(bookings);
+              return bookings;
+            });
 });
 final bookingProvider = StreamProvider.autoDispose
     .family<VisitBooking?, String>((ref, id) {
       final user = ref.watch(authProvider).asData?.value;
       return user == null
           ? Stream.value(null)
-          : ref.watch(bookingRepositoryProvider).booking(id);
+          : ref.watch(bookingRepositoryProvider).booking(id).map(_remember);
     });
+VisitBooking? _remember(VisitBooking? booking) {
+  if (booking != null) PassCache.save(booking);
+  return booking;
+}
+
 final publicPassProvider = StreamProvider.autoDispose
     .family<VisitBooking?, String>((ref, token) {
       if (token.isEmpty) return Stream.value(null);
       return FirebaseFirestore.instance
           .doc('publicPasses/$token')
           .snapshots()
-          .map((doc) => doc.exists ? VisitBooking.fromMap(doc.data()!) : null);
+          .map((doc) => doc.exists ? VisitBooking.fromMap(doc.data()!) : null)
+          .map(_remember);
     });
 final noticesProvider = StreamProvider.autoDispose<List<VisitNotice>>((ref) {
   final uid = ref.watch(

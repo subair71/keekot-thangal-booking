@@ -72,7 +72,7 @@ class _VisitorHistoryPageState extends ConsumerState<VisitorHistoryPage> {
       );
     } catch (_) {
       if (mounted) {
-        showMessage(context, 'Could not download the PDF. Please try again.');
+        showError(context, 'Could not download the PDF. Please try again.');
       }
     } finally {
       if (mounted) ref.read(_exporting.notifier).set(false);

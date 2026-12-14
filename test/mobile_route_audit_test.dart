@@ -319,6 +319,8 @@ void main() {
     (390.0, 'ml', 1.0),
     (430.0, 'ml', 1.0),
     (320.0, 'ml', 2.0),
+    // Large text in Malayalam, the most common accessibility setting seen.
+    (390.0, 'ml', 1.3),
   ]) {
     for (final route in routes) {
       testWidgets('mobile route $route ${spec.$1} ${spec.$2} scale ${spec.$3}', (

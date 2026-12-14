@@ -9,10 +9,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../core/feedback/app_haptics.dart';
 import '../../../core/widgets/components.dart';
 import '../../../core/widgets/mobile_reference.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../../booking/domain/booking_models.dart';
+import '../data/slot_closures.dart';
 import 'admin_booking_list_row.dart';
 import 'admin_bookings_header.dart';
 import 'admin_dashboard_navigation.dart';
@@ -175,6 +177,15 @@ class AdminPage extends ConsumerWidget {
       );
     }
     return PageContainer(
+      onRefresh: switch (section) {
+        'slots' => () async {
+          ref.invalidate(configurationProvider);
+          ref.invalidate(closedDaysProvider);
+          ref.invalidate(adminSlotBlocksProvider);
+        },
+        'notices' || 'settings' || 'gate' => null,
+        _ => () async => ref.invalidate(adminDashboardProvider),
+      },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -325,7 +336,7 @@ class _AdminBookingsState extends ConsumerState<AdminBookings> {
       ref.invalidate(adminDashboardProvider);
       ref.invalidate(availabilityProvider(booking.visitDate));
     } catch (e) {
-      if (mounted) showMessage(context, failureMessage(e));
+      if (mounted) showError(context, failureMessage(e));
     } finally {
       if (mounted) ref.read(_busyProvider.notifier).set(false);
     }
@@ -537,6 +548,7 @@ class _GateValidationState extends ConsumerState<GateValidation> {
     if (ref.read(_busyProvider)) return;
     final scanned = token.text.trim();
     if (!RegExp(r'^[A-Za-z0-9_-]{43}$').hasMatch(scanned)) {
+      AppHaptics.warning();
       ref.read(_resultProvider.notifier).set(null);
       ref
           .read(_errorProvider.notifier)
@@ -555,6 +567,11 @@ class _GateValidationState extends ConsumerState<GateValidation> {
           .validatePass(scanned, checkIn);
       if (mounted) {
         ref.read(_resultProvider.notifier).set(response);
+        if (response['valid'] == true) {
+          AppHaptics.success();
+        } else {
+          AppHaptics.warning();
+        }
         if (response['valid'] == true && response['status'] == 'completed') {
           ref.invalidate(adminDashboardProvider);
         }

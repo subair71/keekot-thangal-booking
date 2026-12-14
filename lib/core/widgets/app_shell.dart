@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/theme/app_theme.dart';
 import 'components.dart';
+import 'feedback_widgets.dart';
 import '../../app/bootstrap/providers.dart';
 import 'home_language_button.dart';
 import 'sanctuary_mobile_shell.dart';
@@ -221,6 +222,7 @@ class AppShell extends ConsumerWidget {
                     workspace: workspace,
                     nikahAdmin: path.startsWith('/admin/nikah'),
                   ),
+                OfflineBanner(safeTop: home && !missingPage),
                 Expanded(child: RepaintBoundary(child: child)),
               ],
             )

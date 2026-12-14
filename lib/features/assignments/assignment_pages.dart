@@ -41,7 +41,7 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
         'status': status,
       });
     } catch (e) {
-      if (mounted) showMessage(context, failureMessage(e));
+      if (mounted) showError(context, failureMessage(e));
     } finally {
       if (mounted) ref.read(_busyProvider.notifier).set(false);
     }
@@ -171,6 +171,15 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
       );
     }
     return PageContainer(
+      onRefresh: () async {
+        try {
+          await ref
+              .refresh(assignmentBookingsProvider(uid).future)
+              .timeout(const Duration(seconds: 10));
+        } catch (_) {
+          // The list keeps its own retry button for failures.
+        }
+      },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

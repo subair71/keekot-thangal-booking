@@ -181,7 +181,7 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
       if (mounted) context.go('/book');
     } catch (e) {
       if (mounted) {
-        showMessage(context, failureMessage(e));
+        showError(context, failureMessage(e));
         ref.read(_busyProvider.notifier).set(false);
       }
     }
@@ -349,6 +349,7 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                       enabled: !busy,
                       maxLength: 100,
                       textCapitalization: TextCapitalization.words,
+                      textInputAction: TextInputAction.next,
                       autofillHints: const [AutofillHints.name],
                       decoration: InputDecoration(
                         label: AppText('Full name'),
@@ -368,6 +369,9 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                       maxLines: 5,
                       maxLength: 500,
                       keyboardType: TextInputType.streetAddress,
+                      textInputAction: mobile && assisted
+                          ? TextInputAction.next
+                          : null,
                       textCapitalization: TextCapitalization.sentences,
                       autofillHints: const [AutofillHints.fullStreetAddress],
                       decoration: InputDecoration(
@@ -393,6 +397,7 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                         enabled: !busy,
                         maxLength: 40,
                         keyboardType: TextInputType.phone,
+                        textInputAction: TextInputAction.done,
                         textDirection: TextDirection.ltr,
                         autofillHints: null,
                         decoration: InputDecoration(

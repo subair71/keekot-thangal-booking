@@ -23,11 +23,7 @@ Future<void> _openYouTube(BuildContext context, String url) async {
     mode: LaunchMode.externalApplication,
   );
   if (!opened && context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: AppText('Unable to open YouTube. Please try again.'),
-      ),
-    );
+    showError(context, 'Unable to open YouTube. Please try again.');
   }
 }
 

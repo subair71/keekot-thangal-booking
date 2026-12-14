@@ -51,10 +51,10 @@ class _PassCardState extends ConsumerState<PassCard> {
           .cancel(widget.booking.id, 'Cancelled by visitor');
       if (mounted) {
         ref.invalidate(availabilityProvider(widget.booking.visitDate));
-        showMessage(context, 'Your booking has been cancelled.');
+        showSuccess(context, 'Your booking has been cancelled.');
       }
     } catch (e) {
-      if (mounted) showMessage(context, failureMessage(e));
+      if (mounted) showError(context, failureMessage(e));
     } finally {
       if (mounted) ref.read(_busyProvider.notifier).set(false);
     }
@@ -74,7 +74,7 @@ class _PassCardState extends ConsumerState<PassCard> {
         await pass_download.PassDownload.download(b);
       } catch (e) {
         if (context.mounted) {
-          showMessage(context, failureMessage(e));
+          showError(context, failureMessage(e));
         }
       } finally {
         if (mounted) {

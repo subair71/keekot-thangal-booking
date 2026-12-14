@@ -112,7 +112,7 @@ class _AdminExportButtonState extends ConsumerState<AdminExportButton> {
             : 'application/pdf',
       );
       if (mounted) {
-        showMessage(context, 'Report prepared for $day (India time).');
+        showSuccess(context, 'Report prepared for $day (India time).');
       }
     } on TimeoutException {
       if (mounted) {
@@ -123,7 +123,7 @@ class _AdminExportButtonState extends ConsumerState<AdminExportButton> {
       }
     } catch (e) {
       if (mounted) {
-        showMessage(context, failureMessage(e));
+        showError(context, failureMessage(e));
       }
     } finally {
       if (mounted) ref.read(_busyProvider.notifier).set(false);

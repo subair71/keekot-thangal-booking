@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../core/localization/app_language.dart';
+import '../../../core/feedback/app_haptics.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../../../app/theme/sanctuary_tokens.dart';
 
@@ -43,7 +44,10 @@ class MobileVisitDays extends StatelessWidget {
                       child: OutlinedButton(
                         onPressed: closed.contains(date)
                             ? null
-                            : () => onChanged(date),
+                            : () {
+                                AppHaptics.selection();
+                                onChanged(date);
+                              },
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 4),
                           minimumSize: const Size(48, 53),
@@ -107,7 +111,12 @@ class MobileVisitorCount extends StatelessWidget {
         ),
         IconButton(
           tooltip: tr(context, 'Remove one visitor'),
-          onPressed: count > 1 ? () => onChanged(count - 1) : null,
+          onPressed: count > 1
+              ? () {
+                  AppHaptics.selection();
+                  onChanged(count - 1);
+                }
+              : null,
           icon: const Icon(Icons.remove, size: 16),
         ),
         Semantics(
@@ -119,7 +128,12 @@ class MobileVisitorCount extends StatelessWidget {
         ),
         IconButton(
           tooltip: tr(context, 'Add one visitor'),
-          onPressed: count < maximum ? () => onChanged(count + 1) : null,
+          onPressed: count < maximum
+              ? () {
+                  AppHaptics.selection();
+                  onChanged(count + 1);
+                }
+              : null,
           icon: const Icon(Icons.add, size: 16),
         ),
       ],

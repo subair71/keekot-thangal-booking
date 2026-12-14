@@ -40,11 +40,11 @@ class _SanctuaryVideoArchiveState extends ConsumerState<SanctuaryVideoArchive> {
         mode: LaunchMode.externalApplication,
       );
       if (!opened && mounted) {
-        showMessage(context, 'Unable to open YouTube. Please try again.');
+        showError(context, 'Unable to open YouTube. Please try again.');
       }
     } catch (_) {
       if (mounted) {
-        showMessage(context, 'Unable to open YouTube. Please try again.');
+        showError(context, 'Unable to open YouTube. Please try again.');
       }
     }
   }

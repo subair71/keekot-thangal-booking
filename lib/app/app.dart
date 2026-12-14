@@ -9,6 +9,7 @@ import '../core/config/app_config.dart';
 import 'router/app_router.dart';
 import 'bootstrap/providers.dart';
 import 'theme/app_theme.dart';
+import '../core/widgets/components.dart';
 import 'theme/presentation_platform.dart';
 
 final _baseTheme = Provider.family<ThemeData, TargetPlatform>(
@@ -37,9 +38,7 @@ class KeekotApp extends ConsumerWidget {
       ref.listen(foregroundMessagesProvider, (_, next) {
         final message = next.asData?.value;
         if (message != null) {
-          _messenger.currentState?.showSnackBar(
-            SnackBar(content: Text(message)),
-          );
+          _messenger.currentState?.showSnackBar(appToast(message));
         }
       });
     }

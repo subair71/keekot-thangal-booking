@@ -242,7 +242,7 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
         );
       }
     } catch (e) {
-      if (mounted) showMessage(context, failureMessage(e));
+      if (mounted) showError(context, failureMessage(e));
     } finally {
       if (mounted) ref.read(_busyProvider.notifier).set(false);
     }
@@ -279,10 +279,10 @@ class _ManagementState extends ConsumerState<KhadimManagementPage> {
       });
       if (mounted) {
         if (ref.read(_uidProvider) == targetUid) reset();
-        showMessage(context, 'Khadim account deleted.');
+        showSuccess(context, 'Khadim account deleted.');
       }
     } catch (e) {
-      if (mounted) showMessage(context, failureMessage(e));
+      if (mounted) showError(context, failureMessage(e));
     } finally {
       if (mounted) ref.read(_busyProvider.notifier).set(false);
     }
