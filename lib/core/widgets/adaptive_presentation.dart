@@ -271,7 +271,7 @@ class MaqamAlertDialog extends StatelessWidget {
     this.scrollable = false,
     this.pageTitle,
     this.pageEyebrow,
-    this.pageAccent = const Color(0xff273c50),
+    this.pageAccent = SanctuaryPalette.admin,
   });
   final Widget? icon;
   final Widget title, content;

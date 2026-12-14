@@ -21,14 +21,14 @@ const nikahProfileShortcuts = [
   ('Contact requests', '/nikah/contacts', Icons.mail_outline),
 ];
 
-const nikahRose = Color(0xff714754);
-const nikahRoseTint = Color(0xfff6ecef);
+const nikahRose = SanctuaryPalette.nikah;
+const nikahRoseTint = SanctuaryPalette.nikahTintSoft;
 
 final nikahTileStyle = OutlinedButton.styleFrom(
   foregroundColor: nikahRose,
   backgroundColor: nikahRoseTint,
   minimumSize: const Size(0, 48),
-  side: const BorderSide(color: Color(0xffe6cfd6)),
+  side: const BorderSide(color: SanctuaryPalette.nikahLine),
   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
 );
 
@@ -222,7 +222,7 @@ class NikahProfileCard extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!preview && SanctuaryLayout.mobile(context)) {
       return SurfaceCard(
-        borderColor: const Color(0xffe6cfd6),
+        borderColor: SanctuaryPalette.nikahLine,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -374,7 +374,7 @@ class _NikahDecision extends ConsumerWidget {
           : title == 'Resolve report'
           ? 'Nikah moderation'
           : 'Profile safety',
-      pageAccent: const Color(0xff714754),
+      pageAccent: SanctuaryPalette.nikah,
       title: AppText(title),
       content: SizedBox(
         width: 420,

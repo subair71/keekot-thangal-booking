@@ -5,6 +5,7 @@ import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import '../../app/theme/sanctuary_tokens.dart';
 
 /// The PDF writer maps individual characters to glyphs. Flutter also applies
 /// the Malayalam font's substitutions and positions its vowel signs.
@@ -85,7 +86,7 @@ class BookingPdfText {
         text: value,
         style: TextStyle(
           fontFamily: _family,
-          fontFamilyFallback: const ['Plus Jakarta Sans'],
+          fontFamilyFallback: const [AppFonts.body],
           fontSize: pixelSize,
           color: const ui.Color(0xFF000000),
         ),

@@ -119,7 +119,7 @@ class HomeBookingSheet extends ConsumerWidget {
                       width: 34,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: const Color(0xffbcc5bb),
+                        color: SanctuaryPalette.handle,
                         borderRadius: BorderRadius.circular(3),
                       ),
                     ),

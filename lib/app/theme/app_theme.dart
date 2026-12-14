@@ -3,8 +3,10 @@ import 'package:flutter/cupertino.dart'
     show CupertinoPageTransitionsBuilder, CupertinoThemeData;
 import 'presentation_platform.dart';
 import 'mobile_typography.dart';
+import 'sanctuary_tokens.dart';
 
 export '../app_brand.dart';
+export 'sanctuary_tokens.dart';
 
 /// Enlarge both theme text and explicit widget sizes before applying the
 /// platform's accessibility curve. Dialogs inherit this from the navigator.
@@ -37,7 +39,7 @@ class AppTextScaler extends TextScaler {
 abstract final class SanctuaryLayout {
   static const mobileBreakpoint = 768.0;
   static const pageMargin = 20.0;
-  static const cardRadius = 16.0;
+  static const cardRadius = SanctuaryRadius.lg;
   static bool get phonePlatform =>
       presentationPlatform == TargetPlatform.iOS ||
       presentationPlatform == TargetPlatform.android;
@@ -52,10 +54,10 @@ abstract final class SanctuaryLayout {
 
 /// Shared Stitch navigation surfaces for both the desktop and mobile shells.
 abstract final class SanctuaryNavigationColors {
-  static const container = Color(0xFFEEF6ED);
-  static const border = Color(0xFFD5DCD4);
-  static const gold = Color(0xFFCBA135);
-  static const goldLight = Color(0xFFDFBF6B);
+  static const container = SanctuaryPalette.navigationTint;
+  static const border = SanctuaryPalette.outline;
+  static const gold = SanctuaryPalette.accent;
+  static const goldLight = SanctuaryPalette.accentLight;
 }
 
 // Keep only the last variant per live base theme. An inherited theme replacement
@@ -67,15 +69,17 @@ final _phoneThemeCache =
 ThemeData mobileSanctuaryTheme(
   ThemeData base, {
   required String language,
-  Color accent = const Color(0xff1b5948),
-  Color tint = const Color(0xffdfebe1),
+  Color accent = SanctuaryPalette.primaryAlt,
+  Color tint = SanctuaryPalette.selected,
 }) {
   final variant = (language, accent, tint);
   final cached = _phoneThemeCache[base];
   if (cached != null && cached.variant == variant) return cached.theme;
 
-  const line = Color(0xffd9e1d6), paper = Color(0xfffbfbf7);
-  final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(11));
+  const line = SanctuaryPalette.outline, paper = SanctuaryPalette.page;
+  final shape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(SanctuaryRadius.md),
+  );
   final type = mobileTypography(
     base.textTheme,
     accent: accent,
@@ -136,7 +140,7 @@ ThemeData mobileSanctuaryTheme(
       helperMaxLines: 6,
       errorMaxLines: 6,
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(SanctuaryRadius.md),
         borderSide: BorderSide(color: accent, width: 2),
       ),
     ),
@@ -160,54 +164,62 @@ ThemeData mobileSanctuaryTheme(
     ),
     cardTheme: base.cardTheme.copyWith(color: Colors.white),
     dividerColor: line,
+    extensions: const [SanctuaryTokens.light],
   );
   _phoneThemeCache[base] = (variant: variant, theme: theme);
   return theme;
 }
 
 abstract final class HomeColors {
-  static const page = Color(0xFFF8FAF6);
-  static const ivory = Color(0xFFFDFBF7);
-  static const emerald = Color(0xFF064E3B);
-  static const primary = Color(0xFF003527);
-  static const sand = Color(0xFFEAE0C8);
-  static const gold = Color(0xFFC8A96A);
-  static const selected = Color(0xFFCCE6D9);
-  static const outline = Color(0xFFCFD8D2);
-  static const muted = Color(0xFF4C6359);
+  static const page = SanctuaryPalette.page;
+  static const ivory = SanctuaryPalette.surfaceWarm;
+  static const emerald = SanctuaryPalette.primaryAlt;
+  static const primary = SanctuaryPalette.primary;
+  static const sand = SanctuaryPalette.sand;
+  static const gold = SanctuaryPalette.accent;
+  static const selected = SanctuaryPalette.selectedStrong;
+  static const outline = SanctuaryPalette.outline;
+  static const muted = SanctuaryPalette.muted;
 
   static BoxDecoration card({bool accented = false}) => BoxDecoration(
     color: accented ? ivory : Colors.white,
-    borderRadius: BorderRadius.circular(24),
+    borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
     border: Border.all(color: accented ? gold.withValues(alpha: .4) : outline),
-    boxShadow: const [
-      BoxShadow(color: Color(0x09003527), blurRadius: 4, offset: Offset(0, 2)),
+    boxShadow: [
+      BoxShadow(
+        color: primary.withValues(alpha: .035),
+        blurRadius: 4,
+        offset: const Offset(0, 2),
+      ),
     ],
   );
 }
 
+/// Legacy names kept for existing call sites; every value now comes from
+/// [SanctuaryPalette] so all screens share one palette.
 abstract final class AppColors {
-  static const canvas = Color(0xFFF4FBF3), primary = Color(0xFF002219);
-  static const emerald = Color(0xFF13382D),
-      secondary = Color(0xFF396754),
-      ivory = Color(0xFFFBF9F5);
-  static const white = Color(0xFFFFFFFF),
-      cream = Color(0xFFF3EFE6),
-      outline = Color(0xFFDCD6C7);
-  static const gold = Color(0xFFB89354),
-      mint = Color(0xFFEDF4EF),
-      mintStrong = Color(0xFFE9DCC0);
-  static const ink = Color(0xFF202722),
-      muted = Color(0xFF5C675E),
-      rose = Color(0xFFFFF1F2),
-      error = Color(0xFFA3382D);
-  static const forest = Color(0xFF0E2921),
-      brass = Color(0xFFC8A462),
-      available = Color(0xFF226B4A),
-      limited = Color(0xFFB87A2B),
-      limitedText = Color(0xFF80521A),
-      goldText = Color(0xFF795B2C);
-  static const disabled = Color(0xFFEAE5DA);
+  static const canvas = SanctuaryPalette.page,
+      primary = SanctuaryPalette.primary;
+  static const emerald = SanctuaryPalette.primary,
+      secondary = SanctuaryPalette.secondary,
+      ivory = SanctuaryPalette.surfaceWarm;
+  static const white = SanctuaryPalette.surface,
+      cream = SanctuaryPalette.cream,
+      outline = SanctuaryPalette.outline;
+  static const gold = SanctuaryPalette.accent,
+      mint = SanctuaryPalette.selected,
+      mintStrong = SanctuaryPalette.sand;
+  static const ink = SanctuaryPalette.ink,
+      muted = SanctuaryPalette.muted,
+      rose = SanctuaryPalette.dangerTint,
+      error = SanctuaryPalette.danger;
+  static const forest = SanctuaryPalette.primary,
+      brass = SanctuaryPalette.accent,
+      available = SanctuaryPalette.success,
+      limited = SanctuaryPalette.warning,
+      limitedText = SanctuaryPalette.warningText,
+      goldText = SanctuaryPalette.goldText;
+  static const disabled = SanctuaryPalette.surfaceMuted;
 }
 
 ThemeData buildTheme() {
@@ -229,8 +241,8 @@ ThemeData buildTheme() {
     splashFactory: presentationPlatform == TargetPlatform.iOS
         ? NoSplash.splashFactory
         : null,
-    fontFamily: 'Plus Jakarta Sans',
-    fontFamilyFallback: const ['Noto Sans Malayalam'],
+    fontFamily: AppFonts.body,
+    fontFamilyFallback: const [AppFonts.malayalam],
     scaffoldBackgroundColor: AppColors.ivory,
     colorScheme: ColorScheme.fromSeed(
       seedColor: AppColors.emerald,
@@ -257,47 +269,47 @@ ThemeData buildTheme() {
         .apply(bodyColor: AppColors.ink, displayColor: AppColors.emerald)
         .copyWith(
           displayLarge: const TextStyle(
-            fontFamily: 'Playfair Display',
+            fontFamily: AppFonts.display,
             fontSize: 48,
             height: 1.22,
             fontWeight: FontWeight.w500,
             color: AppColors.emerald,
           ),
           headlineLarge: const TextStyle(
-            fontFamily: 'Playfair Display',
+            fontFamily: AppFonts.display,
             fontSize: 32,
             height: 1.28,
             fontWeight: FontWeight.w500,
             color: AppColors.emerald,
           ),
           headlineMedium: const TextStyle(
-            fontFamily: 'Playfair Display',
+            fontFamily: AppFonts.display,
             fontSize: 24,
             height: 1.2,
             fontWeight: FontWeight.w500,
             color: AppColors.emerald,
           ),
           titleLarge: const TextStyle(
-            fontFamily: 'Plus Jakarta Sans',
+            fontFamily: AppFonts.body,
             fontSize: 17,
             height: 1.4,
             fontWeight: FontWeight.w600,
             color: AppColors.ink,
           ),
           bodyLarge: const TextStyle(
-            fontFamily: 'Plus Jakarta Sans',
+            fontFamily: AppFonts.body,
             fontSize: 16,
             height: 1.6,
             color: AppColors.ink,
           ),
           bodyMedium: const TextStyle(
-            fontFamily: 'Plus Jakarta Sans',
+            fontFamily: AppFonts.body,
             fontSize: 16,
             height: 1.6,
             color: AppColors.muted,
           ),
           labelLarge: const TextStyle(
-            fontFamily: 'Plus Jakarta Sans',
+            fontFamily: AppFonts.body,
             fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
@@ -309,7 +321,7 @@ ThemeData buildTheme() {
         backgroundColor: AppColors.emerald,
         foregroundColor: AppColors.white,
         textStyle: const TextStyle(
-          fontFamily: 'Plus Jakarta Sans',
+          fontFamily: AppFonts.body,
           fontSize: 14,
           fontWeight: FontWeight.w600,
         ),
@@ -364,7 +376,7 @@ ThemeData buildTheme() {
       ),
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => TextStyle(
-          fontFamily: 'Plus Jakarta Sans',
+          fontFamily: AppFonts.body,
           fontSize: 11,
           fontWeight: states.contains(WidgetState.selected)
               ? FontWeight.w700
@@ -452,5 +464,6 @@ ThemeData buildTheme() {
     ),
     focusColor: AppColors.brass.withValues(alpha: .28),
     dividerColor: AppColors.outline,
+    extensions: const [SanctuaryTokens.light],
   );
 }

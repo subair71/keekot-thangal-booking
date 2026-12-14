@@ -143,7 +143,7 @@ class _NotificationOptInState extends ConsumerState<NotificationOptIn> {
                       }
                     } catch (e) {
                       if (context.mounted) {
-                        showMessage(context, failureMessage(e));
+                        showError(context, failureMessage(e));
                       }
                     } finally {
                       if (mounted) ref.read(_busyProvider.notifier).set(false);

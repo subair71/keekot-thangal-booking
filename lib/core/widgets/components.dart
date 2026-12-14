@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../errors/app_failure.dart';
+import '../feedback/app_haptics.dart';
 
 class Emblem extends StatelessWidget {
   const Emblem({super.key, this.size = 48});
@@ -65,33 +66,64 @@ class PageContainer extends StatelessWidget {
     required this.child,
     this.width = 1280,
     this.padding,
+    this.onRefresh,
   });
   final EdgeInsetsGeometry? padding;
   final Widget child;
   final double width;
+
+  /// Enables pull-to-refresh when set.
+  final Future<void> Function()? onRefresh;
   @override
   Widget build(BuildContext context) => Theme(
     data: Theme.of(context),
-    child: SingleChildScrollView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: width),
-          child: Padding(
-            padding:
-                padding ??
-                EdgeInsets.symmetric(
-                  horizontal: SanctuaryLayout.mobile(context)
-                      ? SanctuaryLayout.pageMargin
-                      : 32,
-                  vertical: MediaQuery.sizeOf(context).width < 600 ? 20 : 36,
-                ),
-            child: child,
+    child: _Refreshable(
+      onRefresh: onRefresh,
+      child: SingleChildScrollView(
+        physics: onRefresh == null
+            ? null
+            : const AlwaysScrollableScrollPhysics(),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: width),
+            child: Padding(
+              padding:
+                  padding ??
+                  EdgeInsets.symmetric(
+                    horizontal: SanctuaryLayout.mobile(context)
+                        ? SanctuaryLayout.pageMargin
+                        : 32,
+                    vertical: MediaQuery.sizeOf(context).width < 600 ? 20 : 36,
+                  ),
+              child: child,
+            ),
           ),
         ),
       ),
     ),
   );
+}
+
+/// Wraps a scroll view in a platform refresh indicator with a light haptic.
+class _Refreshable extends StatelessWidget {
+  const _Refreshable({required this.onRefresh, required this.child});
+  final Future<void> Function()? onRefresh;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    final refresh = onRefresh;
+    if (refresh == null) return child;
+    return RefreshIndicator.adaptive(
+      color: SanctuaryPalette.primary,
+      backgroundColor: SanctuaryPalette.surface,
+      onRefresh: () {
+        AppHaptics.refresh();
+        return refresh();
+      },
+      child: child,
+    );
+  }
 }
 
 /// The page margins used by [PageContainer], with a lazy sliver viewport.
@@ -100,9 +132,13 @@ class SliverPageContainer extends StatelessWidget {
     super.key,
     required this.slivers,
     this.width = 1280,
+    this.onRefresh,
   });
   final List<Widget> slivers;
   final double width;
+
+  /// Enables pull-to-refresh when set.
+  final Future<void> Function()? onRefresh;
 
   @override
   Widget build(BuildContext context) => Theme(
@@ -114,17 +150,23 @@ class SliverPageContainer extends StatelessWidget {
             : 32.0;
         final outer =
             (constraints.maxWidth - width).clamp(0.0, double.infinity) / 2;
-        return CustomScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          slivers: [
-            SliverPadding(
-              padding: EdgeInsets.symmetric(
-                horizontal: outer + margin,
-                vertical: MediaQuery.sizeOf(context).width < 600 ? 20 : 36,
+        return _Refreshable(
+          onRefresh: onRefresh,
+          child: CustomScrollView(
+            physics: onRefresh == null
+                ? null
+                : const AlwaysScrollableScrollPhysics(),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: outer + margin,
+                  vertical: MediaQuery.sizeOf(context).width < 600 ? 20 : 36,
+                ),
+                sliver: SliverMainAxisGroup(slivers: slivers),
               ),
-              sliver: SliverMainAxisGroup(slivers: slivers),
-            ),
-          ],
+            ],
+          ),
         );
       },
     ),
@@ -146,7 +188,7 @@ class SurfaceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
       boxShadow: [
         if (!SanctuaryLayout.mobile(context))
           BoxShadow(
@@ -160,7 +202,7 @@ class SurfaceCard extends StatelessWidget {
       color: color ?? AppColors.white,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
         side: BorderSide(color: borderColor),
       ),
       clipBehavior: Clip.antiAlias,
@@ -244,7 +286,12 @@ class SanctuaryChoices<T extends Object> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaqamSegments<T>(
     value: value,
-    onChanged: onChanged,
+    onChanged: onChanged == null
+        ? null
+        : (value) {
+            AppHaptics.selection();
+            onChanged!(value);
+          },
     children: {
       for (final entry in options.entries) entry.key: AppText(entry.value),
     },
@@ -456,25 +503,31 @@ class AsyncPanel<T> extends StatelessWidget {
     required this.value,
     required this.builder,
     this.onRetry,
+    this.loading,
   });
   final AsyncValue<T> value;
   final Widget Function(T) builder;
   final VoidCallback? onRetry;
+
+  /// Shown instead of the spinner while loading, such as a skeleton.
+  final Widget? loading;
   @override
   Widget build(BuildContext context) => value.when(
     data: builder,
-    loading: () => const Padding(
-      padding: EdgeInsets.all(24),
-      child: Center(
-        child: Column(
-          children: [
-            CircularProgressIndicator.adaptive(),
-            SizedBox(height: 16),
-            AppText('Loading…'),
-          ],
+    loading: () =>
+        loading ??
+        const Padding(
+          padding: EdgeInsets.all(24),
+          child: Center(
+            child: Column(
+              children: [
+                CircularProgressIndicator.adaptive(),
+                SizedBox(height: 16),
+                AppText('Loading…'),
+              ],
+            ),
+          ),
         ),
-      ),
-    ),
     error: (e, _) => EmptyState(
       icon: Icons.cloud_off_outlined,
       title: e is AppFailure
@@ -534,9 +587,101 @@ class EmptyState extends StatelessWidget {
   );
 }
 
-void showMessage(BuildContext context, String message) => ScaffoldMessenger.of(
-  context,
-).showSnackBar(SnackBar(content: AppText(message)));
+enum ToastKind { success, error, info }
+
+/// The one way to show a short message, so success, error and info look the
+/// same on every screen. [onAction] adds a button such as "Try again".
+void showAppToast(
+  BuildContext context,
+  String message, {
+  ToastKind kind = ToastKind.info,
+  String? actionLabel,
+  VoidCallback? onAction,
+}) {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  if (messenger == null) return;
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      appToast(
+        message,
+        kind: kind,
+        actionLabel: actionLabel,
+        onAction: onAction,
+      ),
+    );
+}
+
+SnackBar appToast(
+  String message, {
+  ToastKind kind = ToastKind.info,
+  String? actionLabel,
+  VoidCallback? onAction,
+}) {
+  final (background, foreground, icon, iconColor, border) = switch (kind) {
+    ToastKind.success => (
+      SanctuaryPalette.primary,
+      SanctuaryPalette.surface,
+      Icons.check_circle_outline,
+      SanctuaryPalette.accentLight,
+      SanctuaryPalette.primary,
+    ),
+    ToastKind.error => (
+      SanctuaryPalette.surface,
+      SanctuaryPalette.danger,
+      Icons.error_outline,
+      SanctuaryPalette.danger,
+      SanctuaryPalette.danger,
+    ),
+    ToastKind.info => (
+      SanctuaryPalette.surface,
+      SanctuaryPalette.ink,
+      Icons.info_outline,
+      SanctuaryPalette.primaryAlt,
+      SanctuaryPalette.outline,
+    ),
+  };
+  return SnackBar(
+    behavior: SnackBarBehavior.floating,
+    backgroundColor: background,
+    elevation: 3,
+    duration: Duration(seconds: kind == ToastKind.error ? 6 : 4),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(SanctuaryRadius.md),
+      side: BorderSide(color: border.withValues(alpha: .5)),
+    ),
+    content: Row(
+      children: [
+        Icon(icon, color: iconColor, size: 20),
+        const SizedBox(width: SanctuarySpacing.md),
+        Expanded(
+          child: AppText(
+            message,
+            style: TextStyle(color: foreground, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    ),
+    action: actionLabel == null || onAction == null
+        ? null
+        : SnackBarAction(
+            label: actionLabel,
+            textColor: kind == ToastKind.success
+                ? SanctuaryPalette.accentLight
+                : SanctuaryPalette.primary,
+            onPressed: onAction,
+          ),
+  );
+}
+
+void showMessage(BuildContext context, String message) =>
+    showAppToast(context, message);
+
+void showSuccess(BuildContext context, String message) =>
+    showAppToast(context, message, kind: ToastKind.success);
+
+void showError(BuildContext context, String message) =>
+    showAppToast(context, message, kind: ToastKind.error);
 String failureMessage(Object e) => e is AppFailure
     ? e.message
     : 'We could not complete this request. Please try again.';

@@ -67,7 +67,7 @@ class NikahHomeCard extends ConsumerWidget {
                 DecoratedBox(
                   key: const ValueKey('nikah-coming-soon'),
                   decoration: BoxDecoration(
-                    color: const Color(0xfff4dfab),
+                    color: SanctuaryDecor.nikahCardBand,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Padding(
@@ -78,7 +78,7 @@ class NikahHomeCard extends ConsumerWidget {
                     child: AppText(
                       'Coming soon',
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: const Color(0xff533d14),
+                        color: SanctuaryDecor.nikahCardInk,
                       ),
                     ),
                   ),
@@ -179,7 +179,7 @@ class NikahHomeCard extends ConsumerWidget {
         AppText(
           'Nikah / നിക്കാഹ്',
           style: TextStyle(
-            fontFamily: 'Playfair Display',
+            fontFamily: AppFonts.display,
             fontSize: mobile ? 19 : 32,
             height: 1.3,
             fontWeight: FontWeight.w600,
@@ -192,7 +192,7 @@ class NikahHomeCard extends ConsumerWidget {
     const subtitle = AppText(
       'A meaningful beginning.',
       style: TextStyle(
-        fontFamily: 'Playfair Display',
+        fontFamily: AppFonts.display,
         fontStyle: FontStyle.italic,
         fontSize: 15,
         color: HomeColors.muted,
@@ -220,7 +220,7 @@ class NikahHomeCard extends ConsumerWidget {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: mobile ? 0 : 16),
       child: Material(
-        color: mobile ? const Color(0xFFFCFBF7) : HomeColors.ivory,
+        color: mobile ? SanctuaryPalette.surfaceWarm : HomeColors.ivory,
         elevation: mobile ? 3 : 1,
         shadowColor: HomeColors.primary.withValues(alpha: .12),
         shape: RoundedRectangleBorder(
@@ -376,7 +376,7 @@ class _IntroductionPainter extends CustomPainter {
         const Rect.fromLTWH(-57, -70, 114, 145),
         const Radius.circular(12),
       );
-      canvas.drawRRect(card, Paint()..color = const Color(0xFFF7F2E4));
+      canvas.drawRRect(card, Paint()..color = SanctuaryDecor.nikahCardPaper);
       canvas.drawRRect(card, gold);
       canvas.drawCircle(const Offset(0, -27), 13, green);
       canvas.drawArc(

@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/theme/app_theme.dart';
 import 'components.dart';
+import 'feedback_widgets.dart';
 import '../../app/bootstrap/providers.dart';
 import 'home_language_button.dart';
 import 'sanctuary_mobile_shell.dart';
@@ -61,7 +62,7 @@ class AppShell extends ConsumerWidget {
         : MobileWorkspace.visitor;
     final scaffold = Scaffold(
       backgroundColor: mobile
-          ? const Color(0xfffbfbf7)
+          ? SanctuaryPalette.page
           : (home ? HomeColors.page : null),
       drawerScrimColor: AppColors.forest.withValues(alpha: .46),
       drawer: mobile ? drawer : null,
@@ -127,7 +128,7 @@ class AppShell extends ConsumerWidget {
                                               maxLines: wide ? 2 : 3,
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
-                                                fontFamily: 'Playfair Display',
+                                                fontFamily: AppFonts.display,
                                                 fontWeight: FontWeight.w700,
                                                 fontSize: wide ? 22 : 16,
                                                 height: 1.2,
@@ -221,6 +222,7 @@ class AppShell extends ConsumerWidget {
                     workspace: workspace,
                     nikahAdmin: path.startsWith('/admin/nikah'),
                   ),
+                OfflineBanner(safeTop: home && !missingPage),
                 Expanded(child: RepaintBoundary(child: child)),
               ],
             )
@@ -246,7 +248,7 @@ class AppShell extends ConsumerWidget {
                           .navigationBarTheme
                           .labelTextStyle!
                           .resolve(states)
-                          ?.copyWith(fontFamily: 'Noto Sans Malayalam'),
+                          ?.copyWith(fontFamily: AppFonts.malayalam),
                     )
                   : null,
               selectedIndex: selected,

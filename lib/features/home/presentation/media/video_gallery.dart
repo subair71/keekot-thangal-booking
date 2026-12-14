@@ -23,11 +23,7 @@ Future<void> _openYouTube(BuildContext context, String url) async {
     mode: LaunchMode.externalApplication,
   );
   if (!opened && context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: AppText('Unable to open YouTube. Please try again.'),
-      ),
-    );
+    showError(context, 'Unable to open YouTube. Please try again.');
   }
 }
 
@@ -70,7 +66,7 @@ class VideoGalleryPage extends StatelessWidget {
                                       end: Alignment.bottomCenter,
                                       colors: [
                                         Colors.transparent,
-                                        Color(0xd9102e23),
+                                        SanctuaryDecor.videoScrim,
                                       ],
                                     ),
                                   ),
@@ -621,7 +617,11 @@ class GalleryVideoCard extends StatelessWidget {
           'Keekkott Bungalow Online',
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: Color(0xFF606060), fontSize: 11, height: 1.4),
+          style: TextStyle(
+            color: SanctuaryPalette.muted,
+            fontSize: 11,
+            height: 1.4,
+          ),
         ),
       ],
     ),
@@ -655,9 +655,9 @@ class GalleryVideoCard extends StatelessWidget {
                 end: Alignment.bottomCenter,
                 stops: [0, 0.5, 1],
                 colors: [
-                  Color(0x22000000),
+                  SanctuaryDecor.videoShadeLight,
                   Colors.transparent,
-                  Color(0xCC000000),
+                  SanctuaryDecor.videoShadeDark,
                 ],
               ),
             ),

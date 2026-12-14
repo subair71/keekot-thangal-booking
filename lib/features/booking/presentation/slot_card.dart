@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
+import '../../../core/feedback/app_haptics.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../domain/booking_models.dart';
 
@@ -42,32 +43,39 @@ class SlotCard extends StatelessWidget {
     // Redesign (mobile): selected is a mint tile with a heavy emerald border,
     // "few left" carries a gold border, unavailable tiles sit back in grey,
     // so states differ by shape and weight as well as colour.
-    const mint = Color(0xffe8f2ec), gold = Color(0xffe4cf9b);
+    const mint = SanctuaryPalette.selected, gold = SanctuaryPalette.accentTint;
     final mobileFill = selected
         ? mint
         : enabled
         ? Colors.white
-        : const Color(0xfff2f3ef);
+        : SanctuaryPalette.surfaceMuted;
     final mobileSide = selected
         ? BorderSide(color: ink, width: 2.5)
         : limited
         ? const BorderSide(color: gold, width: 1.5)
         : BorderSide(
-            color: enabled ? AppColors.outline : const Color(0xffcdd3cd),
+            color: enabled ? AppColors.outline : SanctuaryPalette.outline,
           );
+    void select() {
+      AppHaptics.selection();
+      onSelect();
+    }
+
     return Semantics(
       // Keep the full time range available to assistive technology while the
       // visible tile uses the same compact start-time design as the home sheet.
       label: '${tr(context, slot.label)}. ${tr(context, label)}',
       excludeSemantics: true,
-      onTap: enabled ? onSelect : null,
+      onTap: enabled ? select : null,
       button: true,
       selected: selected,
       enabled: enabled,
       child: OutlinedButton(
-        onPressed: enabled ? onSelect : null,
+        onPressed: enabled ? select : null,
         style: OutlinedButton.styleFrom(
           padding: EdgeInsets.all(mobile ? 2 : 9),
+          // Large, easy targets for older visitors.
+          minimumSize: mobile ? const Size(48, 48) : null,
           backgroundColor: mobile
               ? mobileFill
               : selected
@@ -79,7 +87,9 @@ class SlotCard extends StatelessWidget {
               ? AppColors.ivory
               : AppColors.primary,
           shape: mobile
-              ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))
+              ? RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(SanctuaryRadius.md),
+                )
               : null,
           side: mobile
               ? mobileSide

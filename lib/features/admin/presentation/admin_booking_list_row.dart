@@ -321,14 +321,14 @@ class _VisitorInitial extends StatelessWidget {
     height: 36,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: const Color(0xffe9eef3),
+      color: SanctuaryPalette.adminTint,
       borderRadius: BorderRadius.circular(10),
     ),
     child: Text(
       name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase(),
       style: const TextStyle(
         fontWeight: FontWeight.w700,
-        color: Color(0xff273c50),
+        color: SanctuaryPalette.admin,
       ),
     ),
   );

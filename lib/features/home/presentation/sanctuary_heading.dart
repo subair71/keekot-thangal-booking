@@ -40,7 +40,7 @@ class SanctuaryHeading extends StatelessWidget {
           style: TextStyle(
             fontFamily: SanctuaryLayout.mobile(context)
                 ? Theme.of(context).textTheme.headlineMedium?.fontFamily
-                : 'Playfair Display',
+                : AppFonts.display,
             fontSize: 26,
             height: 1.3,
             color: dark ? AppColors.ivory : AppColors.primary,
@@ -54,8 +54,8 @@ class SanctuaryHeading extends StatelessWidget {
           textAlign: center ? TextAlign.center : null,
           style: TextStyle(
             fontFamily: AppLanguage.of(context) == 'ml'
-                ? 'Noto Sans Malayalam'
-                : 'Plus Jakarta Sans',
+                ? AppFonts.malayalam
+                : AppFonts.body,
             fontSize: 12,
             height: 1.65,
             color: dark ? AppColors.mintStrong : AppColors.muted,

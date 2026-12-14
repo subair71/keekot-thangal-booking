@@ -108,17 +108,17 @@ class HomeNoticeCard extends ConsumerWidget {
       child: mobile
           ? DecoratedBox(
               decoration: BoxDecoration(
-                color: const Color(0xffeef3e9),
+                color: SanctuaryPalette.infoTint,
                 borderRadius: BorderRadius.circular(10),
                 border: const Border(
-                  left: BorderSide(color: Color(0xff92a985), width: 3),
+                  left: BorderSide(color: SanctuaryPalette.infoLine, width: 3),
                 ),
               ),
               child: line,
             )
           : _NoticeHighlight(
               animate: animate && !reduceMotion,
-              restingColor: const Color(0xFFFFF3A3),
+              restingColor: SanctuaryDecor.noticeHighlightRest,
               child: line,
             ),
     );
@@ -192,10 +192,10 @@ class _NoticeHighlightState extends State<_NoticeHighlight>
         decoration: BoxDecoration(
           color: Color.lerp(
             widget.restingColor,
-            const Color(0xFFFFD84D),
+            SanctuaryDecor.noticeHighlight,
             Curves.easeInOut.transform(pulse.value),
           ),
-          border: Border.all(color: const Color(0xFFD5A600)),
+          border: Border.all(color: SanctuaryDecor.noticeHighlightLine),
           borderRadius: BorderRadius.circular(12),
         ),
         child: child,

@@ -134,7 +134,7 @@ class _HomeNoticeEditorState extends ConsumerState<_HomeNoticeEditor> {
         publish ? 'Home notice published.' : 'Home notice hidden.',
       );
     } catch (error) {
-      if (mounted) showMessage(context, failureMessage(error));
+      if (mounted) showError(context, failureMessage(error));
     } finally {
       if (mounted) ref.read(_busyProvider.notifier).set(false);
     }

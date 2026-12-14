@@ -86,10 +86,10 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
       if (mounted) {
         ref.invalidate(_savedPasscodeProvider);
         confirmationCodeController.clear();
-        showMessage(context, 'Today’s booking passcode has been saved.');
+        showSuccess(context, 'Today’s booking passcode has been saved.');
       }
     } catch (error) {
-      if (mounted) showMessage(context, failureMessage(error));
+      if (mounted) showError(context, failureMessage(error));
     } finally {
       if (mounted) ref.read(_savingCode.notifier).set(false);
     }
@@ -132,9 +132,9 @@ class _AdminSettingsState extends ConsumerState<AdminSettings> {
       }
       await ref.read(adminRepositoryProvider).updateSettings(settings);
       ref.invalidate(configurationProvider);
-      if (mounted) showMessage(context, 'Booking settings saved.');
+      if (mounted) showSuccess(context, 'Booking settings saved.');
     } catch (e) {
-      if (mounted) showMessage(context, failureMessage(e));
+      if (mounted) showError(context, failureMessage(e));
     } finally {
       if (mounted) ref.read(_busyProvider.notifier).set(false);
     }

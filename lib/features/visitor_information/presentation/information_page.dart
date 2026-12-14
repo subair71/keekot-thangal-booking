@@ -33,7 +33,7 @@ class InformationPage extends StatelessWidget {
                     AppText(
                       'Welcome to ${AppBrand.name}',
                       style: TextStyle(
-                        fontFamily: 'Playfair Display',
+                        fontFamily: AppFonts.display,
                         fontSize: 24,
                         color: AppColors.emerald,
                       ),

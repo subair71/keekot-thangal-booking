@@ -285,6 +285,35 @@ class VisitBooking {
     status: m['status'] as String,
     qrToken: m['qrToken'] as String,
   );
+
+  /// The inverse of [VisitBooking.fromMap], used for passes saved on the
+  /// device for offline display.
+  Map<String, dynamic> toCacheMap() => {
+    'bookingId': id,
+    'bookingReference': reference,
+    'visitorName': visitorName,
+    'visitorAddress': visitorAddress,
+    'visitorPhone': visitorPhone,
+    'visitorPhoneVerified': visitorPhoneVerified,
+    'bookedByUid': bookedByUid,
+    'bookedByRole': bookedByRole,
+    'bookedByName': bookedByName,
+    'bookingSource': bookingSource,
+    if (khadimName != null || serviceStatus != 'unassigned')
+      'assignment': {'displayName': khadimName, 'status': serviceStatus},
+    'tokenStart': tokenStart,
+    'tokenEnd': tokenEnd,
+    'passViewToken': passViewToken,
+    'phoneNumberMasked': phoneMasked,
+    'visitDate': visitDate,
+    'startTime': startTime,
+    'endTime': endTime,
+    'startAt': startAt,
+    'endAt': endAt,
+    'visitorCount': visitors,
+    'status': status,
+    'qrToken': qrToken,
+  };
   String get timeLabel =>
       '${VisitClock.timeLabel(startTime)} – ${VisitClock.timeLabel(endTime)}';
   bool get upcoming =>

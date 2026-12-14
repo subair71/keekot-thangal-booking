@@ -9,6 +9,7 @@ import '../core/config/app_config.dart';
 import 'router/app_router.dart';
 import 'bootstrap/providers.dart';
 import 'theme/app_theme.dart';
+import '../core/widgets/components.dart';
 import 'theme/presentation_platform.dart';
 
 final _baseTheme = Provider.family<ThemeData, TargetPlatform>(
@@ -21,7 +22,7 @@ final _localizedTheme = Provider.family<ThemeData, (TargetPlatform, String)>((
   final theme = ref.watch(_baseTheme(key.$1));
   return key.$2 == 'ml'
       ? theme.copyWith(
-          textTheme: theme.textTheme.apply(fontFamily: 'Noto Sans Malayalam'),
+          textTheme: theme.textTheme.apply(fontFamily: AppFonts.malayalam),
         )
       : theme;
 });
@@ -37,9 +38,7 @@ class KeekotApp extends ConsumerWidget {
       ref.listen(foregroundMessagesProvider, (_, next) {
         final message = next.asData?.value;
         if (message != null) {
-          _messenger.currentState?.showSnackBar(
-            SnackBar(content: Text(message)),
-          );
+          _messenger.currentState?.showSnackBar(appToast(message));
         }
       });
     }

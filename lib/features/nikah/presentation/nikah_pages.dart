@@ -436,9 +436,7 @@ class NikahMyProfilePage extends ConsumerWidget {
                         });
                   } catch (e) {
                     if (context.mounted) {
-                      ScaffoldMessenger.of(
-                        context,
-                      ).showSnackBar(SnackBar(content: AppText('$e')));
+                      showError(context, '$e');
                     }
                   }
                 };
@@ -691,11 +689,7 @@ class NikahDetailPage extends ConsumerWidget {
               {'profileId': profileId, 'reason': answer['reason']},
             );
             if (result != null && context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: AppText('Report sent to the admin queue.'),
-                ),
-              );
+              showSuccess(context, 'Report sent to the admin queue.');
             }
           }
 

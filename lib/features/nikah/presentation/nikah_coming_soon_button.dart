@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/localization/app_language.dart';
 import 'nikah_coming_soon.dart';
+import '../../../app/theme/sanctuary_tokens.dart';
 
 class NikahComingSoonButton extends StatefulWidget {
   const NikahComingSoonButton({super.key});
@@ -59,16 +60,16 @@ class _NikahComingSoonButtonState extends State<NikahComingSoonButton>
             begin: Alignment.bottomLeft,
             end: Alignment.topRight,
             colors: [
-              Color(0xFFD4A348),
-              Color(0xFFEAC26D),
-              Color(0xFFFBDC98),
-              Color(0xFFE5B75C),
-              Color(0xFFCC9740),
+              SanctuaryDecor.nikahGold1,
+              SanctuaryDecor.nikahGold2,
+              SanctuaryDecor.nikahGold3,
+              SanctuaryDecor.nikahGold4,
+              SanctuaryDecor.nikahGold5,
             ],
           ),
           boxShadow: [
             BoxShadow(
-              color: Color(0x29845B22),
+              color: SanctuaryDecor.nikahGoldShadow,
               blurRadius: 3,
               offset: Offset(0, 1),
             ),
@@ -86,7 +87,7 @@ class _NikahComingSoonButtonState extends State<NikahComingSoonButton>
                 child: AppText(
                   'Coming soon',
                   style: TextStyle(
-                    color: Color(0xFF382711),
+                    color: SanctuaryDecor.nikahGoldInk,
                     fontSize: 12,
                     height: 1.4,
                     fontWeight: FontWeight.w600,
@@ -127,11 +128,11 @@ class _GoldSweep extends CustomPainter {
             center - spread,
             center + spread,
             const [
-              Color(0x00FFFADC),
-              Color(0xB3FFFADC),
-              Color(0x23FFFADC),
-              Color(0x41FFFADC),
-              Color(0x00FFFADC),
+              SanctuaryDecor.nikahShineClear,
+              SanctuaryDecor.nikahShineStrong,
+              SanctuaryDecor.nikahShineFaint,
+              SanctuaryDecor.nikahShineSoft,
+              SanctuaryDecor.nikahShineClear,
             ],
             const [0, .45, .70, .78, 1],
           ),
@@ -140,7 +141,7 @@ class _GoldSweep extends CustomPainter {
     canvas.drawRRect(
       bounds.deflate(.35),
       Paint()
-        ..color = const Color(0x809E712F)
+        ..color = SanctuaryDecor.nikahGoldStroke
         ..style = PaintingStyle.stroke
         ..strokeWidth = .7,
     );

@@ -274,7 +274,7 @@ class _ReviewHeader extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         gradient: LinearGradient(
           colors: SanctuaryLayout.mobile(context)
-              ? const [Color(0xff714754), Color(0xff65414d)]
+              ? const [SanctuaryPalette.nikah, SanctuaryPalette.nikahDeep]
               : const [AppColors.forest, HomeColors.primary],
         ),
       ),

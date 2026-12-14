@@ -43,7 +43,7 @@ class NikahComingSoonPage extends StatelessWidget {
             children: [
               const PageHeading('Nikah', eyebrow: 'Maqam service'),
               SurfaceCard(
-                color: const Color(0xfff1e4e5),
+                color: SanctuaryPalette.nikahTint,
                 child: Column(
                   children: [
                     SvgPicture.asset(

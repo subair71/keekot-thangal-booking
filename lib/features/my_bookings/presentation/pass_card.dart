@@ -51,10 +51,10 @@ class _PassCardState extends ConsumerState<PassCard> {
           .cancel(widget.booking.id, 'Cancelled by visitor');
       if (mounted) {
         ref.invalidate(availabilityProvider(widget.booking.visitDate));
-        showMessage(context, 'Your booking has been cancelled.');
+        showSuccess(context, 'Your booking has been cancelled.');
       }
     } catch (e) {
-      if (mounted) showMessage(context, failureMessage(e));
+      if (mounted) showError(context, failureMessage(e));
     } finally {
       if (mounted) ref.read(_busyProvider.notifier).set(false);
     }
@@ -74,7 +74,7 @@ class _PassCardState extends ConsumerState<PassCard> {
         await pass_download.PassDownload.download(b);
       } catch (e) {
         if (context.mounted) {
-          showMessage(context, failureMessage(e));
+          showError(context, failureMessage(e));
         }
       } finally {
         if (mounted) {
@@ -143,7 +143,7 @@ class _PassCardState extends ConsumerState<PassCard> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SurfaceCard(
-            color: const Color(0xfff6f5ee),
+            color: SanctuaryPalette.surfaceMuted,
             child: Center(
               child: Container(
                 width: 245,
@@ -225,7 +225,7 @@ class _PassCardState extends ConsumerState<PassCard> {
         mobile && widget.view == 'options' && b.canCancel && widget.allowCancel;
     final heading = Theme.of(context).textTheme.headlineMedium;
     final mobileHeader = Container(
-      color: const Color(0xff003527),
+      color: SanctuaryPalette.primary,
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -240,7 +240,7 @@ class _PassCardState extends ConsumerState<PassCard> {
                     fontSize: 10,
                     letterSpacing: 1.3,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xffc8a96a),
+                    color: SanctuaryPalette.accent,
                   ),
                 ),
               ),
@@ -384,7 +384,7 @@ class _PassCardState extends ConsumerState<PassCard> {
                     color: AppColors.white,
                     borderRadius: BorderRadius.circular(mobile ? 16 : 0),
                     border: mobile
-                        ? Border.all(color: const Color(0xffe8f2ec), width: 2)
+                        ? Border.all(color: SanctuaryPalette.selected, width: 2)
                         : null,
                   ),
                   child: QrImageView(

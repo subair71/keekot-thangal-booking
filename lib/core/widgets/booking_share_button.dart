@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../localization/app_language.dart';
 import '../services/sharing/booking_share.dart';
 import 'components.dart';
+import '../../app/theme/sanctuary_tokens.dart';
 
 class BookingShareButton extends ConsumerStatefulWidget {
   const BookingShareButton({super.key, this.compact = false, this.builder});
@@ -35,7 +36,7 @@ class _BookingShareButtonState extends ConsumerState<BookingShareButton> {
           content: const SingleChildScrollView(
             child: SelectableText(
               bookingShareMessage,
-              style: TextStyle(fontFamily: 'Noto Sans Malayalam', height: 1.7),
+              style: TextStyle(fontFamily: AppFonts.malayalam, height: 1.7),
             ),
           ),
           actions: [

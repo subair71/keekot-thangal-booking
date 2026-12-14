@@ -31,9 +31,9 @@ class _HomeIvoryPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Color(0xFF0A5B3F),
-            Color(0xFF3F8D64),
-            Color(0xFFC6E0C3),
+            SanctuaryDecor.ivoryTransitionDeep,
+            SanctuaryDecor.ivoryTransitionMid,
+            SanctuaryDecor.ivoryTransitionLight,
             HomeColors.page,
           ],
           stops: [0, .25, .6, 1],

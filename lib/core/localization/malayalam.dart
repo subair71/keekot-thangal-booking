@@ -550,4 +550,12 @@ const malayalam = <String, String>{
       "സേവനത്തിന്റെ ബില്ലിംഗ് സജ്ജമല്ലാത്തതിനാൽ SMS സ്ഥിരീകരണം ലഭ്യമല്ല.",
   "The Firebase web configuration is invalid. Please check the project API key.":
       "വെബ്സൈറ്റിന്റെ സേവന ക്രമീകരണത്തിൽ പിശകുണ്ട്. അഡ്മിനിസ്ട്രേഷനുമായി ബന്ധപ്പെടുക.",
+  // Offline passes, booking safety and feedback.
+  "You're offline. Saved passes are still available.":
+      'നിങ്ങൾ ഓഫ്‌ലൈനാണ്. സേവ് ചെയ്ത പാസുകൾ ലഭ്യമാണ്.',
+  'Saved pass · works offline': 'സേവ് ചെയ്ത പാസ് · ഓഫ്‌ലൈനിലും ലഭ്യം',
+  'Discard this booking?': 'ഈ ബുക്കിംഗ് ഉപേക്ഷിക്കണോ?',
+  'Your selected time is not reserved yet.':
+      'നിങ്ങൾ തിരഞ്ഞെടുത്ത സമയം ഇതുവരെ റിസർവ് ചെയ്തിട്ടില്ല.',
+  'Discard': 'ഉപേക്ഷിക്കുക',
 };

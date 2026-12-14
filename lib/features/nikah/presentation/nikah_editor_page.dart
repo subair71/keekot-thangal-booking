@@ -1,4 +1,4 @@
-import '../../../core/widgets/components.dart' show SurfaceCard;
+import '../../../core/widgets/components.dart' show SurfaceCard, showSuccess;
 
 import 'dart:async';
 
@@ -97,8 +97,8 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
                       margin: const EdgeInsets.only(right: 4),
                       decoration: BoxDecoration(
                         color: i <= state.step
-                            ? const Color(0xff714754)
-                            : const Color(0xffe6dce0),
+                            ? SanctuaryPalette.nikah
+                            : SanctuaryPalette.nikahLineSoft,
                         borderRadius: BorderRadius.circular(9),
                       ),
                     ),
@@ -277,17 +277,12 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
                     ? null
                     : () async {
                         if (await controller.save() && context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: AppText(
-                                ref
-                                            .read(nikahEditorProvider)
-                                            .profile['status'] ==
-                                        'draft'
-                                    ? 'Draft saved'
-                                    : 'Profile changes saved.',
-                              ),
-                            ),
+                          showSuccess(
+                            context,
+                            ref.read(nikahEditorProvider).profile['status'] ==
+                                    'draft'
+                                ? 'Draft saved'
+                                : 'Profile changes saved.',
                           );
                         }
                       },
@@ -304,14 +299,11 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
                         if (await controller.save(submit: true) &&
                             context.mounted) {
                           final saved = ref.read(nikahEditorProvider).profile;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: AppText(
-                                saved['status'] == 'pending'
-                                    ? 'Profile submitted for admin approval.'
-                                    : 'Profile changes saved.',
-                              ),
-                            ),
+                          showSuccess(
+                            context,
+                            saved['status'] == 'pending'
+                                ? 'Profile submitted for admin approval.'
+                                : 'Profile changes saved.',
                           );
                           context.go(
                             widget.adminCreate || widget.profileId != null

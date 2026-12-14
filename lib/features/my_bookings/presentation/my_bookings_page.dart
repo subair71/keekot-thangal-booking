@@ -10,7 +10,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../core/offline/connectivity.dart';
+import '../../../core/offline/pass_cache.dart';
 import '../../../core/widgets/components.dart';
+import '../../../core/widgets/feedback_widgets.dart';
 import '../../../core/utils/visit_clock.dart';
 import 'pass_card.dart';
 import '../../../core/widgets/mobile_reference.dart';
@@ -27,16 +30,32 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
   @override
   Widget build(BuildContext context) {
     final past = ref.watch(_pastProvider);
-    final value = ref.watch(myBookingsProvider);
+    final live = ref.watch(myBookingsProvider);
+    // Without a connection, fall back to passes saved on this device.
+    final saved = !ref.isOnline && !live.hasValue ? PassCache.readAll() : null;
+    final value = saved != null && saved.isNotEmpty
+        ? AsyncValue<List<VisitBooking>>.data(saved)
+        : live;
+    final showingSaved = !identical(value, live);
     Widget status() => SliverToBoxAdapter(
       child: AsyncPanel<List<VisitBooking>>(
         value: value,
         onRetry: () => ref.invalidate(myBookingsProvider),
+        loading: const SkeletonList(),
         builder: (_) => const SizedBox.shrink(),
       ),
     );
     return SliverPageContainer(
       width: 1000,
+      onRefresh: () async {
+        try {
+          await ref
+              .refresh(myBookingsProvider.future)
+              .timeout(const Duration(seconds: 10));
+        } catch (_) {
+          // The page shows the error state with its own retry button.
+        }
+      },
       slivers: [
         SliverToBoxAdapter(
           child: Column(
@@ -61,6 +80,10 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
                     ref.read(_pastProvider.notifier).set(value),
               ),
               const SizedBox(height: 24),
+              if (showingSaved) ...[
+                const SavedPassLabel(),
+                const SizedBox(height: 12),
+              ],
             ],
           ),
         ),
@@ -96,75 +119,82 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
                 return Padding(
                   key: ValueKey(b.id),
                   padding: const EdgeInsets.only(bottom: 18),
-                  child: SurfaceCard(
-                    child: SanctuaryLayout.mobile(context)
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _MobileBookingHeader(booking: b),
-                              const Divider(height: 18),
-                              DetailRow('Reference', b.reference),
-                              DetailRow('Visitor phone', b.visitorPhoneDisplay),
-                              const SizedBox(height: 8),
-                              FilledButton.icon(
-                                onPressed: () => context.go('/pass/${b.id}'),
-                                icon: const Icon(Icons.qr_code, size: 16),
-                                label: AppText(
-                                  b.upcoming ? 'View pass' : 'View booking',
+                  child: _MaybePassHero(
+                    bookingId: b.id,
+                    enabled: SanctuaryLayout.mobile(context),
+                    child: SurfaceCard(
+                      child: SanctuaryLayout.mobile(context)
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _MobileBookingHeader(booking: b),
+                                const Divider(height: 18),
+                                DetailRow('Reference', b.reference),
+                                DetailRow(
+                                  'Visitor phone',
+                                  b.visitorPhoneDisplay,
                                 ),
-                              ),
-                            ],
-                          )
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Wrap(
-                                alignment: WrapAlignment.spaceBetween,
-                                spacing: 12,
-                                runSpacing: 12,
-                                children: [
-                                  AppText(
-                                    b.reference,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.emerald,
+                                const SizedBox(height: 8),
+                                FilledButton.icon(
+                                  onPressed: () => context.go('/pass/${b.id}'),
+                                  icon: const Icon(Icons.qr_code, size: 16),
+                                  label: AppText(
+                                    b.upcoming ? 'View pass' : 'View booking',
+                                  ),
+                                ),
+                              ],
+                            )
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Wrap(
+                                  alignment: WrapAlignment.spaceBetween,
+                                  spacing: 12,
+                                  runSpacing: 12,
+                                  children: [
+                                    AppText(
+                                      b.reference,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.emerald,
+                                      ),
                                     ),
-                                  ),
-                                  StatusBadge(
-                                    b.status.toUpperCase(),
-                                    danger: b.status == 'cancelled',
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 14),
-                              AppText(
-                                VisitClock.dayLabel(b.visitDate),
-                                style: Theme.of(
-                                  context,
-                                ).textTheme.headlineMedium,
-                              ),
-                              const SizedBox(height: 8),
-                              AppText(
-                                '${b.timeLabel} · ${b.visitors} visitors',
-                              ),
-                              const SizedBox(height: 8),
-                              Text(b.visitorName),
-                              const SizedBox(height: 8),
-                              InfoLine(
-                                Icons.phone_outlined,
-                                'Visitor Phone Number',
-                                b.visitorPhoneDisplay,
-                              ),
-                              const SizedBox(height: 18),
-                              OutlinedButton.icon(
-                                onPressed: () => context.go('/pass/${b.id}'),
-                                icon: const Icon(Icons.qr_code),
-                                label: AppText(
-                                  b.upcoming ? 'View pass' : 'View booking',
+                                    StatusBadge(
+                                      b.status.toUpperCase(),
+                                      danger: b.status == 'cancelled',
+                                    ),
+                                  ],
                                 ),
-                              ),
-                            ],
-                          ),
+                                const SizedBox(height: 14),
+                                AppText(
+                                  VisitClock.dayLabel(b.visitDate),
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.headlineMedium,
+                                ),
+                                const SizedBox(height: 8),
+                                AppText(
+                                  '${b.timeLabel} · ${b.visitors} visitors',
+                                ),
+                                const SizedBox(height: 8),
+                                Text(b.visitorName),
+                                const SizedBox(height: 8),
+                                InfoLine(
+                                  Icons.phone_outlined,
+                                  'Visitor Phone Number',
+                                  b.visitorPhoneDisplay,
+                                ),
+                                const SizedBox(height: 18),
+                                OutlinedButton.icon(
+                                  onPressed: () => context.go('/pass/${b.id}'),
+                                  icon: const Icon(Icons.qr_code),
+                                  label: AppText(
+                                    b.upcoming ? 'View pass' : 'View booking',
+                                  ),
+                                ),
+                              ],
+                            ),
+                    ),
                   ),
                 );
               },
@@ -192,9 +222,27 @@ class PassPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).asData?.value;
     final publicAsync = ref.watch(publicPassProvider(id));
-    final passAsync = (user == null || publicAsync.asData?.value != null)
+    final livePass = (user == null || publicAsync.asData?.value != null)
         ? publicAsync
         : ref.watch(bookingProvider(id));
+    // Without a connection, show the copy of this pass saved on the device.
+    final savedPass = !ref.isOnline && !livePass.hasValue
+        ? PassCache.read(id)
+        : null;
+    final passAsync = savedPass != null
+        ? AsyncValue<VisitBooking?>.data(savedPass)
+        : livePass;
+    Future<void> refresh() async {
+      ref.invalidate(publicPassProvider(id));
+      if (user != null) ref.invalidate(bookingProvider(id));
+      try {
+        await ref
+            .read(publicPassProvider(id).future)
+            .timeout(const Duration(seconds: 10));
+      } catch (_) {
+        // The pass keeps its own retry button for failures.
+      }
+    }
 
     final cancelled = passAsync.asData?.value;
     if (SanctuaryLayout.mobile(context) &&
@@ -268,17 +316,18 @@ class PassPage extends ConsumerWidget {
             passAsync.asData?.value?.staffCreated == true);
     return PageContainer(
       width: 660,
+      onRefresh: savedPass == null ? refresh : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (savedPass != null) ...[
+            const SavedPassLabel(),
+            const SizedBox(height: 12),
+          ],
           if (showSuccess && SanctuaryLayout.mobile(context))
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Icon(
-                Icons.check_circle_outline,
-                size: 40,
-                color: Theme.of(context).colorScheme.primary,
-              ),
+            const Padding(
+              padding: EdgeInsets.all(12),
+              child: Center(child: SuccessCheck()),
             ),
           PageHeading(
             showSuccess
@@ -301,6 +350,9 @@ class PassPage extends ConsumerWidget {
           ),
           AsyncPanel(
             value: passAsync,
+            loading: SanctuaryLayout.mobile(context)
+                ? const SkeletonCard(lines: 4)
+                : null,
             onRetry: () {
               ref.invalidate(publicPassProvider(id));
               if (user != null) ref.invalidate(bookingProvider(id));
@@ -311,28 +363,35 @@ class PassPage extends ConsumerWidget {
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      SurfaceCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            StatusBadge(booking.status),
-                            const SizedBox(height: 10),
-                            AppText(
-                              VisitClock.dayLabel(booking.visitDate),
-                              style: Theme.of(context).textTheme.headlineMedium,
-                            ),
-                            Text('${booking.timeLabel} IST'),
-                            const Divider(),
-                            DetailRow('Visitor', booking.visitorName),
-                            DetailRow(
-                              'Visitor Phone Number',
-                              booking.visitorPhoneDisplay,
-                            ),
-                            DetailRow('Token', booking.tokenLabel),
-                            DetailRow('Booking reference', booking.reference),
-                            if (booking.staffCreated)
-                              DetailRow('Booked by', booking.bookedByDisplay),
-                          ],
+                      PassHero(
+                        bookingId: booking.id,
+                        child: SurfaceCard(
+                          color: SanctuaryPalette.surfaceWarm,
+                          borderColor: SanctuaryPalette.accentTint,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              StatusBadge(booking.status),
+                              const SizedBox(height: 10),
+                              AppText(
+                                VisitClock.dayLabel(booking.visitDate),
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.headlineMedium,
+                              ),
+                              Text('${booking.timeLabel} IST'),
+                              const Divider(),
+                              DetailRow('Visitor', booking.visitorName),
+                              DetailRow(
+                                'Visitor Phone Number',
+                                booking.visitorPhoneDisplay,
+                              ),
+                              DetailRow('Token', booking.tokenLabel),
+                              DetailRow('Booking reference', booking.reference),
+                              if (booking.staffCreated)
+                                DetailRow('Booked by', booking.bookedByDisplay),
+                            ],
+                          ),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -348,7 +407,13 @@ class PassPage extends ConsumerWidget {
                       ),
                     ],
                   )
-                : PassCard(booking: booking, allowCancel: user != null),
+                : PassHero(
+                    bookingId: booking.id,
+                    child: PassCard(
+                      booking: booking,
+                      allowCancel: user != null && savedPass == null,
+                    ),
+                  ),
           ),
           if (success && !SanctuaryLayout.mobile(context)) ...[
             const SizedBox(height: 24),
@@ -401,7 +466,9 @@ class _MobileBookingHeader extends StatelessWidget {
           width: 58,
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: active ? const Color(0xff003527) : const Color(0xfff2f3ef),
+            color: active
+                ? SanctuaryPalette.primary
+                : SanctuaryPalette.surfaceMuted,
             borderRadius: BorderRadius.circular(14),
           ),
           child: Column(
@@ -422,7 +489,7 @@ class _MobileBookingHeader extends StatelessWidget {
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.w700,
                   color: active
-                      ? const Color(0xffc8a96a)
+                      ? SanctuaryPalette.accent
                       : AppColors.emerald.withValues(alpha: .7),
                 ),
               ),
@@ -451,4 +518,18 @@ class _MobileBookingHeader extends StatelessWidget {
       ],
     );
   }
+}
+
+class _MaybePassHero extends StatelessWidget {
+  const _MaybePassHero({
+    required this.bookingId,
+    required this.enabled,
+    required this.child,
+  });
+  final String bookingId;
+  final bool enabled;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) =>
+      enabled ? PassHero(bookingId: bookingId, child: child) : child;
 }

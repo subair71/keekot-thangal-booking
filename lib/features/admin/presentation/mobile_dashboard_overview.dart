@@ -3,6 +3,7 @@ import '../../../core/localization/app_language.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../../../core/widgets/components.dart';
 import '../../../core/widgets/mobile_reference.dart';
+import '../../../app/theme/sanctuary_tokens.dart';
 
 class MobileDashboardHeading extends StatelessWidget {
   const MobileDashboardHeading({super.key});
@@ -116,12 +117,12 @@ class MobileDashboardOverview extends StatelessWidget {
   }
 }
 
-const _slate = Color(0xff273c50);
-const _emerald = Color(0xff003527);
-const _clay = Color(0xffa23b2a);
+const _slate = SanctuaryPalette.admin;
+const _emerald = SanctuaryPalette.primary;
+const _clay = SanctuaryPalette.danger;
 const _metrics = [
   ('bookingsToday', Icons.today_outlined, _slate),
   ('upcoming', Icons.schedule_outlined, _emerald),
-  ('availableSlots', Icons.event_available_outlined, Color(0xff2e7d4f)),
+  ('availableSlots', Icons.event_available_outlined, SanctuaryPalette.success),
   ('fullSlots', Icons.block_outlined, _clay),
 ];

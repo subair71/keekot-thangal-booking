@@ -8,8 +8,10 @@ import 'package:intl/intl.dart';
 
 import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../core/feedback/app_haptics.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../../../core/widgets/components.dart';
+import '../domain/booking_models.dart';
 import 'slot_card.dart';
 import 'mobile_visit_controls.dart';
 import '../../../core/state/screen_value.dart';
@@ -62,17 +64,95 @@ class _BookingPageState extends ConsumerState<BookingPage> {
     });
   }
 
+  void _continue(VisitSlot slot, int visitors) {
+    AppHaptics.confirm();
+    ref.read(draftProvider.notifier).select(slot, visitors);
+    context.go('/book/confirmation');
+  }
+
+  /// The slot that Continue would book, resolved the same way as the slot
+  /// list so the sticky mobile bar and the list always agree.
+  ({String day, VisitSlot? slot, int visitors})? _currentChoice() {
+    final config = ref.watch(configurationProvider).asData?.value;
+    if (config == null) return null;
+    final dates = config.dates();
+    if (!config.bookingEnabled || dates.isEmpty) return null;
+    final (:day, :slotId, :visitors, period: _) = ref.watch(
+      visitSelectionProvider,
+    );
+    final closed = ref.watch(closedDaysProvider).asData?.value ?? <String>{};
+    final resolvedDay = dates.contains(day)
+        ? day!
+        : dates.firstWhere(
+            (d) => !closed.contains(d),
+            orElse: () => dates.first,
+          );
+    final count = visitors.clamp(1, config.maxVisitorsPerBooking);
+    final availability = ref
+        .watch(availabilityProvider(resolvedDay))
+        .asData
+        ?.value;
+    final slot = availability == null || availability.closed
+        ? null
+        : availability.slots
+              .where((s) => s.id == slotId && s.accepts(count))
+              .firstOrNull;
+    return (day: resolvedDay, slot: slot, visitors: count);
+  }
+
+  Future<void> _confirmLeave() async {
+    final router = GoRouter.of(context);
+    final discard = await confirmDialog(
+      context,
+      'Discard this booking?',
+      'Your selected time is not reserved yet.',
+      confirmLabel: 'Discard',
+    );
+    if (!discard || !mounted) return;
+    selection.clear();
+    if (router.canPop()) {
+      router.pop();
+    } else {
+      router.go('/');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (widget.calendar) {
+      return const VisitCalendarPage();
+    }
+    final slotId = ref.watch(visitSelectionProvider.select((s) => s.slotId));
+    final mobile = SanctuaryLayout.mobile(context);
+    final page = PopScope<Object?>(
+      // Ask before dropping a chosen time with the system back gesture.
+      canPop: slotId == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmLeave();
+      },
+      child: _buildPage(context),
+    );
+    if (!mobile) return page;
+    return Column(
+      children: [
+        Expanded(child: page),
+        _MobileContinueBar(
+          choice: _currentChoice(),
+          buttonKey: _continueKey,
+          focusNode: _continueFocus,
+          onContinue: _continue,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPage(BuildContext context) {
     final (:day, :slotId, :visitors, :period) = ref.watch(
       visitSelectionProvider,
     );
     final date = day, selectedId = slotId, periodFilter = period;
     final requestedVisitors = visitors;
     final mobile = SanctuaryLayout.mobile(context);
-    if (widget.calendar) {
-      return const VisitCalendarPage();
-    }
     return PageContainer(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -231,8 +311,8 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                                       '${dt.day}',
                                       style: TextStyle(
                                         fontFamily: mobile
-                                            ? 'Newsreader'
-                                            : 'Playfair Display',
+                                            ? AppFonts.serif
+                                            : AppFonts.display,
                                         fontSize: mobile ? 19 : 34,
                                       ),
                                     ),
@@ -338,8 +418,10 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                                     ),
                                     showCheckmark: false,
                                     selected: periodFilter == period,
-                                    onSelected: (_) =>
-                                        selection.choosePeriod(period),
+                                    onSelected: (_) {
+                                      AppHaptics.selection();
+                                      selection.choosePeriod(period);
+                                    },
                                   ),
                               ],
                             ),
@@ -388,24 +470,6 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                                 },
                               ),
                             const SizedBox(height: 8),
-                            FilledButton.icon(
-                              key: _continueKey,
-                              focusNode: _continueFocus,
-                              onPressed: selected == null
-                                  ? null
-                                  : () {
-                                      ref
-                                          .read(draftProvider.notifier)
-                                          .select(selected, visitors);
-                                      context.go('/book/confirmation');
-                                    },
-                              icon: const Icon(Icons.arrow_forward),
-                              label: AppText(
-                                selected == null
-                                    ? 'Continue'
-                                    : "${tr(context, 'Continue with')} ${VisitClock.timeLabel(selected.startTime)}",
-                              ),
-                            ),
                             if (count < availableSlots.length)
                               TextButton(
                                 onPressed: () => ref
@@ -652,12 +716,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                                 focusNode: _continueFocus,
                                 onPressed: selected == null
                                     ? null
-                                    : () {
-                                        ref
-                                            .read(draftProvider.notifier)
-                                            .select(selected, visitors);
-                                        context.go('/book/confirmation');
-                                      },
+                                    : () => _continue(selected, visitors),
                                 icon: const Icon(Icons.check_circle_outline),
                                 label: const AppText('Continue'),
                               ),
@@ -677,6 +736,107 @@ class _BookingPageState extends ConsumerState<BookingPage> {
             },
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Keeps the visit summary and Continue in reach at the bottom of the phone
+/// screen while the slot list scrolls.
+class _MobileContinueBar extends StatelessWidget {
+  const _MobileContinueBar({
+    required this.choice,
+    required this.buttonKey,
+    required this.focusNode,
+    required this.onContinue,
+  });
+  final ({String day, VisitSlot? slot, int visitors})? choice;
+  final Key buttonKey;
+  final FocusNode focusNode;
+  final void Function(VisitSlot slot, int visitors) onContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    final choice = this.choice;
+    if (choice == null) return const SizedBox.shrink();
+    final slot = choice.slot;
+    final summary = slot == null
+        ? 'Select an available time to continue.'
+        : '${VisitClock.dayLabel(choice.day)} · '
+              '${VisitClock.timeLabel(slot.startTime)}';
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: SanctuaryPalette.surface,
+        border: const Border(top: BorderSide(color: SanctuaryPalette.outline)),
+        boxShadow: [
+          BoxShadow(
+            color: SanctuaryPalette.primary.withValues(alpha: .05),
+            blurRadius: 12,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            SanctuaryLayout.pageMargin,
+            SanctuarySpacing.sm,
+            SanctuaryLayout.pageMargin,
+            SanctuarySpacing.md,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                liveRegion: true,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: AppText(
+                        summary,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: SanctuaryPalette.muted,
+                        ),
+                      ),
+                    ),
+                    if (slot != null) ...[
+                      const SizedBox(width: SanctuarySpacing.sm),
+                      const Icon(
+                        Icons.people_outline,
+                        size: 18,
+                        color: SanctuaryPalette.primary,
+                      ),
+                      const SizedBox(width: SanctuarySpacing.xs),
+                      Text(
+                        '${choice.visitors}',
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: SanctuarySpacing.sm),
+              FilledButton.icon(
+                key: buttonKey,
+                focusNode: focusNode,
+                onPressed: slot == null
+                    ? null
+                    : () => onContinue(slot, choice.visitors),
+                icon: const Icon(Icons.arrow_forward),
+                label: AppText(
+                  slot == null
+                      ? 'Continue'
+                      : "${tr(context, 'Continue with')} "
+                            '${VisitClock.timeLabel(slot.startTime)}',
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
