@@ -31,7 +31,7 @@ class HomeLanguageButton extends StatelessWidget {
             ? 'മലയാളത്തിലേക്ക് മാറ്റുക'
             : 'Switch to English',
         style: TextStyle(
-          fontFamily: english ? 'Noto Sans Malayalam' : 'Plus Jakarta Sans',
+          fontFamily: english ? AppFonts.malayalam : AppFonts.body,
           fontSize: 13,
           fontWeight: FontWeight.w600,
         ),
@@ -62,7 +62,7 @@ class MobileHeaderButton extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: const Color(0xffd9e1d6)),
+        border: Border.all(color: SanctuaryPalette.outline),
         borderRadius: BorderRadius.circular(9),
       ),
       child: Icon(icon, size: 16, color: Theme.of(context).colorScheme.primary),

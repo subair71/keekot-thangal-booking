@@ -61,7 +61,7 @@ class AppShell extends ConsumerWidget {
         : MobileWorkspace.visitor;
     final scaffold = Scaffold(
       backgroundColor: mobile
-          ? const Color(0xfffbfbf7)
+          ? SanctuaryPalette.page
           : (home ? HomeColors.page : null),
       drawerScrimColor: AppColors.forest.withValues(alpha: .46),
       drawer: mobile ? drawer : null,
@@ -127,7 +127,7 @@ class AppShell extends ConsumerWidget {
                                               maxLines: wide ? 2 : 3,
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
-                                                fontFamily: 'Playfair Display',
+                                                fontFamily: AppFonts.display,
                                                 fontWeight: FontWeight.w700,
                                                 fontSize: wide ? 22 : 16,
                                                 height: 1.2,
@@ -246,7 +246,7 @@ class AppShell extends ConsumerWidget {
                           .navigationBarTheme
                           .labelTextStyle!
                           .resolve(states)
-                          ?.copyWith(fontFamily: 'Noto Sans Malayalam'),
+                          ?.copyWith(fontFamily: AppFonts.malayalam),
                     )
                   : null,
               selectedIndex: selected,

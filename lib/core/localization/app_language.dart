@@ -286,11 +286,11 @@ class AppText extends StatelessWidget {
   TextStyle localizedStyle(BuildContext context, TextStyle? value) {
     final style = value ?? const TextStyle();
     if (AppLanguage.of(context) != 'ml') {
-      return style.copyWith(fontFamilyFallback: const ['Noto Sans Malayalam']);
+      return style.copyWith(fontFamilyFallback: const [AppFonts.malayalam]);
     }
     if (!SanctuaryLayout.mobile(context)) {
       return style.copyWith(
-        fontFamily: 'Noto Sans Malayalam',
+        fontFamily: AppFonts.malayalam,
         height: (style.height ?? 1.5) < 1.6 ? 1.6 : style.height,
         letterSpacing: 0,
       );
@@ -301,8 +301,8 @@ class AppText extends StatelessWidget {
         : 1.45;
     final height = style.height ?? inherited.height ?? minHeight;
     return style.copyWith(
-      fontFamily: 'Noto Sans Malayalam',
-      fontFamilyFallback: const ['Plus Jakarta Sans'],
+      fontFamily: AppFonts.malayalam,
+      fontFamilyFallback: const [AppFonts.body],
       fontVariations: const [],
       height: height < minHeight ? minHeight : height,
       letterSpacing: 0,

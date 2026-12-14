@@ -192,7 +192,7 @@ class HomeNextVisitCard extends ConsumerWidget {
                       Text(
                         '$people · ${next.reference}',
                         style: const TextStyle(
-                          color: Color(0xffb9d3c7),
+                          color: SanctuaryDecor.homeChipLine,
                           fontSize: 12,
                         ),
                       ),
@@ -228,7 +228,7 @@ class HomePlanTiles extends StatelessWidget {
       color: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: Color(0xffe3e8e2)),
+        side: const BorderSide(color: SanctuaryPalette.divider),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -244,14 +244,14 @@ class HomePlanTiles extends StatelessWidget {
                 height: 38,
                 decoration: BoxDecoration(
                   color: sand
-                      ? const Color(0xfff3ead6)
-                      : const Color(0xffe8f2ec),
+                      ? SanctuaryPalette.sandTint
+                      : SanctuaryPalette.selected,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
                   icon,
                   size: 20,
-                  color: sand ? const Color(0xff7a5d22) : HomeColors.primary,
+                  color: sand ? SanctuaryPalette.goldText : HomeColors.primary,
                 ),
               ),
               const SizedBox(height: 8),
@@ -466,7 +466,7 @@ class VisitingEtiquetteGrid extends StatelessWidget {
                             AppText(
                               r.$4,
                               style: _small.copyWith(
-                                fontFamily: 'Noto Sans Malayalam',
+                                fontFamily: AppFonts.malayalam,
                                 fontSize: 10,
                                 color: AppColors.secondary,
                               ),

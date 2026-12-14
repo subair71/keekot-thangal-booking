@@ -330,7 +330,7 @@ class _VisitStep extends StatelessWidget {
           child: AppText(
             number,
             style: const TextStyle(
-              fontFamily: 'Playfair Display',
+              fontFamily: AppFonts.display,
               fontSize: 22,
               fontWeight: FontWeight.w500,
               color: AppColors.mintStrong,
@@ -385,7 +385,7 @@ class _HomeFeaturedVideo extends StatelessWidget {
                   ? 'സന്ദർശനത്തിന് മുമ്പ് ഒരു ശാന്ത നിമിഷം.'
                   : 'A quiet moment before your visit.',
               style: TextStyle(
-                fontFamily: 'Playfair Display',
+                fontFamily: AppFonts.display,
                 fontSize: compact ? 26 : 34,
                 height: 1.2,
                 fontWeight: FontWeight.w500,

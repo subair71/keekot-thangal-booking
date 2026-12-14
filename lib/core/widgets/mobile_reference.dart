@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../localization/app_language.dart';
 import 'components.dart';
+import '../../app/theme/sanctuary_tokens.dart';
 
 class MobileInfoRow extends StatelessWidget {
   const MobileInfoRow(
@@ -54,7 +55,7 @@ class MobileInfoRow extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 11,
                 height: 1.4,
-                color: Color(0xff5c6961),
+                color: SanctuaryPalette.muted,
               ),
             ),
       trailing:
@@ -79,10 +80,10 @@ class MobileCallout extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
     decoration: BoxDecoration(
-      color: warning ? const Color(0xfffbf1d7) : const Color(0xffeef3e9),
+      color: warning ? SanctuaryPalette.warningTint : SanctuaryPalette.infoTint,
       border: Border(
         left: BorderSide(
-          color: warning ? const Color(0xffbb9142) : const Color(0xff92a985),
+          color: warning ? SanctuaryPalette.warningLine : SanctuaryPalette.infoLine,
           width: 3,
         ),
       ),
@@ -94,7 +95,7 @@ class MobileCallout extends StatelessWidget {
         Icon(
           icon,
           size: 17,
-          color: warning ? const Color(0xff654f21) : const Color(0xff294b38),
+          color: warning ? SanctuaryPalette.warningInk : SanctuaryPalette.infoInk,
         ),
         const SizedBox(width: 9),
         Expanded(
@@ -200,7 +201,7 @@ class MobileSummaryCard extends StatelessWidget {
                 AppText(
                   detail,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: const Color(0xffedf2eb),
+                    color: SanctuaryPalette.infoTint,
                   ),
                 ),
               ],

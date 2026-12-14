@@ -4,6 +4,7 @@ import '../../../core/localization/app_language.dart';
 
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import '../../../app/theme/sanctuary_tokens.dart';
 
 /// Closing this dialog disposes the camera before verifying the pass.
 class PassScannerDialog extends StatefulWidget {
@@ -58,7 +59,7 @@ class _PassScannerDialogState extends State<PassScannerDialog> {
                     }
                   },
                   errorBuilder: (context, error) => const ColoredBox(
-                    color: Color(0xFFF2F5F3),
+                    color: SanctuaryPalette.surfaceMuted,
                     child: SingleChildScrollView(
                       padding: EdgeInsets.all(20),
                       child: AppText(

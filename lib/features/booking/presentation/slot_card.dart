@@ -42,18 +42,18 @@ class SlotCard extends StatelessWidget {
     // Redesign (mobile): selected is a mint tile with a heavy emerald border,
     // "few left" carries a gold border, unavailable tiles sit back in grey,
     // so states differ by shape and weight as well as colour.
-    const mint = Color(0xffe8f2ec), gold = Color(0xffe4cf9b);
+    const mint = SanctuaryPalette.selected, gold = SanctuaryPalette.accentTint;
     final mobileFill = selected
         ? mint
         : enabled
         ? Colors.white
-        : const Color(0xfff2f3ef);
+        : SanctuaryPalette.surfaceMuted;
     final mobileSide = selected
         ? BorderSide(color: ink, width: 2.5)
         : limited
         ? const BorderSide(color: gold, width: 1.5)
         : BorderSide(
-            color: enabled ? AppColors.outline : const Color(0xffcdd3cd),
+            color: enabled ? AppColors.outline : SanctuaryPalette.outline,
           );
     return Semantics(
       // Keep the full time range available to assistive technology while the

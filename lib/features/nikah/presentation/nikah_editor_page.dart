@@ -97,8 +97,8 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
                       margin: const EdgeInsets.only(right: 4),
                       decoration: BoxDecoration(
                         color: i <= state.step
-                            ? const Color(0xff714754)
-                            : const Color(0xffe6dce0),
+                            ? SanctuaryPalette.nikah
+                            : SanctuaryPalette.nikahLineSoft,
                         borderRadius: BorderRadius.circular(9),
                       ),
                     ),

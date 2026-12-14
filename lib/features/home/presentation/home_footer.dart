@@ -90,7 +90,7 @@ class HomeFooter extends StatelessWidget {
                 const SizedBox(height: 8),
                 const AppText(
                   'Ziyarat & visitor booking · Chavakkad, Kerala',
-                  style: TextStyle(color: Color(0xFFD9E6DF)),
+                  style: TextStyle(color: SanctuaryPalette.onDark),
                 ),
               ],
             );
@@ -144,7 +144,7 @@ class HomeFooter extends StatelessWidget {
                 const SizedBox(height: 16),
                 const AppText(
                   'Keep your booking details ready and review the visitor guidance before travelling.',
-                  style: TextStyle(color: Color(0xFFD9E6DF), height: 1.7),
+                  style: TextStyle(color: SanctuaryPalette.onDark, height: 1.7),
                 ),
                 const SizedBox(height: 20),
                 Container(

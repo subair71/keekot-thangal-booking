@@ -354,7 +354,7 @@ class _VisitRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 9),
             constraints: const BoxConstraints(minWidth: 56),
             decoration: BoxDecoration(
-              color: const Color(0xffF9F3E7),
+              color: SanctuaryPalette.surfaceWarm,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Column(
@@ -399,7 +399,7 @@ class _HistoryPreview extends StatelessWidget {
   final List<VisitorHistoryEntry> visits;
   @override
   Widget build(BuildContext context) => SurfaceCard(
-    color: const Color(0xfff6f5ee),
+    color: SanctuaryPalette.surfaceMuted,
     padding: 16,
     child: Center(
       child: Container(
@@ -408,7 +408,7 @@ class _HistoryPreview extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
-          border: Border.all(color: const Color(0xffd9e1d6)),
+          border: Border.all(color: SanctuaryPalette.outline),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

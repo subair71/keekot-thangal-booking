@@ -401,7 +401,7 @@ class _MobileBookingHeader extends StatelessWidget {
           width: 58,
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: active ? const Color(0xff003527) : const Color(0xfff2f3ef),
+            color: active ? SanctuaryPalette.primary : SanctuaryPalette.surfaceMuted,
             borderRadius: BorderRadius.circular(14),
           ),
           child: Column(
@@ -422,7 +422,7 @@ class _MobileBookingHeader extends StatelessWidget {
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.w700,
                   color: active
-                      ? const Color(0xffc8a96a)
+                      ? SanctuaryPalette.accent
                       : AppColors.emerald.withValues(alpha: .7),
                 ),
               ),

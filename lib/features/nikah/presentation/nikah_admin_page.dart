@@ -47,7 +47,7 @@ class NikahAdminPage extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: SurfaceCard(
-                      borderColor: const Color(0xffe6cfd6),
+                      borderColor: SanctuaryPalette.nikahLine,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -59,7 +59,7 @@ class NikahAdminPage extends ConsumerWidget {
                             '${p['profileId']}',
                             style: const TextStyle(
                               fontSize: 12,
-                              color: Color(0xff4c6359),
+                              color: SanctuaryPalette.muted,
                             ),
                           ),
                           if (status == 'reports') Text('${p['reason']}'),

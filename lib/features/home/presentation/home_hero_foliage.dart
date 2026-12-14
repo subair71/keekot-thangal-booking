@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import '../../../app/theme/sanctuary_tokens.dart';
 
 /// A feathered cutout of the trees in the mobile hero's original photograph.
 /// Both layers use the same centered cover crop at every aspect ratio.
@@ -93,11 +94,11 @@ class _HomeHeroFoliageState extends State<HomeHeroFoliage>
                   center - spread,
                   center + spread,
                   const [
-                    Color(0x00FFF1BD),
-                    Color(0x47FFF1BD),
-                    Color(0x09FFF1BD),
-                    Color(0x23FFF1BD),
-                    Color(0x00FFF1BD),
+                    SanctuaryDecor.foliageGlowClear,
+                    SanctuaryDecor.foliageGlowStrong,
+                    SanctuaryDecor.foliageGlowFaint,
+                    SanctuaryDecor.foliageGlowSoft,
+                    SanctuaryDecor.foliageGlowClear,
                   ],
                   const [0, .39, .65, .80, 1],
                 );

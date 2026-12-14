@@ -14,10 +14,10 @@ import 'home_language_button.dart';
 import 'sanctuary_navigation_drawer.dart';
 
 enum MobileWorkspace {
-  visitor(Color(0xff1b5948), Color(0xffdfebe1), 'Chavakkad · Kerala'),
-  khadim(Color(0xff164f58), Color(0xffdfedef), 'Khadim workspace'),
-  admin(Color(0xff273c50), Color(0xffe2e8ee), 'Maqam administration'),
-  nikah(Color(0xff714754), Color(0xfff1e4e5), 'Chavakkad · Kerala');
+  visitor(SanctuaryPalette.primaryAlt, SanctuaryPalette.selected, 'Chavakkad · Kerala'),
+  khadim(SanctuaryPalette.khadim, SanctuaryPalette.khadimTint, 'Khadim workspace'),
+  admin(SanctuaryPalette.admin, SanctuaryPalette.adminTint, 'Maqam administration'),
+  nikah(SanctuaryPalette.nikah, SanctuaryPalette.nikahTint, 'Chavakkad · Kerala');
 
   const MobileWorkspace(this.ink, this.tint, this.subtitle);
   final Color ink, tint;
@@ -91,12 +91,12 @@ class SanctuaryAppBar extends StatelessWidget {
     );
     final largeText = MediaQuery.textScalerOf(context).scale(13) > 19;
     return ColoredBox(
-      color: home ? HomeColors.ivory : const Color(0xfffbfbf9),
+      color: home ? HomeColors.ivory : SanctuaryPalette.page,
       child: SafeArea(
         bottom: false,
         child: DecoratedBox(
           decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: Color(0xffdce2d9))),
+            border: Border(bottom: BorderSide(color: SanctuaryPalette.outline)),
           ),
           child: Padding(
             padding: EdgeInsets.fromLTRB(16, home ? 6 : 3, 8, home ? 6 : 3),
@@ -216,7 +216,7 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
         top: false,
         child: DecoratedBox(
           decoration: const BoxDecoration(
-            border: Border(top: BorderSide(color: Color(0xffd9e1d7))),
+            border: Border(top: BorderSide(color: SanctuaryPalette.outline)),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -333,7 +333,7 @@ class MobileBookingFrame extends StatelessWidget {
       language: AppLanguage.of(context),
     ),
     child: Material(
-      color: const Color(0xfffbfbf7),
+      color: SanctuaryPalette.page,
       child: Column(
         children: [
           SanctuaryAppBar(onMenu: () => onDestination('menu')),

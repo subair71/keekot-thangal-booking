@@ -21,7 +21,7 @@ final _localizedTheme = Provider.family<ThemeData, (TargetPlatform, String)>((
   final theme = ref.watch(_baseTheme(key.$1));
   return key.$2 == 'ml'
       ? theme.copyWith(
-          textTheme: theme.textTheme.apply(fontFamily: 'Noto Sans Malayalam'),
+          textTheme: theme.textTheme.apply(fontFamily: AppFonts.malayalam),
         )
       : theme;
 });

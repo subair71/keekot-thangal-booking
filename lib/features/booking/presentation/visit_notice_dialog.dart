@@ -160,7 +160,7 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
     if (SanctuaryLayout.mobile(context)) {
       return Material(
         key: const ValueKey('visit-notice-dialog'),
-        color: const Color(0xfffbfbf7),
+        color: SanctuaryPalette.page,
         child: SafeArea(
           top: false,
           child: SingleChildScrollView(
@@ -188,7 +188,7 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                             gradient: LinearGradient(
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
-                              colors: [Colors.transparent, Color(0xe0113329)],
+                              colors: [Colors.transparent, SanctuaryDecor.dialogImageScrim],
                             ),
                           ),
                         ),
@@ -231,7 +231,7 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                           width: 32,
                           height: 4,
                           decoration: BoxDecoration(
-                            color: const Color(0xffb5c0b5),
+                            color: SanctuaryPalette.handle,
                             borderRadius: BorderRadius.circular(4),
                           ),
                         ),
@@ -347,7 +347,7 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                     onPressed: () => close(false),
                     icon: const CircleAvatar(
                       radius: 16,
-                      backgroundColor: Color(0xFFF0F1F0),
+                      backgroundColor: SanctuaryPalette.surfaceMuted,
                       child: Icon(
                         Icons.close_rounded,
                         size: 20,
@@ -360,7 +360,7 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
               const SizedBox(height: 16),
               DecoratedBox(
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE9F6EB),
+                  color: SanctuaryPalette.selected,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Padding(
@@ -411,7 +411,7 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                 ),
               ],
               const SizedBox(height: 16),
-              const Divider(height: 1, thickness: 1, color: Color(0xFFE0E5E1)),
+              const Divider(height: 1, thickness: 1, color: SanctuaryPalette.divider),
               const SizedBox(height: 4),
               CheckboxListTile(
                 key: const ValueKey('visit-notice-acknowledge'),
@@ -439,8 +439,8 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                 style: FilledButton.styleFrom(
                   backgroundColor: HomeColors.emerald,
                   foregroundColor: Colors.white,
-                  disabledBackgroundColor: const Color(0xFFE7EAE7),
-                  disabledForegroundColor: const Color(0xFF59645D),
+                  disabledBackgroundColor: SanctuaryPalette.surfaceMuted,
+                  disabledForegroundColor: SanctuaryPalette.muted,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),

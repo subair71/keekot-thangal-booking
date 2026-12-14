@@ -19,7 +19,7 @@ class HomeWelcomeHero extends StatelessWidget {
   Widget _mobileHero(BuildContext context) {
     final type = Theme.of(context).textTheme;
     return Material(
-      color: const Color(0xFF153E30),
+      color: SanctuaryDecor.heroBase,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -39,9 +39,9 @@ class HomeWelcomeHero extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Color(0x0D002219),
-                    Color(0x8C002219),
-                    Color(0xE6002219),
+                    SanctuaryDecor.heroScrimTop,
+                    SanctuaryDecor.heroScrimMid,
+                    SanctuaryDecor.heroScrimBottom,
                   ],
                   stops: [.08, .42, .78],
                 ),
@@ -92,7 +92,7 @@ class HomeWelcomeHero extends StatelessWidget {
                     style: type.headlineLarge?.copyWith(
                       color: Colors.white,
                       shadows: const [
-                        Shadow(color: Color(0x66133222), blurRadius: 4),
+                        Shadow(color: SanctuaryDecor.heroTextShadow, blurRadius: 4),
                       ],
                     ),
                   ),
@@ -115,13 +115,13 @@ class HomeWelcomeHero extends StatelessWidget {
                           minimumSize: const Size(0, 48),
                           padding: const EdgeInsets.symmetric(horizontal: 14),
                           backgroundColor: HomeColors.gold,
-                          foregroundColor: const Color(0xFF1D1608),
+                          foregroundColor: SanctuaryPalette.onAccent,
                           shape: const StadiumBorder(),
                         ),
                         child: AppText(
                           'Book a visit',
                           style: type.titleMedium?.copyWith(
-                            color: const Color(0xFF1D1608),
+                            color: SanctuaryPalette.onAccent,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -173,9 +173,9 @@ class HomeWelcomeHero extends StatelessWidget {
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
                   colors: [
-                    Color(0xF2064E3B),
-                    Color(0xD9064E3B),
-                    Color(0x33064E3B),
+                    SanctuaryDecor.heroPanelTop,
+                    SanctuaryDecor.heroPanelMid,
+                    SanctuaryDecor.heroPanelEnd,
                   ],
                 ),
               ),
@@ -221,7 +221,7 @@ class HomeWelcomeHero extends StatelessWidget {
                     child: const AppText(
                       _title,
                       style: TextStyle(
-                        fontFamily: 'Playfair Display',
+                        fontFamily: AppFonts.display,
                         fontSize: 48,
                         height: 1.16,
                         color: Colors.white,

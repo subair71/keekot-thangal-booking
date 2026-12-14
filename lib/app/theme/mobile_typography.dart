@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'sanctuary_tokens.dart';
 
 /// Type scale used inside the reference phone frames, before device text scaling.
 TextTheme mobileTypography(
@@ -6,9 +7,9 @@ TextTheme mobileTypography(
   required Color accent,
   required bool malayalam,
 }) {
-  const sans = 'Plus Jakarta Sans',
-      serif = 'Newsreader',
-      ml = 'Noto Sans Malayalam';
+  const sans = AppFonts.body,
+      serif = AppFonts.serif,
+      ml = AppFonts.malayalam;
   final controls = base.apply(
     fontFamily: malayalam ? ml : sans,
     fontFamilyFallback: malayalam ? const [sans] : const [ml],

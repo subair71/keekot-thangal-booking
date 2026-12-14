@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/utils/visit_clock.dart';
+import '../../../app/theme/sanctuary_tokens.dart';
 
 class MobileVisitDays extends StatelessWidget {
   const MobileVisitDays({
@@ -93,7 +94,7 @@ class MobileVisitorCount extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 12),
     decoration: BoxDecoration(
       color: Colors.white,
-      border: Border.all(color: const Color(0xffd9e1d6)),
+      border: Border.all(color: SanctuaryPalette.outline),
       borderRadius: BorderRadius.circular(10),
     ),
     child: Row(

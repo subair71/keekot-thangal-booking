@@ -608,7 +608,7 @@ class _GateValidationState extends ConsumerState<GateValidation> {
                 button: true,
                 label: tr(context, 'Scan visitor pass'),
                 child: Material(
-                  color: const Color(0xff27483d),
+                  color: SanctuaryPalette.primary,
                   borderRadius: BorderRadius.circular(14),
                   child: InkWell(
                     onTap: busy ? null : scanPass,
@@ -764,7 +764,7 @@ class _GateValidationState extends ConsumerState<GateValidation> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Material(
-                    color: const Color(0xff273c50),
+                    color: SanctuaryPalette.admin,
                     borderRadius: BorderRadius.circular(14),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(14),

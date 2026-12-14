@@ -231,8 +231,8 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                                       '${dt.day}',
                                       style: TextStyle(
                                         fontFamily: mobile
-                                            ? 'Newsreader'
-                                            : 'Playfair Display',
+                                            ? AppFonts.serif
+                                            : AppFonts.display,
                                         fontSize: mobile ? 19 : 34,
                                       ),
                                     ),
