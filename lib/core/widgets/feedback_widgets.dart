@@ -237,8 +237,7 @@ class _SuccessCheckState extends State<SuccessCheck> {
         tween: Tween(begin: still ? 1 : 0, end: 1),
         duration: const Duration(milliseconds: 420),
         curve: Curves.easeOutBack,
-        builder: (context, t, child) =>
-            Transform.scale(scale: t, child: child),
+        builder: (context, t, child) => Transform.scale(scale: t, child: child),
         child: Container(
           width: widget.size,
           height: widget.size,

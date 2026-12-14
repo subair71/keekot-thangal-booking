@@ -285,6 +285,7 @@ class VisitBooking {
     status: m['status'] as String,
     qrToken: m['qrToken'] as String,
   );
+
   /// The inverse of [VisitBooking.fromMap], used for passes saved on the
   /// device for offline display.
   Map<String, dynamic> toCacheMap() => {

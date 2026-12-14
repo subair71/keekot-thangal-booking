@@ -133,13 +133,10 @@ final myBookingsProvider = StreamProvider.autoDispose<List<VisitBooking>>((
   );
   return uid == null
       ? Stream.value([])
-      : ref
-            .watch(bookingRepositoryProvider)
-            .bookings(uid)
-            .map((bookings) {
-              PassCache.saveAll(bookings);
-              return bookings;
-            });
+      : ref.watch(bookingRepositoryProvider).bookings(uid).map((bookings) {
+          PassCache.saveAll(bookings);
+          return bookings;
+        });
 });
 final bookingProvider = StreamProvider.autoDispose
     .family<VisitBooking?, String>((ref, id) {
