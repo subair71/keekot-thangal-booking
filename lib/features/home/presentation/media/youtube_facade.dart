@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_theme.dart';
+import '../../../../app/theme/sanctuary_tokens.dart';
 import '../../../../core/localization/app_language.dart';
 import 'youtube_player.dart';
 
@@ -56,7 +57,7 @@ class _YouTubeFacadeState extends State<YouTubeFacade> {
                   const Center(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: Color(0xCC000000),
+                        color: SanctuaryDecor.videoShadeDark,
                         shape: BoxShape.circle,
                       ),
                       child: Padding(
