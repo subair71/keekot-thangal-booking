@@ -14,9 +14,10 @@ void main() {
     final package = (config['packages'] as List).cast<Map>().firstWhere(
       (p) => p['name'] == 'firebase_core_web',
     );
+    final rootUri = package['rootUri'] as String;
     final root = Uri.parse(
       '.dart_tool/package_config.json',
-    ).resolve(package['rootUri'] as String);
+    ).resolve(rootUri.endsWith('/') ? rootUri : '$rootUri/');
     final versionFile = File.fromUri(
       root.resolve('lib/src/firebase_sdk_version.dart'),
     );
