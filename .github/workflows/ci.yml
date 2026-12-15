@@ -40,7 +40,7 @@ jobs:
           mkdir -p qa-out && cp -r build/qa/*.png qa-out/ 2>/dev/null || true
           git config user.name ci && git config user.email ci@example.com
           git checkout --orphan qa-previews-out
-          git rm -rq --cached . && git add -f qa-out && git commit -qm previews && git push -f origin qa-previews-out
+          git rm -rqf --cached . && git add -f qa-out && git commit -qm previews && git push -f origin qa-previews-out
       - name: Save responsive UI previews
         # QA screenshots are still generated locally; uploading is opt-in
         # to avoid blocking CI while Actions artifact storage is exhausted.
