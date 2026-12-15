@@ -87,7 +87,8 @@ int thumbnailDecodeWidth(
   required int max,
 }) {
   if (!logicalWidth.isFinite || logicalWidth <= 0) return max;
-  return (logicalWidth * MediaQuery.devicePixelRatioOf(context))
-      .ceil()
-      .clamp(1, max);
+  return (logicalWidth * MediaQuery.devicePixelRatioOf(context)).ceil().clamp(
+    1,
+    max,
+  );
 }
