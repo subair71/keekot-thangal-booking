@@ -38,8 +38,8 @@ jobs:
         run: |
           mkdir -p qa-out && cp build/qa/*.png qa-out/
           git config user.name ci && git config user.email ci@example.com
-          git checkout --orphan gallery-out2
-          git rm -rqf --cached . && git add -f qa-out && git commit -qm gallery && git push -f origin gallery-out2
+          git checkout --orphan gallery-out3
+          git rm -rqf --cached . && git add -f qa-out && git commit -qm gallery && git push -f origin gallery-out3
       - run: exit 0
       - name: Save responsive UI previews
         # QA screenshots are still generated locally; uploading is opt-in
