@@ -39,17 +39,18 @@ The audited codebase already used booking/assignment cards rather than wide data
 
 ## Screenshots
 
-These are actual Flutter widget renders using bundled fonts and isolated test repositories. The visible **DEMO · Test data only** strip identifies fixtures. Pass QR codes in these screenshots are not production passes. English captures are 375 logical pixels wide; Malayalam captures are 430.
+Refreshed on 15 December 2026 from main. They are the `PDF panel` captures from `test/pdf_mobile_gallery_test.dart` (bundled fonts, test fixtures, 390 × 710 logical pixels). Regenerate them with `flutter test test/pdf_mobile_gallery_test.dart --dart-define=CAPTURE_QA=true`; files appear in `build/qa/panel_*.png`. Pass QR codes shown are fixtures, not production passes.
 
-| English | Malayalam / additional states |
+| Visitor | Staff and other states |
 | --- | --- |
-| [Home](mobile-sanctuary/home-en.png) | [Confirmation](mobile-sanctuary/confirmation-ml.png) |
-| [Visitor login](mobile-sanctuary/login-en.png) | [Date-specific settings](mobile-sanctuary/settings-ml.png) |
-| [OTP verification](mobile-sanctuary/otp-en.png) | [Khadim visits](mobile-sanctuary/khadim-ml.png) |
-| [Date selection](mobile-sanctuary/booking-en.png) | [Notifications](mobile-sanctuary/notifications-ml.png) |
-| [Time slots](mobile-sanctuary/slots-en.png) | [Cancellation dialog](mobile-sanctuary/cancellation-en.png) |
-| [Visitor details](mobile-sanctuary/visitor-details-en.png) | [Digital pass and actions](mobile-sanctuary/pass-qr-en.png) |
-| [Admin dashboard](mobile-sanctuary/admin-en.png) | [Contact form](mobile-sanctuary/contact-en.png) |
+| [Home](mobile-sanctuary/home-en.png) | [Home (Malayalam)](mobile-sanctuary/home-ml.png) |
+| [Visitor login](mobile-sanctuary/login-en.png) | [Admin dashboard](mobile-sanctuary/admin-en.png) |
+| [OTP verification](mobile-sanctuary/otp-en.png) | [Booking settings](mobile-sanctuary/settings-en.png) |
+| [Date selection](mobile-sanctuary/booking-en.png) | [Khadim visits](mobile-sanctuary/khadim-en.png) |
+| [Time slots](mobile-sanctuary/slots-en.png) | [Notifications](mobile-sanctuary/notifications-en.png) |
+| [Visitor details](mobile-sanctuary/visitor-details-en.png) | [Cancelled booking](mobile-sanctuary/cancellation-en.png) |
+| [Booking confirmed](mobile-sanctuary/confirmation-en.png) | [Digital pass](mobile-sanctuary/pass-qr-en.png) |
+| [My bookings](mobile-sanctuary/my-bookings-en.png) | [Contact](mobile-sanctuary/contact-en.png) |
 
 All 25 reachable routes are rendered and scrolled in `test/mobile_route_audit_test.dart` at 320/375 English, 430 Malayalam and 320 Malayalam with 200% text. Existing tests retain tablet/desktop coverage through 1920 pixels. Representative screenshots were visually checked against the implemented mobile home for colours, typography, spacing, cards, navigation and controls.
 
