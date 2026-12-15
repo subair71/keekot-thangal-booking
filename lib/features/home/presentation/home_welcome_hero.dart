@@ -140,6 +140,9 @@ class HomeWelcomeHero extends StatelessWidget {
                         minimumSize: const Size(0, 48),
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                         foregroundColor: Colors.white,
+                        // The mobile theme fills outlined buttons white, which
+                        // hid this white label on the dark hero.
+                        backgroundColor: Colors.transparent,
                         side: BorderSide(
                           color: Colors.white.withValues(alpha: .55),
                           width: 1.5,
