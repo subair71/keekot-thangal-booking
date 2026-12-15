@@ -51,7 +51,7 @@ jobs:
       - name: Build release with test configuration
         run: |
           python3 tool/configure_web.py config/development.json
-          flutter build web --release --dart-define-from-file=config/development.json
+          flutter build web --wasm --release --dart-define-from-file=config/development.json
       - name: Save web release test build
         if: ${{ vars.UPLOAD_WEB_RELEASE_TEST_ARTIFACT == 'true' }}
         uses: actions/upload-artifact@v4
@@ -89,7 +89,7 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: dart run build_runner build
       - run: python3 tool/configure_web.py config/production.json
-      - run: flutter build web --release --dart-define-from-file=config/production.json
+      - run: flutter build web --wasm --release --dart-define-from-file=config/production.json
       - run: npm ci --prefix functions
       - name: Deploy Firebase resources
         env:

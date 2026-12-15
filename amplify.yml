@@ -24,7 +24,7 @@ frontend:
     build:
       commands:
         - export PATH="/tmp/flutter/bin:$PATH"
-        - flutter build web --release --base-href=/ --dart-define-from-file=config/production.json
+        - flutter build web --wasm --release --base-href=/ --dart-define-from-file=config/production.json
   artifacts:
     baseDirectory: build/web
     files:
