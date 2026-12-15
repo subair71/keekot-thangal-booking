@@ -91,7 +91,10 @@ Future<void> _initializeServices(AppConfig config) async {
     if (kIsWeb && config.appCheckKey.isEmpty) {
       throw StateError('App Check configuration is required');
     }
-    unawaited(_configureAnalytics(config));
+    // On the web, creating the Analytics instance loads gtag.js even to
+    // disable it, and nothing is collected unless an instance exists. Native
+    // SDKs collect by default, so they still need the explicit setting.
+    if (config.analytics || !kIsWeb) unawaited(_configureAnalytics(config));
     await _initializeAppCheck(config);
   }
 }

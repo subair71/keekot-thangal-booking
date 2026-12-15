@@ -17,4 +17,4 @@ flutter pub get --enforce-lockfile
 dart run build_runner build
 flutter analyze
 flutter test
-flutter build web --release --dart-define-from-file="$booking_config"
+flutter build web --wasm --release --dart-define-from-file="$booking_config"

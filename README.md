@@ -94,7 +94,7 @@ dart format lib test
 flutter analyze
 flutter test
 python3 tool/configure_web.py config/production.json
-flutter build web --release --dart-define-from-file=config/production.json
+flutter build web --wasm --release --dart-define-from-file=config/production.json
 ```
 
 Crashlytics is not supported on Flutter Web; technical errors are sanitized and platform error hooks are present. Analytics is disabled by default and can be enabled through `ENABLE_ANALYTICS` in the environment configuration. It does not record names, phone numbers or booking tokens.
