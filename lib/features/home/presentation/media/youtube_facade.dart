@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_theme.dart';
-import '../../../../app/theme/sanctuary_tokens.dart';
 import '../../../../core/localization/app_language.dart';
 import 'youtube_player.dart';
 
