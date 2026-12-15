@@ -302,11 +302,8 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                                       ),
                               ),
                               const SizedBox(height: 2),
-                              AppText(
+                              _NavigationLabel(
                                 label,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 11,
                                   height: 1.3,
@@ -330,6 +327,26 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+/// A single word such as "Remembrance" shrinks to fit instead of breaking
+/// mid-word; labels with spaces may still wrap onto two lines.
+class _NavigationLabel extends StatelessWidget {
+  const _NavigationLabel(this.label, {required this.style});
+  final String label;
+  final TextStyle style;
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText(
+      label,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
+      style: style,
+    );
+    if (tr(context, label).trim().contains(' ')) return text;
+    return FittedBox(fit: BoxFit.scaleDown, child: text);
   }
 }
 

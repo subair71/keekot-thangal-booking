@@ -282,7 +282,9 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                             seconds > 0
                                 ? 'Held ${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}'
                                 : 'Hold expired',
-                            danger: seconds == 0,
+                            // Turns red in the last minute so the visitor
+                            // notices before the held time is released.
+                            danger: seconds <= 60,
                           );
                         },
                       ),
