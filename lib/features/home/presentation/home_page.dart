@@ -16,7 +16,7 @@ import '../../visitor_information/presentation/information_page.dart';
 import 'media/video_gallery.dart';
 import 'home_footer.dart';
 import 'programme_carousel.dart';
-import 'media/youtube_player.dart';
+import 'media/youtube_facade.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key, this.section});
@@ -433,13 +433,7 @@ class _HomeFeaturedVideo extends StatelessWidget {
           aspectRatio: 16 / 9,
           child: ColoredBox(
             color: AppColors.emerald,
-            child: youtubePlayer(
-              _videoId,
-              autoplay: false,
-              controls: true,
-              loop: true,
-              mute: true,
-            ),
+            child: const YouTubeFacade(_videoId, loop: true),
           ),
         ),
       );

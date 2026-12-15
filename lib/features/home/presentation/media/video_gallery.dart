@@ -13,6 +13,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../app/theme/app_theme.dart';
 import 'video_catalog.dart';
 import '../../../../core/widgets/components.dart';
+import 'youtube_facade.dart';
 import 'youtube_player.dart';
 
 const _channel = 'https://www.youtube.com/@keekkott_bungalow_online';
@@ -640,12 +641,20 @@ class GalleryVideoCard extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Image.network(
-            'https://i.ytimg.com/vi/${video.id}/oar2.jpg',
-            fit: BoxFit.cover,
-            webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-            errorBuilder: (_, _, _) => const Center(
-              child: Icon(Icons.smart_display_outlined, color: Colors.white),
+          LayoutBuilder(
+            builder: (context, constraints) => Image.network(
+              'https://i.ytimg.com/vi/${video.id}/oar2.jpg',
+              // The source is 1080x1920; decode only what the card shows.
+              cacheWidth: thumbnailDecodeWidth(
+                context,
+                constraints.maxWidth,
+                max: 540,
+              ),
+              fit: BoxFit.cover,
+              webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+              errorBuilder: (_, _, _) => const Center(
+                child: Icon(Icons.smart_display_outlined, color: Colors.white),
+              ),
             ),
           ),
           const DecoratedBox(
