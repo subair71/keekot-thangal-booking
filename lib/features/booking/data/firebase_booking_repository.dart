@@ -61,7 +61,7 @@ class FirebaseBookingRepository implements BookingRepository {
     final result = await call('verifyBookingPasscode', {'passcode': passcode});
     return (
       token: result['token'] as String,
-      validFor: Duration(milliseconds: result['validForMs'] as int),
+      validFor: Duration(milliseconds: (result['validForMs'] as num).toInt()),
     );
   }
 
