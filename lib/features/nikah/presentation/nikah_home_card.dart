@@ -38,9 +38,11 @@ class NikahHomeCard extends ConsumerWidget {
             children: [
               Icon(icon, size: 14, color: SanctuaryDecor.nikahGold3),
               const SizedBox(width: 5),
-              AppText(
-                label,
-                style: const TextStyle(fontSize: 12, color: onCard),
+              Flexible(
+                child: AppText(
+                  label,
+                  style: const TextStyle(fontSize: 12, color: onCard),
+                ),
               ),
             ],
           ),
