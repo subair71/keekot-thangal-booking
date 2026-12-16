@@ -313,7 +313,8 @@ class _PassCardState extends ConsumerState<PassCard> {
             for (final item in [
               ('Visitor', b.visitorName),
               ('Visitor Phone Number', b.visitorPhoneDisplay),
-              ('Token', b.tokenLabel),
+              // Shown large in the header once assigned.
+              if (b.tokenStart == null) ('Token', b.tokenLabel),
               ('Booking reference', b.reference),
               if (b.bookedByDisplay.isNotEmpty)
                 if (b.staffCreated) ('Booked by', b.bookedByDisplay),

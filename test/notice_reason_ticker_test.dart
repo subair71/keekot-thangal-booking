@@ -175,7 +175,7 @@ void main() {
 
   for (final scale in [1.0, 2.0]) {
     testWidgets(
-      'Mobile notice scrolls Malayalam on one line and keeps editing accessible at scale $scale',
+      'Mobile notice wraps Malayalam and keeps editing accessible at scale $scale',
       (tester) async {
         await tester.pumpWidget(
           noticeCardApp(
@@ -189,11 +189,12 @@ void main() {
         await tester.pumpAndSettle();
         final text = tester.widget<Text>(find.textContaining(malayalamReason));
         expect(text.data, startsWith('Visit notice · '));
-        expect(text.maxLines, 1);
-        expect(text.softWrap, isFalse);
+        // Phones wrap the notice in place rather than scrolling it.
+        expect(text.maxLines, isNull);
+        expect(text.softWrap, isNot(isFalse));
         expect(
           find.byKey(const ValueKey('notice-reason-motion')),
-          findsOneWidget,
+          findsNothing,
         );
         final edit = find.byTooltip('Edit notice');
         expect(edit.hitTestable(), findsOneWidget);
