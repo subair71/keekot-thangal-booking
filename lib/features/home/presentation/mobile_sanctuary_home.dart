@@ -2,8 +2,6 @@ import 'home_welcome_hero.dart';
 import 'media/sanctuary_video_archive.dart';
 import '../../../core/widgets/sanctuary_mobile_shell.dart';
 
-import '../../nikah/presentation/nikah_widgets.dart';
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,9 +30,17 @@ class MobileSanctuaryHome extends ConsumerStatefulWidget {
 class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
   final scroll = ScrollController();
   bool archiveReached = false;
+
+  /// Shows the floating Book a visit button once the hero's own button has
+  /// scrolled away, so booking stays one tap away anywhere on the page.
+  final stickyBooking = ValueNotifier(false);
+
   @override
   void initState() {
     super.initState();
+    scroll.addListener(
+      () => stickyBooking.value = scroll.hasClients && scroll.offset > 420,
+    );
     reveal();
   }
 
@@ -47,6 +53,7 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
   @override
   void dispose() {
     scroll.dispose();
+    stickyBooking.dispose();
     super.dispose();
   }
 
@@ -58,7 +65,23 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
     if (widget.section == 'videos') context.replace('/videos');
   });
   @override
-  Widget build(BuildContext context) => CustomScrollView(
+  Widget build(BuildContext context) => Stack(
+    children: [
+      _content(context),
+      Positioned(
+        left: 16,
+        right: 16,
+        bottom: 12,
+        child: ValueListenableBuilder<bool>(
+          valueListenable: stickyBooking,
+          builder: (context, show, _) =>
+              show ? const _StickyBookingButton() : const SizedBox.shrink(),
+        ),
+      ),
+    ],
+  );
+
+  Widget _content(BuildContext context) => CustomScrollView(
     controller: scroll,
     key: const PageStorageKey('sanctuary-mobile-scroll'),
     slivers: [
@@ -86,7 +109,7 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
             children: [
               HomeNextVisitCard(),
               HomeNoticeBanner(),
-              NikahHomeCard(),
+              HomeVisitingHours(),
             ],
           ),
         ),
@@ -107,7 +130,8 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
       ),
       SliverToBoxAdapter(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          // Leaves room for the floating Book a visit button.
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 88),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -123,6 +147,108 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
       ),
     ],
   );
+}
+
+class _StickyBookingButton extends StatelessWidget {
+  const _StickyBookingButton();
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      borderRadius: BorderRadius.all(Radius.circular(28)),
+      boxShadow: [
+        BoxShadow(
+          color: SanctuaryDecor.heroTextShadow,
+          blurRadius: 18,
+          offset: Offset(0, 6),
+        ),
+      ],
+    ),
+    child: FilledButton.icon(
+      key: const ValueKey('home-sticky-booking'),
+      onPressed: () => showHomeBookingSheet(context),
+      style: FilledButton.styleFrom(
+        minimumSize: const Size.fromHeight(54),
+        backgroundColor: HomeColors.gold,
+        foregroundColor: SanctuaryPalette.onAccent,
+        shape: const StadiumBorder(),
+      ),
+      icon: const Icon(Icons.event_available_outlined),
+      label: AppText(
+        'Book a visit',
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          color: SanctuaryPalette.onAccent,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    ),
+  );
+}
+
+/// Today's visiting hours from the configuration the home page already
+/// loads; no extra request.
+class HomeVisitingHours extends ConsumerWidget {
+  const HomeVisitingHours({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final config = ref.watch(configurationProvider).asData?.value;
+    if (config == null) return const SizedBox.shrink();
+    return Padding(
+      key: const ValueKey('home-visiting-hours'),
+      padding: const EdgeInsets.only(bottom: 12),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: SanctuaryPalette.divider),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: SanctuaryPalette.selected,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.schedule_outlined,
+                  color: HomeColors.primary,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppText(
+                      'Visiting hours',
+                      style: _small.copyWith(color: HomeColors.muted),
+                    ),
+                    Text(
+                      config.hoursForDate(VisitClock.today()),
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                    AppText(
+                      'All visit times are in India Standard Time.',
+                      style: _small.copyWith(color: HomeColors.muted),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Redesign: the signed-in visitor's next confirmed visit, one tap from

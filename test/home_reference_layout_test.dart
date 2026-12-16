@@ -93,7 +93,8 @@ void main() {
           'Check the date and time on your pass before you travel.',
         );
         final noticeLine = find.text('$noticeTitle · $reminder');
-        expect(tester.widget<Text>(noticeLine).maxLines, 1);
+        // Phones wrap the notice instead of scrolling it.
+        expect(tester.widget<Text>(noticeLine).maxLines, isNull);
 
         final archive = find.byType(SanctuaryVideoArchive);
         await tester.scrollUntilVisible(
@@ -234,11 +235,11 @@ void main() {
         final notice = find.text(
           'Visit notice · Check the date and time on your pass before you travel.',
         );
-        expect(tester.widget<Text>(notice).maxLines, 1);
-        final nikah = find.byKey(const ValueKey('home-nikah-tile'));
+        expect(tester.widget<Text>(notice).maxLines, isNull);
+        final hours = find.byKey(const ValueKey('home-visiting-hours'));
         expect(tester.getTopLeft(notice).dy, greaterThan(hero.bottom));
         expect(
-          tester.getTopLeft(nikah).dy,
+          tester.getTopLeft(hours).dy,
           greaterThan(tester.getBottomLeft(notice).dy),
         );
         expect(MediaQuery.textScalerOf(tester.element(button)).scale(16), 18);

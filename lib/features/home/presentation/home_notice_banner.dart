@@ -68,8 +68,11 @@ class HomeNoticeCard extends ConsumerWidget {
           ),
     ].join(' · ');
     final line = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: EdgeInsets.symmetric(horizontal: 12, vertical: mobile ? 10 : 6),
       child: Row(
+        crossAxisAlignment: mobile
+            ? CrossAxisAlignment.start
+            : CrossAxisAlignment.center,
         children: [
           Icon(
             mobile ? Icons.info_outline : Icons.campaign_outlined,
@@ -78,14 +81,25 @@ class HomeNoticeCard extends ConsumerWidget {
           ),
           const SizedBox(width: 9),
           Expanded(
-            child: NoticeReasonTicker(
-              text: message,
-              animate: animate,
-              style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                color: AppColors.ink,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
+            // On phones the whole notice wraps in place: a scrolling ticker is
+            // hard to read for older visitors and with large text.
+            child: mobile
+                ? Text(
+                    message,
+                    style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                      color: AppColors.ink,
+                      fontWeight: FontWeight.w500,
+                      height: 1.5,
+                    ),
+                  )
+                : NoticeReasonTicker(
+                    text: message,
+                    animate: animate,
+                    style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                      color: AppColors.ink,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
           ),
           if (current != null &&
               ref.watch(authProvider).asData?.value?.admin == true)

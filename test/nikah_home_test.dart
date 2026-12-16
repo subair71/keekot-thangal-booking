@@ -131,16 +131,8 @@ void main() {
         expect(tester.takeException(), isNull);
         await capturePage(tester, 'nikah_home_${width.toInt()}');
         if (width == 390) {
-          for (final key in ['home-nikah-tile', 'nikah-coming-soon']) {
-            final target = find.byKey(ValueKey(key));
-            await tester.ensureVisible(target);
-            await tester.tap(target);
-            await tester.pumpAndSettle();
-            expect(find.text(nikahComingSoonMessage), findsOneWidget);
-            expect(repo.calls, isEmpty);
-            await tester.tap(find.text('Got it'));
-            await tester.pumpAndSettle();
-          }
+          // Nikah is reached from the menu on phones, not the home page.
+          expect(find.byKey(const ValueKey('home-nikah-tile')), findsNothing);
           container.read(routerProvider).go('/nikah');
           await tester.pumpAndSettle();
           expect(

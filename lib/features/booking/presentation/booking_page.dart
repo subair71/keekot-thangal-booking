@@ -362,23 +362,13 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                         );
                       }
                       if (mobile) {
+                        // Phones list every open time under Morning /
+                        // Afternoon / Evening headings instead of small
+                        // filter chips.
                         final availableSlots = availability.slots
-                            .where(
-                              (slot) =>
-                                  slot.accepts(visitors) &&
-                                  switch (periodFilter) {
-                                    'Morning' =>
-                                      slot.startTime.compareTo('12:00') < 0,
-                                    'Afternoon' =>
-                                      slot.startTime.compareTo('12:00') >= 0 &&
-                                          slot.startTime.compareTo('16:00') < 0,
-                                    'Evening' =>
-                                      slot.startTime.compareTo('16:00') >= 0,
-                                    _ => true,
-                                  },
-                            )
+                            .where((slot) => slot.accepts(visitors))
                             .toList();
-                        final group = '$day/$periodFilter';
+                        final group = day;
                         final (shownGroup, limit) = ref.watch(_visibleSlots);
                         final count = shownGroup == group ? limit : 12;
                         final visible = availableSlots.take(count).toList();
@@ -394,36 +384,6 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                               count: visitors,
                               maximum: config.maxVisitorsPerBooking,
                               onChanged: selection.chooseVisitors,
-                            ),
-                            const SizedBox(height: 4),
-                            Wrap(
-                              spacing: 5,
-                              children: [
-                                for (final period in [
-                                  'All times',
-                                  'Morning',
-                                  'Afternoon',
-                                  'Evening',
-                                ])
-                                  ChoiceChip(
-                                    label: AppText(
-                                      period,
-                                      style: const TextStyle(fontSize: 11),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 3,
-                                    ),
-                                    labelPadding: const EdgeInsets.symmetric(
-                                      horizontal: 2,
-                                    ),
-                                    showCheckmark: false,
-                                    selected: periodFilter == period,
-                                    onSelected: (_) {
-                                      AppHaptics.selection();
-                                      selection.choosePeriod(period);
-                                    },
-                                  ),
-                              ],
                             ),
                             const SizedBox(height: 4),
                             AppText(
@@ -448,23 +408,62 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                                   final cols = (c.maxWidth / (95 * scale))
                                       .floor()
                                       .clamp(1, 3);
-                                  return Wrap(
-                                    spacing: 6,
-                                    runSpacing: 6,
+                                  final width =
+                                      (c.maxWidth - 6 * (cols - 1)) / cols;
+                                  return Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
                                     children: [
-                                      for (final slot in visible)
-                                        SizedBox(
-                                          width:
-                                              (c.maxWidth - 6 * (cols - 1)) /
-                                              cols,
-                                          child: SlotCard(
-                                            slot: slot,
-                                            selected: selected?.id == slot.id,
-                                            visitors: visitors,
-                                            onSelect: () =>
-                                                _selectSlot(slot.id),
+                                      for (final (label, from, to) in [
+                                        ('Morning', '00:00', '12:00'),
+                                        ('Afternoon', '12:00', '16:00'),
+                                        ('Evening', '16:00', '24:00'),
+                                      ])
+                                        if (visible.any(
+                                          (s) =>
+                                              s.startTime.compareTo(from) >=
+                                                  0 &&
+                                              s.startTime.compareTo(to) < 0,
+                                        )) ...[
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: 6,
+                                              bottom: 6,
+                                            ),
+                                            child: AppText(
+                                              label,
+                                              style: Theme.of(
+                                                context,
+                                              ).textTheme.titleSmall,
+                                            ),
                                           ),
-                                        ),
+                                          Wrap(
+                                            spacing: 6,
+                                            runSpacing: 6,
+                                            children: [
+                                              for (final slot in visible.where(
+                                                (s) =>
+                                                    s.startTime.compareTo(
+                                                          from,
+                                                        ) >=
+                                                        0 &&
+                                                    s.startTime.compareTo(to) <
+                                                        0,
+                                              ))
+                                                SizedBox(
+                                                  width: width,
+                                                  child: SlotCard(
+                                                    slot: slot,
+                                                    selected:
+                                                        selected?.id == slot.id,
+                                                    visitors: visitors,
+                                                    onSelect: () =>
+                                                        _selectSlot(slot.id),
+                                                  ),
+                                                ),
+                                            ],
+                                          ),
+                                        ],
                                     ],
                                   );
                                 },

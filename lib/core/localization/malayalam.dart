@@ -31,6 +31,7 @@ const malayalam = <String, String>{
   'Your schedule': 'നിങ്ങളുടെ സമയക്രമം',
   'Khadim': 'ഖാദിം',
   'Token': 'ടോക്കൺ',
+  'Token number': 'ടോക്കൺ നമ്പർ',
   'Khadim login': 'ഖാദിം ലോഗിൻ',
   'Six-digit password': 'ആറക്ക പാസ്‌വേഡ്',
   'Visitor login': 'സന്ദർശക ലോഗിൻ',
