@@ -261,6 +261,29 @@ class _PassCardState extends ConsumerState<PassCard> {
             '${b.timeLabel} IST · ${b.visitors} ${tr(context, 'visitors')}',
             style: TextStyle(color: Colors.white.withValues(alpha: .86)),
           ),
+          if (b.tokenStart != null) ...[
+            const SizedBox(height: 12),
+            // The token is what the entry desk calls out; keep it large
+            // enough to read at arm's length.
+            const AppText(
+              'Token number',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: SanctuaryPalette.accent,
+              ),
+            ),
+            Text(
+              b.tokenLabel,
+              key: const ValueKey('pass-token-large'),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 40,
+                fontWeight: FontWeight.w800,
+                height: 1.1,
+              ),
+            ),
+          ],
         ],
       ),
     );

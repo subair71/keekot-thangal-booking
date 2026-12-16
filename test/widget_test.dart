@@ -291,7 +291,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
   testWidgets(
-    'period filters retain selection and visitor controls precede mobile slots',
+    'mobile slots are grouped by period after the visitor controls',
     (tester) async {
       tester.view.physicalSize = const Size(375, 1200);
       tester.view.devicePixelRatio = 1;
@@ -305,12 +305,11 @@ void main() {
       await tester.ensureVisible(find.byType(SlotCard).first);
       await tester.tap(find.byType(SlotCard).first);
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Afternoon'));
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Afternoon'));
-      await tester.pumpAndSettle();
-      expect(find.byType(SlotCard), findsNWidgets(8));
-      await tester.tap(find.widgetWithText(ChoiceChip, 'All times'));
-      await tester.pumpAndSettle();
+      expect(find.byType(ChoiceChip), findsNothing);
+      expect(
+        find.textContaining(RegExp(r'^(Morning|Afternoon|Evening)$')),
+        findsWidgets,
+      );
       expect(find.text('Selected'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());

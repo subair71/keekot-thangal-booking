@@ -19,6 +19,48 @@ class HomeWelcomeHero extends StatelessWidget {
   Widget _mobileHero(BuildContext context) {
     final type = Theme.of(context).textTheme;
     final imageCacheWidth = _heroImageCacheWidth(context);
+    // Malayalam labels and large text wrap the side-by-side buttons onto two
+    // lines; stack them full width instead.
+    final stackActions =
+        AppLanguage.of(context) == 'ml' ||
+        MediaQuery.textScalerOf(context).scale(1) > 1.15;
+    final book = FilledButton(
+      key: const ValueKey('home-hero-booking'),
+      onPressed: () => showHomeBookingSheet(context),
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(0, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        backgroundColor: HomeColors.gold,
+        foregroundColor: SanctuaryPalette.onAccent,
+        shape: const StadiumBorder(),
+      ),
+      child: AppText(
+        'Book a visit',
+        style: type.titleMedium?.copyWith(
+          color: SanctuaryPalette.onAccent,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+    final directions = OutlinedButton.icon(
+      key: const ValueKey('home-hero-directions'),
+      onPressed: () => context.go('/information'),
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        foregroundColor: Colors.white,
+        // The mobile theme fills outlined buttons white, which
+        // hid this white label on the dark hero.
+        backgroundColor: Colors.transparent,
+        side: BorderSide(
+          color: Colors.white.withValues(alpha: .55),
+          width: 1.5,
+        ),
+        shape: const StadiumBorder(),
+      ),
+      icon: const Icon(Icons.location_on_outlined, size: 16),
+      label: const AppText('Directions'),
+    );
     return Material(
       color: SanctuaryDecor.heroBase,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -110,50 +152,18 @@ class HomeWelcomeHero extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton(
-                        key: const ValueKey('home-hero-booking'),
-                        onPressed: () => showHomeBookingSheet(context),
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(0, 48),
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          backgroundColor: HomeColors.gold,
-                          foregroundColor: SanctuaryPalette.onAccent,
-                          shape: const StadiumBorder(),
-                        ),
-                        child: AppText(
-                          'Book a visit',
-                          style: type.titleMedium?.copyWith(
-                            color: SanctuaryPalette.onAccent,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    OutlinedButton.icon(
-                      key: const ValueKey('home-hero-directions'),
-                      onPressed: () => context.go('/information'),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(0, 48),
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        foregroundColor: Colors.white,
-                        // The mobile theme fills outlined buttons white, which
-                        // hid this white label on the dark hero.
-                        backgroundColor: Colors.transparent,
-                        side: BorderSide(
-                          color: Colors.white.withValues(alpha: .55),
-                          width: 1.5,
-                        ),
-                        shape: const StadiumBorder(),
-                      ),
-                      icon: const Icon(Icons.location_on_outlined, size: 16),
-                      label: const AppText('Directions'),
-                    ),
-                  ],
-                ),
+                if (stackActions) ...[
+                  SizedBox(width: double.infinity, child: book),
+                  const SizedBox(height: 10),
+                  SizedBox(width: double.infinity, child: directions),
+                ] else
+                  Row(
+                    children: [
+                      Expanded(child: book),
+                      const SizedBox(width: 10),
+                      directions,
+                    ],
+                  ),
               ],
             ),
           ),
