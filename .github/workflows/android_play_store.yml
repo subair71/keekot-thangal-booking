@@ -1,0 +1,123 @@
+name: Android Play Store (AAB)
+# Builds a signed release App Bundle from main and uploads it to Google Play.
+# Manual only, so nothing reaches Play without someone pressing "Run workflow".
+#
+# Required repository secrets:
+#   ANDROID_KEYSTORE_BASE64     base64 of the upload keystore (.jks)
+#   ANDROID_KEYSTORE_PASSWORD   keystore password
+#   ANDROID_KEY_ALIAS           key alias
+#   ANDROID_KEY_PASSWORD        key password
+#   PLAY_SERVICE_ACCOUNT_JSON   Play Console service account JSON (for upload)
+# Optional: FIREBASE_WEB_CONFIG (same as android_apk.yml)
+on:
+  workflow_dispatch:
+    inputs:
+      track:
+        description: Play track
+        type: choice
+        options: [internal, alpha, beta, production]
+        default: internal
+      status:
+        description: Release status (use "draft" while the app is not yet published)
+        type: choice
+        options: [draft, completed]
+        default: draft
+      upload:
+        description: Upload to Play (untick to only build the AAB artifact)
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: android-play-store
+  cancel-in-progress: false
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.4'
+          channel: stable
+          cache: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Check signing secrets
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KP: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for v in KS KSP KA KP; do
+            if [ -z "${!v}" ]; then echo "::error::Missing Android signing secret ($v). See header of this workflow."; exit 1; fi
+          done
+      - name: Write keystore
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KP: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KS" | base64 -d > android/app/upload-keystore.jks
+          cat > android/key.properties << EOF
+          storeFile=upload-keystore.jks
+          storePassword=$KSP
+          keyAlias=$KA
+          keyPassword=$KP
+          EOF
+      - name: Production config
+        env:
+          FIREBASE_WEB_CONFIG: ${{ secrets.FIREBASE_WEB_CONFIG || vars.FIREBASE_WEB_CONFIG }}
+        run: |
+          if [ -n "$FIREBASE_WEB_CONFIG" ]; then
+            echo "$FIREBASE_WEB_CONFIG" > config/production.json
+          else
+            cat << 'JSON' > config/production.json
+          {
+            "ENVIRONMENT": "production",
+            "USE_EMULATORS": false,
+            "FIREBASE_API_KEY": "AIzaSyC5TBTuiJowU0Ja-cs_nsdl2oYIV80FMl8",
+            "FIREBASE_APP_ID": "1:630053774074:web:e934ba0182414aad589f43",
+            "FIREBASE_MESSAGING_SENDER_ID": "630053774074",
+            "FIREBASE_PROJECT_ID": "keekot-thangal-booking",
+            "FIREBASE_AUTH_DOMAIN": "keekot-thangal-booking.firebaseapp.com",
+            "FIREBASE_STORAGE_BUCKET": "keekot-thangal-booking.firebasestorage.app",
+            "FUNCTIONS_REGION": "asia-south1",
+            "EMULATOR_HOST": "127.0.0.1",
+            "VAPID_KEY": "",
+            "APP_CHECK_SITE_KEY": "",
+            "ENABLE_ANALYTICS": false
+          }
+          JSON
+          fi
+      - run: flutter pub get --enforce-lockfile
+      - run: dart run build_runner build
+      - name: Build release AAB
+        # versionCode = workflow run number + 1, so every upload is higher than the last.
+        run: |
+          flutter build appbundle --release \
+            --build-number=$((GITHUB_RUN_NUMBER + 1)) \
+            --dart-define-from-file=config/production.json
+      - name: Verify signature
+        run: jarsigner -verify build/app/outputs/bundle/release/app-release.aab | tail -1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: keekot-thangal-aab-${{ github.run_number }}
+          path: build/app/outputs/bundle/release/app-release.aab
+          retention-days: 30
+      - name: Upload to Google Play
+        if: ${{ inputs.upload }}
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.keekkottbungalow.maqam
+          releaseFiles: build/app/outputs/bundle/release/app-release.aab
+          track: ${{ inputs.track }}
+          status: ${{ inputs.status }}
+      - name: Remove keystore
+        if: always()
+        run: rm -f android/app/upload-keystore.jks android/key.properties
