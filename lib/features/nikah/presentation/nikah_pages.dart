@@ -233,7 +233,7 @@ class NikahBrowsePage extends ConsumerWidget {
                       title: matches
                           ? 'No matching profiles on this page'
                           : 'No profiles on this page',
-                      icon: matches ? Icons.favorite_border : Icons.search,
+                      icon: matches ? Icons.people_outline : Icons.search,
                       detail: data['nextCursor'] != null
                           ? 'Check the next page for more profiles.'
                           : matches

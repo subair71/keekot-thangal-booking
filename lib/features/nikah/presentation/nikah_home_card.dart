@@ -25,67 +25,113 @@ class NikahHomeCard extends ConsumerWidget {
 
     final mobile = SanctuaryLayout.mobile(context);
     if (mobile) {
-      return Material(
-        color: HomeColors.ivory,
-        shape: RoundedRectangleBorder(
-          side: const BorderSide(color: HomeColors.outline),
-          borderRadius: BorderRadius.circular(14),
+      const onCard = Colors.white;
+      Widget note(IconData icon, String label) => DecoratedBox(
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: .12),
+          borderRadius: BorderRadius.circular(20),
         ),
-        child: ListTile(
-          key: const ValueKey('home-nikah-tile'),
-          onTap: () => open('/nikah'),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-          horizontalTitleGap: 10,
-          minTileHeight: 57,
-          minVerticalPadding: 6,
-          leading: SvgPicture.asset(
-            'assets/brand/nikah-bands.svg',
-            width: 30,
-            height: 30,
-          ),
-          title: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 4,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppText(
-                    'Nikah',
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                  AppText(
-                    'Matrimony service',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ],
+              Icon(icon, size: 14, color: SanctuaryDecor.nikahGold3),
+              const SizedBox(width: 5),
+              AppText(
+                label,
+                style: const TextStyle(fontSize: 12, color: onCard),
               ),
-              if (!launched)
-                DecoratedBox(
-                  key: const ValueKey('nikah-coming-soon'),
-                  decoration: BoxDecoration(
-                    color: SanctuaryDecor.nikahCardBand,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 5,
-                    ),
-                    child: AppText(
-                      'Coming soon',
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: SanctuaryDecor.nikahCardInk,
-                      ),
-                    ),
-                  ),
-                ),
             ],
           ),
-          trailing: launched ? const Icon(Icons.chevron_right, size: 16) : null,
+        ),
+      );
+      return Material(
+        color: SanctuaryPalette.nikahDeep,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: const ValueKey('home-nikah-tile'),
+          onTap: () => open('/nikah'),
+          child: Ink(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [SanctuaryPalette.nikahDeep, SanctuaryPalette.nikah],
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 52,
+                        height: 52,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: SanctuaryDecor.nikahCardPaper,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: SanctuaryDecor.nikahGold2,
+                            width: 1.5,
+                          ),
+                        ),
+                        child: SvgPicture.asset(
+                          'assets/brand/nikah-bands.svg',
+                          width: 32,
+                          height: 32,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            AppText(
+                              'Nikah',
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(
+                                    color: onCard,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                            ),
+                            AppText(
+                              'Matrimony service',
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                color: onCard.withValues(alpha: .85),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (launched)
+                        const Icon(Icons.chevron_right, color: onCard),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      note(Icons.fact_check_outlined, 'Admin review'),
+                      note(Icons.lock_outline, 'Private contact details'),
+                    ],
+                  ),
+                  if (!launched) ...[
+                    const SizedBox(height: 14),
+                    const NikahComingSoonButton(
+                      key: ValueKey('nikah-coming-soon'),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
         ),
       );
     }

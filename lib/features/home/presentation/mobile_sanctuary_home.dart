@@ -1,6 +1,7 @@
 import 'home_welcome_hero.dart';
 import 'media/sanctuary_video_archive.dart';
 import '../../../core/widgets/sanctuary_mobile_shell.dart';
+import '../../nikah/presentation/nikah_widgets.dart';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -110,6 +111,7 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
               HomeNextVisitCard(),
               HomeNoticeBanner(),
               HomeVisitingHours(),
+              NikahHomeCard(),
             ],
           ),
         ),

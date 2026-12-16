@@ -392,7 +392,7 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
           grid([
             ('Booking settings', '/admin/settings', Icons.settings),
             ('Visit notice', '/admin/notices', Icons.campaign_outlined),
-            ('Nikah dashboard', '/admin/nikah', Icons.favorite_border),
+            ('Nikah dashboard', '/admin/nikah', Icons.groups_outlined),
             ('Book a visit', '/book', Icons.calendar_today_outlined),
           ]),
           const SizedBox(height: 12),
