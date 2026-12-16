@@ -374,7 +374,7 @@ class NikahReviewPage extends ConsumerWidget {
                           Padding(
                             padding: const EdgeInsets.only(bottom: 12),
                             child: SelectableText(
-                              '${event['action']} · revision ${event['revision']} · ${event['actorId']}\n${DateTime.fromMillisecondsSinceEpoch(event['at'] as int).toLocal()}\n${event['reason']}',
+                              '${event['action']} · revision ${event['revision']} · ${event['actorId']}\n${DateTime.fromMillisecondsSinceEpoch((event['at'] as num).toInt()).toLocal()}\n${event['reason']}',
                             ),
                           ),
                         if (audit['nextCursor'] != null)
