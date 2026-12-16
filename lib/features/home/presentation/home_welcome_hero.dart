@@ -32,6 +32,8 @@ class HomeWelcomeHero extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14),
         backgroundColor: HomeColors.gold,
         foregroundColor: SanctuaryPalette.onAccent,
+        elevation: 6,
+        shadowColor: SanctuaryDecor.premiumGoldShadow,
         shape: const StadiumBorder(),
       ),
       child: AppText(
@@ -48,22 +50,25 @@ class HomeWelcomeHero extends StatelessWidget {
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(0, 48),
         padding: const EdgeInsets.symmetric(horizontal: 14),
-        foregroundColor: Colors.white,
+        foregroundColor: SanctuaryPalette.accentTint,
         // The mobile theme fills outlined buttons white, which
         // hid this white label on the dark hero.
         backgroundColor: Colors.transparent,
         side: BorderSide(
-          color: Colors.white.withValues(alpha: .55),
-          width: 1.5,
+          color: SanctuaryPalette.accentTint.withValues(alpha: .55),
         ),
         shape: const StadiumBorder(),
       ),
       icon: const Icon(Icons.location_on_outlined, size: 16),
       label: const AppText('Directions'),
     );
+    // Premium redesign: deep emerald card, illustration under a stronger
+    // fade, ivory serif headline and gold accents.
     return Material(
-      color: SanctuaryDecor.heroBase,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      color: SanctuaryDecor.premiumDeep,
+      elevation: 8,
+      shadowColor: SanctuaryDecor.premiumHeaderShadow,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
@@ -83,11 +88,11 @@ class HomeWelcomeHero extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    SanctuaryDecor.heroScrimTop,
                     SanctuaryDecor.heroScrimMid,
+                    SanctuaryDecor.heroScrimTop,
                     SanctuaryDecor.heroScrimBottom,
                   ],
-                  stops: [.08, .42, .78],
+                  stops: [0, .32, .72],
                 ),
               ),
             ),
@@ -99,8 +104,11 @@ class HomeWelcomeHero extends StatelessWidget {
               children: [
                 DecoratedBox(
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: .15),
-                    borderRadius: BorderRadius.circular(12),
+                    color: Colors.black.withValues(alpha: .18),
+                    border: Border.all(
+                      color: SanctuaryPalette.accentTint.withValues(alpha: .4),
+                    ),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
@@ -134,7 +142,7 @@ class HomeWelcomeHero extends StatelessWidget {
                   child: AppText(
                     _title,
                     style: type.headlineLarge?.copyWith(
-                      color: Colors.white,
+                      color: SanctuaryPalette.ivory,
                       shadows: const [
                         Shadow(
                           color: SanctuaryDecor.heroTextShadow,
@@ -148,7 +156,7 @@ class HomeWelcomeHero extends StatelessWidget {
                 AppText(
                   _description,
                   style: type.bodySmall?.copyWith(
-                    color: Colors.white.withValues(alpha: .88),
+                    color: SanctuaryPalette.onDark,
                   ),
                 ),
                 const SizedBox(height: 14),

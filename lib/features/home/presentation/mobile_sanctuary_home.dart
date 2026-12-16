@@ -199,26 +199,34 @@ class HomeVisitingHours extends ConsumerWidget {
     return Padding(
       key: const ValueKey('home-visiting-hours'),
       padding: const EdgeInsets.only(bottom: 12),
+      // Premium redesign: a lifted white card with the hours in serif.
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: SanctuaryPalette.divider),
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: const [
+            BoxShadow(
+              color: SanctuaryDecor.premiumCardShadow,
+              blurRadius: 36,
+              spreadRadius: -14,
+              offset: Offset(0, 16),
+            ),
+          ],
         ),
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(16),
           child: Row(
             children: [
               Container(
                 width: 44,
                 height: 44,
-                decoration: BoxDecoration(
-                  color: SanctuaryPalette.selected,
-                  borderRadius: BorderRadius.circular(12),
+                decoration: const BoxDecoration(
+                  color: SanctuaryPalette.sandTint,
+                  shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.schedule_outlined,
-                  color: HomeColors.primary,
+                  color: SanctuaryPalette.goldText,
                 ),
               ),
               const SizedBox(width: 12),
@@ -233,9 +241,10 @@ class HomeVisitingHours extends ConsumerWidget {
                     Text(
                       config.hoursForDate(VisitClock.today()),
                       style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.ink,
+                        fontFamily: AppFonts.serif,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w500,
+                        color: HomeColors.primary,
                       ),
                     ),
                     AppText(

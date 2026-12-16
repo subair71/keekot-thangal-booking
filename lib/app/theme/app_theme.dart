@@ -76,15 +76,20 @@ ThemeData mobileSanctuaryTheme(
   final cached = _phoneThemeCache[base];
   if (cached != null && cached.variant == variant) return cached.theme;
 
-  const line = SanctuaryPalette.outline, paper = SanctuaryPalette.page;
-  final shape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(SanctuaryRadius.md),
-  );
+  // Premium redesign: ivory page, hairline borders, pill buttons and
+  // softly rounded fields, cards and sheets.
+  const line = SanctuaryPalette.hairline, paper = SanctuaryPalette.ivory;
+  const pill = StadiumBorder();
   final type = mobileTypography(
     base.textTheme,
     accent: accent,
     malayalam: language == 'ml',
   );
+  OutlineInputBorder field(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
+        borderSide: BorderSide(color: color, width: width),
+      );
   final theme = base.copyWith(
     scaffoldBackgroundColor: paper,
     materialTapTargetSize: MaterialTapTargetSize.padded,
@@ -102,8 +107,9 @@ ThemeData mobileSanctuaryTheme(
         textStyle: type.labelLarge,
         backgroundColor: accent,
         foregroundColor: Colors.white,
-        minimumSize: const Size(48, 48),
-        shape: shape,
+        minimumSize: const Size(48, 52),
+        padding: const EdgeInsets.symmetric(horizontal: 22),
+        shape: pill,
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -111,9 +117,10 @@ ThemeData mobileSanctuaryTheme(
         textStyle: type.labelLarge,
         backgroundColor: Colors.white,
         foregroundColor: accent,
-        minimumSize: const Size(48, 48),
-        shape: shape,
-        side: const BorderSide(color: line),
+        minimumSize: const Size(48, 52),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        shape: pill,
+        side: const BorderSide(color: SanctuaryPalette.fieldLine),
       ),
     ),
     iconButtonTheme: IconButtonThemeData(
@@ -124,9 +131,11 @@ ThemeData mobileSanctuaryTheme(
         textStyle: type.labelLarge,
         foregroundColor: accent,
         minimumSize: const Size(48, 48),
+        shape: pill,
       ),
     ),
     inputDecorationTheme: base.inputDecorationTheme.copyWith(
+      filled: true,
       fillColor: Colors.white,
       hintStyle: type.titleMedium?.copyWith(
         color: AppColors.muted,
@@ -136,13 +145,12 @@ ThemeData mobileSanctuaryTheme(
       floatingLabelStyle: type.labelMedium?.copyWith(color: accent),
       helperStyle: type.bodySmall?.copyWith(color: AppColors.muted),
       errorStyle: type.bodySmall?.copyWith(color: base.colorScheme.error),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       helperMaxLines: 6,
       errorMaxLines: 6,
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(SanctuaryRadius.md),
-        borderSide: BorderSide(color: accent, width: 2),
-      ),
+      border: field(SanctuaryPalette.fieldLine),
+      enabledBorder: field(SanctuaryPalette.fieldLine),
+      focusedBorder: field(accent, 2),
     ),
     chipTheme: base.chipTheme.copyWith(
       labelStyle: type.labelMedium,
@@ -150,19 +158,30 @@ ThemeData mobileSanctuaryTheme(
       selectedColor: tint,
       checkmarkColor: accent,
       side: const BorderSide(color: line),
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      shape: pill,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     ),
     dialogTheme: base.dialogTheme.copyWith(
-      backgroundColor: Colors.white,
+      backgroundColor: paper,
       insetPadding: const EdgeInsets.all(18),
-    ),
-    bottomSheetTheme: base.bottomSheetTheme.copyWith(
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(SanctuaryRadius.xl + 4),
       ),
     ),
-    cardTheme: base.cardTheme.copyWith(color: Colors.white),
+    bottomSheetTheme: base.bottomSheetTheme.copyWith(
+      backgroundColor: paper,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      ),
+    ),
+    cardTheme: base.cardTheme.copyWith(
+      color: Colors.white,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(SanctuaryRadius.xl),
+        side: const BorderSide(color: line),
+      ),
+    ),
     dividerColor: line,
     extensions: const [SanctuaryTokens.light],
   );
