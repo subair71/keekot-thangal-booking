@@ -68,10 +68,7 @@ class HomeNoticeCard extends ConsumerWidget {
           ),
     ].join(' · ');
     final line = Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: mobile ? 10 : 6,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 12, vertical: mobile ? 10 : 6),
       child: Row(
         crossAxisAlignment: mobile
             ? CrossAxisAlignment.start

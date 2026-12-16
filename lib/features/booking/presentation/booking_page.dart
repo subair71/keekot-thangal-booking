@@ -455,8 +455,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                                                   child: SlotCard(
                                                     slot: slot,
                                                     selected:
-                                                        selected?.id ==
-                                                        slot.id,
+                                                        selected?.id == slot.id,
                                                     visitors: visitors,
                                                     onSelect: () =>
                                                         _selectSlot(slot.id),
