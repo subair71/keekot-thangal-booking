@@ -18,7 +18,7 @@ class AdminDashboardNavigation extends ConsumerWidget {
     final mobile = SanctuaryLayout.mobile(context);
     const settings = ('settings', 'Settings', Icons.settings_outlined);
     final items = [
-      ('nikah', 'Nikah management', Icons.favorite_border),
+      ('nikah', 'Nikah management', Icons.groups_outlined),
       ('visitor-history', 'Visitor history', Icons.history_rounded),
       ('bookings', 'Bookings', Icons.calendar_month_outlined),
       ('slots', 'Slots & closures', Icons.event_busy_outlined),
