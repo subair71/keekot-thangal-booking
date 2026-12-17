@@ -187,9 +187,13 @@ class SurfaceCard extends StatelessWidget {
   final Color borderColor;
   final double padding;
 
-  static double _radius(BuildContext context) => SanctuaryLayout.mobile(context)
-      ? SanctuaryRadius.xl
-      : SanctuaryRadius.lg;
+  static double _radius(BuildContext context) =>
+      SanctuaryLayout.mobile(context) ? SanctuaryRadius.xl : SanctuaryRadius.lg;
+
+  Color _line(BuildContext context) =>
+      SanctuaryLayout.mobile(context) && borderColor == AppColors.outline
+      ? SanctuaryPalette.hairline
+      : borderColor;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -210,12 +214,7 @@ class SurfaceCard extends StatelessWidget {
       // Premium redesign: phones use larger corners and the warm hairline.
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(_radius(context)),
-        side: BorderSide(
-          color:
-              SanctuaryLayout.mobile(context) && borderColor == AppColors.outline
-              ? SanctuaryPalette.hairline
-              : borderColor,
-        ),
+        side: BorderSide(color: _line(context)),
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
