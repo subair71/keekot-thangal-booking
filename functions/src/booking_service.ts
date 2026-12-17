@@ -27,11 +27,13 @@ export class BookingService {
   }
   async availability(day: string) {
     validDate(day); const now = this.clock();
-    const c = settingsFrom((await this.db.doc('settings/booking').get()).data());
-    validateDay(day, c, now);
-    const [slots, states, closure] = await Promise.all([
+    // Read settings and the day's slot documents in one round trip.
+    const [settings, slots, states, closure] = await Promise.all([
+      this.db.doc('settings/booking').get(),
       this.db.collection('visitSlots').where('visitDate', '==', day).get(),
       this.db.collection('slotState').where('visitDate', '==', day).get(), this.db.doc(`closures/${day}`).get()]);
+    const c = settingsFrom(settings.data());
+    validateDay(day, c, now);
     const byId = new Map<string, Slot>(slots.docs.map(d => [d.id, d.data() as Slot]));
     const state = new Map<string, HoldMap>(states.docs.map(d => [d.id, (d.data().holds || {}) as HoldMap]));
     return {serverNow: now, closed: closure.data()?.closed === true, reason: closure.data()?.reason || '',

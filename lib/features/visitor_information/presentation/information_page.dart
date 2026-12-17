@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/components.dart';
+import '../../../core/widgets/image_sizing.dart';
 
 class InformationPage extends StatelessWidget {
   const InformationPage({super.key});
@@ -98,6 +99,7 @@ class _MobileGuide extends ConsumerWidget {
             borderRadius: BorderRadius.circular(12),
             child: Image.asset(
               AppBrand.mobileHeroImage,
+              cacheWidth: screenImageCacheWidth(context),
               height: 140,
               fit: BoxFit.cover,
               excludeFromSemantics: true,

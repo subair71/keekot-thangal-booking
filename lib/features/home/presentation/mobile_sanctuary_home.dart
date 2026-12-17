@@ -16,6 +16,7 @@ import '../data/sanctuary_content.dart';
 import 'home_booking_sheet.dart';
 import 'home_notice_banner.dart';
 import 'sanctuary_heading.dart';
+import '../../../core/widgets/image_sizing.dart';
 
 const _small = TextStyle(fontSize: 12, height: 1.55);
 
@@ -497,6 +498,10 @@ class RemembranceProgrammes extends ConsumerWidget {
                         borderRadius: BorderRadius.circular(10),
                         child: Image.asset(
                           artwork[index],
+                          cacheWidth: screenImageCacheWidth(
+                            context,
+                            fraction: index == 0 ? .9 : .5,
+                          ),
                           height: index == 0 ? 142 : 88,
                           fit: BoxFit.cover,
                         ),

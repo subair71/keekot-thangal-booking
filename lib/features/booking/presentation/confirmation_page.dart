@@ -80,7 +80,26 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
     try {
       final repo = ref.read(bookingRepositoryProvider),
           draft = ref.read(draftProvider);
-      var current = await repo.activeHold();
+      // Fast path: one call creates the hold. Only when the server reports
+      // an existing hold do we look it up and reuse or release it.
+      SlotHold? current;
+      if (draft.slot != null) {
+        try {
+          current = await repo.createHold(
+            draft.slot!,
+            draft.visitors,
+            draft.requestId,
+            bookingToken: ref.read(bookingAccessProvider),
+          );
+        } on AppFailure catch (e) {
+          if (!_heldElsewhere(e)) rethrow;
+        }
+        if (!mounted) return;
+        if (current != null) {
+          ref.invalidate(availabilityProvider(current.visitDate));
+        }
+      }
+      current ??= await repo.activeHold();
       if (current != null &&
           draft.slot != null &&
           (current.slotId != draft.slot!.id ||
@@ -114,6 +133,10 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
       if (mounted) ref.read(_loadingProvider.notifier).set(false);
     }
   }
+
+  static bool _heldElsewhere(AppFailure e) =>
+      e.code == 'failed-precondition' &&
+      e.message.contains('already have a held slot');
 
   void scheduleCountdownTick() {
     timer = Timer(const Duration(seconds: 1), () {

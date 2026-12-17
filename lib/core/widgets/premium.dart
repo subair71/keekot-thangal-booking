@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_theme.dart';
+import 'image_sizing.dart';
 
 /// Marks a subtree drawn on a deep premium surface (emerald, plum, teal or
 /// slate) so shared controls such as [MobileHeaderButton] switch to their
@@ -90,14 +91,14 @@ class PremiumHeader extends StatelessWidget {
         children: [
           if (image != null) ...[
             Positioned.fill(
-              child: Opacity(
-                opacity: imageOpacity,
-                child: Image.asset(
-                  image!,
-                  fit: BoxFit.cover,
-                  alignment: const Alignment(.25, -.1),
-                  excludeFromSemantics: true,
-                ),
+              // Image opacity avoids the offscreen layer an Opacity widget needs.
+              child: Image.asset(
+                image!,
+                opacity: AlwaysStoppedAnimation(imageOpacity),
+                cacheWidth: screenImageCacheWidth(context),
+                fit: BoxFit.cover,
+                alignment: const Alignment(.25, -.1),
+                excludeFromSemantics: true,
               ),
             ),
             Positioned.fill(

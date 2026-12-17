@@ -19,6 +19,7 @@ class Emblem extends StatelessWidget {
     image: true,
     child: Image.asset(
       AppBrand.officialLogoImage,
+      cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).ceil(),
       width: size,
       height: size,
       fit: BoxFit.contain,

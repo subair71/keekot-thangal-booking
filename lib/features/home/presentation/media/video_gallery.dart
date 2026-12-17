@@ -15,6 +15,7 @@ import 'video_catalog.dart';
 import '../../../../core/widgets/components.dart';
 import 'youtube_facade.dart';
 import 'youtube_player.dart';
+import '../../../../core/widgets/image_sizing.dart';
 
 const _channel = 'https://www.youtube.com/@keekkott_bungalow_online';
 
@@ -56,6 +57,7 @@ class VideoGalleryPage extends StatelessWidget {
                                 aspectRatio: 1.85,
                                 child: Image.asset(
                                   AppBrand.mobileHeroImage,
+                                  cacheWidth: screenImageCacheWidth(context),
                                   fit: BoxFit.cover,
                                 ),
                               ),

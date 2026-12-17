@@ -9,6 +9,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/widgets/components.dart';
 import 'sanctuary_location_card.dart';
+import '../../../core/widgets/image_sizing.dart';
 
 class ContactPage extends ConsumerStatefulWidget {
   const ContactPage({super.key, this.enquiry = false});
@@ -150,6 +151,7 @@ class _ContactPageState extends ConsumerState<ContactPage> {
                 borderRadius: BorderRadius.circular(14),
                 child: Image.asset(
                   AppBrand.mobileHeroImage,
+                  cacheWidth: screenImageCacheWidth(context),
                   height: 140,
                   fit: BoxFit.cover,
                   excludeFromSemantics: true,

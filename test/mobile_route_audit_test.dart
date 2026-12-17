@@ -340,7 +340,13 @@ void main() {
         );
         if (route == '/information' || route == '/contact') {
           expect(
-            find.image(const AssetImage(AppBrand.mobileHeroImage)),
+            find.byWidgetPredicate(
+              (widget) =>
+                  widget is Image &&
+                  widget.image is ResizeImage &&
+                  (widget.image as ResizeImage).imageProvider ==
+                      const AssetImage(AppBrand.mobileHeroImage),
+            ),
             findsOneWidget,
           );
         }
