@@ -410,12 +410,7 @@ class _PremiumVisitCard extends ConsumerWidget {
                 '/information',
               ),
               shortcut(null, Icons.qr_code_2, 'My pass', '/my-bookings'),
-              shortcut(
-                null,
-                Icons.play_circle_outline,
-                'Videos',
-                '/videos',
-              ),
+              shortcut(null, Icons.play_circle_outline, 'Videos', '/videos'),
             ],
           ),
         ],
