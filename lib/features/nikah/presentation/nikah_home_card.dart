@@ -48,21 +48,16 @@ class NikahHomeCard extends ConsumerWidget {
           ),
         ),
       );
+      // Premium redesign: deep plum panel, serif title, gold italic line.
       return Material(
-        color: SanctuaryPalette.nikahDeep,
-        borderRadius: BorderRadius.circular(20),
+        color: SanctuaryDecor.premiumNikah,
+        borderRadius: BorderRadius.circular(24),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: const ValueKey('home-nikah-tile'),
           onTap: () => open('/nikah'),
           child: Ink(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [SanctuaryPalette.nikahDeep, SanctuaryPalette.nikah],
-              ),
-            ),
+            color: SanctuaryDecor.premiumNikah,
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -93,19 +88,22 @@ class NikahHomeCard extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            AppText(
+                            const AppText(
                               'Nikah',
-                              style: Theme.of(context).textTheme.titleLarge
-                                  ?.copyWith(
-                                    color: onCard,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                            ),
-                            AppText(
-                              'Matrimony service',
                               style: TextStyle(
-                                fontSize: 13.5,
-                                color: onCard.withValues(alpha: .85),
+                                fontFamily: AppFonts.serif,
+                                fontSize: 28,
+                                height: 1.1,
+                                color: SanctuaryPalette.ivory,
+                              ),
+                            ),
+                            const AppText(
+                              'A meaningful beginning.',
+                              style: TextStyle(
+                                fontFamily: AppFonts.serif,
+                                fontStyle: FontStyle.italic,
+                                fontSize: 15,
+                                color: SanctuaryDecor.nikahGold3,
                               ),
                             ),
                           ],
