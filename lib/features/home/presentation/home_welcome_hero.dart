@@ -307,14 +307,19 @@ class _PremiumVisitCard extends ConsumerWidget {
           style: type.bodySmall?.copyWith(color: HomeColors.muted),
         ),
         if (config != null)
-          Text(
-            config.hoursForDate(VisitClock.today()),
-            style: const TextStyle(
-              fontFamily: AppFonts.serif,
-              fontSize: 20,
-              height: 1.25,
-              fontWeight: FontWeight.w500,
-              color: HomeColors.primary,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              config.hoursForDate(VisitClock.today()),
+              maxLines: 1,
+              style: const TextStyle(
+                fontFamily: AppFonts.serif,
+                fontSize: 20,
+                height: 1.25,
+                fontWeight: FontWeight.w500,
+                color: HomeColors.primary,
+              ),
             ),
           ),
         AppText(

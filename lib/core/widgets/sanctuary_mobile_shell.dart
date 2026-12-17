@@ -81,7 +81,7 @@ class SanctuaryAppBar extends StatelessWidget {
       style: const TextStyle(
         fontFamily: AppFonts.serif,
         fontWeight: FontWeight.w500,
-        fontSize: 15,
+        fontSize: 13.5,
         height: 1.2,
         color: SanctuaryPalette.ivory,
       ),
