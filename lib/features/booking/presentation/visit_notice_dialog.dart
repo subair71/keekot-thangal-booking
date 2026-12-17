@@ -13,7 +13,7 @@ import '../../../core/utils/visit_clock.dart';
 import '../../../core/widgets/adaptive_presentation.dart';
 import '../../../core/widgets/mobile_reference.dart';
 import '../../../core/widgets/components.dart' show PageHeading, SurfaceCard;
-import '../../../core/widgets/sanctuary_mobile_shell.dart';
+import '../../../core/widgets/booking_sheet.dart';
 import '../../home/presentation/home_notice_banner.dart';
 
 /// One entry operation per root navigator, including the booking sheet lifetime.
@@ -56,24 +56,11 @@ const _noticeRoute = RouteSettings(name: 'visitor-booking-notice');
 
 Future<bool?> _showVisitNotice(BuildContext context, NavigatorState navigator) {
   if (MediaQuery.sizeOf(context).width < SanctuaryLayout.mobileBreakpoint) {
-    final router = GoRouter.of(context);
-    final host = Scaffold.maybeOf(context);
-    String? destination;
-    return navigator
-        .push(
-          _VisitNoticeSheetRoute(context, navigator, (path) {
-            destination = path;
-            navigator.pop(false);
-          }),
-        )
-        .then((accepted) {
-          if (destination == 'menu') {
-            if (host?.mounted == true) host!.openDrawer();
-          } else if (navigator.mounted && destination != null) {
-            router.go(destination!);
-          }
-          return accepted;
-        });
+    return showBookingBottomSheet<bool>(
+      context: context,
+      routeSettings: _noticeRoute,
+      builder: (_) => const VisitNoticeDialog(),
+    );
   }
   return showAdaptiveDialog<bool>(
     context: context,
@@ -95,33 +82,6 @@ Future<bool?> _showVisitNotice(BuildContext context, NavigatorState navigator) {
       ),
     ),
   );
-}
-
-class _VisitNoticeSheetRoute extends ModalBottomSheetRoute<bool> {
-  _VisitNoticeSheetRoute(
-    BuildContext context,
-    NavigatorState navigator,
-    ValueChanged<String> onDestination,
-  ) : super(
-        settings: _noticeRoute,
-        capturedThemes: InheritedTheme.capture(
-          from: context,
-          to: navigator.context,
-        ),
-        builder: (_) => MobileBookingFrame(
-          onDestination: onDestination,
-          child: const VisitNoticeDialog(),
-        ),
-        barrierLabel: tr(context, 'Close visit notice'),
-        modalBarrierColor: Colors.transparent,
-        backgroundColor: Colors.transparent,
-        shape: const RoundedRectangleBorder(),
-        constraints: const BoxConstraints(maxWidth: double.infinity),
-        isScrollControlled: true,
-        useSafeArea: true,
-        enableDrag: true,
-        showDragHandle: false,
-      );
 }
 
 /// Navigation within an existing attempt does not ask for acknowledgement again.
@@ -160,12 +120,12 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
     if (SanctuaryLayout.mobile(context)) {
       return Material(
         key: const ValueKey('visit-notice-dialog'),
-        color: SanctuaryPalette.page,
+        color: SanctuaryPalette.ivory,
         child: SafeArea(
           top: false,
           child: SingleChildScrollView(
             key: const ValueKey('visit-notice-scroll'),
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
@@ -229,16 +189,6 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Center(
-                        child: Container(
-                          width: 32,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: SanctuaryPalette.handle,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                        ),
-                      ),
                       Row(
                         children: [
                           const Expanded(
@@ -318,7 +268,7 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
           key: const ValueKey('visit-notice-scroll'),
           padding: EdgeInsets.fromLTRB(
             18,
-            ModalRoute.of(context) is _VisitNoticeSheetRoute ? 0 : 18,
+            ModalRoute.of(context) is ModalBottomSheetRoute ? 0 : 18,
             18,
             6,
           ),

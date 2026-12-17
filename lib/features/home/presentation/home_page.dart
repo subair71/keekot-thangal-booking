@@ -332,7 +332,7 @@ class _VisitStep extends StatelessWidget {
             style: const TextStyle(
               fontFamily: AppFonts.display,
               fontSize: 22,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w700,
               color: AppColors.mintStrong,
             ),
           ),
@@ -388,7 +388,7 @@ class _HomeFeaturedVideo extends StatelessWidget {
                 fontFamily: AppFonts.display,
                 fontSize: compact ? 26 : 34,
                 height: 1.2,
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w700,
                 color: AppColors.ink,
               ),
             ),

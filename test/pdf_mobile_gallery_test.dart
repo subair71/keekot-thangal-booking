@@ -306,8 +306,6 @@ void main() {
     for (final pair in {
       'Plus Jakarta Sans': 'PlusJakartaSans',
       'Noto Sans Malayalam': 'NotoSansMalayalam',
-      'Newsreader': 'Newsreader',
-      'Playfair Display': 'PlayfairDisplay',
     }.entries) {
       await (FontLoader(
         pair.key,

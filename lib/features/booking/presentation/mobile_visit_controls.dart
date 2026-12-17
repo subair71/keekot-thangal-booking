@@ -87,7 +87,7 @@ class MobileVisitDays extends StatelessWidget {
                               style: const TextStyle(
                                 fontFamily: AppFonts.serif,
                                 fontSize: 22,
-                                fontWeight: FontWeight.w500,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ],
@@ -154,7 +154,7 @@ class MobileVisitorCount extends StatelessWidget {
               style: const TextStyle(
                 fontFamily: AppFonts.serif,
                 fontSize: 24,
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w700,
                 color: SanctuaryPalette.primary,
               ),
             ),

@@ -10,6 +10,7 @@ import 'package:keekot_thangal/app/router/app_router.dart';
 import 'package:keekot_thangal/core/config/app_config.dart';
 import 'package:keekot_thangal/core/localization/app_language.dart';
 import 'package:keekot_thangal/features/booking/presentation/booking_page.dart';
+import 'package:keekot_thangal/features/booking/presentation/confirmation_page.dart';
 import 'package:keekot_thangal/features/home/presentation/home_booking_sheet.dart';
 import 'package:keekot_thangal/features/home/presentation/mobile_quick_booking.dart';
 import 'package:keekot_thangal/features/home/presentation/quick_booking_card.dart';
@@ -24,10 +25,11 @@ class _BookingSheetConfig extends AppConfig {
   String get environment => 'production';
 }
 
+Future<void> confirmationStepLoaded() => loadConfirmationStep();
+
 void main() {
   setUpAll(() async {
     for (final entry in {
-      'Playfair Display': 'assets/fonts/PlayfairDisplay.ttf',
       'Plus Jakarta Sans': 'assets/fonts/PlusJakartaSans.ttf',
       'Noto Sans Malayalam': 'assets/fonts/NotoSansMalayalam.ttf',
       'MaterialIcons': 'fonts/MaterialIcons-Regular.otf',
@@ -281,6 +283,51 @@ void main() {
       await finish(tester, container);
     }
   });
+
+  testWidgets('signed-in visitor confirms the visit inside the bottom sheet', (
+    tester,
+  ) async {
+    final container = await mount(tester);
+    await open(tester);
+    final slot = find.descendant(
+      of: find.byType(MobileQuickBooking),
+      matching: find.text('10:00 AM'),
+    );
+    await tester.ensureVisible(slot);
+    await tester.tap(slot);
+    await tester.pumpAndSettle();
+    final proceed = find.byKey(const ValueKey('quick-continue'));
+    await tester.ensureVisible(proceed);
+    await tester.tap(proceed);
+    // The hold countdown ticks every second, so the sheet never settles.
+    await tester.runAsync(confirmationStepLoaded);
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    final confirm = find.byType(ConfirmationPage);
+    expect(confirm, findsOneWidget);
+    expect(
+      ModalRoute.of(tester.element(confirm)),
+      isA<ModalBottomSheetRoute<String>>(),
+    );
+    expect(
+      container.read(routerProvider).routeInformationProvider.value.uri.path,
+      '/',
+    );
+    expect(find.text('STEP 2 OF 2'), findsOneWidget);
+    final change = find.text('Change date or time');
+    tester
+        .state<ScrollableState>(find.byType(Scrollable).last)
+        .position
+        .jumpTo(10000);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(change);
+    await tester.pumpAndSettle();
+    expect(find.byType(ConfirmationPage), findsNothing);
+    expect(find.byType(MobileQuickBooking), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await finish(tester, container);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   testWidgets('home booking section link opens the same sheet', (tester) async {
     final container = await mount(tester);

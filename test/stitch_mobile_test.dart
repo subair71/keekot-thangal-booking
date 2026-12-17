@@ -40,7 +40,6 @@ class ChangingBookings extends HomeBookings {
 void main() {
   setUpAll(() async {
     for (final font in {
-      'Playfair Display': 'PlayfairDisplay.ttf',
       'Plus Jakarta Sans': 'PlusJakartaSans.ttf',
       'Noto Sans Malayalam': 'NotoSansMalayalam.ttf',
     }.entries) {

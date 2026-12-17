@@ -242,7 +242,7 @@ class PageHeading extends StatelessWidget {
   final bool compact;
 
   /// Premium redesign: on phones the heading is a deep header card in the
-  /// workspace colour, with the last word of the title in gold italic.
+  /// workspace colour, with the last word of the title in gold.
   Widget _premium(BuildContext context) {
     final theme = Theme.of(context);
     final words = tr(context, title).split(' ');
@@ -289,7 +289,6 @@ class PageHeading extends StatelessWidget {
                         TextSpan(
                           text: words.last,
                           style: TextStyle(
-                            fontStyle: FontStyle.italic,
                             color: compact
                                 ? SanctuaryPalette.goldText
                                 : SanctuaryPalette.accentTint,
@@ -301,9 +300,9 @@ class PageHeading extends StatelessWidget {
                       color: compact
                           ? theme.colorScheme.primary
                           : SanctuaryPalette.ivory,
-                      fontWeight: FontWeight.w400,
-                      fontSize: 27,
-                      height: 1.12,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 26,
+                      height: 1.15,
                     ),
                   ),
                 ),

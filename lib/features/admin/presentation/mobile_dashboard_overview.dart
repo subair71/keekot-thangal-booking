@@ -81,7 +81,7 @@ class MobileDashboardOverview extends StatelessWidget {
                             '${values[id] ?? 0}',
                             style: theme.headlineLarge?.copyWith(
                               fontFamily: AppFonts.serif,
-                              fontWeight: FontWeight.w500,
+                              fontWeight: FontWeight.w700,
                               color: accent,
                             ),
                           ),

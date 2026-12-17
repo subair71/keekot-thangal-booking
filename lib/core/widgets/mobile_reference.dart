@@ -195,8 +195,8 @@ class MobileSummaryCard extends StatelessWidget {
                   child: AppText(
                     title,
                     style: theme.textTheme.headlineLarge?.copyWith(
-                      fontSize: 30,
-                      fontWeight: FontWeight.w400,
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
                       color: SanctuaryPalette.ivory,
                     ),
                   ),

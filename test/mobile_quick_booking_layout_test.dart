@@ -96,7 +96,6 @@ class IrregularMobileBookings extends FakeBookings {
 void main() {
   setUpAll(() async {
     for (final entry in {
-      'Playfair Display': 'assets/fonts/PlayfairDisplay.ttf',
       'Plus Jakarta Sans': 'assets/fonts/PlusJakartaSans.ttf',
       'Noto Sans Malayalam': 'assets/fonts/NotoSansMalayalam.ttf',
       'MaterialIcons': 'fonts/MaterialIcons-Regular.otf',
