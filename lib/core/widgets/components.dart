@@ -231,6 +231,7 @@ class PageHeading extends StatelessWidget {
   const PageHeading(this.title, {super.key, this.eyebrow, this.subtitle});
   final String title;
   final String? eyebrow, subtitle;
+
   /// Premium redesign: on phones the heading is a deep header card in the
   /// workspace colour, with the last word of the title in gold italic.
   Widget _premium(BuildContext context) {
