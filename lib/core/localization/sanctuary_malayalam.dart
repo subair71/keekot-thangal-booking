@@ -416,4 +416,8 @@ const sanctuaryMalayalam = <String, String>{
       'ഖാദിം ഡെസ്ക് സഹായം ദിവസവും രാവിലെ 8:30 മുതൽ രാത്രി 8:30 വരെ',
   'Unable to open this link. Please try again.':
       'ലിങ്ക് തുറക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.',
+  // Premium redesign.
+  'Visiting hours today': 'ഇന്നത്തെ സന്ദർശന സമയം',
+  'IST · Booking is free': 'IST · ബുക്കിംഗ് സൗജന്യമാണ്',
+  'Concept illustration': 'ആശയ ചിത്രം',
 };

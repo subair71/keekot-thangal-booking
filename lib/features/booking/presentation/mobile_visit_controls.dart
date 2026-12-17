@@ -48,11 +48,25 @@ class MobileVisitDays extends StatelessWidget {
                                 AppHaptics.selection();
                                 onChanged(date);
                               },
+                        // Premium redesign: rounded day tiles, the chosen
+                        // day in deep emerald with a gold weekday.
                         style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
-                          minimumSize: const Size(48, 53),
-                          foregroundColor: date == day ? Colors.white : ink,
-                          backgroundColor: date == day ? ink : Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          minimumSize: const Size(48, 68),
+                          foregroundColor: date == day
+                              ? SanctuaryPalette.ivory
+                              : ink,
+                          backgroundColor: date == day
+                              ? SanctuaryDecor.premiumDeep
+                              : Colors.white,
+                          side: BorderSide(
+                            color: date == day
+                                ? SanctuaryDecor.premiumDeep
+                                : SanctuaryPalette.hairline,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
                         ),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -61,13 +75,19 @@ class MobileVisitDays extends StatelessWidget {
                               DateFormat.E(
                                 AppLanguage.of(context),
                               ).format(DateTime.parse(date)),
-                              style: const TextStyle(fontSize: 9),
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: date == day
+                                    ? SanctuaryPalette.accentTint
+                                    : SanctuaryPalette.muted,
+                              ),
                             ),
                             Text(
                               '${DateTime.parse(date).day}',
                               style: const TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.bold,
+                                fontFamily: AppFonts.serif,
+                                fontSize: 22,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
                           ],
@@ -94,47 +114,65 @@ class MobileVisitorCount extends StatelessWidget {
   final int count, maximum;
   final ValueChanged<int> onChanged;
   @override
+  // Premium redesign: a white card with a serif count between a quiet
+  // remove button and a deep emerald add button.
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 12),
+    padding: const EdgeInsets.fromLTRB(16, 0, 4, 0),
     decoration: BoxDecoration(
       color: Colors.white,
-      border: Border.all(color: SanctuaryPalette.outline),
-      borderRadius: BorderRadius.circular(10),
+      border: Border.all(color: SanctuaryPalette.hairline),
+      borderRadius: BorderRadius.circular(24),
     ),
     child: Row(
       children: [
         const Expanded(
           child: AppText(
             'Visitors',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
           ),
         ),
-        IconButton(
+        IconButton.outlined(
           tooltip: tr(context, 'Remove one visitor'),
+          style: IconButton.styleFrom(
+            side: const BorderSide(color: SanctuaryPalette.hairline),
+          ),
           onPressed: count > 1
               ? () {
                   AppHaptics.selection();
                   onChanged(count - 1);
                 }
               : null,
-          icon: const Icon(Icons.remove, size: 16),
+          icon: const Icon(Icons.remove, size: 18),
         ),
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            '$count',
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        SizedBox(
+          width: 36,
+          child: Semantics(
+            liveRegion: true,
+            child: Text(
+              '$count',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: AppFonts.serif,
+                fontSize: 24,
+                fontWeight: FontWeight.w500,
+                color: SanctuaryPalette.primary,
+              ),
+            ),
           ),
         ),
-        IconButton(
+        IconButton.filled(
           tooltip: tr(context, 'Add one visitor'),
+          style: IconButton.styleFrom(
+            backgroundColor: SanctuaryDecor.premiumDeep,
+            foregroundColor: SanctuaryPalette.accentTint,
+          ),
           onPressed: count < maximum
               ? () {
                   AppHaptics.selection();
                   onChanged(count + 1);
                 }
               : null,
-          icon: const Icon(Icons.add, size: 16),
+          icon: const Icon(Icons.add, size: 18),
         ),
       ],
     ),

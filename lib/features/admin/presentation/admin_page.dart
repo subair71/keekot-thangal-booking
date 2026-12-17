@@ -25,6 +25,7 @@ import 'admin_home_notices.dart';
 import 'admin_slots_page.dart';
 import 'admin_export_button.dart';
 import 'pass_scanner_dialog.dart';
+import '../../../core/widgets/premium.dart';
 
 class AdminPage extends ConsumerWidget {
   const AdminPage({
@@ -627,18 +628,25 @@ class _GateValidationState extends ConsumerState<GateValidation> {
               Semantics(
                 button: true,
                 label: tr(context, 'Scan visitor pass'),
+                // Premium redesign: a dark viewfinder with gold corners.
                 child: Material(
-                  color: SanctuaryPalette.primary,
-                  borderRadius: BorderRadius.circular(14),
+                  color: premiumHeaderColor(
+                    Theme.of(context).colorScheme.primary,
+                  ),
+                  borderRadius: BorderRadius.circular(24),
+                  clipBehavior: Clip.antiAlias,
                   child: InkWell(
                     onTap: busy ? null : scanPass,
                     child: const SizedBox(
-                      height: 174,
-                      child: Center(
-                        child: Icon(
-                          Icons.qr_code_scanner,
-                          size: 64,
-                          color: Colors.white,
+                      height: 190,
+                      child: CustomPaint(
+                        painter: _ViewfinderCorners(),
+                        child: Center(
+                          child: Icon(
+                            Icons.qr_code_scanner,
+                            size: 60,
+                            color: SanctuaryPalette.accentTint,
+                          ),
                         ),
                       ),
                     ),
@@ -887,4 +895,34 @@ class _GateValidationState extends ConsumerState<GateValidation> {
       ),
     );
   }
+}
+
+class _ViewfinderCorners extends CustomPainter {
+  const _ViewfinderCorners();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const arm = 34.0, inset = 26.0;
+    final side = size.height - inset * 2;
+    final left = (size.width - side) / 2, top = inset;
+    final right = left + side, bottom = top + side;
+    final paint = Paint()
+      ..color = SanctuaryPalette.accentTint
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4
+      ..strokeCap = StrokeCap.round;
+    for (final (x, y, dx, dy) in [
+      (left, top, 1.0, 1.0),
+      (right, top, -1.0, 1.0),
+      (left, bottom, 1.0, -1.0),
+      (right, bottom, -1.0, -1.0),
+    ]) {
+      canvas
+        ..drawLine(Offset(x, y), Offset(x + arm * dx, y), paint)
+        ..drawLine(Offset(x, y), Offset(x, y + arm * dy), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ViewfinderCorners oldDelegate) => false;
 }

@@ -67,47 +67,51 @@ class NikahFrame extends StatelessWidget {
             subtitle: subtitle,
           ),
         if (SanctuaryLayout.mobile(context) && title == 'Browse Profiles')
-          LayoutBuilder(
-            builder: (context, c) {
-              final columns =
-                  c.maxWidth < MediaQuery.textScalerOf(context).scale(240)
-                  ? 1
-                  : 2;
-              final items = [
-                (
-                  'Register Profile',
-                  '/nikah/register',
-                  Icons.person_add_outlined,
-                ),
-                ...nikahProfileShortcuts.skip(1),
-              ];
-              return Wrap(
-                spacing: 8,
-                runSpacing: 8,
+          // Premium redesign: a deep plum capsule of Nikah shortcuts.
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: SanctuaryDecor.premiumNikah,
+              borderRadius: BorderRadius.circular(30),
+            ),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.all(5),
+              child: Row(
                 children: [
-                  for (final item in items)
-                    SizedBox(
-                      width: (c.maxWidth - (columns - 1) * 8) / columns,
-                      child: OutlinedButton(
-                        onPressed: () => context.go(item.$2),
-                        style: nikahTileStyle,
-                        child: Row(
-                          children: [
-                            Icon(item.$3, size: 18),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: AppText(
-                                item.$1,
-                                style: const TextStyle(fontSize: 12),
-                              ),
-                            ),
-                          ],
+                  for (final item in [
+                    (
+                      'Register Profile',
+                      '/nikah/register',
+                      Icons.person_add_outlined,
+                    ),
+                    ...nikahProfileShortcuts.skip(1),
+                  ])
+                    OutlinedButton.icon(
+                      onPressed: () => context.go(item.$2),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: SanctuaryPalette.ivory,
+                        backgroundColor: Colors.transparent,
+                        side: BorderSide.none,
+                        minimumSize: const Size(0, 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        shape: const StadiumBorder(),
+                      ),
+                      icon: Icon(
+                        item.$3,
+                        size: 18,
+                        color: SanctuaryDecor.nikahGold3,
+                      ),
+                      label: AppText(
+                        item.$1,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
                 ],
-              );
-            },
+              ),
+            ),
           )
         else if (!SanctuaryLayout.mobile(context))
           Wrap(

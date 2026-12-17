@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../localization/app_language.dart';
+import 'premium.dart';
 
 class HomeLanguageButton extends StatelessWidget {
   const HomeLanguageButton({super.key});
@@ -51,21 +52,34 @@ class MobileHeaderButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onPressed;
   @override
-  Widget build(BuildContext context) => IconButton(
-    onPressed: onPressed,
-    tooltip: label,
-    padding: EdgeInsets.zero,
-    constraints: const BoxConstraints.tightFor(width: 48, height: 48),
-    icon: Container(
-      width: 32,
-      height: 32,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: SanctuaryPalette.outline),
-        borderRadius: BorderRadius.circular(9),
+  Widget build(BuildContext context) {
+    final dark = PremiumOnDark.of(context);
+    return IconButton(
+      onPressed: onPressed,
+      tooltip: label,
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+      icon: Container(
+        width: 36,
+        height: 36,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: dark ? Colors.black.withValues(alpha: .18) : Colors.white,
+          border: Border.all(
+            color: dark
+                ? SanctuaryPalette.accentTint.withValues(alpha: .45)
+                : SanctuaryPalette.hairline,
+          ),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          icon,
+          size: 17,
+          color: dark
+              ? SanctuaryPalette.accentTint
+              : Theme.of(context).colorScheme.primary,
+        ),
       ),
-      child: Icon(icon, size: 16, color: Theme.of(context).colorScheme.primary),
-    ),
-  );
+    );
+  }
 }

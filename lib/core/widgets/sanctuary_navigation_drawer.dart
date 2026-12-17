@@ -16,6 +16,7 @@ import 'components.dart';
 import 'mobile_reference.dart';
 import 'home_language_button.dart';
 import 'sanctuary_mobile_shell.dart';
+import 'premium.dart';
 
 /// Full-screen navigation, using the shell's animated drawer lifecycle.
 /// Closing removes only the menu and preserves the mounted page beneath it.
@@ -401,40 +402,56 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
       ];
       return Drawer(
         width: MediaQuery.sizeOf(context).width,
-        backgroundColor: SanctuaryPalette.page,
+        backgroundColor: SanctuaryPalette.ivory,
         shape: const RoundedRectangleBorder(),
         child: SafeArea(
           child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 17,
-                  vertical: 3,
-                ),
-                child: Row(
-                  children: [
-                    const Emblem(size: 31),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: AppText(
-                        AppBrand.name,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
+              // Premium redesign: the drawer opens under the same deep
+              // header as the app bar.
+              PremiumOnDark(
+                child: ColoredBox(
+                  color: premiumHeaderColor(
+                    Theme.of(context).colorScheme.primary,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 17,
+                      vertical: 3,
+                    ),
+                    child: Row(
+                      children: [
+                        const Emblem(size: 31),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: AppText(
+                            AppBrand.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: AppFonts.serif,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w500,
+                              color: SanctuaryPalette.ivory,
+                            ),
+                          ),
                         ),
-                      ),
+                        if (staff) const HomeLanguageButton(),
+                        IconButton(
+                          key: const ValueKey('close-navigation'),
+                          tooltip: tr(context, 'Close'),
+                          onPressed: () => Navigator.of(context).pop(),
+                          icon: const Icon(
+                            Icons.close,
+                            size: 18,
+                            color: SanctuaryPalette.accentTint,
+                          ),
+                        ),
+                      ],
                     ),
-                    if (staff) const HomeLanguageButton(),
-                    IconButton(
-                      key: const ValueKey('close-navigation'),
-                      tooltip: tr(context, 'Close'),
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.close, size: 18),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-              const Divider(height: 1),
               Expanded(
                 child: ListView(
                   key: const ValueKey('navigation-links'),

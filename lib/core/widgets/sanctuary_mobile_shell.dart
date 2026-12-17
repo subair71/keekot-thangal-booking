@@ -11,6 +11,7 @@ import '../../features/home/presentation/home_booking_sheet.dart';
 import '../localization/app_language.dart';
 import 'components.dart';
 import 'home_language_button.dart';
+import 'premium.dart';
 import 'sanctuary_navigation_drawer.dart';
 
 enum MobileWorkspace {
@@ -70,24 +71,28 @@ class SanctuaryAppBar extends StatelessWidget {
   final MobileWorkspace workspace;
   @override
   Widget build(BuildContext context) {
+    // Premium redesign: the header sits on the workspace's deep colour
+    // with ivory type and gold-ringed controls.
+    final deep = premiumHeaderColor(workspace.ink);
     final name = AppText(
       AppBrand.name,
-      style: TextStyle(
-        fontWeight: FontWeight.w700,
-        fontSize: home ? 14 : 13,
-        height: 1.36,
-        color: workspace.ink,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(
+        fontFamily: AppFonts.serif,
+        fontWeight: FontWeight.w500,
+        fontSize: 13.5,
+        height: 1.2,
+        color: SanctuaryPalette.ivory,
       ),
     );
     final subtitle = AppText(
       nikahAdmin ? 'Nikah administration' : workspace.subtitle,
-      uppercase: true,
       style: const TextStyle(
-        fontSize: 9,
+        fontSize: 11,
         height: 1.35,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 1.45,
-        color: AppColors.muted,
+        fontWeight: FontWeight.w500,
+        color: SanctuaryDecor.premiumMist,
       ),
     );
     final controls = Row(
@@ -105,17 +110,24 @@ class SanctuaryAppBar extends StatelessWidget {
           ),
       ],
     );
+    final emblem = DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: SanctuaryPalette.accentTint.withValues(alpha: .7),
+          width: 1.5,
+        ),
+      ),
+      child: const Emblem(size: 32),
+    );
     final largeText = MediaQuery.textScalerOf(context).scale(13) > 19;
-    return ColoredBox(
-      color: home ? HomeColors.ivory : SanctuaryPalette.page,
-      child: SafeArea(
-        bottom: false,
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: SanctuaryPalette.outline)),
-          ),
+    return PremiumOnDark(
+      child: ColoredBox(
+        color: deep,
+        child: SafeArea(
+          bottom: false,
           child: Padding(
-            padding: EdgeInsets.fromLTRB(16, home ? 6 : 3, 8, home ? 6 : 3),
+            padding: EdgeInsets.fromLTRB(18, home ? 8 : 5, 8, home ? 8 : 5),
             child: largeText
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -123,7 +135,7 @@ class SanctuaryAppBar extends StatelessWidget {
                       name,
                       Row(
                         children: [
-                          const Emblem(size: 32),
+                          emblem,
                           const SizedBox(width: 10),
                           if (home)
                             const Spacer()
@@ -136,8 +148,8 @@ class SanctuaryAppBar extends StatelessWidget {
                   )
                 : Row(
                     children: [
-                      const Emblem(size: 32),
-                      const SizedBox(width: 10),
+                      emblem,
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -226,13 +238,28 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
       active = 'menu';
     }
     if (menuOpen) active = 'menu';
+    // Premium redesign: a floating capsule in the workspace's deep colour
+    // with a gold pill behind the active destination.
+    final deep = premiumHeaderColor(role.ink);
     return Material(
-      color: Colors.white,
+      color: SanctuaryPalette.ivory,
       child: SafeArea(
         top: false,
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            border: Border(top: BorderSide(color: SanctuaryPalette.outline)),
+        minimum: const EdgeInsets.only(bottom: 8),
+        child: Container(
+          margin: const EdgeInsets.fromLTRB(14, 4, 14, 0),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+          decoration: BoxDecoration(
+            color: deep,
+            borderRadius: BorderRadius.circular(36),
+            boxShadow: const [
+              BoxShadow(
+                color: SanctuaryDecor.premiumHeaderShadow,
+                blurRadius: 32,
+                spreadRadius: -12,
+                offset: Offset(0, 16),
+              ),
+            ],
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -244,6 +271,7 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                     button: true,
                     child: InkWell(
                       key: ValueKey('bottom-navigation-$route'),
+                      borderRadius: BorderRadius.circular(30),
                       onTap: () {
                         if (onDestination != null) {
                           onDestination!(route);
@@ -270,7 +298,7 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                         context.go(route);
                       },
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 62),
+                        constraints: const BoxConstraints(minHeight: 54),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
                             vertical: 4,
@@ -284,7 +312,9 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                                 height: 30,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
-                                  color: active == route ? role.tint : null,
+                                  color: active == route
+                                      ? SanctuaryPalette.accentTint
+                                      : null,
                                   borderRadius: BorderRadius.circular(15),
                                 ),
                                 child: route == '/nikah'
@@ -297,8 +327,8 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                                         icon,
                                         size: 20,
                                         color: active == route
-                                            ? role.ink
-                                            : AppColors.muted,
+                                            ? deep
+                                            : SanctuaryDecor.premiumMist,
                                       ),
                               ),
                               const SizedBox(height: 2),
@@ -311,8 +341,8 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                                       ? FontWeight.w700
                                       : FontWeight.w500,
                                   color: active == route
-                                      ? role.ink
-                                      : AppColors.muted,
+                                      ? SanctuaryPalette.accentTint
+                                      : SanctuaryDecor.premiumMist,
                                 ),
                               ),
                             ],
@@ -366,7 +396,7 @@ class MobileBookingFrame extends StatelessWidget {
       language: AppLanguage.of(context),
     ),
     child: Material(
-      color: SanctuaryPalette.page,
+      color: SanctuaryPalette.ivory,
       child: Column(
         children: [
           SanctuaryAppBar(onMenu: () => onDestination('menu')),

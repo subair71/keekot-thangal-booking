@@ -120,21 +120,48 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                           'Service progress',
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
-                        for (final stage in [
-                          'Assigned',
-                          'In progress',
-                          'Completed',
-                        ])
-                          ListTile(
-                            dense: true,
-                            contentPadding: EdgeInsets.zero,
-                            leading: Icon(
-                              stage == status
-                                  ? Icons.check_circle
-                                  : Icons.radio_button_unchecked,
-                            ),
-                            title: AppText(stage),
-                          ),
+                        // Premium redesign: a three-step bar with labels.
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            for (final (i, _) in _stages.indexed) ...[
+                              if (i > 0) const SizedBox(width: 6),
+                              Expanded(
+                                child: Container(
+                                  height: 6,
+                                  decoration: BoxDecoration(
+                                    color: i <= _stages.indexOf(status)
+                                        ? Theme.of(context).colorScheme.primary
+                                        : SanctuaryPalette.hairline,
+                                    borderRadius: BorderRadius.circular(3),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            for (final (i, stage) in _stages.indexed)
+                              Expanded(
+                                child: AppText(
+                                  stage,
+                                  textAlign: i == 0
+                                      ? TextAlign.start
+                                      : i == _stages.length - 1
+                                      ? TextAlign.end
+                                      : TextAlign.center,
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(
+                                        fontWeight: stage == status
+                                            ? FontWeight.w700
+                                            : FontWeight.w400,
+                                      ),
+                                ),
+                              ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
@@ -1288,3 +1315,5 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
     );
   }
 }
+
+const _stages = ['Assigned', 'In progress', 'Completed'];

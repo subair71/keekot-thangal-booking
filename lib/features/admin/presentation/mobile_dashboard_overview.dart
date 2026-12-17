@@ -43,7 +43,7 @@ class MobileDashboardOverview extends StatelessWidget {
           action: IconButton(
             tooltip: tr(context, 'Refresh overview'),
             onPressed: onRefresh,
-            icon: const Icon(Icons.refresh, color: Colors.white),
+            icon: const Icon(Icons.refresh, color: SanctuaryPalette.accentTint),
           ),
         ),
         const SizedBox(height: 10),
@@ -66,19 +66,24 @@ class MobileDashboardOverview extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          // Premium redesign: round icon and serif figure.
                           Container(
-                            width: 30,
-                            height: 30,
+                            width: 34,
+                            height: 34,
                             decoration: BoxDecoration(
                               color: accent.withValues(alpha: .12),
-                              borderRadius: BorderRadius.circular(9),
+                              shape: BoxShape.circle,
                             ),
                             child: Icon(icon, size: 17, color: accent),
                           ),
                           const SizedBox(height: 8),
                           Text(
                             '${values[id] ?? 0}',
-                            style: theme.headlineLarge?.copyWith(color: accent),
+                            style: theme.headlineLarge?.copyWith(
+                              fontFamily: AppFonts.serif,
+                              fontWeight: FontWeight.w500,
+                              color: accent,
+                            ),
                           ),
                           AppText(
                             labels[id]!,

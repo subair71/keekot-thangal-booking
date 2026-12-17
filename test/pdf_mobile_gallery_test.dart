@@ -343,6 +343,13 @@ void main() {
         notifications: _Notices(),
       );
       Future<void> show(Finder finder) async {
+        // Taller premium headings can leave lazily built rows off screen.
+        final list = find.byWidgetPredicate(
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        );
+        if (finder.evaluate().isEmpty && list.evaluate().isNotEmpty) {
+          await t.scrollUntilVisible(finder, 200, scrollable: list.first);
+        }
         expect(finder, findsAtLeastNWidgets(1));
         await t.ensureVisible(finder.first);
         await t.pumpAndSettle();

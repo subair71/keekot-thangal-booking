@@ -99,7 +99,7 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
           ),
         ),
       const SliverPadding(
-        padding: EdgeInsets.fromLTRB(12, 6, 12, 14),
+        padding: EdgeInsets.only(bottom: 16),
         sliver: SliverToBoxAdapter(child: HomeWelcomeHero(mobile: true)),
       ),
       const SliverToBoxAdapter(
@@ -110,12 +110,12 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
             children: [
               HomeNextVisitCard(),
               HomeNoticeBanner(),
-              HomeVisitingHours(),
               NikahHomeCard(),
             ],
           ),
         ),
       ),
+      const SliverToBoxAdapter(child: HomeRemembranceCarousel()),
       SliverLayoutBuilder(
         builder: (context, constraints) {
           // Defer thumbnail requests until the home archive reaches the viewport.
@@ -199,26 +199,34 @@ class HomeVisitingHours extends ConsumerWidget {
     return Padding(
       key: const ValueKey('home-visiting-hours'),
       padding: const EdgeInsets.only(bottom: 12),
+      // Premium redesign: a lifted white card with the hours in serif.
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: SanctuaryPalette.divider),
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: const [
+            BoxShadow(
+              color: SanctuaryDecor.premiumCardShadow,
+              blurRadius: 36,
+              spreadRadius: -14,
+              offset: Offset(0, 16),
+            ),
+          ],
         ),
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(16),
           child: Row(
             children: [
               Container(
                 width: 44,
                 height: 44,
-                decoration: BoxDecoration(
-                  color: SanctuaryPalette.selected,
-                  borderRadius: BorderRadius.circular(12),
+                decoration: const BoxDecoration(
+                  color: SanctuaryPalette.sandTint,
+                  shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.schedule_outlined,
-                  color: HomeColors.primary,
+                  color: SanctuaryPalette.goldText,
                 ),
               ),
               const SizedBox(width: 12),
@@ -233,9 +241,10 @@ class HomeVisitingHours extends ConsumerWidget {
                     Text(
                       config.hoursForDate(VisitClock.today()),
                       style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.ink,
+                        fontFamily: AppFonts.serif,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w500,
+                        color: HomeColors.primary,
                       ),
                     ),
                     AppText(
@@ -608,6 +617,139 @@ class VisitingEtiquetteGrid extends StatelessWidget {
           },
         ),
       ],
+    );
+  }
+}
+
+/// Premium redesign: a short horizontal row of the remembrance gatherings
+/// on home, each opening the full Remembrance section.
+class HomeRemembranceCarousel extends ConsumerWidget {
+  const HomeRemembranceCarousel({super.key});
+
+  static const _looks = [
+    (
+      SanctuaryDecor.premiumDeep,
+      SanctuaryPalette.ivory,
+      SanctuaryPalette.accentTint,
+    ),
+    (SanctuaryPalette.sandTint, HomeColors.primary, SanctuaryPalette.goldText),
+    (SanctuaryPalette.selected, HomeColors.primary, HomeColors.primary),
+  ];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final programmes = ref.watch(sanctuaryContentProvider).programmes;
+    void open() => context.go('/?section=remembrance');
+    return Padding(
+      padding: const EdgeInsets.only(top: 22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Row(
+              children: [
+                const Expanded(
+                  child: AppText(
+                    'Remembrance',
+                    style: TextStyle(
+                      fontFamily: AppFonts.serif,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w500,
+                      color: HomeColors.primary,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  key: const ValueKey('home-remembrance-all'),
+                  tooltip: tr(context, 'Remembrance'),
+                  onPressed: open,
+                  icon: const Icon(
+                    Icons.arrow_forward,
+                    color: SanctuaryPalette.goldText,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (index, item) in programmes.indexed)
+                    Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        end: index == programmes.length - 1 ? 0 : 10,
+                      ),
+                      child: Builder(
+                        builder: (context) {
+                          final (paper, ink, tag) =
+                              _looks[index % _looks.length];
+                          return SizedBox(
+                            width: 176,
+                            child: Material(
+                              color: paper,
+                              borderRadius: BorderRadius.circular(18),
+                              clipBehavior: Clip.antiAlias,
+                              child: InkWell(
+                                onTap: open,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      AppText(
+                                        item.$3,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          color: tag,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 20),
+                                      AppText(
+                                        item.$1,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontFamily: AppFonts.serif,
+                                          fontSize: 17,
+                                          height: 1.15,
+                                          fontWeight: FontWeight.w500,
+                                          color: ink,
+                                        ),
+                                      ),
+                                      Text(
+                                        item.$2,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontFamily: AppFonts.malayalam,
+                                          fontSize: 11,
+                                          color: tag,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

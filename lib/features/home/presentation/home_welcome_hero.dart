@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
+import '../../../core/utils/visit_clock.dart';
+import '../../../core/widgets/premium.dart';
 import '../../booking/presentation/visit_notice_dialog.dart';
 import 'home_booking_sheet.dart';
 
@@ -14,161 +18,148 @@ class HomeWelcomeHero extends StatelessWidget {
   static const _description =
       'Plan a reverent visit with Mr. Sayyid Ali Noufal Thangal Al-Aidrose Keekkott for spiritual counsel, guidance, and authentic dua at the sanctified family bungalow.';
 
-  // Redesign: a full-photo card with the copy and actions laid over a
-  // deepening green fade, Book a visit in gold beside Directions.
+  // Premium redesign: a full-width deep emerald header over the faded
+  // illustration, a Malayalam greeting, an ivory and gold serif headline,
+  // and a floating visit card with today's hours, Book a visit and the
+  // Directions, My pass and Videos shortcuts.
   Widget _mobileHero(BuildContext context) {
     final type = Theme.of(context).textTheme;
     final imageCacheWidth = _heroImageCacheWidth(context);
-    // Malayalam labels and large text wrap the side-by-side buttons onto two
-    // lines; stack them full width instead.
-    final stackActions =
-        AppLanguage.of(context) == 'ml' ||
-        MediaQuery.textScalerOf(context).scale(1) > 1.15;
-    final book = FilledButton(
-      key: const ValueKey('home-hero-booking'),
-      onPressed: () => showHomeBookingSheet(context),
-      style: FilledButton.styleFrom(
-        minimumSize: const Size(0, 48),
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        backgroundColor: HomeColors.gold,
-        foregroundColor: SanctuaryPalette.onAccent,
-        shape: const StadiumBorder(),
-      ),
-      child: AppText(
-        'Book a visit',
-        style: type.titleMedium?.copyWith(
-          color: SanctuaryPalette.onAccent,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
+    final lines = tr(context, _title).split('\n');
+    final headline = type.headlineLarge?.copyWith(
+      color: SanctuaryPalette.ivory,
+      fontWeight: FontWeight.w400,
     );
-    final directions = OutlinedButton.icon(
-      key: const ValueKey('home-hero-directions'),
-      onPressed: () => context.go('/information'),
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size(0, 48),
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        foregroundColor: Colors.white,
-        // The mobile theme fills outlined buttons white, which
-        // hid this white label on the dark hero.
-        backgroundColor: Colors.transparent,
-        side: BorderSide(
-          color: Colors.white.withValues(alpha: .55),
-          width: 1.5,
-        ),
-        shape: const StadiumBorder(),
-      ),
-      icon: const Icon(Icons.location_on_outlined, size: 16),
-      label: const AppText('Directions'),
-    );
-    return Material(
-      color: SanctuaryDecor.heroBase,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(
-              AppBrand.mobileHeroImage,
-              cacheWidth: imageCacheWidth,
-              fit: BoxFit.cover,
-              alignment: Alignment.center,
-              excludeFromSemantics: true,
+    return Stack(
+      children: [
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: 64,
+          child: Material(
+            color: SanctuaryDecor.premiumDeep,
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(36)),
             ),
-          ),
-          const Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    SanctuaryDecor.heroScrimTop,
-                    SanctuaryDecor.heroScrimMid,
-                    SanctuaryDecor.heroScrimBottom,
-                  ],
-                  stops: [.08, .42, .78],
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 78, 18, 18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            clipBehavior: Clip.antiAlias,
+            child: Stack(
+              fit: StackFit.expand,
               children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: .15),
-                    borderRadius: BorderRadius.circular(12),
+                Opacity(
+                  opacity: .55,
+                  child: Image.asset(
+                    AppBrand.mobileHeroImage,
+                    cacheWidth: imageCacheWidth,
+                    fit: BoxFit.cover,
+                    alignment: Alignment.center,
+                    excludeFromSemantics: true,
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
+                ),
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        SanctuaryDecor.premiumHeroTop,
+                        SanctuaryDecor.premiumHeroMid,
+                        SanctuaryDecor.premiumHeroBottom,
+                      ],
+                      stops: [0, .4, .84],
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+                  ),
+                ),
+                const Positioned(
+                  right: 16,
+                  bottom: 12,
+                  child: AppText(
+                    'Concept illustration',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: SanctuaryDecor.premiumMist,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'അസ്സലാമു അലൈക്കും',
+                      style: TextStyle(
+                        fontFamily: AppFonts.malayalam,
+                        fontSize: 14,
+                        height: 1.4,
+                        color: SanctuaryPalette.accentTint,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Semantics(
+                      header: true,
+                      child: Text.rich(
+                        TextSpan(
+                          text: lines.first,
+                          children: [
+                            for (final line in lines.skip(1))
+                              TextSpan(
+                                text: '\n$line',
+                                style: const TextStyle(
+                                  fontStyle: FontStyle.italic,
+                                  color: SanctuaryPalette.accentTint,
+                                ),
+                              ),
+                          ],
+                        ),
+                        style: headline,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    AppText(
+                      _description,
+                      style: type.bodySmall?.copyWith(
+                        color: SanctuaryPalette.onDark,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
                       children: [
                         const Icon(
                           Icons.location_on_outlined,
-                          color: HomeColors.sand,
                           size: 14,
+                          color: SanctuaryDecor.premiumMist,
                         ),
                         const SizedBox(width: 5),
                         Flexible(
                           child: AppText(
                             'Chavakkad, Kerala',
                             style: type.labelMedium?.copyWith(
-                              color: HomeColors.sand,
+                              color: SanctuaryDecor.premiumMist,
                             ),
                           ),
                         ),
                       ],
                     ),
-                  ),
+                  ],
                 ),
-                const SizedBox(height: 10),
-                Semantics(
-                  header: true,
-                  child: AppText(
-                    _title,
-                    style: type.headlineLarge?.copyWith(
-                      color: Colors.white,
-                      shadows: const [
-                        Shadow(
-                          color: SanctuaryDecor.heroTextShadow,
-                          blurRadius: 4,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                AppText(
-                  _description,
-                  style: type.bodySmall?.copyWith(
-                    color: Colors.white.withValues(alpha: .88),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                if (stackActions) ...[
-                  SizedBox(width: double.infinity, child: book),
-                  const SizedBox(height: 10),
-                  SizedBox(width: double.infinity, child: directions),
-                ] else
-                  Row(
-                    children: [
-                      Expanded(child: book),
-                      const SizedBox(width: 10),
-                      directions,
-                    ],
-                  ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 24),
+              const _PremiumVisitCard(),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -295,3 +286,140 @@ int _heroImageCacheWidth(BuildContext context) =>
     (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context))
         .round()
         .clamp(1, 1920);
+
+class _PremiumVisitCard extends ConsumerWidget {
+  const _PremiumVisitCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final type = Theme.of(context).textTheme;
+    final config = ref.watch(configurationProvider).asData?.value;
+    // Malayalam labels and large text need the button on its own line.
+    final stackBook =
+        AppLanguage.of(context) == 'ml' ||
+        MediaQuery.textScalerOf(context).scale(1) > 1.15;
+    final hours = Column(
+      key: config == null ? null : const ValueKey('home-visiting-hours'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppText(
+          'Visiting hours today',
+          style: type.bodySmall?.copyWith(color: HomeColors.muted),
+        ),
+        if (config != null)
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              config.hoursForDate(VisitClock.today()),
+              maxLines: 1,
+              style: const TextStyle(
+                fontFamily: AppFonts.serif,
+                fontSize: 20,
+                height: 1.25,
+                fontWeight: FontWeight.w500,
+                color: HomeColors.primary,
+              ),
+            ),
+          ),
+        AppText(
+          'IST · Booking is free',
+          style: type.bodySmall?.copyWith(color: HomeColors.muted),
+        ),
+      ],
+    );
+    final book = FilledButton(
+      key: const ValueKey('home-hero-booking'),
+      onPressed: () => showHomeBookingSheet(context),
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(0, 52),
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        backgroundColor: HomeColors.gold,
+        foregroundColor: SanctuaryPalette.onAccent,
+        elevation: 6,
+        shadowColor: SanctuaryDecor.premiumGoldShadow,
+        shape: const StadiumBorder(),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: AppText(
+              'Book a visit',
+              style: type.titleSmall?.copyWith(
+                color: SanctuaryPalette.onAccent,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          const Icon(Icons.arrow_forward, size: 16),
+        ],
+      ),
+    );
+    Widget shortcut(Key? key, IconData icon, String label, String path) =>
+        Expanded(
+          child: InkWell(
+            key: key,
+            borderRadius: BorderRadius.circular(16),
+            onTap: () => context.go(path),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, size: 22, color: HomeColors.primary),
+                  const SizedBox(height: 5),
+                  AppText(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: type.labelMedium?.copyWith(
+                      color: SanctuaryPalette.ink,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+    return PremiumCard(
+      lifted: true,
+      radius: 28,
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (stackBook) ...[
+            hours,
+            const SizedBox(height: 12),
+            book,
+          ] else
+            Row(
+              children: [
+                Expanded(child: hours),
+                const SizedBox(width: 12),
+                book,
+              ],
+            ),
+          const Padding(
+            padding: EdgeInsets.only(top: 16, bottom: 6),
+            child: Divider(height: 1, color: SanctuaryPalette.hairline),
+          ),
+          Row(
+            children: [
+              shortcut(
+                const ValueKey('home-hero-directions'),
+                Icons.near_me_outlined,
+                'Directions',
+                '/information',
+              ),
+              shortcut(null, Icons.qr_code_2, 'My pass', '/my-bookings'),
+              shortcut(null, Icons.play_circle_outline, 'Videos', '/videos'),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

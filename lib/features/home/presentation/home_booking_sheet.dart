@@ -104,6 +104,7 @@ class HomeBookingSheet extends ConsumerWidget {
                   child: PageHeading(
                     'Choose your visit',
                     eyebrow: 'Plan a visit',
+                    compact: true,
                   ),
                 ),
                 close,

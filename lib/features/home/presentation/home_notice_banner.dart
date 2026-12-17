@@ -121,12 +121,10 @@ class HomeNoticeCard extends ConsumerWidget {
       liveRegion: current != null,
       child: mobile
           ? DecoratedBox(
+              // Premium redesign: a soft rounded panel, no side stripe.
               decoration: BoxDecoration(
                 color: SanctuaryPalette.infoTint,
-                borderRadius: BorderRadius.circular(10),
-                border: const Border(
-                  left: BorderSide(color: SanctuaryPalette.infoLine, width: 3),
-                ),
+                borderRadius: BorderRadius.circular(20),
               ),
               child: line,
             )

@@ -17,6 +17,10 @@ abstract final class SanctuaryPalette {
 
   // Surfaces.
   static const page = Color(0xFFF8FAF6);
+  // Premium redesign: warm ivory page and the hairline used around cards.
+  static const ivory = Color(0xFFFBF8F1);
+  static const hairline = Color(0xFFEFE7D6);
+  static const fieldLine = Color(0xFFE2DACA);
   static const surface = Color(0xFFFFFFFF);
   static const surfaceWarm = Color(0xFFFDFBF7);
   static const surfaceMuted = Color(0xFFF2F3EF);
@@ -67,6 +71,17 @@ abstract final class SanctuaryPalette {
 /// the original artwork; they are not general UI colours.
 abstract final class SanctuaryDecor {
   static const heroBase = Color(0xFF153E30);
+  // Premium redesign surfaces: deep emerald headers and the floating
+  // capsule navigation, the plum Nikah panel, and soft lift shadows.
+  static const premiumDeep = Color(0xFF002A1F);
+  static const premiumNikah = Color(0xFF5A3743);
+  static const premiumMist = Color(0xFFB9D3C7);
+  static const premiumHeroTop = Color(0xE0002A1F);
+  static const premiumHeroMid = Color(0x66002A1F);
+  static const premiumHeroBottom = Color(0xF0002A1F);
+  static const premiumHeaderShadow = Color(0x59002A1F);
+  static const premiumCardShadow = Color(0x26002A1F);
+  static const premiumGoldShadow = Color(0x80795B2C);
   static const heroScrimTop = Color(0x0D002219);
   static const heroScrimMid = Color(0x8C002219);
   static const heroScrimBottom = Color(0xE6002219);
