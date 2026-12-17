@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import '../../booking/presentation/booking_passcode_gate.dart';
 import 'package:keekot_thangal/core/widgets/adaptive_presentation.dart';
 
 import '../../booking/presentation/visit_notice_dialog.dart';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -24,8 +27,34 @@ Future<void> loadQuickBookingCard() => quick_booking.loadLibrary();
 Future<void> loadConfirmationStep() => confirmation.loadLibrary();
 
 /// Keep the home route and its scroll position beneath the booking controls.
-Future<void> showHomeBookingSheet(BuildContext context) =>
-    runVisitorBookingEntry(context, () => _openHomeBookingSheet(context));
+Future<void> showHomeBookingSheet(BuildContext context) {
+  final warm = _warmBookingFlow(context);
+  return runVisitorBookingEntry(
+    context,
+    () => _openHomeBookingSheet(context),
+  ).whenComplete(() => warm?.close());
+}
+
+/// Starts the slow parts of booking while the visitor reads the notice:
+/// the sheet's code chunks and the first open day's availability, so the
+/// time list is usually ready when the sheet appears.
+ProviderSubscription<Object?>? _warmBookingFlow(BuildContext context) {
+  // Only the web build splits code into separately downloaded chunks.
+  if (kIsWeb) {
+    for (final load in [loadQuickBookingCard, loadConfirmationStep]) {
+      unawaited(load().catchError((Object _) {}));
+    }
+  }
+  final container = ProviderScope.containerOf(context, listen: false);
+  final config = container.read(configurationProvider).asData?.value;
+  final closed = container.read(closedDaysProvider).asData?.value;
+  if (config == null || closed == null || !config.bookingEnabled) return null;
+  for (final day in config.dates()) {
+    if (closed.contains(day)) continue;
+    return container.listen(availabilityProvider(day), (_, _) {});
+  }
+  return null;
+}
 
 Future<void> _openHomeBookingSheet(BuildContext context) async {
   final router = GoRouter.of(context);

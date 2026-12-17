@@ -16,7 +16,13 @@ import {dateKey, DomainError, textValue, tokenHash, validDate} from './domain.js
 import {deliverNotice, queueNotice, reminders} from './notifications.js';
 
 initializeApp(); const db=getFirestore(), service=new BookingService(db);
-setGlobalOptions({region:'asia-south1',maxInstances:20,memory:'256MiB',timeoutSeconds:60});
+// One full vCPU with 512 MiB: faster cold starts and handlers than the old
+// 256 MiB default, and concurrency lets one warm instance serve many visitors.
+setGlobalOptions({region:'asia-south1',maxInstances:20,memory:'512MiB',cpu:1,concurrency:80,timeoutSeconds:60});
+// Warm instances kept for the visitor booking path (availability, passcode,
+// hold and booking). 0 = scale to zero; set to 1 to remove cold starts there.
+const VISITOR_MIN_INSTANCES=1;
+const VISITOR_PATH=new Set(['getAvailability','verifyBookingPasscode','getActiveHold','createHold','createBooking']);
 const requestLimiter=new RequestLimiter(db);
 async function actor(r: CallableRequest, role = 'visitor'): Promise<Actor> {
   if(!r.auth)throw new HttpsError('unauthenticated','Please sign in.');
@@ -34,10 +40,17 @@ async function actor(r: CallableRequest, role = 'visitor'): Promise<Actor> {
   if(role==='visitor'&&!a.phone&&!a.admin&&!a.khadim)throw new HttpsError('failed-precondition','A verified phone number is required.',{publicMessage:'A verified phone number is required.'});
   return a;
 }
-function callable<T>(operation:string, fn:(r:CallableRequest)=>Promise<T>) {
-  return onCall({enforceAppCheck},async r=>{
+function callable<T>(operation:string, fn:(r:CallableRequest)=>Promise<T>, options:{readOnly?:boolean}={}) {
+  const minInstances=VISITOR_PATH.has(operation)&&VISITOR_MIN_INSTANCES>0?VISITOR_MIN_INSTANCES:undefined;
+  return onCall({enforceAppCheck,...(minInstances?{minInstances}:{})},async r=>{
     try{
       validateRequest(r);
+      if(options.readOnly){
+        // Read-only work has no side effects, so it runs alongside the rate
+        // limit check; a refused request still returns only the limit error.
+        const [,result]=await Promise.all([requestLimiter.check(r,policyFor(operation)),fn(r)]);
+        return result;
+      }
       await requestLimiter.check(r,policyFor(operation));
       return await fn(r);
     }catch(e){
@@ -49,7 +62,7 @@ function callable<T>(operation:string, fn:(r:CallableRequest)=>Promise<T>) {
   });
 }
 const id=(x:unknown)=>{const value=textValue(x,1,240,'identifier');if(!/^[\w-]+$/.test(value))throw new DomainError('invalid-argument','Invalid identifier.');return value;};
-export const getAvailability=callable('getAvailability',async r=>service.availability(validDate(r.data?.visitDate)));
+export const getAvailability=callable('getAvailability',async r=>service.availability(validDate(r.data?.visitDate)),{readOnly:true});
 export const getActiveHold=callable('getActiveHold',async r=>{
   const a=await actor(r),now=Date.now(); const current=await db.doc(`activeUserHolds/${a.uid}`).get();
   if(!current.exists || current.data()!.expiresAt<=now)return {hold:null};

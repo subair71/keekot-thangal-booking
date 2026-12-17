@@ -15,6 +15,7 @@ import '../../../core/widgets/mobile_reference.dart';
 import '../../../core/widgets/components.dart' show PageHeading, SurfaceCard;
 import '../../../core/widgets/booking_sheet.dart';
 import '../../home/presentation/home_notice_banner.dart';
+import '../../../core/widgets/image_sizing.dart';
 
 /// One entry operation per root navigator, including the booking sheet lifetime.
 /// No acknowledgement is persisted or sent as evidence of a phone reservation.
@@ -137,6 +138,7 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                     children: [
                       Image.asset(
                         AppBrand.mobileHeroImage,
+                        cacheWidth: screenImageCacheWidth(context),
                         width: double.infinity,
                         height: 215,
                         fit: BoxFit.cover,
