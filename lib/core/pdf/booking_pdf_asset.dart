@@ -5,7 +5,7 @@ import '../../app/app_brand.dart';
 /// Only immutable bundled artwork and fonts are shared between documents.
 enum BookingPdfAsset {
   bodyFont('assets/fonts/PlusJakartaSans.ttf'),
-  headingFont('assets/fonts/Newsreader.ttf'),
+  headingFont('assets/fonts/PlusJakartaSans.ttf'),
   emblem(AppBrand.officialLogoImage);
 
   const BookingPdfAsset(this.path);

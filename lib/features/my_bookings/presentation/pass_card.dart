@@ -255,7 +255,7 @@ class _PassCardState extends ConsumerState<PassCard> {
             VisitClock.dayLabel(b.visitDate),
             style: heading?.copyWith(
               fontFamily: AppFonts.serif,
-              fontWeight: FontWeight.w400,
+              fontWeight: FontWeight.w700,
               color: SanctuaryPalette.ivory,
             ),
           ),

@@ -243,7 +243,7 @@ class HomeVisitingHours extends ConsumerWidget {
                       style: const TextStyle(
                         fontFamily: AppFonts.serif,
                         fontSize: 22,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w700,
                         color: HomeColors.primary,
                       ),
                     ),
@@ -655,7 +655,7 @@ class HomeRemembranceCarousel extends ConsumerWidget {
                     style: TextStyle(
                       fontFamily: AppFonts.serif,
                       fontSize: 22,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w700,
                       color: HomeColors.primary,
                     ),
                   ),
@@ -721,7 +721,7 @@ class HomeRemembranceCarousel extends ConsumerWidget {
                                           fontFamily: AppFonts.serif,
                                           fontSize: 17,
                                           height: 1.15,
-                                          fontWeight: FontWeight.w500,
+                                          fontWeight: FontWeight.w700,
                                           color: ink,
                                         ),
                                       ),

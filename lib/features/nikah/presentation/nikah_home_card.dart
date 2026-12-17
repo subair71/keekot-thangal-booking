@@ -101,7 +101,6 @@ class NikahHomeCard extends ConsumerWidget {
                               'A meaningful beginning.',
                               style: TextStyle(
                                 fontFamily: AppFonts.serif,
-                                fontStyle: FontStyle.italic,
                                 fontSize: 15,
                                 color: SanctuaryDecor.nikahGold3,
                               ),
@@ -228,7 +227,7 @@ class NikahHomeCard extends ConsumerWidget {
             fontFamily: AppFonts.display,
             fontSize: mobile ? 19 : 32,
             height: 1.3,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
             color: HomeColors.primary,
           ),
         ),
@@ -239,7 +238,6 @@ class NikahHomeCard extends ConsumerWidget {
       'A meaningful beginning.',
       style: TextStyle(
         fontFamily: AppFonts.display,
-        fontStyle: FontStyle.italic,
         fontSize: 15,
         color: HomeColors.muted,
       ),

@@ -80,7 +80,7 @@ class SanctuaryAppBar extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       style: const TextStyle(
         fontFamily: AppFonts.serif,
-        fontWeight: FontWeight.w500,
+        fontWeight: FontWeight.w700,
         fontSize: 13.5,
         height: 1.2,
         color: SanctuaryPalette.ivory,
@@ -288,10 +288,12 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                           return;
                         }
                         if (route == '/book') {
-                          if (uri.path == '/') {
-                            showHomeBookingSheet(navigationContext);
-                          } else {
+                          // Booking opens as a bottom sheet over the current
+                          // page, except on the full booking routes.
+                          if (uri.path.startsWith('/book')) {
                             startVisitorBooking(navigationContext);
+                          } else {
+                            showHomeBookingSheet(navigationContext);
                           }
                           return;
                         }
@@ -381,34 +383,3 @@ class _NavigationLabel extends StatelessWidget {
 }
 
 /// The booking overlays retain real device insets and the visitor navigation.
-class MobileBookingFrame extends StatelessWidget {
-  const MobileBookingFrame({
-    super.key,
-    required this.child,
-    required this.onDestination,
-  });
-  final Widget child;
-  final ValueChanged<String> onDestination;
-  @override
-  Widget build(BuildContext context) => Theme(
-    data: mobileSanctuaryTheme(
-      Theme.of(context),
-      language: AppLanguage.of(context),
-    ),
-    child: Material(
-      color: SanctuaryPalette.ivory,
-      child: Column(
-        children: [
-          SanctuaryAppBar(onMenu: () => onDestination('menu')),
-          Expanded(child: child),
-          SanctuaryMobileNavigation(
-            uri: Uri(path: '/book'),
-            onDestination: (path) {
-              if (path != '/book') onDestination(path);
-            },
-          ),
-        ],
-      ),
-    ),
-  );
-}

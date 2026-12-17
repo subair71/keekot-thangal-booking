@@ -61,12 +61,6 @@ flutter:
     - assets/brand/stitch/etiquette.jpg
     - assets/brand/stitch/map.jpg
   fonts:
-    - family: Newsreader
-      fonts:
-        - asset: assets/fonts/Newsreader.ttf
-    - family: Playfair Display
-      fonts:
-        - asset: assets/fonts/PlayfairDisplay.ttf
     - family: Plus Jakarta Sans
       fonts:
         - asset: assets/fonts/PlusJakartaSans.ttf

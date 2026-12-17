@@ -59,7 +59,6 @@ class TrackedBookings extends HomeBookings {
 void main() {
   setUpAll(() async {
     for (final font in {
-      'Playfair Display': 'PlayfairDisplay.ttf',
       'Plus Jakarta Sans': 'PlusJakartaSans.ttf',
       'Noto Sans Malayalam': 'NotoSansMalayalam.ttf',
     }.entries) {
@@ -193,7 +192,14 @@ void main() {
     );
   }
 
-  for (final action in ['cancel', 'close', 'escape', 'back', 'home', 'swipe']) {
+  for (final action in [
+    'cancel',
+    'close',
+    'escape',
+    'back',
+    'outside',
+    'swipe',
+  ]) {
     testWidgets(
       '$action dismisses without mutation and next attempt is unchecked',
       (tester) async {
@@ -215,10 +221,11 @@ void main() {
                 tester.getRect(find.byType(BottomSheet)).topCenter +
                 const Offset(0, 18);
             await tester.flingFrom(handle, const Offset(0, 400), 1400);
-          case 'home':
-            await tester.tap(
-              find.byKey(const ValueKey('bottom-navigation-/')).hitTestable(),
-            );
+          case 'outside':
+            // The dimmed page above the sheet closes it.
+            final top = tester.getRect(find.byType(BottomSheet)).top;
+            expect(top, greaterThan(24));
+            await tester.tapAt(Offset(20, top / 2));
           default:
             await tester.tap(find.byKey(ValueKey('visit-notice-$action')));
         }

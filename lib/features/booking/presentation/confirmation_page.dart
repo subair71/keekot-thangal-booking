@@ -22,7 +22,15 @@ import '../domain/visitor_phone.dart';
 import '../../notifications/presentation/notifications_page.dart';
 
 class ConfirmationPage extends ConsumerStatefulWidget {
-  const ConfirmationPage({super.key});
+  const ConfirmationPage({super.key, this.onChangeTime, this.onConfirmed});
+
+  /// Set when the page is shown as step two of the booking bottom sheet:
+  /// changing the time returns to step one instead of the booking route,
+  /// and a confirmed booking is handed back so the sheet can close first.
+  final VoidCallback? onChangeTime;
+  final ValueChanged<String>? onConfirmed;
+  bool get embedded => onConfirmed != null;
+
   @override
   ConsumerState<ConfirmationPage> createState() => _ConfirmationPageState();
 }
@@ -146,8 +154,13 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
       ref.read(visitorFormProvider.notifier).clear();
       ref.read(visitSelectionProvider.notifier).clear();
       if (mounted) {
-        context.go('/book/success/$id');
         ref.read(bookingAccessProvider.notifier).clear();
+        final done = widget.onConfirmed;
+        if (done != null) {
+          done(id);
+        } else {
+          context.go('/book/success/$id');
+        }
       }
     } catch (e) {
       if (mounted) handleBookingError(e);
@@ -178,12 +191,21 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
         );
       }
       ref.read(draftProvider.notifier).clear();
-      if (mounted) context.go('/book');
+      if (mounted) chooseTime();
     } catch (e) {
       if (mounted) {
         showError(context, failureMessage(e));
         ref.read(_busyProvider.notifier).set(false);
       }
+    }
+  }
+
+  void chooseTime() {
+    final back = widget.onChangeTime;
+    if (back != null) {
+      back();
+    } else {
+      context.go('/book');
     }
   }
 
@@ -219,7 +241,7 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
         ? EmptyState(
             title: error ?? 'Select a visit time first',
             action: FilledButton(
-              onPressed: () => context.go('/book'),
+              onPressed: chooseTime,
               child: const AppText('Choose a time'),
             ),
           )
@@ -470,6 +492,14 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
               ),
             ),
           );
+    if (widget.embedded) {
+      return SingleChildScrollView(
+        key: const ValueKey('confirmation-sheet-scroll'),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        child: content,
+      );
+    }
     return PageContainer(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -480,7 +480,7 @@ class _MobileBookingHeader extends StatelessWidget {
                   fontFamily: AppFonts.serif,
                   fontSize: 24,
                   height: 1.1,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w700,
                   color: active ? SanctuaryPalette.ivory : AppColors.emerald,
                 ),
               ),
@@ -509,7 +509,7 @@ class _MobileBookingHeader extends StatelessWidget {
                 VisitClock.dayLabel(b.visitDate),
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   fontFamily: AppFonts.serif,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w700,
                   color: SanctuaryPalette.primary,
                 ),
               ),

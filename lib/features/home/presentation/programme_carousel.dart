@@ -210,7 +210,7 @@ class _ProgrammeCarouselState extends State<ProgrammeCarousel> {
                       fontFamily: AppFonts.display,
                       color: AppColors.ink,
                       fontSize: headingSize,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),

@@ -60,7 +60,7 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
           onTap: () {
             final bookingContext = Scaffold.of(context).context;
             Navigator.of(context).pop();
-            if (mobile && uri.path == '/' && route == '/book') {
+            if (mobile && route == '/book' && !uri.path.startsWith('/book')) {
               showHomeBookingSheet(bookingContext);
             } else if (route == '/book') {
               startVisitorBooking(bookingContext);
@@ -431,7 +431,7 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
                             style: const TextStyle(
                               fontFamily: AppFonts.serif,
                               fontSize: 12.5,
-                              fontWeight: FontWeight.w500,
+                              fontWeight: FontWeight.w700,
                               color: SanctuaryPalette.ivory,
                             ),
                           ),

@@ -12,13 +12,16 @@ import '../../../app/router/deferred_page.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/widgets/components.dart';
-import '../../../core/widgets/sanctuary_mobile_shell.dart';
+import '../../../core/widgets/booking_sheet.dart';
+import '../../booking/presentation/confirmation_page.dart'
+    deferred as confirmation;
 import '../../booking/domain/booking_models.dart';
 import 'quick_booking_card.dart' deferred as quick_booking;
 import 'mobile_quick_booking.dart';
 import '../../booking/presentation/visit_form_state.dart';
 
 Future<void> loadQuickBookingCard() => quick_booking.loadLibrary();
+Future<void> loadConfirmationStep() => confirmation.loadLibrary();
 
 /// Keep the home route and its scroll position beneath the booking controls.
 Future<void> showHomeBookingSheet(BuildContext context) =>
@@ -27,24 +30,12 @@ Future<void> showHomeBookingSheet(BuildContext context) =>
 Future<void> _openHomeBookingSheet(BuildContext context) async {
   final router = GoRouter.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
-  final host = Scaffold.maybeOf(context);
   final mobile = SanctuaryLayout.mobile(context);
   final next = mobile
-      ? await showModalBottomSheet<String>(
+      ? await showBookingBottomSheet<String>(
           context: context,
-          useRootNavigator: true,
-          isScrollControlled: true,
-          useSafeArea: true,
-          enableDrag: false,
-          showDragHandle: false,
-          backgroundColor: Colors.transparent,
-          barrierColor: Colors.transparent,
-          shape: const RoundedRectangleBorder(),
           routeSettings: const RouteSettings(name: 'home-booking-sheet'),
-          builder: (sheet) => MobileBookingFrame(
-            onDestination: (path) => Navigator.pop(sheet, path),
-            child: const BookingPasscodeGate(child: HomeBookingSheet()),
-          ),
+          builder: (_) => const BookingPasscodeGate(child: HomeBookingSheet()),
         )
       : await showMaqamSheet<String>(
           context: context,
@@ -55,18 +46,22 @@ Future<void> _openHomeBookingSheet(BuildContext context) async {
           builder: (_) => const BookingPasscodeGate(child: HomeBookingSheet()),
         );
   if (!navigator.mounted || next == null) return;
-  if (next == 'menu') {
-    if (host?.mounted == true) host!.openDrawer();
-  } else {
-    router.go(next);
-  }
+  router.go(next);
 }
 
-class HomeBookingSheet extends ConsumerWidget {
+class HomeBookingSheet extends ConsumerStatefulWidget {
   const HomeBookingSheet({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeBookingSheet> createState() => _HomeBookingSheetState();
+}
+
+class _HomeBookingSheetState extends ConsumerState<HomeBookingSheet> {
+  /// 0: choose date, group and time. 1: confirm details inside the sheet.
+  int step = 0;
+
+  @override
+  Widget build(BuildContext context) {
     final mobile = SanctuaryLayout.mobile(context);
     final configuration = ref.watch(configurationProvider);
     final booking = DeferredPage(
@@ -80,7 +75,19 @@ class HomeBookingSheet extends ConsumerWidget {
           config: config,
           mobileDesign: mobile,
           showViewAll: false,
-          onContinue: () => Navigator.of(context).pop('/book/confirmation'),
+          onContinue: () {
+            final user = ref.read(authProvider).asData?.value;
+            // Sign-in and staff checks still run on the confirmation route.
+            final inSheet =
+                mobile &&
+                user != null &&
+                (!user.khadim || user.canBookForVisitor);
+            if (inSheet) {
+              setState(() => step = 1);
+            } else {
+              Navigator.of(context).pop('/book/confirmation');
+            }
+          },
         ),
       ),
     );
@@ -91,60 +98,66 @@ class HomeBookingSheet extends ConsumerWidget {
       icon: const Icon(Icons.close, size: 17),
     );
     if (mobile) {
-      return SingleChildScrollView(
-        key: const ValueKey('home-booking-scroll'),
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                const Expanded(
-                  child: PageHeading(
-                    'Choose your visit',
-                    eyebrow: 'Plan a visit',
-                    compact: true,
-                  ),
-                ),
-                close,
-              ],
-            ),
-            SurfaceCard(
-              padding: 14,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 34,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: SanctuaryPalette.handle,
-                        borderRadius: BorderRadius.circular(3),
+      final confirming = step == 1;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BookingSheetHeader(
+            title: confirming ? 'Confirm your visit' : 'Choose your visit',
+            step: confirming ? 'Step 2 of 2' : 'Step 1 of 2',
+            closeKey: const ValueKey('home-booking-close'),
+            onClose: () => Navigator.pop(context),
+          ),
+          BookingSheetSteps(current: step),
+          Flexible(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              child: confirming
+                  ? DeferredPage(
+                      key: const ValueKey('home-booking-confirm'),
+                      loadConfirmationStep,
+                      () => confirmation.ConfirmationPage(
+                        onChangeTime: () => setState(() => step = 0),
+                        onConfirmed: (id) =>
+                            Navigator.of(context).pop('/book/success/$id'),
+                      ),
+                    )
+                  : SingleChildScrollView(
+                      key: const ValueKey('home-booking-scroll'),
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SurfaceCard(padding: 16, child: booking),
+                          const SizedBox(height: 4),
+                          TextButton.icon(
+                            onPressed: () {
+                              final current = ref.read(
+                                mobileVisitSelectionProvider,
+                              );
+                              ref.read(visitSelectionProvider.notifier).save((
+                                day: current.date,
+                                slotId: current.slotId,
+                                visitors: current.visitors,
+                                period: 'All times',
+                              ));
+                              Navigator.of(context).pop('/book');
+                            },
+                            icon: const Icon(
+                              Icons.calendar_view_month_outlined,
+                              size: 18,
+                            ),
+                            label: const AppText('View all availability'),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                  booking,
-                  const SizedBox(height: 8),
-                  OutlinedButton(
-                    onPressed: () {
-                      final current = ref.read(mobileVisitSelectionProvider);
-                      ref.read(visitSelectionProvider.notifier).save((
-                        day: current.date,
-                        slotId: current.slotId,
-                        visitors: current.visitors,
-                        period: 'All times',
-                      ));
-                      Navigator.of(context).pop('/book');
-                    },
-                    child: const AppText('View all availability'),
-                  ),
-                ],
-              ),
             ),
-          ],
-        ),
+          ),
+        ],
       );
     }
     return FractionallySizedBox(

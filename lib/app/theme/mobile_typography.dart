@@ -15,12 +15,11 @@ TextTheme mobileTypography(
   TextStyle display(double size) => TextStyle(
     fontFamily: malayalam ? ml : serif,
     fontFamilyFallback: malayalam ? const [sans] : const [ml],
-    fontVariations: malayalam ? null : [FontVariation('opsz', size)],
     fontSize: size,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w700,
     color: accent,
-    height: malayalam ? 1.4 : 1.08,
-    letterSpacing: malayalam ? 0 : -size * .03,
+    height: malayalam ? 1.4 : 1.15,
+    letterSpacing: malayalam ? 0 : -size * .02,
   );
   TextStyle? ui(
     TextStyle? style,

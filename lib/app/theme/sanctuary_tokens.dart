@@ -82,6 +82,8 @@ abstract final class SanctuaryDecor {
   static const premiumHeaderShadow = Color(0x59002A1F);
   static const premiumCardShadow = Color(0x26002A1F);
   static const premiumGoldShadow = Color(0x80795B2C);
+  // Dims the page behind booking bottom sheets.
+  static const sheetBarrier = Color(0x99001A13);
   static const heroScrimTop = Color(0x0D002219);
   static const heroScrimMid = Color(0x8C002219);
   static const heroScrimBottom = Color(0xE6002219);
@@ -137,11 +139,14 @@ abstract final class SanctuarySpacing {
   static const xxl = 24.0;
 }
 
+/// One typeface across the app: Plus Jakarta Sans for every heading, label
+/// and body line, with Noto Sans Malayalam for Malayalam text. `display` and
+/// `serif` remain as aliases so headings keep their weight and size roles.
 abstract final class AppFonts {
-  static const display = 'Playfair Display';
   static const body = 'Plus Jakarta Sans';
+  static const display = body;
+  static const serif = body;
   static const malayalam = 'Noto Sans Malayalam';
-  static const serif = 'Newsreader';
 }
 
 /// Theme-level token set. Widgets that are not `const` can read

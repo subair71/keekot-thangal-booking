@@ -116,7 +116,6 @@ class HomeWelcomeHero extends StatelessWidget {
                               TextSpan(
                                 text: '\n$line',
                                 style: const TextStyle(
-                                  fontStyle: FontStyle.italic,
                                   color: SanctuaryPalette.accentTint,
                                 ),
                               ),
@@ -236,7 +235,7 @@ class HomeWelcomeHero extends StatelessWidget {
                         fontSize: 48,
                         height: 1.16,
                         color: Colors.white,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -317,7 +316,7 @@ class _PremiumVisitCard extends ConsumerWidget {
                 fontFamily: AppFonts.serif,
                 fontSize: 20,
                 height: 1.25,
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w700,
                 color: HomeColors.primary,
               ),
             ),
