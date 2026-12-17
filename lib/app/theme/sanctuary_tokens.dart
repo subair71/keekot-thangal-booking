@@ -76,6 +76,9 @@ abstract final class SanctuaryDecor {
   static const premiumDeep = Color(0xFF002A1F);
   static const premiumNikah = Color(0xFF5A3743);
   static const premiumMist = Color(0xFFB9D3C7);
+  static const premiumHeroTop = Color(0xE0002A1F);
+  static const premiumHeroMid = Color(0x66002A1F);
+  static const premiumHeroBottom = Color(0xF0002A1F);
   static const premiumHeaderShadow = Color(0x59002A1F);
   static const premiumCardShadow = Color(0x26002A1F);
   static const premiumGoldShadow = Color(0x80795B2C);

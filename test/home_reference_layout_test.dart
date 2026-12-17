@@ -212,8 +212,8 @@ void main() {
         );
         final menu = find.byKey(const ValueKey('header-menu'));
         final hero = tester.getRect(find.byType(HomeWelcomeHero));
-        expect(hero.width, width - 24);
-        expect(hero.height, lessThanOrEqualTo(420));
+        expect(hero.width, width);
+        expect(hero.height, lessThanOrEqualTo(600));
         final type = Theme.of(tester.element(button)).textTheme;
         final heading = tester.widget<Text>(
           find.text('A peaceful place.\nA heartfelt visit.'),
@@ -236,12 +236,11 @@ void main() {
           'Visit notice · Check the date and time on your pass before you travel.',
         );
         expect(tester.widget<Text>(notice).maxLines, isNull);
+        // Premium redesign: today's hours sit in the floating visit card
+        // inside the hero, and the notice follows the hero.
         final hours = find.byKey(const ValueKey('home-visiting-hours'));
         expect(tester.getTopLeft(notice).dy, greaterThan(hero.bottom));
-        expect(
-          tester.getTopLeft(hours).dy,
-          greaterThan(tester.getBottomLeft(notice).dy),
-        );
+        expect(hero.contains(tester.getCenter(hours)), isTrue);
         expect(MediaQuery.textScalerOf(tester.element(button)).scale(16), 18);
         await capturePage(tester, 'home-original-photos-${width.toInt()}');
         // A shorter viewport puts the hero header fully above the visible area.

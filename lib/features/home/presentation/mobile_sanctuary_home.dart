@@ -99,7 +99,7 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
           ),
         ),
       const SliverPadding(
-        padding: EdgeInsets.fromLTRB(12, 6, 12, 14),
+        padding: EdgeInsets.only(bottom: 16),
         sliver: SliverToBoxAdapter(child: HomeWelcomeHero(mobile: true)),
       ),
       const SliverToBoxAdapter(
@@ -110,7 +110,6 @@ class _MobileSanctuaryHomeState extends ConsumerState<MobileSanctuaryHome> {
             children: [
               HomeNextVisitCard(),
               HomeNoticeBanner(),
-              HomeVisitingHours(),
               NikahHomeCard(),
             ],
           ),
