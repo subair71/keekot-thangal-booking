@@ -426,9 +426,11 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
                         Expanded(
                           child: AppText(
                             AppBrand.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontFamily: AppFonts.serif,
-                              fontSize: 13.5,
+                              fontSize: 12.5,
                               fontWeight: FontWeight.w500,
                               color: SanctuaryPalette.ivory,
                             ),
