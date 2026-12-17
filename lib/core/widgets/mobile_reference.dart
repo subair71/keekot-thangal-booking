@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../localization/app_language.dart';
 import 'components.dart';
+import 'premium.dart';
 import '../../app/theme/sanctuary_tokens.dart';
 
 class MobileInfoRow extends StatelessWidget {
@@ -36,7 +37,7 @@ class MobileInfoRow extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: ink.withValues(alpha: .085),
-          borderRadius: BorderRadius.circular(10),
+          shape: BoxShape.circle,
         ),
         child: Icon(icon, size: 18, color: ink),
       ),
@@ -77,31 +78,34 @@ class MobileCallout extends StatelessWidget {
   final IconData icon;
   final bool warning;
   @override
+  // Premium redesign: a soft rounded panel with the icon in a circle, in
+  // place of the old left accent bar.
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+    padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
       color: warning ? SanctuaryPalette.warningTint : SanctuaryPalette.infoTint,
-      border: Border(
-        left: BorderSide(
-          color: warning
-              ? SanctuaryPalette.warningLine
-              : SanctuaryPalette.infoLine,
-          width: 3,
-        ),
-      ),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(20),
     ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          icon,
-          size: 17,
-          color: warning
-              ? SanctuaryPalette.warningInk
-              : SanctuaryPalette.infoInk,
+        Container(
+          width: 34,
+          height: 34,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            icon,
+            size: 18,
+            color: warning
+                ? SanctuaryPalette.warningInk
+                : SanctuaryPalette.infoInk,
+          ),
         ),
-        const SizedBox(width: 9),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -125,18 +129,14 @@ class MobileLoginMark extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 18),
     child: Center(
       child: Container(
-        width: 60,
-        height: 60,
+        width: 64,
+        height: 64,
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.primaryContainer,
-          borderRadius: BorderRadius.circular(18),
+        decoration: const BoxDecoration(
+          color: SanctuaryPalette.sandTint,
+          shape: BoxShape.circle,
         ),
-        child: Icon(
-          icon,
-          size: 29,
-          color: Theme.of(context).colorScheme.primary,
-        ),
+        child: Icon(icon, size: 28, color: SanctuaryPalette.goldText),
       ),
     ),
   );
@@ -173,9 +173,10 @@ class MobileSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final deep = premiumHeaderColor(theme.colorScheme.primary);
     return SurfaceCard(
-      color: theme.colorScheme.primary,
-      borderColor: theme.colorScheme.primary,
+      color: deep,
+      borderColor: deep,
       child: Row(
         children: [
           Expanded(
@@ -184,10 +185,8 @@ class MobileSummaryCard extends StatelessWidget {
               children: [
                 AppText(
                   eyebrow,
-                  uppercase: true,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    letterSpacing: 1.7,
-                    color: Colors.white,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: SanctuaryPalette.accentTint,
                   ),
                 ),
                 const SizedBox(height: 5),
@@ -197,7 +196,8 @@ class MobileSummaryCard extends StatelessWidget {
                     title,
                     style: theme.textTheme.headlineLarge?.copyWith(
                       fontSize: 30,
-                      color: Colors.white,
+                      fontWeight: FontWeight.w400,
+                      color: SanctuaryPalette.ivory,
                     ),
                   ),
                 ),

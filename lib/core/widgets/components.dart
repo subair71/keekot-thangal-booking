@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/app_theme.dart';
 import '../errors/app_failure.dart';
 import '../feedback/app_haptics.dart';
+import 'premium.dart';
 
 class Emblem extends StatelessWidget {
   const Emblem({super.key, this.size = 48});
@@ -185,10 +186,15 @@ class SurfaceCard extends StatelessWidget {
   final Color? color;
   final Color borderColor;
   final double padding;
+
+  static double _radius(BuildContext context) => SanctuaryLayout.mobile(context)
+      ? SanctuaryRadius.xl
+      : SanctuaryRadius.lg;
+
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
+      borderRadius: BorderRadius.circular(_radius(context)),
       boxShadow: [
         if (!SanctuaryLayout.mobile(context))
           BoxShadow(
@@ -201,9 +207,15 @@ class SurfaceCard extends StatelessWidget {
     child: Material(
       color: color ?? AppColors.white,
       elevation: 0,
+      // Premium redesign: phones use larger corners and the warm hairline.
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
-        side: BorderSide(color: borderColor),
+        borderRadius: BorderRadius.circular(_radius(context)),
+        side: BorderSide(
+          color:
+              SanctuaryLayout.mobile(context) && borderColor == AppColors.outline
+              ? SanctuaryPalette.hairline
+              : borderColor,
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
@@ -220,9 +232,82 @@ class PageHeading extends StatelessWidget {
   const PageHeading(this.title, {super.key, this.eyebrow, this.subtitle});
   final String title;
   final String? eyebrow, subtitle;
+  /// Premium redesign: on phones the heading is a deep header card in the
+  /// workspace colour, with the last word of the title in gold italic.
+  Widget _premium(BuildContext context) {
+    final theme = Theme.of(context);
+    final words = tr(context, title).split(' ');
+    final lead = words.length > 1
+        ? '${words.sublist(0, words.length - 1).join(' ')} '
+        : '';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: PremiumOnDark(
+        child: Material(
+          color: premiumHeaderColor(theme.colorScheme.primary),
+          borderRadius: BorderRadius.circular(28),
+          clipBehavior: Clip.antiAlias,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(22, 20, 22, 22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (eyebrow != null) ...[
+                  AppText(
+                    eyebrow!,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      height: 1.35,
+                      fontWeight: FontWeight.w500,
+                      color: SanctuaryPalette.accentTint,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                ],
+                Semantics(
+                  header: true,
+                  child: Text.rich(
+                    TextSpan(
+                      text: lead,
+                      children: [
+                        TextSpan(
+                          text: words.last,
+                          style: const TextStyle(
+                            fontStyle: FontStyle.italic,
+                            color: SanctuaryPalette.accentTint,
+                          ),
+                        ),
+                      ],
+                    ),
+                    style: theme.textTheme.headlineLarge?.copyWith(
+                      color: SanctuaryPalette.ivory,
+                      fontWeight: FontWeight.w400,
+                      fontSize: 30,
+                    ),
+                  ),
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 8),
+                  AppText(
+                    subtitle!,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: SanctuaryPalette.onDark,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final mobile = SanctuaryLayout.mobile(context);
+    if (mobile) return _premium(context);
     final heading = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -331,13 +416,13 @@ class BookingProgress extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: current == index ? AppColors.cream : AppColors.ivory,
+                    color: current == index ? AppColors.white : AppColors.ivory,
                     border: Border.all(
                       color: current == index
-                          ? AppColors.secondary
-                          : AppColors.outline,
+                          ? SanctuaryPalette.accent
+                          : SanctuaryPalette.hairline,
                     ),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
                     children: [
@@ -347,7 +432,7 @@ class BookingProgress extends StatelessWidget {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: index <= current
-                              ? AppColors.emerald
+                              ? SanctuaryDecor.premiumDeep
                               : AppColors.cream,
                           shape: BoxShape.circle,
                         ),
@@ -363,7 +448,7 @@ class BookingProgress extends StatelessWidget {
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
                                   color: current == index
-                                      ? AppColors.white
+                                      ? SanctuaryPalette.accentTint
                                       : AppColors.muted,
                                 ),
                               ),
@@ -437,13 +522,19 @@ class InfoLine extends StatelessWidget {
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: SanctuaryLayout.mobile(context)
-              ? AppColors.disabled
+              ? SanctuaryPalette.sandTint
               : AppColors.mint,
           borderRadius: BorderRadius.circular(
             SanctuaryLayout.mobile(context) ? 30 : 12,
           ),
         ),
-        child: Icon(icon, color: AppColors.emerald, size: 22),
+        child: Icon(
+          icon,
+          color: SanctuaryLayout.mobile(context)
+              ? SanctuaryPalette.goldText
+              : AppColors.emerald,
+          size: 22,
+        ),
       ),
       const SizedBox(width: 14),
       Expanded(
@@ -565,10 +656,10 @@ class EmptyState extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: const BoxDecoration(
-              color: AppColors.disabled,
+              color: SanctuaryPalette.sandTint,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 32, color: AppColors.secondary),
+            child: Icon(icon, size: 32, color: SanctuaryPalette.goldText),
           ),
           const SizedBox(height: 18),
           AppText(
