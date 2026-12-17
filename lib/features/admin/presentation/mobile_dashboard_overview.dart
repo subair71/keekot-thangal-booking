@@ -43,10 +43,7 @@ class MobileDashboardOverview extends StatelessWidget {
           action: IconButton(
             tooltip: tr(context, 'Refresh overview'),
             onPressed: onRefresh,
-            icon: const Icon(
-              Icons.refresh,
-              color: SanctuaryPalette.accentTint,
-            ),
+            icon: const Icon(Icons.refresh, color: SanctuaryPalette.accentTint),
           ),
         ),
         const SizedBox(height: 10),
