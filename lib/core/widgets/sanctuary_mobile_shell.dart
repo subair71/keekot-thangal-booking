@@ -76,11 +76,13 @@ class SanctuaryAppBar extends StatelessWidget {
     final deep = premiumHeaderColor(workspace.ink);
     final name = AppText(
       AppBrand.name,
-      style: TextStyle(
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(
         fontFamily: AppFonts.serif,
         fontWeight: FontWeight.w500,
-        fontSize: home ? 17 : 16,
-        height: 1.25,
+        fontSize: 15,
+        height: 1.2,
         color: SanctuaryPalette.ivory,
       ),
     );
@@ -243,10 +245,10 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
       color: SanctuaryPalette.ivory,
       child: SafeArea(
         top: false,
-        minimum: const EdgeInsets.only(bottom: 12),
+        minimum: const EdgeInsets.only(bottom: 8),
         child: Container(
-          margin: const EdgeInsets.fromLTRB(14, 6, 14, 0),
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+          margin: const EdgeInsets.fromLTRB(14, 4, 14, 0),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
           decoration: BoxDecoration(
             color: deep,
             borderRadius: BorderRadius.circular(36),
@@ -296,7 +298,7 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
                         context.go(route);
                       },
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 58),
+                        constraints: const BoxConstraints(minHeight: 54),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
                             vertical: 4,

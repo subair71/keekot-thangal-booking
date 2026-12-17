@@ -228,9 +228,18 @@ class SurfaceCard extends StatelessWidget {
 }
 
 class PageHeading extends StatelessWidget {
-  const PageHeading(this.title, {super.key, this.eyebrow, this.subtitle});
+  const PageHeading(
+    this.title, {
+    super.key,
+    this.eyebrow,
+    this.subtitle,
+    this.compact = false,
+  });
   final String title;
   final String? eyebrow, subtitle;
+
+  /// Sheets keep a light heading so their controls stay in view.
+  final bool compact;
 
   /// Premium redesign: on phones the heading is a deep header card in the
   /// workspace colour, with the last word of the title in gold italic.
@@ -241,28 +250,35 @@ class PageHeading extends StatelessWidget {
         ? '${words.sublist(0, words.length - 1).join(' ')} '
         : '';
     return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
-      child: PremiumOnDark(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: _MaybeOnDark(
+        dark: !compact,
         child: Material(
-          color: premiumHeaderColor(theme.colorScheme.primary),
+          color: compact
+              ? Colors.transparent
+              : premiumHeaderColor(theme.colorScheme.primary),
           borderRadius: BorderRadius.circular(28),
           clipBehavior: Clip.antiAlias,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(22, 20, 22, 22),
+            padding: compact
+                ? EdgeInsets.zero
+                : const EdgeInsets.fromLTRB(20, 16, 20, 18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (eyebrow != null) ...[
                   AppText(
                     eyebrow!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       height: 1.35,
                       fontWeight: FontWeight.w500,
-                      color: SanctuaryPalette.accentTint,
+                      color: compact
+                          ? SanctuaryPalette.goldText
+                          : SanctuaryPalette.accentTint,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                 ],
                 Semantics(
                   header: true,
@@ -272,26 +288,31 @@ class PageHeading extends StatelessWidget {
                       children: [
                         TextSpan(
                           text: words.last,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontStyle: FontStyle.italic,
-                            color: SanctuaryPalette.accentTint,
+                            color: compact
+                                ? SanctuaryPalette.goldText
+                                : SanctuaryPalette.accentTint,
                           ),
                         ),
                       ],
                     ),
                     style: theme.textTheme.headlineLarge?.copyWith(
-                      color: SanctuaryPalette.ivory,
+                      color: compact
+                          ? theme.colorScheme.primary
+                          : SanctuaryPalette.ivory,
                       fontWeight: FontWeight.w400,
-                      fontSize: 30,
+                      fontSize: 27,
+                      height: 1.12,
                     ),
                   ),
                 ),
                 if (subtitle != null) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   AppText(
                     subtitle!,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: SanctuaryPalette.onDark,
+                      color: compact ? null : SanctuaryPalette.onDark,
                       fontSize: 13,
                     ),
                   ),
@@ -894,4 +915,14 @@ class DetailRow extends StatelessWidget {
       ],
     ),
   );
+}
+
+class _MaybeOnDark extends StatelessWidget {
+  const _MaybeOnDark({required this.dark, required this.child});
+  final bool dark;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      dark ? PremiumOnDark(child: child) : child;
 }

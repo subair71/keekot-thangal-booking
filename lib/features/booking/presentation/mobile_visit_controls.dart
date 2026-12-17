@@ -117,7 +117,7 @@ class MobileVisitorCount extends StatelessWidget {
   // Premium redesign: a white card with a serif count between a quiet
   // remove button and a deep emerald add button.
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
+    padding: const EdgeInsets.fromLTRB(16, 0, 4, 0),
     decoration: BoxDecoration(
       color: Colors.white,
       border: Border.all(color: SanctuaryPalette.hairline),

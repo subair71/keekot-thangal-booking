@@ -36,7 +36,7 @@ class HomeWelcomeHero extends StatelessWidget {
           left: 0,
           right: 0,
           top: 0,
-          bottom: 72,
+          bottom: 64,
           child: Material(
             color: SanctuaryDecor.premiumDeep,
             shape: const RoundedRectangleBorder(
@@ -87,7 +87,7 @@ class HomeWelcomeHero extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 22, 16, 0),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -154,7 +154,7 @@ class HomeWelcomeHero extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 34),
+              const SizedBox(height: 24),
               const _PremiumVisitCard(),
             ],
           ),
@@ -311,8 +311,8 @@ class _PremiumVisitCard extends ConsumerWidget {
             config.hoursForDate(VisitClock.today()),
             style: const TextStyle(
               fontFamily: AppFonts.serif,
-              fontSize: 24,
-              height: 1.2,
+              fontSize: 20,
+              height: 1.25,
               fontWeight: FontWeight.w500,
               color: HomeColors.primary,
             ),

@@ -68,7 +68,8 @@ void main() {
         final allowed = user?.admin == true;
         expect(scanner, allowed ? findsOneWidget : findsNothing);
         if (allowed) {
-          expect(tester.getCenter(scanner).dx, closeTo(375 * 2.5 / 4, 1));
+          // The premium capsule dock is inset 14 px with 6 px of inner padding.
+          expect(tester.getCenter(scanner).dx, closeTo(20 + 335 * 2.5 / 4, 1));
           await tester.tap(scanner);
           await tester.pumpAndSettle();
           expect(router.routeInformationProvider.value.uri.path, '/admin/gate');
