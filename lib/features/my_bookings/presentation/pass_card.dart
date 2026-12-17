@@ -224,8 +224,9 @@ class _PassCardState extends ConsumerState<PassCard> {
     final options =
         mobile && widget.view == 'options' && b.canCancel && widget.allowCancel;
     final heading = Theme.of(context).textTheme.headlineMedium;
+    // Premium redesign: the pass opens on deep emerald with gold labels.
     final mobileHeader = Container(
-      color: SanctuaryPalette.primary,
+      color: SanctuaryDecor.premiumDeep,
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -235,12 +236,10 @@ class _PassCardState extends ConsumerState<PassCard> {
               const Expanded(
                 child: AppText(
                   'Maqam visitor pass',
-                  uppercase: true,
                   style: TextStyle(
-                    fontSize: 10,
-                    letterSpacing: 1.3,
-                    fontWeight: FontWeight.bold,
-                    color: SanctuaryPalette.accent,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: SanctuaryPalette.accentTint,
                   ),
                 ),
               ),
@@ -254,7 +253,11 @@ class _PassCardState extends ConsumerState<PassCard> {
           const SizedBox(height: 10),
           AppText(
             VisitClock.dayLabel(b.visitDate),
-            style: heading?.copyWith(color: Colors.white),
+            style: heading?.copyWith(
+              fontFamily: AppFonts.serif,
+              fontWeight: FontWeight.w400,
+              color: SanctuaryPalette.ivory,
+            ),
           ),
           const SizedBox(height: 4),
           Text(

@@ -465,21 +465,23 @@ class _MobileBookingHeader extends StatelessWidget {
         Container(
           width: 58,
           padding: const EdgeInsets.symmetric(vertical: 10),
+          // Premium redesign: deep emerald date tile with a serif day.
           decoration: BoxDecoration(
             color: active
-                ? SanctuaryPalette.primary
-                : SanctuaryPalette.surfaceMuted,
-            borderRadius: BorderRadius.circular(14),
+                ? SanctuaryDecor.premiumDeep
+                : SanctuaryPalette.selected,
+            borderRadius: BorderRadius.circular(18),
           ),
           child: Column(
             children: [
               Text(
                 '${date.day}',
                 style: TextStyle(
-                  fontSize: 22,
+                  fontFamily: AppFonts.serif,
+                  fontSize: 24,
                   height: 1.1,
-                  fontWeight: FontWeight.w700,
-                  color: active ? Colors.white : AppColors.emerald,
+                  fontWeight: FontWeight.w500,
+                  color: active ? SanctuaryPalette.ivory : AppColors.emerald,
                 ),
               ),
               Text(
@@ -489,7 +491,7 @@ class _MobileBookingHeader extends StatelessWidget {
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.w700,
                   color: active
-                      ? SanctuaryPalette.accent
+                      ? SanctuaryPalette.accentTint
                       : AppColors.emerald.withValues(alpha: .7),
                 ),
               ),
@@ -505,7 +507,11 @@ class _MobileBookingHeader extends StatelessWidget {
               const SizedBox(height: 6),
               AppText(
                 VisitClock.dayLabel(b.visitDate),
-                style: Theme.of(context).textTheme.titleLarge,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontFamily: AppFonts.serif,
+                  fontWeight: FontWeight.w500,
+                  color: SanctuaryPalette.primary,
+                ),
               ),
               const SizedBox(height: 2),
               Text(
