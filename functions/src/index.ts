@@ -21,7 +21,7 @@ initializeApp(); const db=getFirestore(), service=new BookingService(db);
 setGlobalOptions({region:'asia-south1',maxInstances:20,memory:'512MiB',cpu:1,concurrency:80,timeoutSeconds:60});
 // Warm instances kept for the visitor booking path (availability, passcode,
 // hold and booking). 0 = scale to zero; set to 1 to remove cold starts there.
-const VISITOR_MIN_INSTANCES=0;
+const VISITOR_MIN_INSTANCES=1;
 const VISITOR_PATH=new Set(['getAvailability','verifyBookingPasscode','getActiveHold','createHold','createBooking']);
 const requestLimiter=new RequestLimiter(db);
 async function actor(r: CallableRequest, role = 'visitor'): Promise<Actor> {
