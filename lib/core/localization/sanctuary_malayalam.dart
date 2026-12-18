@@ -6,6 +6,11 @@ const sanctuaryMalayalam = <String, String>{
   'Enter a 4 to 32 character booking passcode.':
       '4 മുതൽ 32 വരെ അക്ഷരങ്ങളോ അക്കങ്ങളോ ഉള്ള പാസ്‌കോഡ് നൽകുക.',
   'Continue to booking': 'ബുക്കിങ്ങിലേക്ക് തുടരുക',
+  'Today’s access': 'ഇന്നത്തെ പ്രവേശനം',
+  'Show passcode': 'പാസ്‌കോഡ് കാണിക്കുക',
+  'Hide passcode': 'പാസ്‌കോഡ് മറയ്ക്കുക',
+  'The passcode is valid until midnight today.':
+      'ഈ പാസ്‌കോഡ് ഇന്ന് രാത്രി 12 മണി വരെ മാത്രമേ സാധുവാകൂ.',
   'Set today’s booking passcode': 'ഇന്നത്തെ ബുക്കിങ് പാസ്‌കോഡ് സജ്ജമാക്കുക',
   'Share this code with visitors. It expires at midnight in Kerala. Saving a new code replaces the current one immediately.':
       'ഈ കോഡ് സന്ദർശകർക്ക് നൽകുക. കേരള സമയം രാത്രി 12 മണിക്ക് ഇതിന്റെ കാലാവധി തീരും. പുതിയ കോഡ് സേവ് ചെയ്താൽ ഉടൻ പ്രാബല്യത്തിൽ വരും.',
