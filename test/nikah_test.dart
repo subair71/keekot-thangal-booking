@@ -151,6 +151,23 @@ class FakeNikah implements NikahRepository {
   }
 }
 
+/// Numbers as a Wasm web build receives them, decoded by the repository.
+class WasmNikah extends FakeNikah {
+  @override
+  Future<NikahMap> call(String operation, [NikahMap values = const {}]) async =>
+      nikahMap(
+        nikahWholeNumbers({
+          'counts': {
+            'pending': 3.0,
+            'approved': 24.0,
+            'draft': 5.0,
+            'rejected': 2.0,
+            'suspended': 1.0,
+          },
+        }),
+      );
+}
+
 void main() {
   setUpAll(() async {
     for (final font in {
@@ -207,6 +224,34 @@ void main() {
     await tester.pumpAndSettle();
     return ProviderScope.containerOf(tester.element(find.byType(Scaffold)));
   }
+
+  test('whole numbers from Wasm responses become int at any depth', () {
+    final data = nikahWholeNumbers({
+      'revision': 2.0,
+      'score': 0.5,
+      'items': [
+        {'age': 27.0, 'displayName': 'Amina', 'photo': null},
+      ],
+    });
+    expect(data['revision'], isA<int>());
+    expect(data['score'], 0.5);
+    expect('${data['items'][0]['age']}', '27');
+    expect(data['items'][0]['displayName'], 'Amina');
+  });
+
+  testWidgets('mobile dashboard renders counts from a Wasm web build', (
+    tester,
+  ) async {
+    await mount(
+      tester,
+      const SingleChildScrollView(child: NikahDashboard()),
+      WasmNikah(),
+      size: const Size(393, 852),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text('3 pending reviews'), findsOneWidget);
+    expect(find.text('24'), findsOneWidget);
+  });
 
   testWidgets('dashboard counts, queues, pagination and review return path', (
     tester,
