@@ -6,6 +6,19 @@ abstract interface class NikahRepository {
   Future<NikahMap> call(String operation, [NikahMap values = const {}]);
 }
 
+/// Web builds compiled to Wasm decode every number in a callable response as a
+/// double (3 arrives as 3.0). Restores whole numbers to int, as on Android.
+dynamic nikahWholeNumbers(dynamic value) => switch (value) {
+  double() when value.isFinite && value == value.truncateToDouble() =>
+    value.toInt(),
+  Map() => {
+    for (final entry in value.entries)
+      entry.key: nikahWholeNumbers(entry.value),
+  },
+  List() => [for (final item in value) nikahWholeNumbers(item)],
+  _ => value,
+};
+
 class FirebaseNikahRepository implements NikahRepository {
   const FirebaseNikahRepository(this.functions);
   final FirebaseFunctions functions;
@@ -16,6 +29,6 @@ class FirebaseNikahRepository implements NikahRepository {
           ...values,
           'operation': operation,
         });
-        return nikahMap(result.data);
+        return nikahMap(nikahWholeNumbers(result.data));
       });
 }
