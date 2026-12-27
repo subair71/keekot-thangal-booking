@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../app/bootstrap/providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/components.dart';
+import '../../../core/widgets/premium.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../../booking/domain/booking_models.dart';
 import '../data/pass_download.dart' deferred as pass_download;
@@ -162,10 +163,8 @@ class _PassCardState extends ConsumerState<PassCard> {
                     const SizedBox(height: 6),
                     const AppText(
                       AppBrand.name,
-                      uppercase: true,
                       style: TextStyle(
                         fontSize: 9,
-                        letterSpacing: 1.4,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -177,23 +176,19 @@ class _PassCardState extends ConsumerState<PassCard> {
                     for (final field in b.printableFields)
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 2),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          spacing: 8,
                           children: [
-                            Expanded(
-                              child: AppText(
-                                field.$1,
-                                style: const TextStyle(fontSize: 10),
-                              ),
+                            AppText(
+                              field.$1,
+                              style: const TextStyle(fontSize: 10),
                             ),
-                            Expanded(
-                              child: Text(
-                                field.$2,
-                                textAlign: TextAlign.end,
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                            Text(
+                              field.$2,
+                              style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ],
@@ -282,7 +277,7 @@ class _PassCardState extends ConsumerState<PassCard> {
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 40,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 height: 1.1,
               ),
             ),
@@ -315,37 +310,14 @@ class _PassCardState extends ConsumerState<PassCard> {
           if (mobile) ...[
             for (final item in [
               ('Visitor', b.visitorName),
-              ('Visitor Phone Number', b.visitorPhoneDisplay),
+              ('Visitor phone number', b.visitorPhoneDisplay),
               // Shown large in the header once assigned.
               if (b.tokenStart == null) ('Token', b.tokenLabel),
               ('Booking reference', b.reference),
               if (b.bookedByDisplay.isNotEmpty)
                 if (b.staffCreated) ('Booked by', b.bookedByDisplay),
             ])
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: AppText(
-                        item.$1,
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        item.$2,
-                        textAlign: TextAlign.end,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              DetailRow(item.$1, item.$2),
             const Divider(height: 16),
           ] else ...[
             const SizedBox(height: 20),
@@ -354,13 +326,7 @@ class _PassCardState extends ConsumerState<PassCard> {
             InfoLine(
               Icons.support_agent,
               b.khadimName ?? 'Khadim assignment pending',
-              switch (b.serviceStatus) {
-                'assigned' => 'Assigned',
-                'inProgress' => 'In progress',
-                'completed' => 'Completed',
-                'cancelled' => 'Cancelled',
-                _ => 'Unassigned',
-              },
+              _serviceLabel(b.serviceStatus),
             ),
             const SizedBox(height: 24),
             const InfoLine(
@@ -389,7 +355,7 @@ class _PassCardState extends ConsumerState<PassCard> {
             const SizedBox(height: 22),
             InfoLine(
               Icons.phone_outlined,
-              'Visitor Phone Number',
+              'Visitor phone number',
               b.visitorPhoneDisplay,
             ),
             if (b.bookedByDisplay.isNotEmpty) ...[
@@ -490,7 +456,7 @@ class _PassCardState extends ConsumerState<PassCard> {
               child: InfoLine(
                 Icons.support_agent,
                 b.khadimName ?? 'Khadim assignment pending',
-                b.serviceStatus,
+                _serviceLabel(b.serviceStatus),
               ),
             ),
         ],
@@ -501,12 +467,12 @@ class _PassCardState extends ConsumerState<PassCard> {
             color: Colors.white,
             clipBehavior: Clip.antiAlias,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
               side: const BorderSide(color: AppColors.outline),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [mobileHeader, const _Perforation(), details],
+              children: [mobileHeader, const TicketEdge(), details],
             ),
           )
         : SurfaceCard(
@@ -551,19 +517,10 @@ class _PassCardState extends ConsumerState<PassCard> {
   }
 }
 
-class _Perforation extends StatelessWidget {
-  const _Perforation();
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 16,
-    child: LayoutBuilder(
-      builder: (context, c) => Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          for (var i = 0; i < (c.maxWidth / 12).floor(); i++)
-            Container(width: 6, height: 1.5, color: AppColors.outline),
-        ],
-      ),
-    ),
-  );
-}
+String _serviceLabel(String status) => switch (status) {
+  'assigned' => 'Assigned',
+  'inProgress' => 'In progress',
+  'completed' => 'Completed',
+  'cancelled' => 'Cancelled',
+  _ => 'Unassigned',
+};

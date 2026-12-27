@@ -99,7 +99,7 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
                         color: i <= state.step
                             ? SanctuaryPalette.nikah
                             : SanctuaryPalette.nikahLineSoft,
-                        borderRadius: BorderRadius.circular(9),
+                        borderRadius: BorderRadius.circular(SanctuaryRadius.sm),
                       ),
                     ),
                   ),
@@ -286,7 +286,7 @@ class _NikahEditorPageState extends ConsumerState<NikahEditorPage> {
                           );
                         }
                       },
-                child: const AppText('Save Draft'),
+                child: const AppText('Save draft'),
               ),
               FilledButton(
                 onPressed: state.busy

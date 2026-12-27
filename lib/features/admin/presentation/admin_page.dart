@@ -94,7 +94,7 @@ class AdminPage extends ConsumerWidget {
           ('gate', 'Scan visitor pass'),
           if (user?.admin == true) ...[
             ('khadims', 'Khadim accounts'),
-            ('assignments', 'Khadim Assignments'),
+            ('assignments', 'Khadim assignments'),
             ('availability', 'Khadim availability'),
           ],
         ])
@@ -161,7 +161,9 @@ class AdminPage extends ConsumerWidget {
             )
           else
             navigation,
-        if (section != 'dashboard') const SizedBox(height: 28),
+        if (section != 'dashboard' &&
+            (!SanctuaryLayout.mobile(context) || user?.admin != true))
+          const SizedBox(height: 28),
       ],
     ];
     if (section == 'bookings') {
@@ -498,7 +500,7 @@ class _AdminBookingsState extends ConsumerState<AdminBookings> {
                   key: ValueKey(booking.id),
                   color: AppColors.white,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
                     side: const BorderSide(color: AppColors.outline),
                   ),
                   clipBehavior: Clip.antiAlias,
@@ -633,7 +635,7 @@ class _GateValidationState extends ConsumerState<GateValidation> {
                   color: premiumHeaderColor(
                     Theme.of(context).colorScheme.primary,
                   ),
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(SanctuaryRadius.xl),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
                     onTap: busy ? null : scanPass,
@@ -741,7 +743,10 @@ class _GateValidationState extends ConsumerState<GateValidation> {
                   if (result['bookingReference'] != null)
                     DetailRow('Reference', '${result['bookingReference']}'),
                   if (result['visitDate'] != null)
-                    DetailRow('Visit date', '${result['visitDate']}'),
+                    DetailRow(
+                      'Visit date',
+                      VisitClock.dayLabel('${result['visitDate']}'),
+                    ),
                   if (result['timeSlot'] != null || result['startTime'] != null)
                     DetailRow(
                       'Time · IST',
@@ -759,11 +764,13 @@ class _GateValidationState extends ConsumerState<GateValidation> {
               ),
             ),
             const SizedBox(height: 12),
-            if (result['valid'] == true && !admitted)
+            if (result['valid'] == true && !admitted) ...[
               FilledButton(
                 onPressed: busy ? null : () => validate(true),
                 child: const AppText('Verify and confirm visit'),
               ),
+              const SizedBox(height: 8),
+            ],
             OutlinedButton.icon(
               onPressed: busy
                   ? null
@@ -793,9 +800,9 @@ class _GateValidationState extends ConsumerState<GateValidation> {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Material(
                     color: SanctuaryPalette.admin,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(SanctuaryRadius.md),
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(SanctuaryRadius.md),
                       onTap: busy ? null : scanPass,
                       child: const SizedBox(
                         height: 132,

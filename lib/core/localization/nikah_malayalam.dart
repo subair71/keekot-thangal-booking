@@ -35,11 +35,11 @@ const nikahMalayalam = <String, String>{
   'Nikah / നിക്കാഹ്': 'നിക്കാഹ്',
   'A thoughtful beginning. Create your profile and explore introductions with privacy and consent.':
       'ഒരു നല്ല തുടക്കം. സ്വകാര്യതയും സമ്മതവും സംരക്ഷിച്ച് നിങ്ങളുടെ പ്രൊഫൈൽ തയ്യാറാക്കുകയും അനുയോജ്യമായ പരിചയങ്ങൾ കണ്ടെത്തുകയും ചെയ്യുക.',
-  'Register Profile': 'പ്രൊഫൈൽ രജിസ്റ്റർ ചെയ്യുക',
-  'Browse Profiles': 'പ്രൊഫൈലുകൾ കാണുക',
+  'Register profile': 'പ്രൊഫൈൽ രജിസ്റ്റർ ചെയ്യുക',
+  'Browse profiles': 'പ്രൊഫൈലുകൾ കാണുക',
   'My Nikah Profile': 'എന്റെ നിക്കാഹ് പ്രൊഫൈൽ',
-  'My Profile': 'എന്റെ പ്രൊഫൈൽ',
-  'Matching Profiles': 'അനുയോജ്യമായ പ്രൊഫൈലുകൾ',
+  'My profile': 'എന്റെ പ്രൊഫൈൽ',
+  'Matching profiles': 'അനുയോജ്യമായ പ്രൊഫൈലുകൾ',
   'Contact requests': 'ബന്ധപ്പെടാനുള്ള അഭ്യർത്ഥനകൾ',
   'Admin approval is a content review. It does not verify identity or guarantee compatibility.':
       'അഡ്മിൻ അംഗീകാരം വിവരങ്ങളുടെ അവലോകനം മാത്രമാണ്. അത് വ്യക്തിത്വം സ്ഥിരീകരിക്കുകയോ പൊരുത്തം ഉറപ്പുനൽകുകയോ ചെയ്യുന്നില്ല.',
@@ -113,7 +113,7 @@ const nikahMalayalam = <String, String>{
   'Profile submitted for admin approval.':
       'അഡ്മിൻ അംഗീകാരത്തിനായി പ്രൊഫൈൽ സമർപ്പിച്ചു.',
   'Draft saved': 'കരട് സംരക്ഷിച്ചു',
-  'Save Draft': 'കരട് സംരക്ഷിക്കുക',
+  'Save draft': 'കരട് സംരക്ഷിക്കുക',
   'Submit for approval': 'അംഗീകാരത്തിന് സമർപ്പിക്കുക',
   'Age range': 'പ്രായപരിധി',
   'Minimum age': 'കുറഞ്ഞ പ്രായം',
@@ -172,7 +172,7 @@ const nikahMalayalam = <String, String>{
       'നേരത്തെ കണ്ടതോ പകർത്തിയതോ ആയ വിവരങ്ങൾ തിരിച്ചെടുക്കാനാവില്ല. വിവരങ്ങൾ തുറക്കുമ്പോഴെല്ലാം അനുമതി വീണ്ടും പരിശോധിക്കും.',
   'Profile introduction': 'പ്രൊഫൈൽ പരിചയം',
   'This profile is unavailable.': 'ഈ പ്രൊഫൈൽ ലഭ്യമല്ല.',
-  'Request Contact': 'ബന്ധപ്പെടാൻ അഭ്യർത്ഥിക്കുക',
+  'Request contact': 'ബന്ധപ്പെടാൻ അഭ്യർത്ഥിക്കുക',
   'Block this profile?': 'ഈ പ്രൊഫൈൽ തടയണോ?',
   'Block profile': 'പ്രൊഫൈൽ തടയുക',
   'Report this profile': 'ഈ പ്രൊഫൈൽ റിപ്പോർട്ട് ചെയ്യുക',

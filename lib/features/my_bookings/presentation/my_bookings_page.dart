@@ -13,6 +13,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/offline/connectivity.dart';
 import '../../../core/offline/pass_cache.dart';
 import '../../../core/widgets/components.dart';
+import '../../../core/widgets/premium.dart';
 import '../../../core/widgets/feedback_widgets.dart';
 import '../../../core/utils/visit_clock.dart';
 import 'pass_card.dart';
@@ -128,7 +129,7 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 _MobileBookingHeader(booking: b),
-                                const Divider(height: 18),
+                                const TicketEdge(),
                                 DetailRow('Reference', b.reference),
                                 DetailRow(
                                   'Visitor phone',
@@ -181,7 +182,7 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
                                 const SizedBox(height: 8),
                                 InfoLine(
                                   Icons.phone_outlined,
-                                  'Visitor Phone Number',
+                                  'Visitor phone number',
                                   b.visitorPhoneDisplay,
                                 ),
                                 const SizedBox(height: 18),
@@ -257,7 +258,7 @@ class PassPage extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  StatusBadge(cancelled.status),
+                  StatusBadge(cancelled.status, danger: true),
                   const SizedBox(height: 12),
                   Text(
                     VisitClock.dayLabel(cancelled.visitDate),
@@ -282,6 +283,7 @@ class PassPage extends ConsumerWidget {
               onPressed: () => context.go('/my-bookings'),
               child: const AppText('Back to bookings'),
             ),
+            const SizedBox(height: 8),
             OutlinedButton(
               onPressed: () => startVisitorBooking(context),
               child: const AppText('Book another visit'),
@@ -326,8 +328,11 @@ class PassPage extends ConsumerWidget {
           ],
           if (showSuccess && SanctuaryLayout.mobile(context))
             const Padding(
-              padding: EdgeInsets.all(12),
-              child: Center(child: SuccessCheck()),
+              padding: EdgeInsets.only(bottom: 12),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: SuccessCheck(),
+              ),
             ),
           PageHeading(
             showSuccess
@@ -371,7 +376,10 @@ class PassPage extends ConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              StatusBadge(booking.status),
+                              Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: StatusBadge(booking.status),
+                              ),
                               const SizedBox(height: 10),
                               AppText(
                                 VisitClock.dayLabel(booking.visitDate),
@@ -380,10 +388,10 @@ class PassPage extends ConsumerWidget {
                                 ).textTheme.headlineMedium,
                               ),
                               Text('${booking.timeLabel} IST'),
-                              const Divider(),
+                              const TicketEdge(space: 24),
                               DetailRow('Visitor', booking.visitorName),
                               DetailRow(
-                                'Visitor Phone Number',
+                                'Visitor phone number',
                                 booking.visitorPhoneDisplay,
                               ),
                               DetailRow('Token', booking.tokenLabel),
@@ -470,7 +478,7 @@ class _MobileBookingHeader extends StatelessWidget {
             color: active
                 ? SanctuaryDecor.premiumDeep
                 : SanctuaryPalette.selected,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
           ),
           child: Column(
             children: [
@@ -485,10 +493,9 @@ class _MobileBookingHeader extends StatelessWidget {
                 ),
               ),
               Text(
-                months[date.month - 1].toUpperCase(),
+                months[date.month - 1],
                 style: TextStyle(
                   fontSize: 11,
-                  letterSpacing: 1.2,
                   fontWeight: FontWeight.w700,
                   color: active
                       ? SanctuaryPalette.accentTint

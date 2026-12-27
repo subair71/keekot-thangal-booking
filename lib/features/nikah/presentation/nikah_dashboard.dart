@@ -76,7 +76,7 @@ class NikahDashboard extends ConsumerWidget {
                 side: const BorderSide(color: HomeColors.primary),
                 minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(SanctuaryRadius.md),
                 ),
               ),
               onPressed: () => context.go('/admin/nikah/new'),
@@ -271,7 +271,7 @@ class _ReviewHeader extends StatelessWidget {
     final theme = Theme.of(context).textTheme;
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
         gradient: LinearGradient(
           colors: SanctuaryLayout.mobile(context)
               ? const [SanctuaryPalette.nikah, SanctuaryPalette.nikahDeep]
@@ -368,7 +368,7 @@ class _ReviewHeader extends StatelessWidget {
                         vertical: 6,
                       ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(SanctuaryRadius.sm),
                       ),
                     ),
                     onPressed: () => context.go(nikahQueueLocation('pending')),

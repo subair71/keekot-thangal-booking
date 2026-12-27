@@ -45,7 +45,7 @@ class NikahBrowsePage extends ConsumerWidget {
       return _MobileDiscoveryFilters(values: values);
     }
     return NikahFrame(
-      title: matches ? 'Matching Profiles' : 'Browse Profiles',
+      title: matches ? 'Matching profiles' : 'Browse profiles',
       eyebrow: mobile ? (matches ? 'Nikah discovery' : 'Nikah') : null,
       subtitle: matches
           ? mobile
@@ -68,7 +68,7 @@ class NikahBrowsePage extends ConsumerWidget {
                     FilledButton(
                       onPressed: () => context.go('/nikah/register'),
                       child: AppText(
-                        profile.isEmpty ? 'Register Profile' : 'Edit profile',
+                        profile.isEmpty ? 'Register profile' : 'Edit profile',
                       ),
                     ),
                   ],
@@ -400,7 +400,7 @@ class NikahMyProfilePage extends ConsumerWidget {
   const NikahMyProfilePage({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) => NikahFrame(
-    title: 'My Profile',
+    title: 'My profile',
     eyebrow: SanctuaryLayout.mobile(context) ? 'Nikah account' : null,
     children: [
       const NikahActionError(),
@@ -415,7 +415,7 @@ class NikahMyProfilePage extends ConsumerWidget {
                   'Create a profile, choose your preferences and submit it for admin approval.',
               action: FilledButton(
                 onPressed: () => context.go('/nikah/register'),
-                child: const AppText('Register Profile'),
+                child: const AppText('Register profile'),
               ),
             );
           }
@@ -550,7 +550,7 @@ class NikahMyProfilePage extends ConsumerWidget {
                 ),
                 TextButton(
                   onPressed: matches,
-                  child: const AppText('Matching Profiles'),
+                  child: const AppText('Matching profiles'),
                 ),
               ],
             );
@@ -594,7 +594,7 @@ class NikahMyProfilePage extends ConsumerWidget {
                   ),
                   OutlinedButton(
                     onPressed: matches,
-                    child: const AppText('Matching Profiles'),
+                    child: const AppText('Matching profiles'),
                   ),
                   OutlinedButton(
                     onPressed: add,
@@ -728,7 +728,7 @@ class NikahDetailPage extends ConsumerWidget {
                 FilledButton.icon(
                   onPressed: request,
                   icon: const Icon(Icons.chat_bubble_outline, size: 16),
-                  label: const AppText('Request Contact'),
+                  label: const AppText('Request contact'),
                 ),
                 const SizedBox(height: 6),
                 Row(
@@ -821,7 +821,7 @@ class NikahDetailPage extends ConsumerWidget {
                 children: [
                   FilledButton(
                     onPressed: request,
-                    child: const AppText('Request Contact'),
+                    child: const AppText('Request contact'),
                   ),
                   OutlinedButton(
                     onPressed: block,

@@ -129,7 +129,7 @@ class _ProgrammeCarouselState extends State<ProgrammeCarousel> {
                     return SizedBox(
                       width: width,
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(SanctuaryRadius.md),
                         child: ColoredBox(
                           color: AppColors.white,
                           child: Column(

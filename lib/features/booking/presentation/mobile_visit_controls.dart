@@ -65,7 +65,9 @@ class MobileVisitDays extends StatelessWidget {
                                 : SanctuaryPalette.hairline,
                           ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(
+                              SanctuaryRadius.lg,
+                            ),
                           ),
                         ),
                         child: Column(
@@ -104,6 +106,10 @@ class MobileVisitDays extends StatelessWidget {
   }
 }
 
+const _stepShape = RoundedRectangleBorder(
+  borderRadius: BorderRadius.all(Radius.circular(SanctuaryRadius.sm)),
+);
+
 class MobileVisitorCount extends StatelessWidget {
   const MobileVisitorCount({
     super.key,
@@ -117,11 +123,11 @@ class MobileVisitorCount extends StatelessWidget {
   // Premium redesign: a white card with a serif count between a quiet
   // remove button and a deep emerald add button.
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.fromLTRB(16, 0, 4, 0),
+    padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
     decoration: BoxDecoration(
       color: Colors.white,
       border: Border.all(color: SanctuaryPalette.hairline),
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(SanctuaryRadius.md),
     ),
     child: Row(
       children: [
@@ -135,6 +141,7 @@ class MobileVisitorCount extends StatelessWidget {
           tooltip: tr(context, 'Remove one visitor'),
           style: IconButton.styleFrom(
             side: const BorderSide(color: SanctuaryPalette.hairline),
+            shape: _stepShape,
           ),
           onPressed: count > 1
               ? () {
@@ -165,6 +172,7 @@ class MobileVisitorCount extends StatelessWidget {
           style: IconButton.styleFrom(
             backgroundColor: SanctuaryDecor.premiumDeep,
             foregroundColor: SanctuaryPalette.accentTint,
+            shape: _stepShape,
           ),
           onPressed: count < maximum
               ? () {

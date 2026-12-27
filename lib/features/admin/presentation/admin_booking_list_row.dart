@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
+import '../../../core/widgets/components.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../../booking/domain/booking_models.dart';
 
@@ -26,7 +27,7 @@ class AdminBookingListRow extends StatelessWidget {
     position: PopupMenuPosition.under,
     constraints: const BoxConstraints(minWidth: 220, maxWidth: 280),
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(SanctuaryRadius.md),
       side: const BorderSide(color: AppColors.outline),
     ),
     onSelected: onAction,
@@ -103,7 +104,7 @@ class AdminBookingListRow extends StatelessWidget {
             ),
             _BookingDetail(
               icon: Icons.phone_outlined,
-              label: 'Visitor Phone Number',
+              label: 'Visitor phone number',
               text: b.visitorPhoneDisplay,
             ),
             if (b.visitorAddress.isNotEmpty)
@@ -212,7 +213,7 @@ class AdminBookingListRow extends StatelessWidget {
           const SizedBox(height: 5),
           _BookingDetail(
             icon: Icons.phone_outlined,
-            label: 'Visitor Phone Number',
+            label: 'Visitor phone number',
             text: b.visitorPhoneDisplay,
           ),
           if (b.visitorAddress.isNotEmpty) ...[
@@ -293,10 +294,10 @@ class _BookingStatus extends StatelessWidget {
             : warning
             ? AppColors.mintStrong
             : AppColors.mint,
-        borderRadius: BorderRadius.circular(7),
+        borderRadius: BorderRadius.circular(SanctuaryRadius.sm),
       ),
       child: AppText(
-        status.toUpperCase(),
+        StatusBadge.display(context, status),
         style: TextStyle(
           fontSize: 10,
           height: 1.4,
@@ -322,7 +323,7 @@ class _VisitorInitial extends StatelessWidget {
     alignment: Alignment.center,
     decoration: BoxDecoration(
       color: SanctuaryPalette.adminTint,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(SanctuaryRadius.sm),
     ),
     child: Text(
       name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase(),

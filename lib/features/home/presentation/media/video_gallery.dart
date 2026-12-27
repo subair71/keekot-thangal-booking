@@ -49,7 +49,9 @@ class VideoGalleryPage extends StatelessWidget {
                         onTap: () =>
                             GalleryVideoCard(maqamVideos.first)._play(context),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(13),
+                          borderRadius: BorderRadius.circular(
+                            SanctuaryRadius.md,
+                          ),
                           child: Stack(
                             alignment: Alignment.bottomLeft,
                             children: [
@@ -107,7 +109,7 @@ class VideoGalleryPage extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.white,
                   border: Border.all(color: AppColors.outline),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
                 ),
                 sliver: SliverPadding(
                   padding: const EdgeInsets.all(2),
@@ -121,7 +123,9 @@ class VideoGalleryPage extends StatelessWidget {
                         type: MaterialType.transparency,
                         child: ListTile(
                           leading: ClipRRect(
-                            borderRadius: BorderRadius.circular(7),
+                            borderRadius: BorderRadius.circular(
+                              SanctuaryRadius.sm,
+                            ),
                             child: Image.network(
                               video.thumbnailUrl,
                               width: 55,
@@ -540,9 +544,9 @@ class GalleryVideoCard extends StatelessWidget {
               '${tr(context, 'Play video')}: ${video.localizedTitle(AppLanguage.of(context))}',
           child: InkWell(
             onTap: () => _play(context),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(SanctuaryRadius.md),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(SanctuaryRadius.md),
               child: AspectRatio(
                 aspectRatio: 16 / 9,
                 child: Image.network(
@@ -636,7 +640,7 @@ class GalleryVideoCard extends StatelessWidget {
 
   Widget _shortVideoCard(BuildContext context) => Material(
     color: AppColors.emerald,
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: BorderRadius.circular(SanctuaryRadius.md),
     clipBehavior: Clip.antiAlias,
     child: InkWell(
       onTap: () => _play(context),

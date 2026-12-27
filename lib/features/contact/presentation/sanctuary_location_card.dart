@@ -104,7 +104,7 @@ class SanctuaryLocationCard extends ConsumerWidget {
             Row(
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(SanctuaryRadius.md),
                   child: Image.asset(
                     'assets/brand/stitch/map.jpg',
                     cacheWidth: (48 * MediaQuery.devicePixelRatioOf(context))

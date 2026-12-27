@@ -172,7 +172,8 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                     icon: Icons.check_circle_outline,
                   ),
                 const SizedBox(height: 12),
-                if (canAct && (status == 'Assigned' || status == 'In progress'))
+                if (canAct &&
+                    (status == 'Assigned' || status == 'In progress')) ...[
                   FilledButton.icon(
                     onPressed: busy
                         ? null
@@ -187,6 +188,8 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                       status == 'Assigned' ? 'Start visit' : 'Complete visit',
                     ),
                   ),
+                  const SizedBox(height: 8),
+                ],
                 OutlinedButton(
                   onPressed: () => context.go('/khadim'),
                   child: const AppText('Back to visits'),
@@ -211,21 +214,20 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (mobile && widget.staff)
-            MobileSummaryCard(
+            PageHeading(
+              "Today's visits",
               eyebrow: VisitClock.fullDayLabel(day, AppLanguage.of(context)),
-              title: "Today's visits",
-              detail: 'Your assigned bookings in India Standard Time.',
+              subtitle: 'Your assigned bookings in India Standard Time.',
             )
           else
             PageHeading(
-              widget.staff ? 'Your visits' : 'Khadim Assignments',
-              eyebrow: 'VISITOR CARE',
+              widget.staff ? 'Your visits' : 'Khadim assignments',
+              eyebrow: 'Visitor care',
               subtitle: mobile
                   ? null
                   : 'Scheduled in India Standard Time · Asia/Kolkata',
             ),
           if (mobile && widget.staff) ...[
-            const SizedBox(height: 12),
             MaqamSegments<bool>(
               value: upcoming,
               children: const {
@@ -279,7 +281,7 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                 ],
               ],
             ),
-          const SizedBox(height: 20),
+          if (!mobile) const SizedBox(height: 20),
           if (!widget.staff)
             SurfaceCard(
               child: Column(
@@ -509,7 +511,7 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                           : 1;
                       return Wrap(
                         spacing: 16,
-                        runSpacing: 4,
+                        runSpacing: 8,
                         children: [
                           for (final b in bookings)
                             if (mobile && widget.staff)
@@ -517,7 +519,9 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                                 key: ValueKey('assigned-visit-${b['id']}'),
                                 tileColor: Colors.white,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(
+                                    SanctuaryRadius.md,
+                                  ),
                                   side: BorderSide(
                                     color: Theme.of(context).dividerColor,
                                   ),
@@ -585,7 +589,8 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                                         ),
                                       if ((b['status'] == 'confirmed' ||
                                               b['checkedInAt'] != null) &&
-                                          serviceLabel(b) != 'Completed')
+                                          serviceLabel(b) != 'Completed') ...[
+                                        const SizedBox(height: 12),
                                         FilledButton.icon(
                                           onPressed: () =>
                                               showAdaptiveDialog<void>(
@@ -604,6 +609,7 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                                                 : 'Reassign Khadim',
                                           ),
                                         ),
+                                      ],
                                     ],
                                   ),
                                 ),
@@ -650,7 +656,7 @@ class _AssignmentPageState extends ConsumerState<AssignmentPage> {
                                         ),
                                         const SizedBox(height: 8),
                                         Text(
-                                          '${tr(context, 'Visitor Phone Number')}: ${b['visitorPhone'] ?? tr(context, 'Not recorded')}',
+                                          '${tr(context, 'Visitor phone number')}: ${b['visitorPhone'] ?? tr(context, 'Not recorded')}',
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
@@ -1104,7 +1110,7 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
                       ? (available ? 'My availability' : 'Mark unavailable')
                       : 'Staff availability')
                 : 'Khadim availability',
-            eyebrow: 'WORKING SCHEDULE',
+            eyebrow: 'Working schedule',
             subtitle: SanctuaryLayout.mobile(context)
                 ? null
                 : 'Availability is checked for each visit. No schedule means off duty.',
@@ -1119,7 +1125,7 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
                 label: const AppText('Back to visits'),
               ),
             ),
-          const SizedBox(height: 12),
+          if (!SanctuaryLayout.mobile(context)) const SizedBox(height: 12),
           SurfaceCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1276,7 +1282,7 @@ class _AvailabilityPageState extends ConsumerState<AvailabilityPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${staffNames[s['khadimId']] ?? tr(context, 'Your schedule')} · ${s['visitDate']}',
+                            '${staffNames[s['khadimId']] ?? tr(context, 'Your schedule')} · ${VisitClock.dayLabel('${s['visitDate']}')}',
                           ),
                           Consumer(
                             builder: (context, ref, _) => StatusBadge(

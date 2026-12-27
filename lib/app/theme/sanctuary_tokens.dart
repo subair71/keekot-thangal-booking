@@ -81,7 +81,6 @@ abstract final class SanctuaryDecor {
   static const premiumHeroBottom = Color(0xF0002A1F);
   static const premiumHeaderShadow = Color(0x59002A1F);
   static const premiumCardShadow = Color(0x26002A1F);
-  static const premiumGoldShadow = Color(0x80795B2C);
   // Dims the page behind booking bottom sheets.
   static const sheetBarrier = Color(0x99001A13);
   static const heroScrimTop = Color(0x0D002219);
@@ -123,6 +122,8 @@ abstract final class SanctuaryDecor {
   static const nikahCardPaper = Color(0xFFF7F2E4);
 }
 
+/// sm: tags and tiles. md: buttons, fields and rows. lg: cards.
+/// xl: sheets, dialogs and the home header.
 abstract final class SanctuaryRadius {
   static const sm = 8.0;
   static const md = 12.0;

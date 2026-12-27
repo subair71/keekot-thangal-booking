@@ -446,7 +446,7 @@ void main() {
     expect(nikahAge('2000-02-30'), -1);
     expect(validateNikahField('phone', '999'), isNotNull);
     expect(validateNikahField('guardianName', ''), isNull);
-    expect(translateMalayalam('Register Profile'), 'പ്രൊഫൈൽ രജിസ്റ്റർ ചെയ്യുക');
+    expect(translateMalayalam('Register profile'), 'പ്രൊഫൈൽ രജിസ്റ്റർ ചെയ്യുക');
   });
   for (final size in [const Size(390, 1000), const Size(1440, 1000)]) {
     testWidgets('Nikah matching layout ${size.width}', (tester) async {
@@ -493,14 +493,14 @@ void main() {
     (tester) async {
       final repo = FakeNikah()..failLoad = true;
       final container = await mount(tester, const NikahEditorPage(), repo);
-      expect(find.text('Save Draft'), findsNothing);
+      expect(find.text('Save draft'), findsNothing);
       expect(await container.read(nikahEditorProvider.notifier).save(), false);
       expect(repo.calls, isNot(contains('save')));
       repo.failLoad = false;
       await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
       expect(container.read(nikahEditorProvider).profile['revision'], 1);
-      expect(find.text('Save Draft'), findsOneWidget);
+      expect(find.text('Save draft'), findsOneWidget);
     },
   );
   for (final profile in [

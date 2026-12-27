@@ -314,7 +314,7 @@ void main() {
       container.read(routerProvider).routeInformationProvider.value.uri.path,
       '/',
     );
-    expect(find.text('STEP 2 OF 2'), findsOneWidget);
+    expect(find.text('Step 2 of 2'), findsOneWidget);
     final change = find.text('Change date or time');
     tester
         .state<ScrollableState>(find.byType(Scrollable).last)

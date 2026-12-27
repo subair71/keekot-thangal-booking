@@ -124,7 +124,7 @@ class HomeNoticeCard extends ConsumerWidget {
               // Premium redesign: a soft rounded panel, no side stripe.
               decoration: BoxDecoration(
                 color: SanctuaryPalette.infoTint,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
               ),
               child: line,
             )
@@ -208,7 +208,7 @@ class _NoticeHighlightState extends State<_NoticeHighlight>
             Curves.easeInOut.transform(pulse.value),
           ),
           border: Border.all(color: SanctuaryDecor.noticeHighlightLine),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(SanctuaryRadius.md),
         ),
         child: child,
       ),

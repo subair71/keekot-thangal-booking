@@ -15,9 +15,9 @@ import '../application/nikah_providers.dart';
 import '../domain/nikah_models.dart';
 
 const nikahProfileShortcuts = [
-  ('Browse Profiles', '/nikah', Icons.people_outline),
-  ('My Profile', '/nikah/my-profile', Icons.person_outline),
-  ('Matching Profiles', '/nikah/matches', Icons.link),
+  ('Browse profiles', '/nikah', Icons.people_outline),
+  ('My profile', '/nikah/my-profile', Icons.person_outline),
+  ('Matching profiles', '/nikah/matches', Icons.link),
   ('Contact requests', '/nikah/contacts', Icons.mail_outline),
 ];
 
@@ -29,13 +29,17 @@ final nikahTileStyle = OutlinedButton.styleFrom(
   backgroundColor: nikahRoseTint,
   minimumSize: const Size(0, 48),
   side: const BorderSide(color: SanctuaryPalette.nikahLine),
-  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+  shape: RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(SanctuaryRadius.md),
+  ),
 );
 
 final nikahOutlineStyle = OutlinedButton.styleFrom(
   foregroundColor: nikahRose,
   side: const BorderSide(color: nikahRose),
-  shape: const StadiumBorder(),
+  shape: RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(SanctuaryRadius.md),
+  ),
 );
 
 const nikahApprovalNotice =
@@ -66,21 +70,21 @@ class NikahFrame extends StatelessWidget {
             eyebrow: eyebrow ?? 'Nikah / നിക്കാഹ്',
             subtitle: subtitle,
           ),
-        if (SanctuaryLayout.mobile(context) && title == 'Browse Profiles')
-          // Premium redesign: a deep plum capsule of Nikah shortcuts.
+        if (SanctuaryLayout.mobile(context) && title == 'Browse profiles')
+          // A quiet row of Nikah shortcuts.
           DecoratedBox(
             decoration: BoxDecoration(
-              color: SanctuaryDecor.premiumNikah,
-              borderRadius: BorderRadius.circular(30),
+              color: nikahRoseTint,
+              borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
             ),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.all(5),
+              padding: const EdgeInsets.all(4),
               child: Row(
                 children: [
                   for (final item in [
                     (
-                      'Register Profile',
+                      'Register profile',
                       '/nikah/register',
                       Icons.person_add_outlined,
                     ),
@@ -89,18 +93,18 @@ class NikahFrame extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: () => context.go(item.$2),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: SanctuaryPalette.ivory,
+                        foregroundColor: nikahRose,
                         backgroundColor: Colors.transparent,
                         side: BorderSide.none,
                         minimumSize: const Size(0, 48),
                         padding: const EdgeInsets.symmetric(horizontal: 14),
-                        shape: const StadiumBorder(),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            SanctuaryRadius.md,
+                          ),
+                        ),
                       ),
-                      icon: Icon(
-                        item.$3,
-                        size: 18,
-                        color: SanctuaryDecor.nikahGold3,
-                      ),
+                      icon: Icon(item.$3, size: 18, color: nikahRose),
                       label: AppText(
                         item.$1,
                         style: const TextStyle(
@@ -125,7 +129,7 @@ class NikahFrame extends StatelessWidget {
                 ),
             ],
           ),
-        if (!insetHeading || !SanctuaryLayout.mobile(context))
+        if (!SanctuaryLayout.mobile(context) || title == 'Browse profiles')
           const SizedBox(height: 20),
         ...children,
         if (!SanctuaryLayout.mobile(context)) ...[
@@ -200,7 +204,7 @@ class NikahPhoto extends StatelessWidget {
     width: size,
     height: size,
     child: ClipRRect(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
       child: NikahData(
         query: nikahQuery('photo', {'profileId': profileId}),
         builder: (data) => data['base64'] == null

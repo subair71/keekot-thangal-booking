@@ -11,7 +11,7 @@ const malayalam = <String, String>{
 
   'Too many requests. Please wait a moment and try again.':
       'വളരെയധികം അഭ്യർത്ഥനകൾ ലഭിച്ചു. അൽപ്പസമയം കാത്തിരുന്ന് വീണ്ടും ശ്രമിക്കുക.',
-  'Visitor Phone Number': 'സന്ദർശകന്റെ ഫോൺ നമ്പർ',
+  'Visitor phone number': 'സന്ദർശകന്റെ ഫോൺ നമ്പർ',
   'Enter the phone number of the visitor you are booking for.':
       'നിങ്ങൾ ബുക്ക് ചെയ്യുന്ന സന്ദർശകന്റെ ഫോൺ നമ്പർ നൽകുക.',
   'Enter a valid phone number with country code.':
@@ -70,7 +70,7 @@ const malayalam = <String, String>{
   'Back to visits': 'സന്ദർശനങ്ങളിലേക്ക് മടങ്ങുക',
   'Availability is checked for each visit. No schedule means off duty.':
       'ഓരോ സന്ദർശനത്തിനും ലഭ്യത പരിശോധിക്കുന്നു. സമയക്രമമില്ലെങ്കിൽ ഡ്യൂട്ടിയിലില്ല.',
-  'WORKING SCHEDULE': 'ജോലി സമയക്രമം',
+  'Working schedule': 'ജോലി സമയക്രമം',
   'Khadim availability': 'ഖാദിമിന്റെ ലഭ്യത',
   'Confirm assignment': 'നിയോഗം സ്ഥിരീകരിക്കുക',
   'Remove assignment': 'നിയോഗം നീക്കുക',
@@ -101,8 +101,8 @@ const malayalam = <String, String>{
   'Manage availability': 'ലഭ്യത ക്രമീകരിക്കുക',
   'Scheduled in India Standard Time · Asia/Kolkata':
       'ഇന്ത്യൻ സമയപ്രകാരം · Asia/Kolkata',
-  'VISITOR CARE': 'സന്ദർശക സേവനം',
-  'Khadim Assignments': 'ഖാദിം നിയോഗങ്ങൾ',
+  'Visitor care': 'സന്ദർശക സേവനം',
+  'Khadim assignments': 'ഖാദിം നിയോഗങ്ങൾ',
   'Sign in with your authorized administrator mobile number.':
       'അനുമതിയുള്ള അഡ്മിനിസ്ട്രേറ്റർ മൊബൈൽ നമ്പർ ഉപയോഗിച്ച് പ്രവേശിക്കുക.',
   'Administrator login': 'അഡ്മിനിസ്ട്രേറ്റർ ലോഗിൻ',

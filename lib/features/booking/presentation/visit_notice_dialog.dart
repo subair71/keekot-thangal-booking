@@ -159,8 +159,7 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                         style: TextStyle(
                           fontSize: 23,
                           height: 1.25,
-                          letterSpacing: -.5,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: AppColors.primary,
                         ),
                       ),
@@ -186,7 +185,7 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
               DecoratedBox(
                 decoration: BoxDecoration(
                   color: SanctuaryPalette.selected,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -271,7 +270,7 @@ class _VisitNoticeDialogState extends ConsumerState<VisitNoticeDialog> {
                   disabledBackgroundColor: SanctuaryPalette.surfaceMuted,
                   disabledForegroundColor: SanctuaryPalette.muted,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(SanctuaryRadius.md),
                   ),
                   minimumSize: const Size(48, 52),
                   padding: const EdgeInsets.symmetric(
@@ -374,11 +373,9 @@ class _MobileVisitNotice extends StatelessWidget {
                   children: const [
                     AppText(
                       'Before booking',
-                      uppercase: true,
                       style: TextStyle(
                         color: SanctuaryPalette.goldText,
                         fontSize: 11,
-                        letterSpacing: 1.4,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -389,8 +386,7 @@ class _MobileVisitNotice extends StatelessWidget {
                         color: SanctuaryPalette.primary,
                         fontSize: 24,
                         height: 1.2,
-                        letterSpacing: -.4,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
@@ -422,7 +418,7 @@ class _MobileVisitNotice extends StatelessWidget {
                   disabledForegroundColor: SanctuaryPalette.muted,
                   minimumSize: const Size.fromHeight(54),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(SanctuaryRadius.md + 2),
+                    borderRadius: BorderRadius.circular(SanctuaryRadius.md),
                   ),
                 ),
                 child: const Row(
@@ -464,7 +460,7 @@ class _MobileVisitNotice extends StatelessWidget {
   }
 
   Widget _hero(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(SanctuaryRadius.xl - 4),
+    borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
     child: ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 176),
       child: Stack(
@@ -501,11 +497,9 @@ class _MobileVisitNotice extends StatelessWidget {
               children: [
                 const AppText(
                   'Book a visit',
-                  uppercase: true,
                   style: TextStyle(
                     color: SanctuaryPalette.accentLight,
                     fontSize: 11,
-                    letterSpacing: 1.6,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -514,8 +508,7 @@ class _MobileVisitNotice extends StatelessWidget {
                   'Plan your visit',
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                     color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -.5,
+                    fontWeight: FontWeight.w600,
                     height: 1.1,
                   ),
                 ),
@@ -640,7 +633,7 @@ class _MobileVisitNotice extends StatelessWidget {
     animationDuration: const Duration(milliseconds: 180),
     clipBehavior: Clip.antiAlias,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(SanctuaryRadius.md + 2),
+      borderRadius: BorderRadius.circular(SanctuaryRadius.md),
       side: BorderSide(
         color: acknowledged ? HomeColors.emerald : SanctuaryPalette.fieldLine,
         width: acknowledged ? 1.5 : 1,
@@ -656,7 +649,7 @@ class _MobileVisitNotice extends StatelessWidget {
         borderRadius: BorderRadius.circular(5),
       ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(SanctuaryRadius.md + 2),
+        borderRadius: BorderRadius.circular(SanctuaryRadius.md),
       ),
       title: const AppText(
         'I have already booked by phone.',

@@ -191,7 +191,7 @@ class SanctuaryNavigationDrawer extends ConsumerWidget {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: SanctuaryNavigationColors.container,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(SanctuaryRadius.md),
             border: Border.all(color: SanctuaryNavigationColors.border),
           ),
           child: InfoLine(
@@ -602,7 +602,7 @@ class SanctuaryMenuButton extends StatelessWidget {
           foregroundColor: AppColors.emerald,
           side: BorderSide(color: SanctuaryNavigationColors.border),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(SanctuaryRadius.md),
           ),
         ),
         onPressed: () {
@@ -727,7 +727,7 @@ class _NavigationItem extends StatelessWidget {
   Widget build(BuildContext context) => SanctuaryLayout.mobile(context)
       ? Material(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(9),
+          borderRadius: BorderRadius.circular(SanctuaryRadius.sm),
           child: ListTile(
             onTap: onTap,
             selected: selected,
@@ -743,7 +743,7 @@ class _NavigationItem extends StatelessWidget {
                 color: Theme.of(
                   context,
                 ).colorScheme.primary.withValues(alpha: .075),
-                borderRadius: BorderRadius.circular(7),
+                borderRadius: BorderRadius.circular(SanctuaryRadius.sm),
               ),
               child: IconTheme(
                 data: IconThemeData(
@@ -771,7 +771,7 @@ class _NavigationItem extends StatelessWidget {
             child: Container(
               decoration: primary
                   ? BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
                       boxShadow: [
                         BoxShadow(
                           color: AppColors.emerald.withValues(alpha: .16),
@@ -811,7 +811,7 @@ class _NavigationItem extends StatelessWidget {
                       color: primary
                           ? AppColors.white.withValues(alpha: .08)
                           : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(SanctuaryRadius.md),
                     ),
                     child: IconTheme.merge(
                       data: IconThemeData(
@@ -881,7 +881,7 @@ class _NavigationBadge extends StatelessWidget {
           : dark
           ? AppColors.emerald
           : SanctuaryNavigationColors.container,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
       border: gold
           ? Border.all(
               color: SanctuaryNavigationColors.gold.withValues(alpha: .35),
@@ -930,7 +930,7 @@ class _NavigationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: AppColors.white,
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: BorderRadius.circular(SanctuaryRadius.md),
     clipBehavior: Clip.antiAlias,
     child: Column(
       mainAxisSize: MainAxisSize.min,

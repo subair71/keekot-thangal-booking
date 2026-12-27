@@ -45,7 +45,7 @@ class _PassScannerDialogState extends State<PassScannerDialog> {
             child: AspectRatio(
               aspectRatio: 1,
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
                 child: MobileScanner(
                   controller: controller,
                   onDetect: (capture) {

@@ -220,7 +220,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Visitor Phone Number'), findsOneWidget);
+      expect(find.text('Visitor phone number'), findsOneWidget);
       expect(find.text('+442079460958'), findsOneWidget);
       expect(find.text('Booked by'), findsOneWidget);
       expect(find.text('Test Khadim (Khadim)'), findsOneWidget);

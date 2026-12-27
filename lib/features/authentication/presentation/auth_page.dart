@@ -124,7 +124,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   color: AppColors.cream,
-                  borderRadius: BorderRadius.circular(28),
+                  borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
                 ),
                 child: const Emblem(size: 64),
               ),
@@ -414,7 +414,14 @@ class _MobileOtpField extends StatelessWidget {
               onSubmitted: (_) => onSubmit(),
               showCursor: false,
               style: const TextStyle(color: Colors.transparent),
-              decoration: InputDecoration.collapsed(
+              decoration: InputDecoration(
+                isCollapsed: true,
+                filled: false,
+                // Clear every themed state: the six boxes below draw the field.
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
                 hintText: tr(context, 'SMS verification code'),
                 hintStyle: const TextStyle(color: Colors.transparent),
               ),
@@ -439,7 +446,9 @@ class _MobileOtpField extends StatelessWidget {
                                   ? Theme.of(context).colorScheme.primary
                                   : Theme.of(context).dividerColor,
                             ),
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(
+                              SanctuaryRadius.sm,
+                            ),
                           ),
                           child: Text(
                             i < value.text.length ? '•' : '',

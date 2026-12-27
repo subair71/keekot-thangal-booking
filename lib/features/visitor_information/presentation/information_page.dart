@@ -96,7 +96,7 @@ class _MobileGuide extends ConsumerWidget {
             eyebrow: 'Prepare for ziyarat',
           ),
           ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(SanctuaryRadius.md),
             child: Image.asset(
               AppBrand.mobileHeroImage,
               cacheWidth: screenImageCacheWidth(context),
