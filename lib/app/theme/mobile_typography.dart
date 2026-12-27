@@ -16,10 +16,10 @@ TextTheme mobileTypography(
     fontFamily: malayalam ? ml : serif,
     fontFamilyFallback: malayalam ? const [sans] : const [ml],
     fontSize: size,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
     color: accent,
     height: malayalam ? 1.4 : 1.15,
-    letterSpacing: malayalam ? 0 : -size * .02,
+    letterSpacing: malayalam || size < 32 ? 0 : -size * .01,
   );
   TextStyle? ui(
     TextStyle? style,
@@ -39,14 +39,14 @@ TextTheme mobileTypography(
     headlineLarge: display(32),
     headlineMedium: display(24),
     headlineSmall: display(22),
-    titleLarge: ui(controls.titleLarge, 15, 1.35, FontWeight.w700),
+    titleLarge: ui(controls.titleLarge, 15, 1.35, FontWeight.w600),
     titleMedium: ui(controls.titleMedium, 13, 1.4, FontWeight.w500),
-    titleSmall: ui(controls.titleSmall, 13, 1.35, FontWeight.w700),
+    titleSmall: ui(controls.titleSmall, 13, 1.35, FontWeight.w600),
     bodyLarge: ui(controls.bodyLarge, 16, 1.5, FontWeight.w400),
     bodyMedium: ui(controls.bodyMedium, 14, 1.48, FontWeight.w400),
     bodySmall: ui(controls.bodySmall, 12, 1.45, FontWeight.w400),
-    labelLarge: ui(controls.labelLarge, 13, 1.35, FontWeight.w700),
+    labelLarge: ui(controls.labelLarge, 13, 1.35, FontWeight.w600),
     labelMedium: ui(controls.labelMedium, 12, 1.35, FontWeight.w600),
-    labelSmall: ui(controls.labelSmall, 9, 1.35, FontWeight.w700),
+    labelSmall: ui(controls.labelSmall, 9, 1.35, FontWeight.w600),
   );
 }

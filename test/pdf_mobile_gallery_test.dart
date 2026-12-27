@@ -499,7 +499,7 @@ void main() {
       await capturePage(t, 'panel_$id');
       if (id == 'N19') {
         await tap(find.text('Search'));
-        expect(find.text('Browse Profiles'), findsOneWidget);
+        expect(find.text('Browse profiles'), findsOneWidget);
         await tap(find.text('Search & filters'));
         expect(find.text('25'), findsOneWidget);
         await tap(find.text('Clear filters'));

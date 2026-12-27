@@ -35,7 +35,7 @@ class PremiumCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(18),
     this.lifted = false,
-    this.radius = 24,
+    this.radius = SanctuaryRadius.lg,
   });
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -84,7 +84,9 @@ class PremiumHeader extends StatelessWidget {
     child: Material(
       color: color,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(36)),
+        borderRadius: BorderRadius.vertical(
+          bottom: Radius.circular(SanctuaryRadius.xl),
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -123,4 +125,62 @@ class PremiumHeader extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The torn edge of a visitor pass. Used only where a real booking is shown:
+/// the pass, its confirmation, the bookings list and the next visit on home.
+class TicketEdge extends StatelessWidget {
+  const TicketEdge({
+    super.key,
+    this.axis = Axis.horizontal,
+    this.color = SanctuaryPalette.outline,
+    this.space = 16,
+    this.extent = double.infinity,
+  });
+  final Axis axis;
+  final Color color;
+  final double space;
+
+  /// Length of the edge; a vertical edge needs one inside a row.
+  final double extent;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox(
+      width: axis == Axis.vertical ? space : extent,
+      height: axis == Axis.horizontal ? space : extent,
+      child: CustomPaint(painter: _TicketEdgePainter(axis, color)),
+    ),
+  );
+}
+
+class _TicketEdgePainter extends CustomPainter {
+  const _TicketEdgePainter(this.axis, this.color);
+  final Axis axis;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const dash = 6.0, step = 12.0;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.5;
+    final across = axis == Axis.horizontal;
+    final length = across ? size.width : size.height;
+    final middle = (across ? size.height : size.width) / 2;
+    final count = (length / step).floor();
+    final inset = (length - count * step + step - dash) / 2;
+    for (var i = 0; i < count; i++) {
+      final from = inset + i * step;
+      canvas.drawLine(
+        across ? Offset(from, middle) : Offset(middle, from),
+        across ? Offset(from + dash, middle) : Offset(middle, from + dash),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_TicketEdgePainter old) =>
+      old.axis != axis || old.color != color;
 }

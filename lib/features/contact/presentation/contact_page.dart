@@ -148,7 +148,7 @@ class _ContactPageState extends ConsumerState<ContactPage> {
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(SanctuaryRadius.md),
                 child: Image.asset(
                   AppBrand.mobileHeroImage,
                   cacheWidth: screenImageCacheWidth(context),
@@ -168,7 +168,7 @@ class _ContactPageState extends ConsumerState<ContactPage> {
             ),
           ],
           if (!mobile || enquiry) ...[
-            const SizedBox(height: 24),
+            if (!mobile) const SizedBox(height: 24),
             SurfaceCard(
               child: sent
                   ? Column(

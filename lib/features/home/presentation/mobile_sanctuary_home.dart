@@ -12,6 +12,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/utils/visit_clock.dart';
 import '../../../core/widgets/components.dart';
+import '../../../core/widgets/premium.dart';
 import '../data/sanctuary_content.dart';
 import 'home_booking_sheet.dart';
 import 'home_notice_banner.dart';
@@ -158,7 +159,7 @@ class _StickyBookingButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: const BoxDecoration(
-      borderRadius: BorderRadius.all(Radius.circular(28)),
+      borderRadius: BorderRadius.all(Radius.circular(SanctuaryRadius.md)),
       boxShadow: [
         BoxShadow(
           color: SanctuaryDecor.heroTextShadow,
@@ -174,7 +175,9 @@ class _StickyBookingButton extends StatelessWidget {
         minimumSize: const Size.fromHeight(54),
         backgroundColor: HomeColors.gold,
         foregroundColor: SanctuaryPalette.onAccent,
-        shape: const StadiumBorder(),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(SanctuaryRadius.md),
+        ),
       ),
       icon: const Icon(Icons.event_available_outlined),
       label: AppText(
@@ -204,7 +207,7 @@ class HomeVisitingHours extends ConsumerWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(SanctuaryRadius.xl),
           boxShadow: const [
             BoxShadow(
               color: SanctuaryDecor.premiumCardShadow,
@@ -280,13 +283,13 @@ class HomeNextVisitCard extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
         color: HomeColors.primary,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: const ValueKey('home-next-visit'),
           onTap: () => context.go('/booking/${next.id}'),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(12),
             child: Row(
               children: [
                 Container(
@@ -294,7 +297,7 @@ class HomeNextVisitCard extends ConsumerWidget {
                   height: 52,
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(SanctuaryRadius.md),
                   ),
                   child: const Icon(
                     Icons.qr_code_2,
@@ -302,18 +305,22 @@ class HomeNextVisitCard extends ConsumerWidget {
                     color: HomeColors.primary,
                   ),
                 ),
-                const SizedBox(width: 12),
+                // The stub tears off here, as on the pass itself.
+                const TicketEdge(
+                  axis: Axis.vertical,
+                  color: SanctuaryDecor.homeChipLine,
+                  space: 16,
+                  extent: 52,
+                ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const AppText(
                         'Your next visit',
-                        uppercase: true,
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: .8,
                           color: HomeColors.gold,
                         ),
                       ),
@@ -323,7 +330,7 @@ class HomeNextVisitCard extends ConsumerWidget {
                         '${VisitClock.timeLabel(next.startTime)}',
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 15.5,
+                          fontSize: 15,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -365,7 +372,7 @@ class HomePlanTiles extends StatelessWidget {
     }) => Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
         side: const BorderSide(color: SanctuaryPalette.divider),
       ),
       clipBehavior: Clip.antiAlias,
@@ -384,7 +391,7 @@ class HomePlanTiles extends StatelessWidget {
                   color: sand
                       ? SanctuaryPalette.sandTint
                       : SanctuaryPalette.selected,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(SanctuaryRadius.md),
                 ),
                 child: Icon(
                   icon,
@@ -461,7 +468,9 @@ class RemembranceProgrammes extends ConsumerWidget {
                 child: ExpansionTile(
                   leading: index < artwork.length
                       ? ClipRRect(
-                          borderRadius: BorderRadius.circular(7),
+                          borderRadius: BorderRadius.circular(
+                            SanctuaryRadius.sm,
+                          ),
                           child: Image.asset(
                             artwork[index],
                             cacheHeight:
@@ -495,7 +504,7 @@ class RemembranceProgrammes extends ConsumerWidget {
                   children: [
                     if (index < artwork.length)
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(SanctuaryRadius.sm),
                         child: Image.asset(
                           artwork[index],
                           cacheWidth: screenImageCacheWidth(
@@ -697,7 +706,9 @@ class HomeRemembranceCarousel extends ConsumerWidget {
                             width: 176,
                             child: Material(
                               color: paper,
-                              borderRadius: BorderRadius.circular(18),
+                              borderRadius: BorderRadius.circular(
+                                SanctuaryRadius.lg,
+                              ),
                               clipBehavior: Clip.antiAlias,
                               child: InkWell(
                                 onTap: open,

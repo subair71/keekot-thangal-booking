@@ -84,7 +84,7 @@ class MobileCallout extends StatelessWidget {
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
       color: warning ? SanctuaryPalette.warningTint : SanctuaryPalette.infoTint,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
     ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,

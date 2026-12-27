@@ -26,7 +26,7 @@ class AdminDashboardNavigation extends ConsumerWidget {
       ('notices', 'Important visit notice', Icons.campaign_outlined),
       ('khadims', 'Khadim accounts', Icons.group_outlined),
       if (mobile) settings,
-      ('assignments', 'Khadim Assignments', Icons.assignment_ind_outlined),
+      ('assignments', 'Khadim assignments', Icons.assignment_ind_outlined),
       ('availability', 'Khadim availability', Icons.event_available_outlined),
       if (!mobile) settings,
     ].where((item) => user.can(item.$1)).toList();

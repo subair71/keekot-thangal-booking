@@ -84,7 +84,7 @@ void main() {
           expect(repo.calls, contains('browse'));
           final register = find.widgetWithText(
             OutlinedButton,
-            'Register Profile',
+            'Register profile',
           );
           await tester.ensureVisible(register);
           await tester.tap(register);

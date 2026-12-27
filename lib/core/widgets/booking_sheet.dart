@@ -141,10 +141,8 @@ class BookingSheetHeader extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 4),
                     child: AppText(
                       step!,
-                      uppercase: true,
                       style: type.labelSmall?.copyWith(
-                        fontSize: 10.5,
-                        letterSpacing: 1.2,
+                        fontSize: 11,
                         color: SanctuaryPalette.goldText,
                       ),
                     ),

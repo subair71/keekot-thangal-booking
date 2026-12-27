@@ -266,6 +266,9 @@ class SanctuaryMobileNavigation extends ConsumerWidget {
             children: [
               for (final (route, label, icon) in entries)
                 Expanded(
+                  // The longest label gets the room it needs, so every tab
+                  // keeps the same text size.
+                  flex: label == 'Remembrance' ? 4 : 3,
                   child: Semantics(
                     selected: active == route,
                     button: true,

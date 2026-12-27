@@ -136,7 +136,7 @@ class _PasscodeForm extends StatelessWidget {
   Widget build(BuildContext context) {
     OutlineInputBorder border(Color color, [double width = 1]) =>
         OutlineInputBorder(
-          borderRadius: BorderRadius.circular(SanctuaryRadius.md + 2),
+          borderRadius: BorderRadius.circular(SanctuaryRadius.md),
           borderSide: BorderSide(color: color, width: width),
         );
     return Column(
@@ -178,11 +178,9 @@ class _PasscodeForm extends StatelessWidget {
             children: [
               AppText(
                 'Today’s access',
-                uppercase: true,
                 style: TextStyle(
                   color: SanctuaryPalette.goldText,
                   fontSize: 11,
-                  letterSpacing: 1.4,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -193,8 +191,7 @@ class _PasscodeForm extends StatelessWidget {
                   color: SanctuaryPalette.primary,
                   fontSize: 24,
                   height: 1.2,
-                  letterSpacing: -.4,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
@@ -289,7 +286,7 @@ class _PasscodeForm extends StatelessWidget {
             disabledForegroundColor: Colors.white,
             minimumSize: const Size.fromHeight(54),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(SanctuaryRadius.md + 2),
+              borderRadius: BorderRadius.circular(SanctuaryRadius.md),
             ),
           ),
           child: checking

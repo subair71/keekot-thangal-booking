@@ -157,14 +157,14 @@ class _VisitorHistoryPageState extends ConsumerState<VisitorHistoryPage> {
                 AppText('Visitor history', style: style.headlineLarge),
                 const SizedBox(height: 18),
               ],
-              AppText('Visitor Phone Number', style: style.titleMedium),
+              AppText('Visitor phone number', style: style.titleMedium),
               const SizedBox(height: 6),
               LocalizedForm(
                 formKey: _form,
                 child: ValueListenableBuilder<TextEditingValue>(
                   valueListenable: _input,
                   builder: (context, value, _) => Semantics(
-                    label: tr(context, 'Visitor Phone Number'),
+                    label: tr(context, 'Visitor phone number'),
                     child: TextFormField(
                       style: SanctuaryLayout.inputStyle(context),
                       controller: _input,
@@ -355,7 +355,7 @@ class _VisitRow extends StatelessWidget {
             constraints: const BoxConstraints(minWidth: 56),
             decoration: BoxDecoration(
               color: SanctuaryPalette.surfaceWarm,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(SanctuaryRadius.sm),
             ),
             child: Column(
               children: [
@@ -415,12 +415,7 @@ class _HistoryPreview extends StatelessWidget {
           children: [
             const AppText(
               AppBrand.name,
-              uppercase: true,
-              style: TextStyle(
-                fontSize: 9,
-                letterSpacing: 1.3,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold),
             ),
             AppText(
               'Visitor history',

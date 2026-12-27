@@ -508,7 +508,7 @@ class _MobileRouteError extends StatelessWidget {
             height: 76,
             decoration: BoxDecoration(
               color: SanctuaryPalette.selected,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
             ),
             child: Icon(
               staff ? Icons.shield_outlined : Icons.wrong_location_outlined,

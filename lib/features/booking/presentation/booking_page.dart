@@ -281,7 +281,9 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                                     vertical: mobile ? 3 : 12,
                                   ),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(
+                                      SanctuaryRadius.md,
+                                    ),
                                   ),
                                   side: BorderSide(
                                     color: selected

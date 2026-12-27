@@ -34,7 +34,7 @@ void main() {
       );
       final title = theme.textTheme.headlineLarge!;
       expect(title.fontFamily, 'Plus Jakarta Sans');
-      expect(title.fontWeight, FontWeight.w700);
+      expect(title.fontWeight, FontWeight.w600);
       expect(title.fontSize, 32);
       expect(title.color, ink);
       final button = theme.filledButtonTheme.style!.textStyle!.resolve({});

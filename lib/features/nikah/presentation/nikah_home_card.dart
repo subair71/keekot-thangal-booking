@@ -29,7 +29,7 @@ class NikahHomeCard extends ConsumerWidget {
       Widget note(IconData icon, String label) => DecoratedBox(
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: .12),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(SanctuaryRadius.sm),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -51,7 +51,7 @@ class NikahHomeCard extends ConsumerWidget {
       // Premium redesign: deep plum panel, serif title, gold italic line.
       return Material(
         color: SanctuaryDecor.premiumNikah,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: const ValueKey('home-nikah-tile'),
@@ -169,7 +169,7 @@ class NikahHomeCard extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10),
         ),
         child: const AppText(
-          'Register Profile',
+          'Register profile',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 13),
         ),
@@ -186,7 +186,7 @@ class NikahHomeCard extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10),
       ),
       child: const AppText(
-        'Browse Profiles',
+        'Browse profiles',
         textAlign: TextAlign.center,
         style: TextStyle(fontSize: 13),
       ),

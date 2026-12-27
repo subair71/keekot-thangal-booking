@@ -89,7 +89,7 @@ class _FaqPageState extends ConsumerState<FaqPage> {
             mobile ? 'Common questions' : 'Frequently Asked Questions',
             eyebrow: mobile ? 'Visitor guide' : 'CLEAR GUIDANCE',
           ),
-          const SizedBox(height: 12),
+          if (!mobile) const SizedBox(height: 12),
           for (var i = 0; i < questions.length; i++)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
@@ -97,7 +97,7 @@ class _FaqPageState extends ConsumerState<FaqPage> {
                 color: Colors.white,
                 shape: RoundedRectangleBorder(
                   side: const BorderSide(color: HomeColors.outline),
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Column(

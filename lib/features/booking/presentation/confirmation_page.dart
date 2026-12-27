@@ -448,7 +448,7 @@ class _ConfirmationPageState extends ConsumerState<ConfirmationPage> {
                         textDirection: TextDirection.ltr,
                         autofillHints: null,
                         decoration: InputDecoration(
-                          label: AppText('Visitor Phone Number'),
+                          label: AppText('Visitor phone number'),
                           hintText: '+91 9876543210',
                           helperText: tr(
                             context,

@@ -40,7 +40,9 @@ class HomeWelcomeHero extends StatelessWidget {
           child: Material(
             color: SanctuaryDecor.premiumDeep,
             shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(36)),
+              borderRadius: BorderRadius.vertical(
+                bottom: Radius.circular(SanctuaryRadius.xl),
+              ),
             ),
             clipBehavior: Clip.antiAlias,
             child: Stack(
@@ -170,7 +172,7 @@ class HomeWelcomeHero extends StatelessWidget {
       elevation: 3,
       shadowColor: HomeColors.primary.withValues(alpha: .25),
       color: HomeColors.emerald,
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(SanctuaryRadius.xl),
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
@@ -261,7 +263,7 @@ class HomeWelcomeHero extends StatelessWidget {
                       foregroundColor: HomeColors.primary,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(SanctuaryRadius.md),
                       ),
                     ),
                     iconAlignment: IconAlignment.end,
@@ -335,9 +337,10 @@ class _PremiumVisitCard extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 18),
         backgroundColor: HomeColors.gold,
         foregroundColor: SanctuaryPalette.onAccent,
-        elevation: 6,
-        shadowColor: SanctuaryDecor.premiumGoldShadow,
-        shape: const StadiumBorder(),
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(SanctuaryRadius.md),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -360,7 +363,7 @@ class _PremiumVisitCard extends ConsumerWidget {
         Expanded(
           child: InkWell(
             key: key,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
             onTap: () => context.go(path),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 56),
@@ -384,7 +387,6 @@ class _PremiumVisitCard extends ConsumerWidget {
         );
     return PremiumCard(
       lifted: true,
-      radius: 28,
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

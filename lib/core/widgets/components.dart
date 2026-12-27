@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/app_theme.dart';
 import '../errors/app_failure.dart';
 import '../feedback/app_haptics.dart';
-import 'premium.dart';
 
 class Emblem extends StatelessWidget {
   const Emblem({super.key, this.size = 48});
@@ -17,13 +16,16 @@ class Emblem extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     label: 'Keekkott Bungalow Thibbu Nabi Society, Chavakkad logo',
     image: true,
-    child: Image.asset(
-      AppBrand.officialLogoImage,
-      cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).ceil(),
-      width: size,
-      height: size,
-      fit: BoxFit.contain,
-      gaplessPlayback: true,
+    // The logo file has white corners; clip them so only the seal shows.
+    child: ClipOval(
+      child: Image.asset(
+        AppBrand.officialLogoImage,
+        cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).ceil(),
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+        gaplessPlayback: true,
+      ),
     ),
   );
 }
@@ -188,8 +190,7 @@ class SurfaceCard extends StatelessWidget {
   final Color borderColor;
   final double padding;
 
-  static double _radius(BuildContext context) =>
-      SanctuaryLayout.mobile(context) ? SanctuaryRadius.xl : SanctuaryRadius.lg;
+  static const _radius = SanctuaryRadius.lg;
 
   Color _line(BuildContext context) =>
       SanctuaryLayout.mobile(context) && borderColor == AppColors.outline
@@ -199,7 +200,7 @@ class SurfaceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(_radius(context)),
+      borderRadius: BorderRadius.circular(_radius),
       boxShadow: [
         if (!SanctuaryLayout.mobile(context))
           BoxShadow(
@@ -212,9 +213,9 @@ class SurfaceCard extends StatelessWidget {
     child: Material(
       color: color ?? AppColors.white,
       elevation: 0,
-      // Premium redesign: phones use larger corners and the warm hairline.
+      // Phones use the warm hairline.
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(_radius(context)),
+        borderRadius: BorderRadius.circular(_radius),
         side: BorderSide(color: _line(context)),
       ),
       clipBehavior: Clip.antiAlias,
@@ -242,85 +243,46 @@ class PageHeading extends StatelessWidget {
   /// Sheets keep a light heading so their controls stay in view.
   final bool compact;
 
-  /// Premium redesign: on phones the heading is a deep header card in the
-  /// workspace colour, with the last word of the title in gold.
-  Widget _premium(BuildContext context) {
+  /// On phones the title sits directly on the page in the workspace colour, so
+  /// the first card starts higher. Gold is left for real highlights.
+  Widget _phone(BuildContext context) {
     final theme = Theme.of(context);
-    final words = tr(context, title).split(' ');
-    final lead = words.length > 1
-        ? '${words.sublist(0, words.length - 1).join(' ')} '
-        : '';
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: _MaybeOnDark(
-        dark: !compact,
-        child: Material(
-          color: compact
-              ? Colors.transparent
-              : premiumHeaderColor(theme.colorScheme.primary),
-          borderRadius: BorderRadius.circular(28),
-          clipBehavior: Clip.antiAlias,
-          child: Padding(
-            padding: compact
-                ? EdgeInsets.zero
-                : const EdgeInsets.fromLTRB(20, 16, 20, 18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (eyebrow != null) ...[
-                  AppText(
-                    eyebrow!,
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.35,
-                      fontWeight: FontWeight.w500,
-                      color: compact
-                          ? SanctuaryPalette.goldText
-                          : SanctuaryPalette.accentTint,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                ],
-                Semantics(
-                  header: true,
-                  child: Text.rich(
-                    TextSpan(
-                      text: lead,
-                      children: [
-                        TextSpan(
-                          text: words.last,
-                          style: TextStyle(
-                            color: compact
-                                ? SanctuaryPalette.goldText
-                                : SanctuaryPalette.accentTint,
-                          ),
-                        ),
-                      ],
-                    ),
-                    style: theme.textTheme.headlineLarge?.copyWith(
-                      color: compact
-                          ? theme.colorScheme.primary
-                          : SanctuaryPalette.ivory,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 26,
-                      height: 1.15,
-                    ),
-                  ),
-                ),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 6),
-                  AppText(
-                    subtitle!,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: compact ? null : SanctuaryPalette.onDark,
-                      fontSize: 13,
-                    ),
-                  ),
-                ],
-              ],
+      padding: EdgeInsets.only(bottom: compact ? 12 : 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (eyebrow != null) ...[
+            AppText(
+              eyebrow!,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: AppColors.muted,
+              ),
+            ),
+            const SizedBox(height: 4),
+          ],
+          Semantics(
+            header: true,
+            child: AppText(
+              title,
+              style: theme.textTheme.headlineLarge?.copyWith(
+                color: theme.colorScheme.primary,
+                fontSize: compact ? 22 : 26,
+                letterSpacing: 0,
+              ),
             ),
           ),
-        ),
+          if (subtitle != null) ...[
+            const SizedBox(height: 4),
+            AppText(
+              subtitle!,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: AppColors.muted,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -328,7 +290,7 @@ class PageHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mobile = SanctuaryLayout.mobile(context);
-    if (mobile) return _premium(context);
+    if (mobile) return _phone(context);
     final heading = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -443,7 +405,7 @@ class BookingProgress extends StatelessWidget {
                           ? SanctuaryPalette.accent
                           : SanctuaryPalette.hairline,
                     ),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(SanctuaryRadius.lg),
                   ),
                   child: Row(
                     children: [
@@ -509,21 +471,32 @@ class StatusBadge extends StatelessWidget {
   });
   final String label;
   final bool danger, neutral;
+
+  /// Booking records store lower-case states; show them as words.
+  static String display(BuildContext context, String label) {
+    final value = tr(context, label);
+    if (value != label || value.isEmpty || value != value.toLowerCase()) {
+      return value;
+    }
+    return value[0].toUpperCase() + value.substring(1);
+  }
+
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
     decoration: BoxDecoration(
       color: danger
           ? AppColors.rose
           : neutral
           ? AppColors.cream
           : AppColors.mint,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(SanctuaryRadius.sm),
     ),
     child: AppText(
-      label,
+      display(context, label),
       style: TextStyle(
-        fontSize: 13,
+        fontSize: 12,
+        height: 1.4,
         fontWeight: FontWeight.w600,
         color: danger ? AppColors.error : AppColors.emerald,
       ),
@@ -889,40 +862,43 @@ class DetailRow extends StatelessWidget {
   const DetailRow(this.label, this.value, {super.key});
   final String label, value;
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(
-      vertical: SanctuaryLayout.mobile(context) ? 3 : 6,
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: AppText(label, style: Theme.of(context).textTheme.bodySmall),
-        ),
-        const SizedBox(width: 8),
-        Flexible(
-          flex: 2,
-          fit: FlexFit.tight,
-          child: Text(
-            value,
-            textAlign: TextAlign.end,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              fontSize: SanctuaryLayout.mobile(context) ? 12 : null,
-              fontWeight: FontWeight.w600,
-            ),
+  Widget build(BuildContext context) {
+    final mobile = SanctuaryLayout.mobile(context);
+    final theme = Theme.of(context).textTheme;
+    final name = AppText(label, style: theme.bodySmall);
+    final detail = Text(
+      value,
+      textAlign: mobile ? TextAlign.start : TextAlign.end,
+      style: theme.bodyMedium?.copyWith(
+        fontSize: mobile ? 12 : null,
+        fontWeight: FontWeight.w600,
+      ),
+    );
+    // Phones move a long value to its own line instead of breaking a booking
+    // reference in the middle.
+    if (mobile) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 12,
+            children: [name, detail],
           ),
         ),
-      ],
-    ),
-  );
-}
-
-class _MaybeOnDark extends StatelessWidget {
-  const _MaybeOnDark({required this.dark, required this.child});
-  final bool dark;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) =>
-      dark ? PremiumOnDark(child: child) : child;
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: name),
+          const SizedBox(width: 8),
+          Flexible(flex: 2, fit: FlexFit.tight, child: detail),
+        ],
+      ),
+    );
+  }
 }
